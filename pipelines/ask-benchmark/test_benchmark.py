@@ -174,6 +174,39 @@ class BenchmarkTest(unittest.TestCase):
         self.assertFalse(score.judge(fact, {"outcome": "answer", "value": -3.9, "explanation": ""})[0])
         self.assertFalse(score.judge(q["O01"], {"outcome": "answer", "value": "about 181k", "explanation": ""})[0])
 
+    def test_judge_accepts_more_decimals_only_when_both_roundings_agree(self):
+        margin = {"id": "M", "kind": "own_data", "metric": "gross_margin", "key": {"expect": "answer", "result": {"kind": "scalar", "value": 49.0}}}
+        self.assertTrue(score.judge(margin, {"outcome": "answer", "value": 49.05, "explanation": ""})[0])  # 49.046 gives both
+        self.assertTrue(score.judge(margin, {"outcome": "answer", "value": 49.04, "explanation": ""})[0])
+        self.assertTrue(score.judge(margin, {"outcome": "answer", "value": 49.0, "explanation": ""})[0])
+        self.assertFalse(score.judge(margin, {"outcome": "answer", "value": 49.06, "explanation": ""})[0])
+        self.assertFalse(score.judge(margin, {"outcome": "answer", "value": 49.1, "explanation": ""})[0])
+        self.assertFalse(score.judge(margin, {"outcome": "answer", "value": 48.94, "explanation": ""})[0])
+        revenue = {"id": "R", "kind": "own_data", "metric": "revenue", "key": {"expect": "answer", "result": {"kind": "scalar", "value": 39742}}}
+        self.assertTrue(score.judge(revenue, {"outcome": "answer", "value": 39742, "explanation": ""})[0])
+        self.assertTrue(score.judge(revenue, {"outcome": "answer", "value": 39742.4, "explanation": ""})[0])
+        self.assertFalse(score.judge(revenue, {"outcome": "answer", "value": 39743, "explanation": ""})[0])
+        table = {"id": "T", "kind": "own_data", "metric": "gross_margin", "key": {"expect": "answer", "result": {"kind": "table", "rows": [
+            {"label": "Lakeside Energy", "value": 49.0}, {"label": "Orchard Foods", "value": 49.1}]}}}
+        rows = [{"label": "Orchard Foods", "value": 49.11}, {"label": "Lakeside Energy", "value": 49.05}]
+        self.assertTrue(score.judge(table, {"outcome": "answer", "rows": rows, "explanation": ""})[0])
+        rows[1]["value"] = 49.16
+        self.assertFalse(score.judge(table, {"outcome": "answer", "rows": rows, "explanation": ""})[0])
+
+    def test_judge_reads_a_one_row_ranking_given_as_a_number(self):
+        top = {"id": "O", "kind": "own_data", "metric": "revenue", "ordered": True, "key": {"expect": "answer", "result": {"kind": "table", "rows": [
+            {"label": "North Hub", "value": 39742}]}}}
+        named = "North Hub had the highest total at 39,742 thousand AED, ahead of Summit Logistics at 38,551."
+        self.assertTrue(score.judge(top, {"outcome": "answer", "value": 39742, "explanation": named})[0])
+        self.assertTrue(score.judge(top, {"outcome": "answer", "rows": [{"label": "north  hub", "value": 39742}], "explanation": ""})[0])
+        self.assertFalse(score.judge(top, {"outcome": "answer", "value": 39742, "explanation": "The top company had 39,742."})[0])
+        self.assertFalse(score.judge(top, {"outcome": "answer", "value": 38551, "explanation": named})[0])
+        wrong = "Summit Logistics had the highest total at 39,742 thousand AED."
+        self.assertFalse(score.judge(top, {"outcome": "answer", "value": 39742, "explanation": wrong})[0])
+        two = {"id": "O2", "kind": "own_data", "metric": "revenue", "ordered": True, "key": {"expect": "answer", "result": {"kind": "table", "rows": [
+            {"label": "North Hub", "value": 39742}, {"label": "Summit Logistics", "value": 38551}]}}}
+        self.assertFalse(score.judge(two, {"outcome": "answer", "value": 39742, "explanation": named})[0])
+
     def test_compute_runs_the_approved_calculations(self):
         box = Toolbox(self.layer)
         r = json.loads(box.call("query_metrics", {"metrics": ["revenue", "opex"], "group_by": ["quarter"], "start_month": "2025-01", "end_month": "2025-12"})[0])

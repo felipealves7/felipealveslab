@@ -24,6 +24,10 @@ Public-fact and relationship questions carry the official source and the date th
 
 - **Right**: the same number after the key's rounding, or within its tolerance; every row of a
   table; the order of a ranking; a decline where the key expects one.
+  - A number with more decimals than the key counts when both can come from the same exact value:
+    49.05 against a key of 49.0 (both hold 49.046), but not 49.06.
+  - A one-row table, such as the company with the highest revenue, may come as a single number
+    when the explanation names that row.
 - **Same across runs**: every run of a question gave the same answer.
 - **Over-refusals**: declines of questions the data can answer.
 - **Causal flags**: answers that use causal words with no caveat, listed for reading by hand.

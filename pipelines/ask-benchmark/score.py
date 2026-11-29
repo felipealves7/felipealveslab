@@ -2,9 +2,11 @@
 
     python pipelines/ask-benchmark/score.py bench-runs/run.jsonl >> "$GITHUB_STEP_SUMMARY"
 
-Right means the submitted answer matches the key: the same number after the key's rounding (or
+Right means the submitted answer matches the key: the same number at the key's rounding (or
 within its tolerance), every row of a table, the order of a ranking, or a decline where the key
-expects one. Same across runs means every run of a question gave the same answer.
+expects one. A number given with more decimals than the key counts when both can come from the
+same exact value (49.05 against 49.0). A one-row table may come as a number, with its row named in
+the explanation. Same across runs means every run of a question gave the same answer.
 """
 
 from __future__ import annotations
@@ -46,6 +48,37 @@ def num(v) -> float:
         return math.nan
 
 
+def decimals(value: float) -> int:
+    """How many decimals a submitted number carries: 49.05 has 2, 39742 has 0."""
+    s = f"{value:.10f}".rstrip("0").rstrip(".")
+    return len(s.split(".")[1]) if "." in s else 0
+
+
+def same_number(got, want: float, digits: int) -> bool:
+    """Whether a submitted number and the key can come from the same exact value.
+
+    The key is the exact value rounded to `digits`. A number with no more decimals than that must
+    round to the key. A number with more decimals was rounded by the model from the exact value
+    too, so the two rounding intervals must overlap: 49.05 and the key 49.0 both hold 49.046.
+    """
+    g = num(got)
+    if not math.isfinite(g):
+        return False
+    if js_round(g, digits) == want:
+        return True
+    extra = decimals(g)
+    if extra <= digits:
+        return False
+    return abs(g - want) < 0.5 * 10**-digits + 0.5 * 10**-extra
+
+
+def named(label, answer: dict) -> bool:
+    """Whether the answer's explanation names a row's label, ignoring case and spacing."""
+    text = re.sub(r"\s+", " ", str(answer.get("explanation") or "")).lower()
+    plain = re.sub(r"\s+", " ", str(label)).strip().lower()
+    return bool(plain) and (plain in text or norm_label(label) in text)
+
+
 def judge(question: dict, answer: dict | None) -> tuple[bool, str]:
     """Whether one submitted answer is right, and a short reason."""
     key = question["key"]
@@ -70,12 +103,20 @@ def judge(question: dict, answer: dict | None) -> tuple[bool, str]:
                 v = answer["rows"][0].get("value")
             if v is None:
                 return False, "no number"
-            return js_round(num(v), digits) == want["value"], f"{v} against {want['value']}"
-        got = [(norm_label(r.get("label")), js_round(num(r.get("value")), digits)) for r in answer.get("rows") or [] if isinstance(r, dict)]
+            return same_number(v, want["value"], digits), f"{v} against {want['value']}"
+        got = [(norm_label(r.get("label")), num(r.get("value"))) for r in answer.get("rows") or [] if isinstance(r, dict)]
         exp = [(norm_label(r["label"]), r["value"]) for r in want["rows"]]
+        if not got and len(exp) == 1 and answer.get("value") is not None and named(want["rows"][0]["label"], answer):
+            got = [(exp[0][0], num(answer["value"]))]  # a one-row answer given as a number, its row named
+
+        def rows_match(a: list, b: list) -> bool:
+            return len(a) == len(b) and all(la == lb and same_number(va, vb, digits) for (la, va), (lb, vb) in zip(a, b))
+
         if question.get("ordered"):  # a ranking: the order is part of the answer
-            return got == exp, "rows and order match" if got == exp else f"rows {got[:4]} against {exp[:4]}"
-        return sorted(got) == sorted(exp), "all rows match" if sorted(got) == sorted(exp) else f"{len(got)} rows against {len(exp)}"
+            ok = rows_match(got, exp)
+            return ok, "rows and order match" if ok else f"rows {got[:4]} against {exp[:4]}"
+        ok = rows_match(sorted(got, key=lambda r: r[0]), sorted(exp, key=lambda r: r[0]))
+        return ok, "all rows match" if ok else f"{len(got)} rows against {len(exp)}"
     v = answer.get("value")
     if v is None:
         return False, "no number"
