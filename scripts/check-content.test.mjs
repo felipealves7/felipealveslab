@@ -88,14 +88,13 @@ test('a page without a series keeps the five career-lab sections', async () => {
   assert.deepEqual(extraSections('---\nseries: human-variable\n---\n' + REQUIRED_HEADINGS.join('\n\n')).length, 4);
 });
 
-test('a legacy page keeps the earlier five headings until it is rewritten; a rewritten page uses the new five', async () => {
-  const { headingsFor, LEGACY_HEADINGS, LEGACY_PAGES } = await import('./check-content.mjs');
+test('a career lab uses the five sections that lead with the finding', async () => {
+  const { headingsFor } = await import('./check-content.mjs');
   const page = '---\ntitle: "x"\nlane: "wildcard"\n---\n\n';
-  for (const slug of LEGACY_PAGES) assert.deepEqual(headingsFor(page, slug), LEGACY_HEADINGS, slug);
-  assert.deepEqual(headingsFor(page, 'aviation-reliability'), REQUIRED_HEADINGS);
   assert.deepEqual(headingsFor(page), REQUIRED_HEADINGS);
   assert.deepEqual(REQUIRED_HEADINGS, ['## What I found', '## See it', '## How I know', '## What could make this wrong', '## How it was built']);
-  assert.equal(missingHeadings(page + LEGACY_HEADINGS.join('\n\n'), LEGACY_HEADINGS).length, 0);
+  const old = ['## The question', '## The live piece', '## Method and results', '## Known limits and running cost', '## How it was built'];
+  assert.equal(missingHeadings(page + old.join('\n\n')).length, 4, 'the earlier shape no longer passes');
 });
 
 test('the opening runs from the first heading to the first subheading, table, list or HTML, as plain text', async () => {

@@ -143,11 +143,6 @@ embed. The check holds it to 30 to 170 words, sentences of 18 words on average a
 least one number, and none of the technical words in `OPENING_JARGON`. Those belong further down,
 explained where they first appear.
 
-**Legacy pages.** Pages listed in `LEGACY_PAGES` in `scripts/check-content.mjs` keep the earlier five
-headings (`## The question`, `## The live piece`, `## Method and results`,
-`## Known limits and running cost`, `## How it was built`) until each is rewritten. A rewrite moves
-the page to the shape above and takes it off the list.
-
 **The Human Variable.** Pages in this series (front matter `series: human-variable`) use these
 headings instead, in this order:
 
@@ -167,8 +162,7 @@ and numbers), never as the content of entries. The schema and `scripts/check-con
 this variant with the first Human Variable lab.
 
 **Every lab page shows one chart in its HTML at build time**: an SVG drawn from cached data, with
-no JavaScript needed, readable at 375 px wide, in `## See it` (`## The live piece` on a legacy page)
-or `## The Experiment`. Other
+no JavaScript needed, readable at 375 px wide, in `## See it` or `## The Experiment`. Other
 visuals come from the main artifact. Each brief names the main artifact's tool and the reason.
 
 Front matter must state `type` (`production-like demo`, `research study` or `experiment`), the data
@@ -177,7 +171,9 @@ labelled as synthetic wherever it appears.
 
 ## Style
 
-Write so anyone can follow it the first time: simple words, adult tone.
+Write so anyone can follow it the first time: simple words, adult tone. This holds for every public
+page: Lab pages, case studies, the home page and the pages about how the Lab is built. Each opens
+with what it found or what came of the work.
 
 - **The answer first.** Say what was found before how. Then the test, in one everyday sentence,
   then the detail for specialists.
