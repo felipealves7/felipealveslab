@@ -18,7 +18,7 @@ published: 2026-10-29
 
 ## What I found
 
-Can you ask a ledger a finance question in plain English and trust the answer? Only if the system knows when to say no. I built an invented ledger and 47 test questions. A simple keyword translator got 40 of 47 right: 30 correct figures and 10 correct refusals. But it gave 5 wrong answers with no warning, and a confident wrong figure is the kind that reaches a report.
+Can you ask a ledger a finance question in plain English and trust the answer? Only if the system knows when to say no. I built an invented ledger and 47 test questions. A simple keyword translator, rules that turn the words of a question into a query, got 40 of 47 right. That was 30 correct figures, plus 10 questions it rightly declined to answer. But it gave 5 wrong answers with no warning, and a confident wrong figure is the kind that reaches a report.
 
 Then I tried free AI models in its place. The best, Qwen 3.8 with a more detailed prompt, was right on 42 of 47 and declined every question it should have, 13 of 13. The setup behind the live box today scores 31 of 47.
 

@@ -18,7 +18,7 @@ published: 2026-11-28
 
 ## What I found
 
-When Brazil locked down in 2020, electricity use fell, but by less than the economy did. In April 2020, power use was 11.63% below normal, meaning the same month of 2018 and 2019, and economic activity was 13.93% below. Over April to June it was 8.21% against 10.59%. One likely reason, which this lab didn't test: shops went dark, but homes, hospitals and fridges kept running.
+When Brazil locked down in 2020, electricity use fell, but by less than the economy did. In April 2020, power use was 11.63% below normal, meaning the same month of 2018 and 2019, and economic activity was 13.93% below. Over April to June it was 8.21% against 10.59%. This lab doesn't test why.
 
 How deep the fall looks depends on how closely you zoom in: 19.87% in the worst hour, 6.88% over the whole lockdown period, 16 March to 30 June 2020.
 
