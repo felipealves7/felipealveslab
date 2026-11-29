@@ -27,7 +27,7 @@ const CHARTS: Record<string, 'ledger' | 'airport' | 'aviation' | 'pld' | 'dst' |
 ---
 <Base
   title="Lab — evidence behind the work | Felipe Alves"
-  description="Recorded, checkable analytics and data engineering experiments with methods, charted results and limitations."
+  description="Experiments on public or synthetic data, each with its answer first, then the test, the full scores and what could make it wrong."
   css={['styles', 'responsive', 'enhancements', 'site-fixes', 'illustrations', 'lab', 'lab-proof', 'altair-charts']}
   bodyClass="case-page"
   script="script"
@@ -36,13 +36,13 @@ const CHARTS: Record<string, 'ledger' | 'airport' | 'aviation' | 'pld' | 'dst' |
   <main>
     <section class="section-shell lab-directory-hero">
       <span class="eyebrow">Felipe Alves / Data &amp; AI Lab</span>
-      <h1>Working evidence, not another list of tools.</h1>
-      <p>The portfolio describes professional decisions. This section shows the working evidence: code, recorded results and error analysis. Every number below is drawn from files in the public repository.</p>
+      <h1>What I found, and how you can check it.</h1>
+      <p>Each experiment asks one question of public or clearly synthetic data, and answers it first, in plain words. Then it shows the test, the full scores, the misses and what could make it wrong. Every number comes from files in the public repository.</p>
       <div class="hero-actions"><a class="button primary" href="https://www.linkedin.com/in/felipealves7" target="_blank" rel="noreferrer">LinkedIn ↗</a><a class="button ghost" href="/#work">Professional work</a></div>
       <p><a class="text-link" href="/lab/how-its-built">How the Lab is built →</a></p>
     </section>
     <section class="section-shell lab-directory" aria-label="Published Lab exhibits">
-      <div class="lab-section-heading"><div><span class="eyebrow">Recorded exhibits</span><h2>Open an experiment. Inspect the evidence.</h2></div><p>In source: backed by checked-in code and saved output.</p></div>
+      <div class="lab-section-heading"><div><span class="eyebrow">Recorded exhibits</span><h2>Open one to see how I know.</h2></div><p>In source: backed by checked-in code and saved output.</p></div>
       <div class="lab-directory-grid">
         {entries.map((entry) => (
           <article class="lab-directory-card">

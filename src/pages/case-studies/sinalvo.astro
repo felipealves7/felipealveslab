@@ -13,8 +13,8 @@ const payment = await paymentFigure(figures);
 ---
 <Base
   title={'sinalvo case study — Felipe Alves'}
-  description={"A B2B data product on Brazil's public tender data, tested in one week and stopped before build: market sizing, two data probes, an investor-style review and a post-mortem."}
-  ogDescription={'Product discovery with stop rules, cheap probes and a clear stop: a data product tested in a week.'}
+  description={"I tested a data product on Brazil's public tender data in one week and stopped before spending money: a small market, a rival already selling the edge, and no evidence yet that buyers wanted it."}
+  ogDescription={'A data product tested in one week and stopped before any money was spent.'}
   ogType="article"
   css={['styles', 'responsive', 'enhancements', 'site-fixes', 'illustrations', 'altair-charts', 'case-charts']}
   bodyClass="case-page"
@@ -26,7 +26,7 @@ const payment = await paymentFigure(figures);
     <span class="eyebrow">Case study 04 · Product discovery</span>
     <p class="cs-wordmark">sinalvo<span>.</span></p>
     <h1>Testing a data product in a week, and deciding not to build it.</h1>
-    <p>A daily radar of Brazil's public energy tenders, built on the government's open procurement data. In one week I sized the market, probed the data and the finance edge, and stopped before spending money on a product no customer had asked for.</p>
+    <p>I stopped this product before spending any money on it. It was meant to be a daily alert of Brazil's public energy tenders, built on the government's open procurement data. One week of tests found a small market and a rival already selling the edge. No customer had asked for it.</p>
   </div>
   <div class="case-facts">
     <div><span>Role</span><strong>Product lead, directing AI agents</strong></div>
@@ -47,7 +47,7 @@ const payment = await paymentFigure(figures);
 
     <section class="case-section" id="idea">
       <span class="eyebrow">The idea</span>
-      <h2>A daily tender radar with a payment grade.</h2>
+      <h2>A morning list of tenders, with a grade for whether the buyer pays.</h2>
       <p>Brazil's public bodies must publish their procurement notices on one national portal, PNCP, which anyone can read for free (<a href="https://www.gov.br/pncp/pt-br/pncp/perguntas-e-respostas" target="_blank" rel="noreferrer">PNCP ↗</a>). The plan was to send each supplier, every morning, the open tenders that fit what it sells, with a plain-language summary of each tender's documents.</p>
       <p>I sized every sector before choosing one. Ninety days of notices, 5 August to 2 November 2026, came to 360,217. Construction and health dominate, and large general-purpose tools already serve them. Energy and lighting was about 1% of notices, but its formal tenders were large, with a median of R$438,000, and no tool I found specialised in it. It also looked like my field: I spent six years at CCEE, which runs Brazil's wholesale electricity market.</p>
       <p>The edge was meant to be finance: a “will this buyer pay?” grade for every public buyer, built from Treasury data. I named the product sinalvo, from the Portuguese <i lang="pt">sinal</i> and <i lang="pt">alvo</i>: signal and target.</p>
@@ -56,7 +56,7 @@ const payment = await paymentFigure(figures);
 
     <section class="case-section" id="approach">
       <span class="eyebrow">Approach</span>
-      <h2>Stop rules before code. Probes before spend.</h2>
+      <h2>I wrote the stop rules first, and tested cheaply before building.</h2>
       <div class="decision-grid">
         <div class="decision-card"><span>Kill criteria</span><h3>Write the stop rule first</h3><p>The first plan carried its own exit: fewer than 30 free sign-ups, or fewer than 5 people saying they would pay, by week 4 meant stop. Gate 1 was set for 1 December.</p></div>
         <div class="decision-card"><span>Stage gates</span><h3>Gate every stage</h3><p>The build plan ran in stages with a gate between each, and put a no-cost feasibility probe ahead of any product code, domain or licence.</p></div>
@@ -113,7 +113,7 @@ const payment = await paymentFigure(figures);
 
     <section class="case-section" id="what-changed">
       <span class="eyebrow">What changed</span>
-      <h2>The error was the method, not the market.</h2>
+      <h2>The mistake was in how I picked the idea.</h2>
       <p>The written post-mortem put the mistake upstream of energy and Brazil. The plan chose by what could be built and automated, not by where buyers were left unserved.</p>
       <ul class="cs-misses">
         <li>“People already pay for this” proves a market exists, not that there is room for one more seller. Money per seller was never measured.</li>
@@ -151,8 +151,8 @@ const payment = await paymentFigure(figures);
 
     <section class="case-section" id="reflection">
       <span class="eyebrow">Reflection</span>
-      <h2>Test demand before you measure supply.</h2>
-      <p>A week of tender counts, document sizes, costs and risk data, and not one conversation with a buyer. The probes still earned their keep: they ended the plan before any licence, domain or advertising spend. Three rules I keep. “People already pay for this” proves a market, not room for me. Expertise is a hypothesis, not evidence. And when AI makes building cheap for everyone, the edge is distribution and trust, not automation.</p>
+      <h2>Next time, I ask a buyer before I count anything.</h2>
+      <p>A week of tender counts, document sizes, costs and risk data, and not one conversation with a buyer. The probes still earned their keep: they ended the plan before any licence, domain or advertising spend. Three rules I keep. People already paying for something shows there is a market, but not that there is room for me. My own expertise is a guess to test until a buyer confirms it. And when AI makes building cheap for everyone, the edge is reaching buyers and earning their trust.</p>
     </section>
 
     <section class="case-cta"><span class="eyebrow">Next</span><h2>Want to talk this through?</h2><div class="closing-actions"><a class="button primary" href="mailto:hello@felipealveslab.com">Email Felipe</a><a class="button ghost" href="https://www.linkedin.com/in/felipealves7" target="_blank" rel="noreferrer">LinkedIn ↗</a><a class="button ghost" href="/#work">More selected work</a></div></section>
