@@ -87,3 +87,42 @@ test('a page without a series keeps the five career-lab sections', async () => {
   assert.deepEqual(missingHeadings(page), []);
   assert.deepEqual(extraSections('---\nseries: human-variable\n---\n' + REQUIRED_HEADINGS.join('\n\n')).length, 4);
 });
+
+test('a legacy page keeps the earlier five headings until it is rewritten; a rewritten page uses the new five', async () => {
+  const { headingsFor, LEGACY_HEADINGS, LEGACY_PAGES } = await import('./check-content.mjs');
+  const page = '---\ntitle: "x"\nlane: "wildcard"\n---\n\n';
+  for (const slug of LEGACY_PAGES) assert.deepEqual(headingsFor(page, slug), LEGACY_HEADINGS, slug);
+  assert.deepEqual(headingsFor(page, 'aviation-reliability'), REQUIRED_HEADINGS);
+  assert.deepEqual(headingsFor(page), REQUIRED_HEADINGS);
+  assert.deepEqual(REQUIRED_HEADINGS, ['## What I found', '## See it', '## How I know', '## What could make this wrong', '## How it was built']);
+  assert.equal(missingHeadings(page + LEGACY_HEADINGS.join('\n\n'), LEGACY_HEADINGS).length, 0);
+});
+
+test('the opening runs from the first heading to the first subheading, table, list or HTML, as plain text', async () => {
+  const { opening } = await import('./check-content.mjs');
+  const page = '## What I found\n\nFirst **bold** line with a [link](https://example.com).\nSame paragraph.\n\nSecond paragraph `code`.\n\n### What this changes\n\nNot in the opening.\n';
+  assert.equal(opening(page), 'First bold line with a link. Same paragraph. Second paragraph code.');
+  for (const stop of ['| a | b |', '- item', '1. item', '<details>', '> quote']) {
+    assert.equal(opening(`## What I found\n\nKept.\n\n${stop}\n\nNot kept.\n`), 'Kept.', stop);
+  }
+  assert.equal(opening('## The question\n\nOld shape.\n'), '');
+});
+
+test('a plain opening passes, and each kind of problem is named', async () => {
+  const { openingProblems, sentences, findingOf } = await import('./check-content.mjs');
+  const good = 'US flights did not get more reliable in 2026. They got a little worse, and the number most people quote hid it. '
+    + 'The average delay was 9.33 minutes in both years. Cancelled flights do not count in it, and cancellations rose from 1.57% to 2.20%. '
+    + 'The drop is small enough to be normal ups and downs.';
+  assert.deepEqual(openingProblems(good), []);
+  assert.equal(sentences('It was 9.33 minutes. Then 7.72. "Quoted." Done').length, 4);
+  assert.match(openingProblems('Too short, with 1 number.')[0], /has 5 words/);
+  const long = `${'word '.repeat(40).trim()} 1. Short one.`;
+  assert.ok(openingProblems(long).some((p) => /more than 32/.test(p)));
+  assert.ok(openingProblems(long).some((p) => /average/.test(p)));
+  assert.ok(openingProblems(good.replace(/\d/g, 'x')).some((p) => /no number/.test(p)));
+  const jargon = openingProblems(`${good} A bootstrap of the subsystem data agrees.`);
+  assert.ok(jargon.some((p) => /"bootstrap"/.test(p)) && jargon.some((p) => /"subsystem"/.test(p)));
+  assert.deepEqual(openingProblems(`${good} The schemata of travel differ.`).filter((p) => /schema/.test(p)), [], 'a longer word that starts with a term is not the term');
+  assert.equal(findingOf('---\ntitle: "x"\nfinding: "The answer, plainly."\n---\n'), 'The answer, plainly.');
+  assert.equal(findingOf('---\ntitle: "x"\n---\n'), null);
+});

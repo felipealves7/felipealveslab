@@ -197,6 +197,19 @@ test('the mix, uncertainty and pipeline sentences match the saved analysis', () 
   assert.ok(md.includes(`In total ${overview(rows).flights.toLocaleString('en-GB')} scheduled flights`));
 });
 
+test('the finding and the opening quote the recomputed figures', () => {
+  const m = matched(rows);
+  const get = (k) => m.metrics.find((x) => x.key === k);
+  const finding = /^finding: "(.*)"$/m.exec(md)[1];
+  const opening = md.slice(md.indexOf('## What I found'), md.indexOf('### What this changes'));
+  const delay = fmtValue('mean_signed_delay', get('mean_signed_delay').after).replace(' min', ' minutes');
+  const canc = (v) => fmtValue('cancellation_rate', v);
+  for (const text of [finding, opening]) {
+    assert.ok(text.includes(delay), `says the average delay was ${delay}`);
+    assert.ok(text.includes(`from ${canc(get('cancellation_rate').before)} to ${canc(get('cancellation_rate').after)}`), 'quotes the cancellation rates');
+  }
+});
+
 test('the page keeps its claims about the average', () => {
   const m = matched(rows);
   const get = (k) => m.metrics.find((x) => x.key === k);

@@ -22,13 +22,14 @@ const tiles = (m.metrics as unknown as Metric[]).filter((x) => x.key !== 'mean_p
     <span class="eyebrow">Data &amp; AI Lab · data engineering</span>
     <h1>Flight reliability: what an average delay hides</h1>
     <p class="av-lede">
-      US domestic flights, {h.span} {y1} against {h.span} {y0}. The average arrival delay did not move:
-      {h.delayBefore}, then {h.delayAfter}. Over the same months, cancellations went from {h.cancBefore}
-      to {h.cancAfter} of scheduled flights, {h.cancRelative}.
+      Did US flights get more reliable in {y1}? No. They got a little worse, and the number most people
+      quote hid it: the average arrival delay was {h.delayBefore} in {h.span} {y0} and {h.delayAfter} in
+      {h.span} {y1}. Over the same months, cancellations went from {h.cancBefore} to {h.cancAfter} of
+      scheduled flights ({h.cancRelative}).
     </p>
     <div class="av-verdict">
-      <span class="av-verdict-kicker">What the data says, and what it does not</span>
-      <p>The average stayed flat while more flights were cancelled and fewer of all scheduled flights arrived on time. The data shows the change. It does not show why.</p>
+      <span class="av-verdict-kicker">Why the average hid it</span>
+      <p>Early flights count as minus minutes, so they cancel out the late ones. Cancelled flights don't count at all. The data shows what changed, not why.</p>
     </div>
   </div>
   <div class="av-tiles">
@@ -46,6 +47,6 @@ const tiles = (m.metrics as unknown as Metric[]).filter((x) => x.key !== 'mean_p
     <div><span>Type</span>{type}</div>
     <div><span>Data</span>Real: US Bureau of Transportation Statistics, reported on-time records</div>
     <div><span>Flights</span>{fmtInt(o.flights)} scheduled, {o.from} to {o.to}</div>
-    <div><span>Limit</span>Observational: no claim about why, and no airport or airline is blamed</div>
+    <div><span>Limit</span>It shows what changed, not why. No airport or airline is blamed</div>
   </div>
 </div>

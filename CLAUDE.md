@@ -118,37 +118,57 @@ calls for. The work is shown where a professional would do it, not rebuilt as a 
 
 ## Required on every experiment page
 
-The schema enforces the front matter; `scripts/check-content.mjs` enforces that the body contains
-these exact headings in this order:
+Every page leads with what it found, then shows how. The schema enforces the front matter;
+`scripts/check-content.mjs` enforces that the body contains these exact headings in this order, and
+checks the opening:
 
-1. `## The question`: one sentence, and who would pay to have it answered
-2. `## The live piece`: the main artifact, embedded and loaded as the visitor reaches it, with its
-   still as the fallback, and the one build-time chart; it works from cached output with no live
-   services
-3. `## Method and results`: method, tests and evaluation results with full scores (right out of
-   total) and an error analysis
-4. `## Known limits and running cost`
-5. `## How it was built`: the link to the pull request. Never link to the chat or agent session (see rule 8)
+1. `## What I found`: the answer first, in words anyone can repeat after one reading: what I found,
+   the one number that matters with its comparison, and the main catch. A `### What this changes`
+   inside it says what the result changes for the people who would use it
+2. `## See it`: the main artifact, embedded and loaded as the visitor reaches it, with its still as
+   the fallback, and the one build-time chart, each with a line on how to read it; it works from
+   cached output with no live services
+3. `## How I know`: the test in one everyday sentence first, then the method, tests and evaluation
+   results with full scores (right out of total) and an error analysis
+4. `## What could make this wrong`: the strongest objection, the evidence that doesn't fit, and what
+   the data cannot tell
+5. `## How it was built`: the link to the pull request, the tools and the running cost. Never link to
+   the chat or agent session (see rule 8)
 
-Pages use exactly these five sections, with `###` headings inside them. Never write opinions,
-judgements or personal reflections in Felipe's name; he writes those himself.
+Pages use exactly these five sections, with `###` headings inside them. The front matter's `finding`
+is the answer in one or two plain sentences; the page's hero and the Lab cards show it.
+
+**The opening** is the text after the first heading, up to the first subheading, table, list or
+embed. The check holds it to 30 to 170 words, sentences of 18 words on average and none over 32, at
+least one number, and none of the technical words in `OPENING_JARGON`. Those belong further down,
+explained where they first appear.
+
+**Legacy pages.** Pages listed in `LEGACY_PAGES` in `scripts/check-content.mjs` keep the earlier five
+headings (`## The question`, `## The live piece`, `## Method and results`,
+`## Known limits and running cost`, `## How it was built`) until each is rewritten. A rewrite moves
+the page to the shape above and takes it off the list.
 
 **The Human Variable.** Pages in this series (front matter `series: human-variable`) use these
 headings instead, in this order:
 
-1. `## The Provocation`: written by Felipe
+1. `## The Provocation`: the hook. Its opening asks the human question and answers it, with the
+   number and the main catch, under the same check; the essay follows
 2. `## What We Know`: what the research found, where studies disagree, and their limits
 3. `## The Experiment`: the live piece, the method and the results with full scores
 4. `## What Surprised Me`: misses, failed hypotheses and the limits of the method
-5. `## The Return`: written by Felipe
+5. `## The Return`: what the result changes, in Felipe's voice
 6. `## How it was built`: the link to the pull request and the running cost (rule 8 applies)
+
+Pages speak in Felipe's first-person voice (see Style). Nothing in his voice ships without his
+approval.
 
 Human Variable labs may use Felipe's own self-tracking data, shown only as aggregates (categories
 and numbers), never as the content of entries. The schema and `scripts/check-content.mjs` gain
 this variant with the first Human Variable lab.
 
 **Every lab page shows one chart in its HTML at build time**: an SVG drawn from cached data, with
-no JavaScript needed, readable at 375 px wide, in `## The live piece` or `## The Experiment`. Other
+no JavaScript needed, readable at 375 px wide, in `## See it` (`## The live piece` on a legacy page)
+or `## The Experiment`. Other
 visuals come from the main artifact. Each brief names the main artifact's tool and the reason.
 
 Front matter must state `type` (`production-like demo`, `research study` or `experiment`), the data
@@ -157,10 +177,27 @@ labelled as synthetic wherever it appears.
 
 ## Style
 
-Plain language. Short sentences. Numbers with units and dates. Lead with the result, then the
-method, then the limits. Give results with their denominators ("45 of 47", not "96%" alone),
-misses included. State limits once, factually, in their section, without apology. No hype words,
-no claims of "production-ready" or "enterprise-grade".
+Write so anyone can follow it the first time: simple words, adult tone.
+
+- **The answer first.** Say what was found before how. Then the test, in one everyday sentence,
+  then the detail for specialists.
+- **Think on the page.** Ask the question a curious reader would ask, and answer it plainly
+  ("Could it be chance? It could."). State the idea, notice where it looks too clean, and test it.
+- **One everyday picture per measure.** Define every measure in plain words, with an example where
+  it helps: a friend who is ten minutes early one day and ten late the next is on time on average.
+- **Try to break it.** Raise the strongest objection yourself and keep the evidence that doesn't
+  fit.
+- **Say what the data can't tell**, once, plainly, without apology.
+- **End with what it changes** for the people who would use it.
+- **Voice:** Felipe's first person: direct, curious, sceptical, with dry humour now and then. State
+  conclusions; tell readers what to do only when the result has earned it. No hype words, nothing
+  inspirational, no claims of "production-ready" or "enterprise-grade".
+- **Rhythm:** short sentences in openings; developed paragraphs where the thinking happens; no walls
+  of one-line paragraphs. Avoid stock patterns: "Not X. Y.", "The problem isn't X, it's Y", a
+  question answered "Yes." again and again, a quotable line in every paragraph.
+- **Numbers** with units and dates, and results with their denominators ("45 of 47", not "96%"
+  alone), misses included.
+
 British or American spelling is fine; be consistent within a page.
 
 ## Quality bar before opening a pull request

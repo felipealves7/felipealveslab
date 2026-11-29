@@ -4,6 +4,7 @@ type: "research study"
 series: "human-variable"
 status: "live"
 question: "Does the spring clock change cost lives on US roads in the work week that follows it?"
+finding: "The spring clock change costs lives: in US states that change their clocks, fatal crashes ran 7.4% higher in the work week after it, about 30 extra deaths a year."
 payer: "Road-safety agencies, insurers and fleet operators planning the week after the change, and legislators weighing permanent daylight saving time against permanent standard time."
 dataSource: "NHTSA Fatality Analysis Reporting System (FARS), national accident files 1996-2024 from https://static.nhtsa.gov/nhtsa/downloads/FARS/, downloaded 17 Nov 2026; IANA Time Zone Database release 2026f (US rules and zones); sun position computed for each crash."
 dataLicence: "FARS: US federal government work (17 U.S.C. 105); its Data.gov record lists rights as public. NHTSA's own terms page was not verified. IANA tz data: public domain."
@@ -17,30 +18,28 @@ published: 2026-11-17
 
 ## The Provocation
 
-Every March, most of the United States moves its clocks forward one hour. By law, millions of people lose an hour of sleep on the same night and go to work on Monday as if nothing happened.
+Every March, most of the United States moves its clocks forward one hour. Millions of people lose an hour of sleep on the same night, then go to work on Monday as if nothing happened. One hour is nothing to one person. Is it nothing to a country?
 
-We talk about attention as if it were discipline. But it runs on a body, and it is paid for with last night's sleep. If attention is that physical, a small deficit shared by millions should show up somewhere, and the road is where a lapse of a second is least forgiving.
+It isn't. In the states that change their clocks, fatal crashes ran about 7% higher in the work week after the change. That's roughly 30 deaths a year, across 28 years of crashes. When the law moved the change from April to March in 2007, the rise moved with it.
 
-So this lab asks one question: when a country loses an hour of sleep together, does it cost lives?
+Two catches. The states that never change their clocks are too few to be a strong comparison. And I haven't measured the summer yet, when the extra evening light may save lives.
 
 <details class="dst-essay">
 <summary>Read the full essay</summary>
 
-Every March, most of the United States moves its clocks forward one hour. On the same night, by law, millions of people lose an hour of sleep and go to work on Monday as if nothing happened. Most of us remember it as a heavy morning and an oven clock that stays wrong for weeks.
+Every March, most of the United States moves its clocks forward one hour. On the same night, by law, millions of people lose an hour of sleep. On Monday they go to work as if nothing happened. Most of them remember it as a heavy morning and an oven clock that stays wrong for weeks.
 
-I grew up in a country that used to change its clocks every summer. I now live in one that never does. Seen from here, the ritual looks stranger than it felt then. The clock looks like a fact of nature, but it is an agreement, a line in a statute. Our bodies never signed it. They keep running on the sun.
+I grew up in a country that used to change its clocks every summer, and I now live in one that never does. From here the ritual looks stranger than it felt back then. The clock looks like a fact of nature, but it's an agreement, a line in a statute. Our bodies never signed it. They still run on the sun.
 
-I have been thinking a lot about attention lately: where it goes, what it costs, and how much of it is really a choice. We talk about attention as if it were discipline, something we decide where to point. But it runs on a body. It is spent in the present and paid for with the sleep we had, or didn't. You cannot borrow it from tomorrow or save yesterday's.
+My first thought was that an hour shouldn't matter. Attention feels like a choice: you decide where to point it, and you point it harder when it counts. That seemed too easy. Attention runs on a body. It's spent today and paid for with last night's sleep, and nobody can borrow it from tomorrow.
 
-That makes the spring change an experiment nobody designed. A whole country gives up the same hour on the same night. No one person loses much: an hour is less than a commute, less than a meeting that could have been an email. If attention were only willpower, nothing should happen.
+So the spring change is an experiment nobody designed. A whole country gives up the same hour on the same night. Nobody loses much: an hour is less than a commute, less than a meeting that could have been an email. If attention were only willpower, nothing should happen. If it's as physical as I suspect, a small loss shared by millions should show up somewhere. And there's one place where a lapse of a second is least forgiving: the road.
 
-But if attention is as physical as I suspect, a small deficit shared by millions should show up somewhere. And there is one place where a lapse of a second is least forgiving: the road.
+There's a catch I didn't want to hide. The same law that takes an hour of sleep in March moves an hour of daylight into the evening, when roads are busy and the dark is dangerous. The clock might take lives in the first week and give some back over the summer. Both can be true. Which one is bigger is a question for the numbers, not for how a Monday feels.
 
-I want to keep the question open rather than answer it in advance. The same law that takes an hour of sleep in March moves an hour of daylight into the evening, when roads are busy and darkness is dangerous. The clock might take lives in the first week and give them back over the summer. Both can be true. Which is larger is a question about numbers, not about how a Monday feels.
+Underneath sits a quieter question. Some things about people can't be seen from inside one life. I could log my tired mornings for years and never find what a population shows in a single week. To see the human variable, sometimes you have to step back until no single person is visible at all.
 
-Underneath sits a quieter question. Some truths about people can't be seen from inside one life. I could log my tired mornings for years and never find what a population reveals in a single week. To see the human variable, you sometimes have to step back far enough that no individual is visible at all.
-
-That is what The Human Variable is for. It takes questions about how people actually behave, the kind I tend to argue with myself about, and tests them on data about many people, with the limits stated. The first one starts with an hour.
+That's what The Human Variable is for. It takes a question about how people actually behave, the kind I tend to argue with myself about, and tests it on data about many people, with the limits stated. This one starts with an hour.
 
 </details>
 
@@ -132,9 +131,7 @@ The designs differ: Fritz et al. left out Arizona, Smith's design is known here 
 
 ## The Return
 
-The hour has a price. In states that change their clocks, fatal crashes ran about 7% higher in the work week after the spring change: roughly 30 deaths a year. When the law moved the change from April to March in 2007, the rise moved with it.
-
-No single year proves it: 5 of 29 years show no rise at all. Only decades, pooled, make it visible. The cost lives in the total, not in the person.
+No single year proves it: 5 of 29 years show no rise at all. Only decades, pooled, make it visible. Nobody could notice it in their own life. The cost lives in the total, not in the person.
 
 One hour is nothing to one person and about 30 lives to a country. Attention works the same way: a private resource with public consequences.
 

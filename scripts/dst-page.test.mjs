@@ -30,6 +30,16 @@ test("Felipe's two sections are written and quote the saved figures", () => {
   has(`${below.length} of ${r.perYear.length} years show no rise`);
 });
 
+test('the finding and the opening of The Provocation quote the saved figures', () => {
+  const m = r.main;
+  const finding = /^finding: "(.*)"$/m.exec(page)[1];
+  assert.ok(finding.includes(`${((m.rateRatio - 1) * 100).toFixed(1)}% higher`));
+  assert.ok(finding.includes(`about ${Math.round(m.excessDeathsPerYear)} extra deaths a year`));
+  const opening = page.slice(page.indexOf('## The Provocation'), page.indexOf('<details'));
+  assert.ok(opening.includes(`about ${Math.round((m.rateRatio - 1) * 100)}% higher`));
+  assert.ok(opening.includes(`roughly ${Math.round(m.excessDeathsPerYear)} deaths a year, across ${m.nYears} years`));
+});
+
 test('the chart sits once in The Experiment, after the result it shows', () => {
   const marker = '<div data-lab-chart="dst"></div>';
   const at = page.indexOf(marker);

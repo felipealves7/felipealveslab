@@ -14,6 +14,8 @@ const lab = defineCollection({
     series: z.enum(['human-variable']).optional(),
     status: z.enum(['building', 'live', 'retired']),
     question: z.string().min(15),
+    // The answer in one or two plain sentences: the page's hero and the Lab cards show it.
+    finding: z.string().min(20).max(280).optional(),
     payer: z.string().min(5),
     dataSource: z.string().min(5),
     dataLicence: z.string().min(2),

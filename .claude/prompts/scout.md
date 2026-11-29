@@ -65,8 +65,7 @@ Otherwise stop and post nothing. Say so in one line in your session summary.
      does to publish it;
    - whether the lab earns an Ask this lab panel and, if so, three questions it must answer, one
      of whose answers changes with the level of detail;
-   - what Felipe does himself, in hours per week (on Human Variable labs he writes The Provocation
-     and The Return);
+   - what Felipe does himself, in hours per week;
    - must-have, nice-to-have and the cut line; weekly milestones; the ship date, which is the last
      day of the month;
    - the page shape (`CLAUDE.md`: the five required sections, or the Human Variable sections);

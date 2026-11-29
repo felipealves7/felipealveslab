@@ -4,6 +4,7 @@ type: "research study"
 lane: "data engineering"
 status: "live"
 question: "Did US domestic flights get more reliable in 2026, and does the average arrival delay give the right answer?"
+finding: "US flights got a little less reliable in 2026, and the average delay hid it: 9.33 minutes in both years, while cancellations rose from 1.57% to 2.20% of flights."
 payer: "An airline or airport operations team, or an analyst who reports on-time performance, that needs a reliability measure cancellations cannot hide behind."
 dataSource: "US Bureau of Transportation Statistics, Reporting Carrier On-Time Performance (1987-present): 20 monthly archives from https://transtats.bts.gov/PREZIP/, January 2025 to August 2026; the shutdown test re-reads September to November 2025 from the same archive, downloaded on 22 November 2026"
 dataLicence: "Public US federal flight records. The Data.gov record https://catalog.data.gov/dataset/bts-flight-data gives https://www.usa.gov/government-works as its licence. No Creative Commons licence is claimed."
@@ -15,15 +16,27 @@ builtBy: "https://github.com/felipealves7/felipealveslab/pull/27"
 published: 2026-11-01
 ---
 
-## The question
+## What I found
 
-Did US domestic flights get more reliable in 2026? The usual answer is the average arrival delay, and it barely moved. An airline or airport operations team, or anyone who reports on-time performance, would pay to know when that average is hiding something.
+US flights did not get more reliable in 2026. They got a little worse, and the usual headline number missed it. The average arrival delay was 9.33 minutes from January to August in both 2025 and 2026.
 
-## The live piece
+Two things hide behind that average. Early flights count as minus minutes, so they cancel out the late ones. Cancelled flights don't count at all, and cancellations rose from 1.57% to 2.20% of scheduled flights.
 
-The month-by-month chart above. Pick a measure, compare January to August 2026 with 2025, and hover, tap or use the arrow keys for both years' values. "Show the numbers" under each chart lists the same values as a table. Every value is worked out from the saved monthly totals when this site is built. No service runs behind it. Further down, on wide screens, the same data loads as a Tableau dashboard as you reach it.
+Then I looked at a shock. In November 2025, during the government shutdown, the FAA ordered airlines to cut flights at 40 busy airports. Cancellations on flights touching those airports jumped about tenfold, to about 5%. Flights between other airports barely moved. The average delay hid most of this too.
 
-## Method and results
+Two catches. The 2026 drop is small enough to be normal ups and downs. And the shutdown test can't fully separate the cuts from the staff shortages behind them.
+
+### What this changes
+
+A reliability report that leads with the average delay can say "no change" while more people are stranded at the gate. Two numbers catch what the average misses: the cancellation rate, and on-time flights counted out of all scheduled flights, not only the ones that landed. Those are the two I would put next to it.
+
+## See it
+
+The chart near the top of this page shows each measure month by month. Pick one and compare January to August 2026 with 2025. Hover, tap or use the arrow keys to read both years; "Show the numbers" under each chart gives the same values as a table. Every value is worked out from the saved monthly totals when the site is built, so nothing runs behind it. Further down, on wide screens, the same data loads as a Tableau dashboard as you reach it.
+
+## How I know
+
+I counted every flight the airlines reported from January 2025 to August 2026 and compared the same eight months of each year. Then I asked three questions: what changed, could a different mix of flights explain it, and could it be chance.
 
 **Data.** Twenty monthly archives of the BTS Reporting Carrier On-Time Performance table, January 2025 to August 2026, downloaded on 30 October 2026 from the [official archive](https://transtats.bts.gov/PREZIP/). The [field list](https://www.transtats.bts.gov/Fields.asp?gnoyr_VQ=FGJ) still showed August 2026 as the latest month on 1 November 2026. In total 11,730,351 scheduled flights, every row kept, none sampled.
 
@@ -42,9 +55,9 @@ The month-by-month chart above. Pick a measure, compare January to August 2026 w
 
 The average delay stayed flat because early arrivals count as negative minutes and offset the late ones. Counting early arrivals as zero, the average went up. Cancellations rose by two fifths, and fewer of all scheduled flights arrived on time.
 
-**Traffic mix.** Part of the fall in on-time arrivals comes from a different mix of routes, airlines and times of day. The network-wide fall is 0.65 points. On the 77,646 groups of route, airline, time of day and month seen in both years with at least 20 arrivals each, it is 0.37 points as measured and 0.36 points with the mix held fixed. Those groups cover 73% of each year's arrivals. With a threshold of 5 arrivals the fixed-mix fall is 0.49 points, on 83% of arrivals; with 50 it is 0.15 points, on 31%.
+**Traffic mix.** Could a different mix of flights explain the drop? Partly. Some of the fall in on-time arrivals comes from a different mix of routes, airlines and times of day. The network-wide fall is 0.65 points. On the 77,646 groups of route, airline, time of day and month seen in both years with at least 20 arrivals each, it is 0.37 points as measured and 0.36 points with the mix held fixed. Those groups cover 73% of each year's arrivals. With a threshold of 5 arrivals the fixed-mix fall is 0.49 points, on 83% of arrivals; with 50 it is 0.15 points, on 31%.
 
-**Uncertainty.** A seven-day block bootstrap of the network's daily results, 2,000 repetitions, puts the repeat-period range of the change in on-time arrivals at −3.15 to +1.74 points. The range includes zero, so these 20 months do not show a lasting decline in on-time performance. The counts themselves are what carriers reported, not a sample.
+**Uncertainty.** Could it be chance? It could. A seven-day block bootstrap of the network's daily results, 2,000 repetitions, puts the repeat-period range of the change in on-time arrivals at −3.15 to +1.74 points. The range includes zero, so these 20 months do not show a lasting decline in on-time performance. The counts themselves are what carriers reported, not a sample.
 
 **Pipeline and tests.** Python downloads and reads the archives; dbt builds the tables on DuckDB. 9 models, 92 data tests passed, and 8 Python tests passed. A separate run showed that reloading a month replaces changed, deleted and new rows and matches a clean rebuild. The monthly table matches the counts taken straight from the original CSV files in all 180 comparisons, 9 measures for each of 20 months. This site checks that again on every build, and the build stops if a single count differs.
 
@@ -57,6 +70,8 @@ The average delay stayed flat because early arrivals count as negative minutes a
 - Loading the 30 MB airline-level file into Tableau Public lost the connection. A 7.8 MB route-by-month file, which keeps every flight in its totals, loaded. Airline and time of day cannot be explored in that dashboard.
 
 ### The shutdown test, November 2025
+
+A shock is a fairer test than a trend. Here a rule hit 40 airports and left the rest alone, so the flights it missed show what would have happened anyway.
 
 **The shock.** During the 2025 federal government shutdown, the FAA ordered airlines to cut scheduled domestic flights at 40 busy airports from 7 November ([the order and its airport list](https://www.govinfo.gov/content/pkg/FR-2025-11-12/html/2025-19850.htm)). As applied, the cut was 4% from 7 November and 6% from 11 November, and went no higher ([PBS, 14 November 2025](https://www.pbs.org/newshour/nation/faa-eases-commercial-flight-restrictions-after-shutdown-strain-but-some-limits-remain)). It was 3% on 15 and 16 November and was lifted at 6 a.m. EST on 17 November ([CBS](https://www.cbsnews.com/amp/texas/news/faa-lifts-emergency-order-slashing-flights)). Flights between two airports off the list were outside the order, so they are the comparison.
 
@@ -79,17 +94,16 @@ The average delay stayed flat because early arrivals count as negative minutes a
 
 **Code and tests.** `pipelines/aviation-shutdown/` downloads the three archives, totals each day by exposure group and by origin airport, and computes these results. Its tests check the counting rules, the analysis on made-up days, that both daily files count every flight once, and that `data/aviation-shutdown/results.json` is what the code computes. `scripts/aviation-shutdown-page.test.mjs` pins every figure in this section to that file.
 
-## Known limits and running cost
+## What could make this wrong
 
-- **Reported US domestic flights only.** Coverage follows BTS reporting rules; not every US flight is in the table. Counted per flight, not per passenger, and connections are not followed.
-- **What, not why.** The data shows that cancellations rose and on-time success fell. It does not show why, and it ranks no airport or airline. "Airport" means where a flight departed, not who caused a delay.
-- **One full year of seasons.** 2025 is the only complete year here, so seasonal patterns are described, not established.
-- **The fall in on-time arrivals is within normal variation.** See the uncertainty range above.
+- **Only the flights airlines report.** BTS rules decide which US domestic flights are in the table, so not every US flight is there. I count flights, not passengers, and I don't follow connections.
+- **What changed, not why.** The data shows that cancellations rose and fewer flights arrived on time. It doesn't say why, and it ranks no airport or airline. "Airport" means where a flight left from, not who caused a delay.
+- **One full year.** 2025 is the only complete year here, so I can describe the seasons but not prove a pattern.
+- **The 2026 drop could be chance.** The range in How I know includes zero.
 - **The shutdown test compares groups of routes.** It cannot separate the FAA order from the controller shortages and weather of the same days. Routes between two unlisted airports are few: 7,896 flights over the ten order days.
 - **A fixed snapshot.** BTS can revise past months. The SHA-256 of every archive is in `data/aviation-reliability/source-manifest.json`; a refresh would replace whole months.
 - **Not rebuilt here.** This site does not rerun the pipeline. It recomputes every figure from the saved monthly table and checks that table against the independent counts.
 - **Tableau and Kaggle are extras.** This page does not depend on them. When checked signed out on 1 November 2026, the Tableau dashboard (revision 1.4, republished that day) and the Kaggle notebook and dataset were public. In that check, four of the dashboard's states matched the project's data and September 2026 showed no data; its own year, month and airport controls were not clicked. On wide screens, this page asks public.tableau.com for the dashboard as you reach it; phones get a link to it instead.
-- **Cost:** US$0 a month. Saved files, no scheduled job, no paid service.
 
 ## How it was built
 
@@ -99,3 +113,4 @@ The average delay stayed flat because early arrivals count as negative minutes a
 - The charts in Altair (`charts/aviation_months.py`, `charts/aviation_delays.py`): pull request https://github.com/felipealves7/felipealveslab/pull/79
 - Saved files: `data/aviation-reliability/`, copied byte for byte from the package, with SHA-256 in its README. Code: `src/lib/aviation/` and `src/components/Aviation*.astro`. Tests: `scripts/aviation-page.test.mjs`, which pins every figure on this page to the saved files.
 - On other platforms, checked signed out on 1 November 2026: the [dashboard on Tableau Public](https://public.tableau.com/app/profile/felipealves7/viz/BTSFlightReliability/Flightreliability), the [notebook on Kaggle](https://www.kaggle.com/code/felipealves7/aviation-reliability-what-average-delay-hides) and the [dataset on Kaggle](https://www.kaggle.com/datasets/felipealves7/aviation-reliability-bts-foundation-v1). The record of that check, with the figures read off the dashboard, is `data/aviation-reliability/external.json`.
+- Running cost: US$0 a month. Saved files, no scheduled job, no paid service.

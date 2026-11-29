@@ -3,7 +3,10 @@
 // 2. No tracked file may contain something that looks like a secret.
 // 3. Every Lab page must contain its required sections, in order, and no other top-level section:
 //    five for a career lab, six for a page in The Human Variable series (front matter series: human-variable).
+//    Pages in LEGACY_PAGES keep the earlier five headings until they are rewritten.
 // 4. No element id on a Lab page may repeat or equal a heading's anchor.
+// 5. A page that leads with its finding states it in the front matter (finding) and opens in plain
+//    words: a short opening, short sentences, at least one number and no jargon (openingProblems).
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,12 +23,29 @@ export const SECRET_PATTERNS = [
 ];
 
 export const REQUIRED_HEADINGS = [
+  '## What I found',
+  '## See it',
+  '## How I know',
+  '## What could make this wrong',
+  '## How it was built',
+];
+
+// The shape pages had before they led with the finding. A page listed in LEGACY_PAGES keeps it until it
+// is rewritten; the rewrite removes it from the list.
+export const LEGACY_HEADINGS = [
   '## The question',
   '## The live piece',
   '## Method and results',
   '## Known limits and running cost',
   '## How it was built',
 ];
+
+export const LEGACY_PAGES = new Set([
+  'airport-data-contract',
+  'ask-the-ledger',
+  'brazil-lockdown-power-load',
+  'brazil-power-price-contract',
+]);
 
 export const HUMAN_VARIABLE_HEADINGS = [
   '## The Provocation',
@@ -44,9 +64,80 @@ export function seriesOf(markdown) {
   return m ? m[1] : null;
 }
 
-/** The headings a page must use, chosen by its series. */
-export function headingsFor(markdown) {
-  return seriesOf(markdown) === 'human-variable' ? HUMAN_VARIABLE_HEADINGS : REQUIRED_HEADINGS;
+/** The headings a page must use, chosen by its series, and by its slug while it is a legacy page. */
+export function headingsFor(markdown, slug = null) {
+  if (seriesOf(markdown) === 'human-variable') return HUMAN_VARIABLE_HEADINGS;
+  return slug !== null && LEGACY_PAGES.has(slug) ? LEGACY_HEADINGS : REQUIRED_HEADINGS;
+}
+
+/** The front matter's `finding` value, or null. */
+export function findingOf(markdown) {
+  const fm = /^---\r?\n([\s\S]*?)\r?\n---/.exec(markdown);
+  if (!fm) return null;
+  const m = /^finding:\s*"(.*)"\s*$/m.exec(fm[1]);
+  return m ? m[1] : null;
+}
+
+// Words that belong further down the page, explained where they first appear, not in an opening.
+export const OPENING_JARGON = [
+  'regression', 'bootstrap', 'coefficient', 'confidence interval', 'p-value', 'statistically significant',
+  'standard deviation', 'difference-in-differences', 'difference in differences', 'counterfactual',
+  'stringency', 'subsystem', 'elasticity', 'granularity', 'heterogeneity', 'placebo', 'rate ratio',
+  'fixed effects', 'semantic layer', 'MetricFlow', 'dbt', 'DuckDB', 'Parquet', 'ETL', 'schema', 'MWmed',
+  'ISO week', 'OxCGRT', 'IBC-Br', 'FARS', 'OTP', 'KPI',
+];
+
+export const OPENING_LIMITS = Object.freeze({ minWords: 30, maxWords: 170, meanSentenceWords: 18, maxSentenceWords: 32 });
+
+const plain = (line) => line
+  .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
+  .replace(/`([^`]*)`/g, '$1')
+  .replace(/[*_]/g, '')
+  .trim();
+
+/** The opening of a page: the paragraphs after its first section heading, up to the first subheading,
+ *  table, list, embed or block of HTML. */
+export function opening(markdown, headings = headingsFor(markdown)) {
+  const lines = proseLines(markdown);
+  const at = lines.findIndex((l) => l.trimEnd() === headings[0]);
+  if (at === -1) return '';
+  const out = [];
+  for (const line of lines.slice(at + 1)) {
+    const t = line.trim();
+    if (/^(#|\||<|[-*+] |\d+\. |>)/.test(t)) break;
+    if (t) out.push(plain(t));
+  }
+  return out.join(' ');
+}
+
+const words = (text) => text.split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w));
+
+/** Sentences, split after . ! or ? (and a closing quotation mark or bracket) when a space and a capital,
+ *  digit or opening quotation mark follow. */
+export function sentences(text) {
+  return text.split(/(?<=[.!?]["”’')]?)\s+(?=[\p{Lu}\p{N}"“'(])/u).map((x) => x.trim()).filter(Boolean);
+}
+
+/** What keeps an opening from reading plainly, in words a writer can act on. */
+export function openingProblems(text, limits = OPENING_LIMITS) {
+  const problems = [];
+  const n = words(text).length;
+  if (n < limits.minWords || n > limits.maxWords) problems.push(`the opening has ${n} words; keep it between ${limits.minWords} and ${limits.maxWords}`);
+  const counts = sentences(text).map((x) => words(x).length).filter((c) => c > 0);
+  if (counts.length) {
+    const mean = counts.reduce((a, b) => a + b, 0) / counts.length;
+    if (mean > limits.meanSentenceWords) problems.push(`the opening's sentences average ${mean.toFixed(1)} words; keep it to ${limits.meanSentenceWords} or fewer`);
+    for (const x of sentences(text)) {
+      const c = words(x).length;
+      if (c > limits.maxSentenceWords) problems.push(`a sentence in the opening has ${c} words, more than ${limits.maxSentenceWords}: "${x.slice(0, 60)}…"`);
+    }
+  }
+  if (!/\d/.test(text)) problems.push('the opening gives no number; give the one that matters, with its comparison');
+  for (const term of OPENING_JARGON) {
+    const re = new RegExp(`(^|[^\\p{L}])${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}])`, 'iu');
+    if (re.test(text)) problems.push(`the opening uses "${term}"; explain it further down instead`);
+  }
+  return problems;
 }
 
 const SKIP_DIRS = new Set(['.git', 'node_modules', 'dist', '.astro']);
@@ -157,9 +248,15 @@ export function run(root) {
       for (const t of findEmployerTerms(text)) problems.push(`${rel}: mentions an employer term (${t})`);
     }
     if (rel.startsWith('src/content/lab/') && rel.endsWith('.md') && !rel.split('/').pop().startsWith('_')) {
-      for (const h of missingHeadings(text)) problems.push(`${rel}: missing or out-of-order heading "${h}"`);
-      for (const h of extraSections(text)) problems.push(`${rel}: "${h}" is not one of this page's required sections; use a ### heading inside one`);
+      const slug = rel.split('/').pop().replace(/\.md$/, '');
+      const headings = headingsFor(text, slug);
+      for (const h of missingHeadings(text, headings)) problems.push(`${rel}: missing or out-of-order heading "${h}"`);
+      for (const h of extraSections(text, headings)) problems.push(`${rel}: "${h}" is not one of this page's required sections; use a ### heading inside one`);
       for (const c of idClashes(text)) problems.push(`${rel}: ${c}; rename the element's id`);
+      if (headings !== LEGACY_HEADINGS) {
+        if (findingOf(text) === null) problems.push(`${rel}: the front matter needs a finding: the answer in one or two plain sentences`);
+        for (const o of openingProblems(opening(text, headings))) problems.push(`${rel}: ${o}`);
+      }
     }
   }
   return problems;

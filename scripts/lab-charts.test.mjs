@@ -63,12 +63,14 @@ test('fillLabCharts replaces known markers once and rejects unknown or repeated 
   assert.throws(() => fillLabCharts('<div data-lab-chart="a"></div><div data-lab-chart="a"></div>', charts), /twice/);
 });
 
-test('each page places its chart marker once, inside ## The live piece', () => {
+test('each page places its chart marker once, inside the section that shows the live piece', async () => {
+  const { headingsFor } = await import('./check-content.mjs');
   for (const [slug, name] of [['brazil-power-price-contract', 'pld'], ['airport-data-contract', 'airport'], ['ask-the-ledger', 'ledger']]) {
     const page = read(`src/content/lab/${slug}.md`);
+    const [, live, next] = headingsFor(page, slug);
     const marker = `<div data-lab-chart="${name}"></div>`;
     assert.equal(page.split(marker).length, 2, slug);
     const at = page.indexOf(marker);
-    assert.ok(at > page.indexOf('## The live piece') && at < page.indexOf('## Method and results'), slug);
+    assert.ok(at > page.indexOf(live) && at < page.indexOf(next), slug);
   }
 });
