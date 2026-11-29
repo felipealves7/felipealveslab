@@ -39,8 +39,10 @@ rule 6). The steps below apply, except the Lab page and data parts of step 4.
    - data or cached output in `data/` with a `README` stating source, licence, retrieval date
      and whether it is synthetic;
    - the page at `src/content/lab/<slug>.md`, following the schema, with exactly the required
-     sections for its series, in order (`CLAUDE.md`); on a Human Variable page, leave The
-     Provocation and The Return for Felipe to write;
+     sections for its series, in order, a `finding` in the front matter, and an opening that
+     leads with the answer and reads as the Style section asks (`CLAUDE.md`); on a Human
+     Variable page, The Provocation opens with the question and its answer, and The Return says
+     what the result changes;
    - cached outputs so the page works with no live services. Any live feature needs a daily
      cost cap and a cached fallback;
    - one chart in the page's HTML at build time (SVG from cached data, no JavaScript needed),

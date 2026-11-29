@@ -60,7 +60,7 @@ const css = ['styles', 'responsive', 'enhancements', 'site-fixes', 'illustration
 ---
 <Base
   title={`${d.title} — Felipe Alves Lab`}
-  description={d.question}
+  description={d.finding ?? d.question}
   ogType="article"
   css={css}
   bodyClass="case-page"
@@ -78,7 +78,7 @@ const css = ['styles', 'responsive', 'enhancements', 'site-fixes', 'illustration
         <div>
           <span class="eyebrow">Lab exhibit · {label}</span>
           <h1>{d.title}</h1>
-          <p>{d.question}</p>
+          <p>{d.finding ?? d.question}</p>
           <span class="lab-provenance">In source · recorded evidence</span>
         </div>
         <div class="case-facts">

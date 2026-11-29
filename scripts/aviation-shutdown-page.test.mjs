@@ -12,7 +12,7 @@ const extract = JSON.parse(read('data/aviation-shutdown/extract.json'));
 const daily = readDaily(read('data/aviation-shutdown/daily-exposure.csv'));
 const page = read('src/content/lab/aviation-reliability.md');
 const start = page.indexOf('### The shutdown test');
-const section = page.slice(start, page.indexOf('## Known limits'));
+const section = page.slice(start, page.indexOf('## What could make this wrong'));
 const P = Object.fromEntries(r.periods.map((p) => [p.key, p]));
 const n = (x) => Math.round(x).toLocaleString('en-US');
 const pct = (x) => `${(x * 100).toFixed(2)}%`;
@@ -20,8 +20,8 @@ const pts = (x) => x.toFixed(2);
 const rate = (t) => `${pct(t.cancellation_rate)} (${n(t.cancelled)} of ${n(t.scheduled)})`;
 const has = (text) => assert.ok(section.includes(text), `the section says: ${text}`);
 
-test('the section sits in Method and results and names its data', () => {
-  assert.ok(start > page.indexOf('## Method and results') && start < page.indexOf('## Known limits'));
+test('the section sits in How I know and names its data', () => {
+  assert.ok(start > page.indexOf('## How I know') && start < page.indexOf('## What could make this wrong'));
   has(`${n(extract.rows_total)} scheduled flights`);
   assert.equal(P.order.from, '2025-11-07');
   assert.equal(P.order.to, '2025-11-16');
@@ -54,7 +54,7 @@ test('each finding quotes its figures from results.json', () => {
   has(`9 November cancelled ${rate(lod.peak_day)}`);
   const cut = Object.fromEntries(r.by_cut.map((c) => [c.cut, c.exposed]));
   has(`${pct(cut[4].cancellation_rate)} were cancelled on the 4% days, ${pct(cut[6].cancellation_rate)} on the 6% days and ${pct(cut[3].cancellation_rate)} on the 3% days`);
-  const limits = page.slice(page.indexOf('## Known limits'), page.indexOf('## How it was built'));
+  const limits = page.slice(page.indexOf('## What could make this wrong'), page.indexOf('## How it was built'));
   assert.ok(limits.includes(`Routes between two unlisted airports are few: ${n(P.order.none.scheduled)} flights over the ten order days.`));
 });
 
