@@ -6,9 +6,9 @@ const isHome=path==='/'||path.endsWith('/index');
 /* Selected-work filter */
 const lensCopy={
   all:'Four pieces of work. Same person.',
-  data:'Where the medium was data and logic.',
+  data:'Where the work was data and logic.',
   product:'Where the job was discovery, scope and roadmap.',
-  transformation:'Where the job was coordinated change.'
+  transformation:'Where the job was getting teams to change together.'
 };
 const lensButtons=[...document.querySelectorAll('.lens-button')];
 const caseCards=[...document.querySelectorAll('.case-card')];

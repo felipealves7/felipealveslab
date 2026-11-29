@@ -24,7 +24,7 @@ const inWords = (n: number) => WORDS[n] ?? String(n);
 ---
 <Base
   title="How the Lab is built — Felipe Alves Lab"
-  description="How Felipe runs the Lab: he sets the direction, the rules and the acceptance bar; AI agents build to spec; every change ships through a checked pull request."
+  description="How the Lab works: Felipe picks the questions and sets the rules, AI agents write the code and the tests, and nothing goes live until he merges it."
   ogType="article"
   css={['styles', 'responsive', 'enhancements', 'site-fixes', 'lab', 'lab-proof', 'lab-methodology']}
   bodyClass="case-page method-page"
@@ -36,9 +36,9 @@ const inWords = (n: number) => WORDS[n] ?? String(n);
 
     <section class="section-shell method-hero" aria-labelledby="method-title">
       <span class="eyebrow">Behind the Lab / Operating model</span>
-      <h1 id="method-title">I set the direction.<br /><em>Agents build to spec.</em></h1>
+      <h1 id="method-title">AI agents build this Lab.<br /><em>I decide what ships.</em></h1>
       <div class="method-hero-bottom">
-        <p class="method-hero-lede">I designed this Lab as a working model of AI-assisted delivery. I choose the questions, set the rules and the acceptance bar, and decide what is published. AI agents build to that specification: code, tests, pull requests and a first review. This page shows the operating model and the public record behind it.</p>
+        <p class="method-hero-lede">I choose the questions, write the rules and set the bar a result must clear. AI agents write the code, the tests and a first review. Nothing goes live until I merge it: on {CHECKED}, all 31 merged pull requests had been merged from my account, and a result that missed its bar was never published. This page shows how it works, with the public record behind each part.</p>
         <div class="method-margin-note"><span>Working rule</span><strong>Output is not evidence until someone checks it.</strong><small>Record checked {CHECKED}</small></div>
       </div>
     </section>
@@ -46,8 +46,8 @@ const inWords = (n: number) => WORDS[n] ?? String(n);
     <section class="method-dark-band" aria-labelledby="roles-heading">
       <div class="section-shell method-band-inner">
         <span class="eyebrow">01 / Who does what</span>
-        <h2 id="roles-heading">The agents build.<br />I decide what ships.</h2>
-        <p>The aim is a repeatable delivery model: specify the problem, hand the build to agents, inspect the evidence and decide what is published.</p>
+        <h2 id="roles-heading">Agents and scripts do the work.<br />I make the calls.</h2>
+        <p>The aim is a way of working I can repeat: describe the problem, hand the build to agents, check the evidence, then decide what goes live.</p>
         <div class="method-roles">
           <article><span>Me / Direction</span><h3>Question, rules, acceptance</h3><p>I choose the problem and the data, set the rules the agents work under (<code>CLAUDE.md</code>), approve each build with the <code>go</code> label and merge what meets the bar.</p></article>
           <article><span>Claude / This website</span><h3>Build and integrate</h3><p>Claude Code works in this repository on <code>claude/</code> branches: Astro pages, pipelines, tests, fixes and the pull request. It reviews work handed in from outside before porting it.</p></article>
@@ -58,7 +58,7 @@ const inWords = (n: number) => WORDS[n] ?? String(n);
     </section>
 
     <section class="section-shell method-section" aria-labelledby="controls-heading">
-      <div class="method-section-top"><span class="eyebrow">02 / Controls register</span><h2 id="controls-heading">Each control, and the evidence that it operates.</h2></div>
+      <div class="method-section-top"><span class="eyebrow">02 / Controls register</span><h2 id="controls-heading">Each control, and the proof that it works.</h2></div>
       <p class="method-intro">Each row names a control, where it is written and what the public record shows, checked {CHECKED}.</p>
       <table class="decision-table method-table">
         <caption class="method-table-caption">Controls in this repository, with the evidence for each.</caption>
@@ -178,7 +178,7 @@ const inWords = (n: number) => WORDS[n] ?? String(n);
     </section>
 
     <section class="section-shell method-section method-source-section" aria-labelledby="sources-heading">
-      <div class="method-section-top"><span class="eyebrow">05 / Inspect it yourself</span><h2 id="sources-heading">Claims with a trail.</h2></div>
+      <div class="method-section-top"><span class="eyebrow">05 / Inspect it yourself</span><h2 id="sources-heading">Every claim links to its record.</h2></div>
       <p>Everything above links to a file, a pull request, a comment or a workflow run, and the counts are dated {CHECKED}.</p>
       <div class="method-source-links">
         <a href={`${REPO}/blob/main/CLAUDE.md`} target="_blank" rel="noreferrer"><span>Rules</span><strong>CLAUDE.md: what agents may and may not do</strong><span aria-hidden="true">↗</span></a>

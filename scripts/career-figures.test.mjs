@@ -15,7 +15,7 @@ const risk = text('case-studies/risk-analysis.astro');
 const einvoicing = text('case-studies/_einvoicing.astro');
 
 test('BRS: 75 features, a five-year roadmap and two Scrum teams wherever they appear', () => {
-  assert.match(home, /75 features authored during BRS discovery/);
+  assert.match(home, /75 features I wrote during discovery/);
   assert.match(aviation, /75 product features authored/);
   assert.match(milestones, /75 features/);
   for (const [name, page] of [['home', home], ['aviation case study', aviation], ['milestones', milestones]]) {
