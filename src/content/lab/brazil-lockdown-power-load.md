@@ -4,6 +4,7 @@ type: "research study"
 lane: "data engineering"
 status: "building"
 question: "When Brazil's states locked down in March 2020, how much did power use fall, did the states that locked down harder cut more, and how does the answer change between hours, days, months and quarters?"
+finding: "When Brazil locked down in 2020, power use fell less than the economy: 11.63% below normal in April against 13.93% for economic activity. Stricter states are not shown to have cut more."
 payer: "Grid operators and energy traders who plan for demand shocks, distribution companies and the regulator weighing tariff relief after one, and economists and investors who read power load as a real-time measure of activity."
 dataSource: "ONS hourly load by subsystem (Curva de Carga Horária, 2018 to 2021) and ONS substation and transformer tables, https://dados.ons.org.br/dataset/curva-carga; Oxford COVID-19 Government Response Tracker, Brazil's 27 states, https://github.com/OxCGRT/covid-policy-dataset; Banco Central do Brasil IBC-Br, series 24363 and 24364. Downloaded 28 Nov 2026."
 dataLicence: "ONS: Creative Commons Attribution, as stated on each dataset page. OxCGRT: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). IBC-Br: Open Data Commons Open Database License (ODbL), as stated on the BCB open data page."
@@ -15,11 +16,21 @@ builtBy: "https://github.com/felipealves7/felipealveslab/pull/88"
 published: 2026-11-28
 ---
 
-## The question
+## What I found
 
-When Brazil's states locked down in March 2020, how much did power use fall, did the states that locked down harder cut more, and how does the answer change between hours, days, months and quarters? Grid operators and energy traders who plan for demand shocks would pay for the answer, as would distribution companies and the regulator weighing tariff relief after one, and economists and investors who read power load as a real-time measure of activity.
+When Brazil locked down in 2020, electricity use fell, but by less than the economy did. In April 2020, power use was 11.63% below normal, meaning the same month of 2018 and 2019, and economic activity was 13.93% below. Over April to June it was 8.21% against 10.59%. This lab doesn't test why.
 
-## The live piece
+How deep the fall looks depends on how closely you zoom in: 19.87% in the worst hour, 6.88% over the whole lockdown period, 16 March to 30 June 2020.
+
+Did stricter states cut more? I can't tell. The grid reports only four big regions, and once their states are averaged, their lockdowns look almost the same.
+
+### What this changes
+
+Power data arrives every hour, months before the economy's own figures. In a shock it gives an early read on activity, as long as you remember that it moves less than the economy does.
+
+## See it
+
+Two things to look at: the model behind every number, and one chart.
 
 ### The model behind every figure: dbt docs
 
@@ -35,7 +46,9 @@ Each subsystem's daily load against the same weekdays of 2018 and 2019, and its 
 
 <div data-lab-chart="power"></div>
 
-## Method and results
+## How I know
+
+I compared every hour, day, week, month and quarter of 2020 with the same days of 2018 and 2019. Then I set the result beside the central bank's activity index and each state's lockdown score.
 
 ### Result
 
@@ -113,7 +126,7 @@ The metrics are defined once in dbt and read by MetricFlow on DuckDB (`pipelines
 - `python pipelines/semantic-layer/build_docs.py` builds the dbt models and tests and writes the docs page.
 - `node --test pipelines/power-lockdown/power.test.mjs scripts/power-page.test.mjs` and `python -m unittest discover -s pipelines/semantic-layer` run the tests.
 
-## Known limits and running cost
+## What could make this wrong
 
 - **Four units carry the cross-section.** The same-day estimate rests on four subsystems over 86 days, and their stringency was close. An interval that includes zero here means the data cannot show a dose effect, not that there was none.
 - **Weather is not modelled.** Heat moves load, and March 2020 in the South ran well above its 2018–19 days before any decree. The pre-decree adjustment removes a level, not a season.
@@ -123,11 +136,11 @@ The metrics are defined once in dbt and read by MetricFlow on DuckDB (`pipelines
 - **IBC-Br is national and monthly.** It cannot be split by subsystem, so it is set beside the national load only.
 - **ONS revises published values.** This page uses one download, 28 November 2026; its hashes are in `data/power-lockdown/sources.json`.
 - **Still to come on this page:** Ask this lab, a question panel on these metrics with its own benchmark.
-- **Cost:** US$0 a month. No scheduled job and no live service.
 
 ## How it was built
 
 - Pull request: https://github.com/felipealves7/felipealveslab/pull/88. Brief: https://github.com/felipealves7/felipealveslab/issues/86
 - Pipeline: `pipelines/power-lockdown/` in plain Node. Semantic layer: `pipelines/semantic-layer/models/power_lockdown/` in dbt with MetricFlow on DuckDB. Chart: `charts/power_lockdown.py` in Altair, drawn by `src/lib/charts/power.mjs`. Data and results: `data/power-lockdown/`.
+- Running cost: US$0 a month. No scheduled job and no live service.
 
 Data: Operador Nacional do Sistema Elétrico (ONS), Curva de Carga Horária, Subestações and Capacidade de Transformação, Creative Commons Attribution. Oxford COVID-19 Government Response Tracker, Blavatnik School of Government, University of Oxford, CC BY 4.0. Banco Central do Brasil, IBC-Br, ODbL. Every comparison, weight and estimate computed by this Lab.

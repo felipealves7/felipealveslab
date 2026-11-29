@@ -4,6 +4,7 @@ type: "production-like demo"
 lane: "data engineering"
 status: "live"
 question: "Can a small weekly pipeline load a public dataset it does not control, reject bad rows through a written data contract, and say plainly when the data went stale or changed shape?"
+finding: "A small weekly pipeline can watch public airport data it doesn't control: on its first run 6 of 48,382 runways broke a rule, under the 0.1% allowed, and a renamed column failed the run with one plain cause."
 payer: "A finance or operations team that depends on a public reference table, such as airport codes and countries, and needs to know before a report breaks when the table changes shape or goes stale."
 dataSource: "OurAirports open data (airports, runways, countries), https://ourairports.com/data/"
 dataLicence: "Public Domain, per https://ourairports.com/data/ (no guarantee of accuracy). Repository licence: Unlicense."
@@ -15,11 +16,19 @@ builtBy: "https://github.com/felipealves7/felipealveslab/pull/11"
 published: 2026-10-29
 ---
 
-## The question
+## What I found
 
-Can a small weekly pipeline load a public dataset it does not control, reject bad rows through a written contract, and say plainly when the data went stale or changed shape? A finance or operations team that relies on a public reference table, such as airport codes and countries, would pay to hear about a change before a report breaks.
+A small weekly pipeline can watch a public table it doesn't control and say plainly when it breaks. Every Monday it downloads three files of airport data, checks them against 19 written rules, and passes or fails the run.
 
-## The live piece
+On its first real run, on 29 October 2026, it passed. Only 6 of 48,382 runways broke a rule: they had a length of 0 feet, under the 0.1% allowed. When I renamed one column on purpose, the run failed and named one cause, not the three rules it tripped.
+
+The catch: it checks shape, not truth. It can't tell whether an airport's name or position is right.
+
+### What this changes
+
+A finance or operations team that relies on a public reference table, such as airport codes and countries, hears about a change before a report breaks, not after.
+
+## See it
 
 Replay a saved run step by step: where the data comes from, how it is fetched and parsed, the rules as written, and the gate that passes or fails the run. Each step shows the code that runs, read from the pipeline files when the site is built. Then run the same code on today's files in your browser, break a copy on purpose, and watch the gate turn red.
 
@@ -27,7 +36,9 @@ Replay a saved run step by step: where the data comes from, how it is fetched an
 
 <div data-lab-chart="airport"></div>
 
-## Method and results
+## How I know
+
+I wrote the rules down first, then ran the pipeline on the real files and on copies I broke on purpose. Each break has to fail exactly the rules it should.
 
 **Data.** Three files from [OurAirports](https://ourairports.com/data/): airports, runways and countries. They are downloaded from `davidmegginson.github.io/ourairports-data`, the published copy of the [ourairports-data repository](https://github.com/davidmegginson/ourairports-data). The data page says the files are updated every night and released to the Public Domain, with no guarantee of accuracy.
 
@@ -55,7 +66,7 @@ Replay a saved run step by step: where the data comes from, how it is fetched an
 - `node pipelines/airport-contract/run.mjs --rename airports.iso_country=country_code` repeats the rehearsal.
 - `node --test "pipelines/airport-contract/*.test.mjs" scripts/airport-page.test.mjs` runs the tests.
 
-## Known limits and running cost
+## What could make this wrong
 
 - **It checks shape, not truth.** Columns, ranges, codes and links between files. It cannot tell whether an airport's name or coordinates are right.
 - **Few runs so far.** One real run and one rehearsal were saved before the weekly job started. A trend needs months of Mondays.
@@ -65,7 +76,6 @@ Replay a saved run step by step: where the data comes from, how it is fetched an
 - **A failed download is not saved as a run.** The job shows red on GitHub and the badge goes stale after 8 days, but the page does not list the failed attempt.
 - **"Run it yourself" downloads the full files into your browser** and parses them there. The page can pause for a second or two, and a phone may run short of memory.
 - **Not the tools named in the first proposal.** This is plain Node with no dependencies, not dlt, DuckDB and dbt.
-- **Cost:** US$0 a month. The weekly job runs on GitHub's standard runners, which are [free for public repositories](https://docs.github.com/en/billing/concepts/product-billing/github-actions). The page reads saved files from GitHub and from this site.
 
 ## How it was built
 
@@ -73,3 +83,4 @@ Replay a saved run step by step: where the data comes from, how it is fetched an
 - This version (result-first page, replay, weekly job): pull request https://github.com/felipealves7/felipealveslab/pull/24
 - The check chart in Altair (`charts/checks.py`): pull request https://github.com/felipealves7/felipealveslab/pull/79
 - Code: `pipelines/airport-contract/` and `src/lib/airport/`. Saved runs: `data/airport-contract/`, and the `airport-runs` branch for the weekly runs. Tests: `pipelines/airport-contract/*.test.mjs` and `scripts/airport-page.test.mjs`.
+- Running cost: US$0 a month. The weekly job runs on GitHub's standard runners, which are [free for public repositories](https://docs.github.com/en/billing/concepts/product-billing/github-actions). The page reads saved files from GitHub and from this site.

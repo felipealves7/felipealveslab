@@ -3,7 +3,6 @@
 // 2. No tracked file may contain something that looks like a secret.
 // 3. Every Lab page must contain its required sections, in order, and no other top-level section:
 //    five for a career lab, six for a page in The Human Variable series (front matter series: human-variable).
-//    Pages in LEGACY_PAGES keep the earlier five headings until they are rewritten.
 // 4. No element id on a Lab page may repeat or equal a heading's anchor.
 // 5. A page that leads with its finding states it in the front matter (finding) and opens in plain
 //    words: a short opening, short sentences, at least one number and no jargon (openingProblems).
@@ -30,23 +29,6 @@ export const REQUIRED_HEADINGS = [
   '## How it was built',
 ];
 
-// The shape pages had before they led with the finding. A page listed in LEGACY_PAGES keeps it until it
-// is rewritten; the rewrite removes it from the list.
-export const LEGACY_HEADINGS = [
-  '## The question',
-  '## The live piece',
-  '## Method and results',
-  '## Known limits and running cost',
-  '## How it was built',
-];
-
-export const LEGACY_PAGES = new Set([
-  'airport-data-contract',
-  'ask-the-ledger',
-  'brazil-lockdown-power-load',
-  'brazil-power-price-contract',
-]);
-
 export const HUMAN_VARIABLE_HEADINGS = [
   '## The Provocation',
   '## What We Know',
@@ -64,10 +46,9 @@ export function seriesOf(markdown) {
   return m ? m[1] : null;
 }
 
-/** The headings a page must use, chosen by its series, and by its slug while it is a legacy page. */
-export function headingsFor(markdown, slug = null) {
-  if (seriesOf(markdown) === 'human-variable') return HUMAN_VARIABLE_HEADINGS;
-  return slug !== null && LEGACY_PAGES.has(slug) ? LEGACY_HEADINGS : REQUIRED_HEADINGS;
+/** The headings a page must use, chosen by its series. */
+export function headingsFor(markdown) {
+  return seriesOf(markdown) === 'human-variable' ? HUMAN_VARIABLE_HEADINGS : REQUIRED_HEADINGS;
 }
 
 /** The front matter's `finding` value, or null. */
@@ -248,15 +229,12 @@ export function run(root) {
       for (const t of findEmployerTerms(text)) problems.push(`${rel}: mentions an employer term (${t})`);
     }
     if (rel.startsWith('src/content/lab/') && rel.endsWith('.md') && !rel.split('/').pop().startsWith('_')) {
-      const slug = rel.split('/').pop().replace(/\.md$/, '');
-      const headings = headingsFor(text, slug);
+      const headings = headingsFor(text);
       for (const h of missingHeadings(text, headings)) problems.push(`${rel}: missing or out-of-order heading "${h}"`);
       for (const h of extraSections(text, headings)) problems.push(`${rel}: "${h}" is not one of this page's required sections; use a ### heading inside one`);
       for (const c of idClashes(text)) problems.push(`${rel}: ${c}; rename the element's id`);
-      if (headings !== LEGACY_HEADINGS) {
-        if (findingOf(text) === null) problems.push(`${rel}: the front matter needs a finding: the answer in one or two plain sentences`);
-        for (const o of openingProblems(opening(text, headings))) problems.push(`${rel}: ${o}`);
-      }
+      if (findingOf(text) === null) problems.push(`${rel}: the front matter needs a finding: the answer in one or two plain sentences`);
+      for (const o of openingProblems(opening(text, headings))) problems.push(`${rel}: ${o}`);
     }
   }
   return problems;
