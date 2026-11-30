@@ -66,6 +66,8 @@ jobs:
           MAX_CALLS: ${{ inputs.max_calls }}
           BUDGET: ${{ inputs.budget_usd }}
         run: |
+          # The GitHub mobile app sends a typed number as 47.0; read it as 47.
+          if [[ "$MAX_CALLS" =~ ^([0-9]+)\.0+$ ]]; then MAX_CALLS="${BASH_REMATCH[1]}"; fi
           # A typo must not start an expensive run.
           if ! [[ "$SETUPS" =~ ^[ABCDabcd](,[ABCDabcd])*$ ]]; then echo "setups must look like A,B,C,D; nothing was sent." >&2; exit 1; fi
           if ! [[ "$ONLY" =~ ^[A-Za-z0-9,]*$ ]]; then echo "only must be question ids separated by commas; nothing was sent." >&2; exit 1; fi
@@ -80,6 +82,8 @@ jobs:
           MAX_CALLS: ${{ inputs.max_calls }}
           BUDGET: ${{ inputs.budget_usd }}
         run: |
+          # The GitHub mobile app sends a typed number as 47.0; read it as 47.
+          if [[ "$MAX_CALLS" =~ ^([0-9]+)\.0+$ ]]; then MAX_CALLS="${BASH_REMATCH[1]}"; fi
           python pipelines/ask-benchmark/run.py --setups "$SETUPS" --runs "$RUNS" --only "$ONLY" \
             --max-calls "$MAX_CALLS" --budget-usd "$BUDGET" --out bench-runs/run.jsonl
       - name: Score

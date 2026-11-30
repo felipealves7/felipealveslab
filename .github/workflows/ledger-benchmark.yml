@@ -102,6 +102,9 @@ jobs:
           MAX_REQUESTS: ${{ inputs.max_requests }}
           BUDGET: ${{ inputs.budget_neurons }}
         run: |
+          # The GitHub mobile app sends a typed number as 47.0; read it as 47.
+          if [[ "$MAX_REQUESTS" =~ ^([0-9]+)\.0+$ ]]; then MAX_REQUESTS="${BASH_REMATCH[1]}"; fi
+          if [[ "$BUDGET" =~ ^([0-9]+)\.0+$ ]]; then BUDGET="${BASH_REMATCH[1]}"; fi
           # A typo must not use up the live box's share of the day's free allowance.
           if ! [[ "$BUDGET" =~ ^[0-9]+$ ]] || (( BUDGET < 1 || BUDGET > 4500 )); then
             echo "budget_neurons must be a whole number from 1 to 4500; nothing was sent." >&2
