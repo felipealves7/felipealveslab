@@ -6,7 +6,8 @@
 //     --free-budget-neurons 500 --out ledger-eval-runs/pilot.json
 //
 // A real run needs CF_ACCOUNT_ID, CF_API_TOKEN (a Workers AI token, nothing more) and
-// LEDGER_ACCOUNT_PLAN=free in the environment. "baseline" is the live Worker's prompt.
+// LEDGER_ACCOUNT_PLAN=free in the environment. "baseline" is the live Worker's prompt at the time of
+// the run (earlier runs: earlier-live-prompt.txt); the run file records its SHA-256.
 // It stops at the request cap, before a call that could go over the budget, on any HTTP or provider
 // error, and when a reply has no token counts. The same --out resumes; finished questions are skipped.
 // A call that gets no answer within 30 seconds is tried once more (at most MAX_TIMEOUT_RETRIES times a

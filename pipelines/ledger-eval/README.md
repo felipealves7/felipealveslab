@@ -8,7 +8,8 @@ Model benchmark for Ask the Ledger: does a Workers AI model turn the page's fina
 - **Checking.** Each reply's SQL goes through the live Worker's validator (`../ledger-api/validate.mjs`), then runs on four synthetic ledgers: seed 2027, seed 2028, zero revenue, and a perturbed copy. A query that returns a constant or a hard-coded total passes the first and fails the others. The summary shows each ledger and the count right on all four.
 - **Strict scoring.** A single figure is one row with one number. A table has one label and one number per row. Amounts must be exact; gross margin may be off by 0.05 points. The page's older scorer accepted any matching number in any column. Replies with the right figures in another shape are counted as "right figures, wrong shape", never as right.
 - **Two accuracies.** Figure accuracy and refusal accuracy are reported apart. Every refusal question in both sets matches an explicit rule in the candidate prompt (EBITDA, net profit, operating profit margin, counts, growth, forecasts, "why", a month with no year…), so a higher refusal score for it mostly shows that it was told the rules.
-- **Prompts.** `baseline` is the live Worker's `SYSTEM_PROMPT`. `candidate` also states the fixed October 2026 reporting month, the gross-margin formula, the product's refusal scope and the answer shape. Neither is tuned on results.
+- **Prompts.** `baseline` is the live Worker's `SYSTEM_PROMPT` at the time of the run; each run file records the prompt's SHA-256. Runs 3, 6, 17 and 18 used the Worker's earlier prompt, kept unchanged in `earlier-live-prompt.txt`. `candidate` also states the fixed October 2026 reporting month, the gross-margin formula, the product's refusal scope and the answer shape; neither of these two was tuned on results.
+- **The live prompt now** is the candidate prompt plus two sentences, one for each cause of Qwen 3.8's misses: write gross margin with `CASE WHEN revenue = 0 THEN 0`, and build quarter labels from the month text instead of SQLite's date functions. Both sentences come from this benchmark's error analysis, so a run of it on these questions shows whether the fixes work. It does not show how the prompt does on questions it has not seen.
 
 ## Running it
 
@@ -23,6 +24,8 @@ Suggested order, started after 00:00 UTC (04:00 in Dubai) so the day's allowance
 | 1 | 2 | candidate | qwen2.5-coder-32b | legacy47 | 47 | 4,000 |
 | 1 | 3 | candidate | llama-3.2-3b | legacy47 | 47 | 1,000 |
 | 2 | 4–6 | as runs 1–3 | | validation20 | 20 | 1,200 / 1,800 / 500 |
+
+**Scoring the live prompt.** Runs 23 and 24 (30 November 2026), with prompt `baseline` and model `@cf/qwen/qwen3.8-27b`, on `legacy47` and `validation20`. Before each call the runner reserves the most that call could cost, about 300 neurons for Qwen 3.8 against about 60 actually used, so a budget needs that much room above what the calls will use. A timed-out call that is sent again counts as a second request.
 
 Llama 3.2 3B (`@cf/meta/llama-3.2-3b-instruct`, runs 3 and 6 above) is on Cloudflare's list of models retired on 20 November 2026 ([changelog](https://developers.cloudflare.com/changelog/post/2026-11-05-planned-model-deprecations/), opened 2026-11-14). It is no longer offered in the workflow or `models.json`; its two stored runs stay in `data/ledger-eval/` as a record.
 

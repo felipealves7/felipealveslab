@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
+import { SYSTEM_PROMPT as LIVE_PROMPT } from '../ledger-api/worker.mjs';
 
 const run = promisify(execFile);
 export const root = fileURLToPath(new URL('../../', import.meta.url));
@@ -19,6 +20,20 @@ const scorer = fileURLToPath(new URL('./score-run.mjs', import.meta.url));
 export const RESULTS_FILE = join(dataDir, 'results.json');
 
 export const sha256 = (buf) => createHash('sha256').update(buf).digest('hex');
+
+// The page names a prompt by its text. The workflow's "baseline" option sends whatever prompt the Worker has, so
+// two prompts have run under that option: the Worker's earlier prompt and the live one. A run whose prompt matches
+// none of these stops the build, so a change to the Worker's prompt cannot be scored under an old name.
+const PROMPT_NAMES = new Map([
+  [sha256(readFileSync(join(root, 'pipelines/ledger-eval/earlier-live-prompt.txt'), 'utf8').replace(/\n$/, '')), 'baseline'],
+  [sha256(readFileSync(join(root, 'pipelines/ledger-eval/candidate-prompt.txt'), 'utf8').trim()), 'candidate'],
+  [sha256(LIVE_PROMPT), 'live'],
+]);
+export function promptName(promptSha256) {
+  const name = PROMPT_NAMES.get(promptSha256);
+  if (!name) throw new Error(`No name for prompt ${promptSha256}: add it to PROMPT_NAMES in build-results.mjs`);
+  return name;
+}
 
 // Scores one stored run file with score-run.mjs, in a temporary folder so nothing is written next to the data.
 export async function scoreStored(file) {
@@ -62,6 +77,7 @@ export function compact(scored, entry, runText) {
     runFileSha256: sha256(runText),
     model: scored.model,
     prompt: scored.prompt,
+    promptName: promptName(scored.promptSha256),
     promptSha256: scored.promptSha256,
     suite: scored.suite,
     status: scored.status,

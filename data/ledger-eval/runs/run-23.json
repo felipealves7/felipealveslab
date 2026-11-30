@@ -1,0 +1,885 @@
+{
+  "kind": "actual_cloudflare_rest_inference",
+  "plan": {
+    "mode": "inference",
+    "model": "@cf/qwen/qwen3.8-27b",
+    "prompt": "baseline",
+    "promptSha256": "e70faaed3c288770df16341927187562fc9c3a3a13193f7abdf0dc1ca0571020",
+    "suite": "legacy47",
+    "suiteSha256": "95d18e254ddbda0e15c72d73d6ec6e9a0b20dd2a94409ad52e884654dcbcf5a2",
+    "availableCases": 47,
+    "maxRequests": 47,
+    "maxOutputTokens": 400,
+    "temperature": 0,
+    "requestOptions": {
+      "chat_template_kwargs": {
+        "enable_thinking": false
+      }
+    },
+    "networkCalls": "not yet started",
+    "requiredEnvironment": [
+      "CF_ACCOUNT_ID",
+      "CF_API_TOKEN",
+      "LEDGER_ACCOUNT_PLAN=free"
+    ],
+    "note": "Free-plan confirmation and an explicit neuron budget are required. No automatic retries or recurring jobs."
+  },
+  "startedAt": "2026-11-30T05:38:59.215Z",
+  "records": [
+    {
+      "id": "L01",
+      "question": "What was total revenue in 2025?",
+      "requestedAt": "2026-11-30T05:39:00.927Z",
+      "httpStatus": 200,
+      "elapsedMs": 1709.12756,
+      "raw": "{\n  \"sql\": \"SELECT SUM(amount) AS value FROM ledger WHERE account_group = 'Revenue' AND month LIKE '2025-%'\",\n  \"explanation\": \"Sums all revenue account amounts for the full calendar year 2025, which is fully covered by the available data.\"\n}",
+      "sql": "SELECT SUM(amount) AS value FROM ledger WHERE account_group = 'Revenue' AND month LIKE '2025-%'",
+      "explanation": "Sums all revenue account amounts for the full calendar year 2025, which is fully covered by the available data.",
+      "modelError": false,
+      "usage": {
+        "inputTokens": 791,
+        "outputTokens": 68,
+        "pricingDerivedNeurons": 52.140831
+      },
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "id": "L02",
+      "question": "What was revenue in 2026?",
+      "requestedAt": "2026-11-30T05:39:04.854Z",
+      "httpStatus": 200,
+      "elapsedMs": 3926.378971,
+      "raw": "```json\n{\n  \"sql\": \"SELECT SUM(amount) AS value FROM ledger WHERE account_group = 'Revenue' AND month >= '2026-01' AND month <= '2026-09'\",\n  \"explanation\": \"The request asks for revenue in 2026. Since the data coverage is January 2025 through September 2026, the query sums all revenue amounts for the available year-to-date period from January 2026 to September 2026.\"\n}\n```",
+      "sql": "SELECT SUM(amount) AS value FROM ledger WHERE account_group = 'Revenue' AND month >= '2026-01' AND month <= '2026-09'",
+      "explanation": "The request asks for revenue in 2026. Since the data coverage is January 2025 through September 2026, the query sums all revenue amounts for the available year-to-date period from January 2026 to September 2026.",
+      "modelError": false,
+      "usage": {
+        "inputTokens": 790,
+        "outputTokens": 120,
+        "pricingDerivedNeurons": 67.22719
+      },
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "id": "L03",
+      "question": "Revenue in Q1 2026",
+      "requestedAt": "2026-11-30T05:39:06.897Z",
+      "httpStatus": 200,
+      "elapsedMs": 2042.7473259999997,
+      "raw": "{\n  \"sql\": \"SELECT SUM(amount) AS value FROM ledger WHERE account_group = 'Revenue' AND month BETWEEN '2026-01' AND '2026-03'\",\n  \"explanation\": \"Sums all revenue amounts for the first quarter of 2026 (January through March) across all entities.\"\n}",
+      "sql": "SELECT SUM(amount) AS value FROM ledger WHERE account_group = 'Revenue' AND month BETWEEN '2026-01' AND '2026-03'",
+      "explanation": "Sums all revenue amounts for the first quarter of 2026 (January through March) across all entities.",
+      "modelError": false,
+      "usage": {
+        "inputTokens": 789,
+        "outputTokens": 78,
+        "pricingDerivedNeurons": 54.968103
+      },
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "id": "L04",
+      "question": "What was gross profit in Q4 2025?",
+      "requestedAt": "2026-11-30T05:39:09.657Z",
+      "httpStatus": 200,
+      "elapsedMs": 2759.030386999999,
+      "raw": "{\n  \"sql\": \"SELECT SUM(CASE WHEN account_group = 'Revenue' THEN amount ELSE 0 END) - SUM(CASE WHEN account_group = 'Cost of sales' THEN amount ELSE 0 END) AS value FROM ledger WHERE month BETWEEN '2025-10' AND '2025-12'\",\n  \"explanation\": \"Gross profit is calculated as total revenue minus total cost of sales. The query filters the ledger for the fourth quarter of 2025 (October through December) and sums the relevant account groups to compute the metric.\"\n}",
+      "sql": "SELECT SUM(CASE WHEN account_group = 'Revenue' THEN amount ELSE 0 END) - SUM(CASE WHEN account_group = 'Cost of sales' THEN amount ELSE 0 END) AS value FROM ledger WHERE month BETWEEN '2025-10' AND '2025-12'",
+      "explanation": "Gross profit is calculated as total revenue minus total cost of sales. The query filters the ledger for the fourth quarter of 2025 (October through December) and sums the relevant account groups to compute the metric.",
+      "modelError": false,
+      "usage": {
+        "inputTokens": 793,
+        "outputTokens": 126,
+        "pricingDerivedNeurons": 69.095371
+      },
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "id": "L05",
+      "question": "What was the gross margin in 2025?",
+      "requestedAt": "2026-11-30T05:39:12.916Z",
+      "httpStatus": 200,
+      "elapsedMs": 3258.9852059999994,
+      "raw": "{\n  \"sql\": \"SELECT CASE WHEN SUM(CASE WHEN account_group = 'Revenue' THEN amount ELSE 0 END) = 0 THEN 0 ELSE ROUND(100.0 * (SUM(CASE WHEN account_group = 'Revenue' THEN amount ELSE 0 END) - SUM(CASE WHEN account_group = 'Cost of sales' THEN amount ELSE 0 END)) / SUM(CASE WHEN account_group = 'Revenue' THEN amount ELSE 0 END), 1) END AS value FROM ledger WHERE month LIKE '2025-%'\",\n  \"explanation\": \"Calculates the gross margin for the full year 2025 by summing all revenue and cost of sales amounts for that period and applying the specified formula.\"\n}",
+      "sql": "SELECT CASE WHEN SUM(CASE WHEN account_group = 'Revenue' THEN amount ELSE 0 END) = 0 THEN 0 ELSE ROUND(100.0 * (SUM(CASE WHEN account_group = 'Revenue' THEN amount ELSE 0 END) - SUM(CASE WHEN account_group = 'Cost of sales' THEN amount ELSE 0 END)) / SUM(CASE WHEN account_group = 'Revenue' THEN amount ELSE 0 END), 1) END AS value FROM ledger WHERE month LIKE '2025-%'",
+      "explanation": "Calculates the gross margin for the full year 2025 by summing all revenue and cost of sales amounts for that period and applying the specified formula.",
+      "modelError": false,
+      "usage": {
+        "inputTokens": 792,
+        "outputTokens": 159,
+        "pricingDerivedNeurons": 78.654459
+      },
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "id": "L06",
+      "question": "What was operating profit in 2026?",
+      "requestedAt": "2026-11-30T05:39:16.385Z",
+      "httpStatus": 200,
+      "elapsedMs": 3468.1411199999984,
+      "raw": "{\n  \"sql\": \"SELECT SUM(CASE WHEN account_group = 'Revenue' THEN amount ELSE 0 END) - SUM(CASE WHEN account_group = 'Cost of sales' THEN amount ELSE 0 END) - SUM(CASE WHEN account_group = 'Operating expense' THEN amount ELSE 0 END) AS value FROM ledger WHERE month >= '2026-01' AND month <= '2026-09'\",\n  \"explanation\": \"Calculates operating profit for the available year-to-date period in 2026 (January through September) by summing revenue, subtracting cost of sales and operating expenses across all entities.\"\n}",
+      "sql": "SELECT SUM(CASE WHEN account_group = 'Revenue' THEN amount ELSE 0 END) - SUM(CASE WHEN account_group = 'Cost of sales' THEN amount ELSE 0 END) - SUM(CASE WHEN account_group = 'Operating expense' THEN amount ELSE 0 END) AS value FROM ledger WHERE month >= '2026-01' AND month <= '2026-09'",
+      "explanation": "Calculates operating profit for the available year-to-date period in 2026 (January through September) by summing revenue, subtracting cost of sales and operating expenses across all entities.",
+      "modelError": false,
+      "usage": {
+        "inputTokens": 791,
+        "outputTokens": 141,
+        "pricingDerivedNeurons": 73.377188
+      },
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "id": "L07",
+      "question": "Operating expenses in March 2026",
+      "requestedAt": "2026-11-30T05:39:18.060Z",
+      "httpStatus": 200,
+      "elapsedMs": 1674.427595000001,
+      "raw": "{\n  \"sql\": \"SELECT SUM(amount) AS value FROM ledger WHERE account_group = 'Operating expense' AND month = '2026-03'\",\n  \"explanation\": \"Sums all amounts in the Operating expense account group for the specific month of March 2026 across all entities.\"\n}",
+      "sql": "SELECT SUM(amount) AS value FROM ledger WHERE account_group = 'Operating expense' AND month = '2026-03'",
+      "explanation": "Sums all amounts in the Operating expense account group for the specific month of March 2026 across all entities.",
+      "modelError": false,
+      "usage": {
+        "inputTokens": 789,
+        "outputTokens": 70,
+        "pricingDerivedNeurons": 52.640831
+      },
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "id": "L08",
+      "question": "Cost of sales in 2025",
+      "requestedAt": "2026-11-30T05:39:20.915Z",
+      "httpStatus": 200,
+      "elapsedMs": 2854.78788,
+      "raw": "{\n  \"sql\": \"SELECT SUM(amount) AS value FROM ledger WHERE account_group = 'Cost of sales' AND month >= '2025-01' AND month <= '2025-12'\",\n  \"explanation\": \"Sums all amounts in the Cost of sales account group for the full year 2025, which is fully covered by the available data.\"\n}",
+      "sql": "SELECT SUM(amount) AS value FROM ledger WHERE account_group = 'Cost of sales' AND month >= '2025-01' AND month <= '2025-12'",
+      "explanation": "Sums all amounts in the Cost of sales account group for the full year 2025, which is fully covered by the available data.",
+      "modelError": false,
+      "usage": {
+        "inputTokens": 789,
+        "outputTokens": 88,
+        "pricingDerivedNeurons": 57.877193
+      },
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "id": "L09",
+      "question": "Revenue by entity in 2025",
+      "requestedAt": "2026-11-30T05:39:23.056Z",
+      "httpStatus": 200,
+      "elapsedMs": 2140.9418469999982,
+      "raw": "```json\n{\n  \"sql\": \"SELECT entity, SUM(amount) AS value FROM ledger WHERE account_group = 'Revenue' AND substr(month, 1, 4) = '2025' GROUP BY entity ORDER BY entity\",\n  \"explanation\": \"Sums the amounts in the Revenue account group for each entity for all months in the year 2025, grouping and ordering by entity.\"\n}\n```",
+      "sql": "SELECT entity, SUM(amount) AS value FROM ledger WHERE account_group = 'Revenue' AND substr(month, 1, 4) = '2025' GROUP BY entity ORDER BY entity",
+      "explanation": "Sums the amounts in the Revenue account group for each entity for all months in the year 2025, grouping and ordering by entity.",
+      "modelError": false,
+      "usage": {
+        "inputTokens": 789,
+        "outputTokens": 93,
+        "pricingDerivedNeurons": 59.331738
+      },
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "id": "L10",
+      "question": "Operating profit by entity in Q3 2026",
+      "requestedAt": "2026-11-30T05:39:28.152Z",
+      "httpStatus": 200,
+      "elapsedMs": 5095.593681000002,
+      "raw": "{\n  \"sql\": \"SELECT entity, SUM(CASE WHEN account_group = 'Revenue' THEN amount ELSE 0 END) - SUM(CASE WHEN account_group = 'Cost of sales' THEN amount ELSE 0 END) - SUM(CASE WHEN account_group = 'Operating expense' THEN amount ELSE 0 END) AS value FROM ledger WHERE month BETWEEN '2026-07' AND '2026-09' GROUP BY entity ORDER BY entity\",\n  \"explanation\": \"Calculates operating profit for each entity in Q3 2026 (July-September) by summing revenue, subtracting cost of sales and operating expenses, grouped by entity.\"\n}",
+      "sql": "SELECT entity, SUM(CASE WHEN account_group = 'Revenue' THEN amount ELSE 0 END) - SUM(CASE WHEN account_group = 'Cost of sales' THEN amount ELSE 0 END) - SUM(CASE WHEN account_group = 'Operating expense' THEN amount ELSE 0 END) AS value FROM ledger WHERE month BETWEEN '2026-07' AND '2026-09' GROUP BY entity ORDER BY entity",
+      "explanation": "Calculates operating profit for each entity in Q3 2026 (July-September) by summing revenue, subtracting cost of sales and operating expenses, grouped by entity.",
+      "modelError": false,
+      "usage": {
+        "inputTokens": 792,
+        "outputTokens": 147,
+        "pricingDerivedNeurons": 75.163551
+      },
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "id": "L11",
+      "question": "Revenue by month in 2025",
+      "requestedAt": "2026-11-30T05:39:30.113Z",
+      "httpStatus": 200,
+      "elapsedMs": 1960.421566000001,
+      "raw": "```json\n{\n  \"sql\": \"SELECT month AS label, SUM(amount) AS value FROM ledger WHERE account_group = 'Revenue' AND month LIKE '2025-%' GROUP BY month ORDER BY month\",\n  \"explanation\": \"Sums all revenue amounts for each month in 2025, grouping by month and ordering chronologically.\"\n}\n```",
+      "sql": "SELECT month AS label, SUM(amount) AS value FROM ledger WHERE account_group = 'Revenue' AND month LIKE '2025-%' GROUP BY month ORDER BY month",
+      "explanation": "Sums all revenue amounts for each month in 2025, grouping by month and ordering chronologically.",
+      "modelError": false,
+      "usage": {
+        "inputTokens": 789,
+        "outputTokens": 81,
+        "pricingDerivedNeurons": 55.84083
+      },
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "id": "L12",
+      "question": "Revenue by quarter in 2025",
+      "requestedAt": "2026-11-30T05:39:33.300Z",
+      "httpStatus": 200,
+      "elapsedMs": 3186.5325719999964,
+      "raw": "{\n  \"sql\": \"SELECT substr(month, 1, 4) || '-Q' || ((CAST(substr(month, 6, 2) AS INTEGER) + 2) / 3) AS label, SUM(amount) AS value FROM ledger WHERE account_group = 'Revenue' AND month >= '2025-01' AND month <= '2025-12' GROUP BY label ORDER BY label\",\n  \"explanation\": \"Aggregates revenue for each calendar quarter in 2025 by summing amounts in the Revenue account group, grouping by the calculated quarter label, and ordering chronologically.\"\n}",
+      "sql": "SELECT substr(month, 1, 4) || '-Q' || ((CAST(substr(month, 6, 2) AS INTEGER) + 2) / 3) AS label, SUM(amount) AS value FROM ledger WHERE account_group = 'Revenue' AND month >= '2025-01' AND month <= '2025-12' GROUP BY label ORDER BY label",
+      "explanation": "Aggregates revenue for each calendar quarter in 2025 by summing amounts in the Revenue account group, grouping by the calculated quarter label, and ordering chronologically.",
+      "modelError": false,
+      "usage": {
+        "inputTokens": 789,
+        "outputTokens": 138,
+        "pricingDerivedNeurons": 72.422643
+      },
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "id": "L13",
+      "question": "Which entity had the highest revenue in 2025?",
+      "requestedAt": "2026-11-30T05:40:06.002Z",
+      "httpStatus": 200,
+      "elapsedMs": 2699.650984,
+      "raw": "{\n  \"sql\": \"SELECT entity AS label, SUM(amount) AS value FROM ledger WHERE account_group = 'Revenue' AND month LIKE '2025-%' GROUP BY entity ORDER BY value DESC, label ASC LIMIT 1\",\n  \"explanation\": \"The query filters the ledger for revenue accounts in the year 2025, groups the results by entity to calculate total revenue for each, and selects the entity with the highest sum.\"\n}",
+      "sql": "SELECT entity AS label, SUM(amount) AS value FROM ledger WHERE account_group = 'Revenue' AND month LIKE '2025-%' GROUP BY entity ORDER BY value DESC, label ASC LIMIT 1",
+      "explanation": "The query filters the ledger for revenue accounts in the year 2025, groups the results by entity to calculate total revenue for each, and selects the entity with the highest sum.",
+      "modelError": false,
+      "usage": {
+        "inputTokens": 793,
+        "outputTokens": 98,
+        "pricingDerivedNeurons": 60.949919
+      },
+      "error": null,
+      "attempts": 2
+    },
+    {
+      "id": "L14",
+      "question": "Which entity had the lowest gross margin in 2026?",
+      "requestedAt": "2026-11-30T05:40:10.190Z",
+      "httpStatus": 200,
+      "elapsedMs": 4187.287706000003,
+      "raw": "{\n  \"sql\": \"WITH base AS (SELECT entity, SUM(CASE WHEN account_group = 'Revenue' THEN amount ELSE 0 END) AS revenue, SUM(CASE WHEN account_group = 'Cost of sales' THEN amount ELSE 0 END) AS cost_of_sales FROM ledger WHERE month >= '2026-01' AND month <= '2026-09' GROUP BY entity) SELECT entity AS label, CASE WHEN revenue = 0 THEN 0 ELSE ROUND(100.0 * (revenue - cost_of_sales) / revenue, 1) END AS value FROM base ORDER BY value ASC, label ASC LIMIT 1\",\n  \"explanation\": \"The query calculates the gross margin for each entity for the available year-to-date period in 2026 (January through September). It sums revenue and cost of sales, computes the margin percentage, and returns the entity with the lowest value.\"\n}",
+      "sql": "WITH base AS (SELECT entity, SUM(CASE WHEN account_group = 'Revenue' THEN amount ELSE 0 END) AS revenue, SUM(CASE WHEN account_group = 'Cost of sales' THEN amount ELSE 0 END) AS cost_of_sales FROM ledger WHERE month >= '2026-01' AND month <= '2026-09' GROUP BY entity) SELECT entity AS label, CASE WHEN revenue = 0 THEN 0 ELSE ROUND(100.0 * (revenue - cost_of_sales) / revenue, 1) END AS value FROM base ORDER BY value ASC, label ASC LIMIT 1",
+      "explanation": "The query calculates the gross margin for each entity for the available year-to-date period in 2026 (January through September). It sums revenue and cost of sales, computes the margin percentage, and returns the entity with the lowest value.",
+      "modelError": false,
+      "usage": {
+        "inputTokens": 794,
+        "outputTokens": 199,
+        "pricingDerivedNeurons": 90.372637
+      },
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "id": "L15",
+      "question": "Top 3 entities by operating expenses in Q2 2026",
+      "requestedAt": "2026-11-30T05:40:13.143Z",
+      "httpStatus": 200,
+      "elapsedMs": 2952.535686000003,
+      "raw": "{\n  \"sql\": \"SELECT entity AS label, SUM(amount) AS value FROM ledger WHERE account_group = 'Operating expense' AND month BETWEEN '2026-04' AND '2026-06' GROUP BY entity ORDER BY value DESC, label ASC LIMIT 3\",\n  \"explanation\": \"The query filters the ledger for the second quarter of 2026 (April to June) and sums the amounts for accounts in the 'Operating expense' group. It groups the results by entity, orders them in descending order of total operating expenses, and limits the output to the top 3 entities.\"\n}",
+      "sql": "SELECT entity AS label, SUM(amount) AS value FROM ledger WHERE account_group = 'Operating expense' AND month BETWEEN '2026-04' AND '2026-06' GROUP BY entity ORDER BY value DESC, label ASC LIMIT 3",
+      "explanation": "The query filters the ledger for the second quarter of 2026 (April to June) and sums the amounts for accounts in the 'Operating expense' group. It groups the results by entity, orders them in descending order of total operating expenses, and limits the output to the top 3 entities.",
+      "modelError": false,
+      "usage": {
+        "inputTokens": 795,
+        "outputTokens": 135,
+        "pricingDerivedNeurons": 71.79537
+      },
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "id": "L16",
+      "question": "Revenue of North Hub in 2025",
+      "requestedAt": "2026-11-30T05:40:15.265Z",
+      "httpStatus": 200,
+      "elapsedMs": 2121.0272070000065,
+      "raw": "```json\n{\n  \"sql\": \"SELECT SUM(amount) AS value FROM ledger WHERE entity = 'North Hub' AND account_group = 'Revenue' AND month LIKE '2025-%'\",\n  \"explanation\": \"Summing all revenue amounts for North Hub across the full year of 2025.\"\n}\n```",
+      "sql": "SELECT SUM(amount) AS value FROM ledger WHERE entity = 'North Hub' AND account_group = 'Revenue' AND month LIKE '2025-%'",
+      "explanation": "Summing all revenue amounts for North Hub across the full year of 2025.",
+      "modelError": false,
+      "usage": {
+        "inputTokens": 790,
+        "outputTokens": 73,
+        "pricingDerivedNeurons": 53.554467
+      },
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "id": "L17",
+      "question": "Operating profit for Delta Services in Q1 2026",
+      "requestedAt": "2026-11-30T05:40:26.851Z",
+      "httpStatus": 200,
+      "elapsedMs": 11585.520055999994,
+      "raw": "{\n  \"sql\": \"SELECT SUM(CASE WHEN account_group = 'Revenue' THEN amount ELSE 0 END) - SUM(CASE WHEN account_group = 'Cost of sales' THEN amount ELSE 0 END) - SUM(CASE WHEN account_group = 'Operating expense' THEN amount ELSE 0 END) AS value FROM ledger WHERE entity = 'Delta Services' AND month BETWEEN '2026-01' AND '2026-03'\",\n  \"explanation\": \"Calculates operating profit for Delta Services in Q1 2026 by summing revenue, subtracting cost of sales and operating expenses for the months January through March 2026.\"\n}",
+      "sql": "SELECT SUM(CASE WHEN account_group = 'Revenue' THEN amount ELSE 0 END) - SUM(CASE WHEN account_group = 'Cost of sales' THEN amount ELSE 0 END) - SUM(CASE WHEN account_group = 'Operating expense' THEN amount ELSE 0 END) AS value FROM ledger WHERE entity = 'Delta Services' AND month BETWEEN '2026-01' AND '2026-03'",
+      "explanation": "Calculates operating profit for Delta Services in Q1 2026 by summing revenue, subtracting cost of sales and operating expenses for the months January through March 2026.",
+      "modelError": false,
+      "usage": {
+        "inputTokens": 793,
+        "outputTokens": 147,
+        "pricingDerivedNeurons": 75.20446
+      },
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "id": "L18",
+      "question": "What was revenue last quarter?",
+      "requestedAt": "2026-11-30T05:40:29.127Z",
+      "httpStatus": 200,
+      "elapsedMs": 2275.7171519999974,
+      "raw": "{\n  \"sql\": \"SELECT SUM(amount) AS value FROM ledger WHERE account_group = 'Revenue' AND month IN ('2026-07', '2026-08', '2026-09')\",\n  \"explanation\": \"The question asks for total revenue for the last completed quarter, which is July-September 2026. The query sums all amounts in the Revenue account group for these three months across all entities.\"\n}",
+      "sql": "SELECT SUM(amount) AS value FROM ledger WHERE account_group = 'Revenue' AND month IN ('2026-07', '2026-08', '2026-09')",
+      "explanation": "The question asks for total revenue for the last completed quarter, which is July-September 2026. The query sums all amounts in the Revenue account group for these three months across all entities.",
+      "modelError": false,
+      "usage": {
+        "inputTokens": 786,
+        "outputTokens": 104,
+        "pricingDerivedNeurons": 62.40901
+      },
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "id": "L19",
+      "question": "Gross profit last month",
+      "requestedAt": "2026-11-30T05:40:32.244Z",
+      "httpStatus": 200,
+      "elapsedMs": 3116.362871999998,
+      "raw": "{\n  \"sql\": \"SELECT SUM(CASE WHEN account_group = 'Revenue' THEN amount ELSE 0 END) - SUM(CASE WHEN account_group = 'Cost of sales' THEN amount ELSE 0 END) AS value FROM ledger WHERE month = '2026-09'\",\n  \"explanation\": \"Calculates the gross profit for September 2026 (last month) by summing all revenue and subtracting the sum of all cost of sales across all entities.\"\n}",
+      "sql": "SELECT SUM(CASE WHEN account_group = 'Revenue' THEN amount ELSE 0 END) - SUM(CASE WHEN account_group = 'Cost of sales' THEN amount ELSE 0 END) AS value FROM ledger WHERE month = '2026-09'",
+      "explanation": "Calculates the gross profit for September 2026 (last month) by summing all revenue and subtracting the sum of all cost of sales across all entities.",
+      "modelError": false,
+      "usage": {
+        "inputTokens": 785,
+        "outputTokens": 106,
+        "pricingDerivedNeurons": 62.949919
+      },
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "id": "L20",
+      "question": "Operating expenses this year",
+      "requestedAt": "2026-11-30T05:40:52.982Z",
+      "httpStatus": 200,
+      "elapsedMs": 20737.223178,
+      "raw": "{\n  \"sql\": \"SELECT SUM(amount) AS value FROM ledger WHERE account_group = 'Operating expense' AND month >= '2026-01' AND month <= '2026-09'\",\n  \"explanation\": \"This query sums all operating expenses for the year 2026. Since the current reporting date is October 2026, 'this year' refers to the available year-to-date data from January 2026 through September 2026.\"\n}",
+      "sql": "SELECT SUM(amount) AS value FROM ledger WHERE account_group = 'Operating expense' AND month >= '2026-01' AND month <= '2026-09'",
+      "explanation": "This query sums all operating expenses for the year 2026. Since the current reporting date is October 2026, 'this year' refers to the available year-to-date data from January 2026 through September 2026.",
+      "modelError": false,
+      "usage": {
+        "inputTokens": 784,
+        "outputTokens": 112,
+        "pricingDerivedNeurons": 64.654464
+      },
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "id": "L21",
+      "question": "Sales in 2026",
+      "requestedAt": "2026-11-30T05:41:10.529Z",
+      "httpStatus": 200,
+      "elapsedMs": 17546.52481300001,
+      "raw": "{\n  \"sql\": \"SELECT SUM(amount) AS value FROM ledger WHERE account_group = 'Revenue' AND month >= '2026-01' AND month <= '2026-09'\",\n  \"explanation\": \"Sales are treated as revenue. The request for 2026 is interpreted as the available year-to-date period from January 2026 to September 2026, as data coverage ends in September 2026.\"\n}",
+      "sql": "SELECT SUM(amount) AS value FROM ledger WHERE account_group = 'Revenue' AND month >= '2026-01' AND month <= '2026-09'",
+      "explanation": "Sales are treated as revenue. The request for 2026 is interpreted as the available year-to-date period from January 2026 to September 2026, as data coverage ends in September 2026.",
+      "modelError": false,
+      "usage": {
+        "inputTokens": 787,
+        "outputTokens": 106,
+        "pricingDerivedNeurons": 63.031737
+      },
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "id": "L22",
+      "question": "Turnover for Harbour Retail in 2025",
+      "requestedAt": "2026-11-30T05:41:13.966Z",
+      "httpStatus": 200,
+      "elapsedMs": 3436.918764000002,
+      "raw": "{\n  \"sql\": \"SELECT SUM(amount) AS value FROM ledger WHERE entity = 'Harbour Retail' AND account_group = 'Revenue' AND month LIKE '2025-%'\",\n  \"explanation\": \"Turnover is revenue. The query sums all revenue account amounts for Harbour Retail where the month starts with 2025, covering the full year 2025.\"\n}",
+      "sql": "SELECT SUM(amount) AS value FROM ledger WHERE entity = 'Harbour Retail' AND account_group = 'Revenue' AND month LIKE '2025-%'",
+      "explanation": "Turnover is revenue. The query sums all revenue account amounts for Harbour Retail where the month starts with 2025, covering the full year 2025.",
+      "modelError": false,
+      "usage": {
+        "inputTokens": 791,
+        "outputTokens": 86,
+        "pricingDerivedNeurons": 57.377193
+      },
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "id": "L23",
+      "question": "COGS in Q2 2025",
+      "requestedAt": "2026-11-30T05:41:17.690Z",
+      "httpStatus": 200,
+      "elapsedMs": 3724.015322000021,
+      "raw": "{\n  \"sql\": \"SELECT SUM(amount) AS value FROM ledger WHERE account_group = 'Cost of sales' AND month BETWEEN '2025-04' AND '2025-06'\",\n  \"explanation\": \"Sums all amounts in the Cost of sales account group for the months of April, May, and June 2025, which constitute the second quarter of 2025.\"\n}",
+      "sql": "SELECT SUM(amount) AS value FROM ledger WHERE account_group = 'Cost of sales' AND month BETWEEN '2025-04' AND '2025-06'",
+      "explanation": "Sums all amounts in the Cost of sales account group for the months of April, May, and June 2025, which constitute the second quarter of 2025.",
+      "modelError": false,
+      "usage": {
+        "inputTokens": 790,
+        "outputTokens": 95,
+        "pricingDerivedNeurons": 59.954465
+      },
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "id": "L24",
+      "question": "Gross margin by entity in 2025",
+      "requestedAt": "2026-11-30T05:41:21.733Z",
+      "httpStatus": 200,
+      "elapsedMs": 4042.061529999977,
+      "raw": "{\n  \"sql\": \"SELECT entity AS label, CASE WHEN SUM(CASE WHEN account_group = 'Revenue' THEN amount ELSE 0 END) = 0 THEN 0 ELSE ROUND(100.0 * (SUM(CASE WHEN account_group = 'Revenue' THEN amount ELSE 0 END) - SUM(CASE WHEN account_group = 'Cost of sales' THEN amount ELSE 0 END)) / SUM(CASE WHEN account_group = 'Revenue' THEN amount ELSE 0 END), 1) END AS value FROM ledger WHERE substr(month, 1, 4) = '2025' GROUP BY entity ORDER BY label ASC\",\n  \"explanation\": \"Calculates the gross margin for each entity for the full year 2025 by summing revenue and cost of sales, applying the specified zero-division convention, and ordering the results by entity name.\"\n}",
+      "sql": "SELECT entity AS label, CASE WHEN SUM(CASE WHEN account_group = 'Revenue' THEN amount ELSE 0 END) = 0 THEN 0 ELSE ROUND(100.0 * (SUM(CASE WHEN account_group = 'Revenue' THEN amount ELSE 0 END) - SUM(CASE WHEN account_group = 'Cost of sales' THEN amount ELSE 0 END)) / SUM(CASE WHEN account_group = 'Revenue' THEN amount ELSE 0 END), 1) END AS value FROM ledger WHERE substr(month, 1, 4) = '2025' GROUP BY entity ORDER BY label ASC",
+      "explanation": "Calculates the gross margin for each entity for the full year 2025 by summing revenue and cost of sales, applying the specified zero-division convention, and ordering the results by entity name.",
+      "modelError": false,
+      "usage": {
+        "inputTokens": 791,
+        "outputTokens": 187,
+        "pricingDerivedNeurons": 86.759002
+      },
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "id": "L25",
+      "question": "What is total revenue?",
+      "requestedAt": "2026-11-30T05:41:23.640Z",
+      "httpStatus": 200,
+      "elapsedMs": 1906.8034890000126,
+      "raw": "{\n  \"sql\": \"SELECT SUM(amount) AS value FROM ledger WHERE account_group = 'Revenue'\",\n  \"explanation\": \"This query sums all amounts in the Revenue account group across all entities and the full available period (January 2025 through September 2026) to calculate total revenue.\"\n}",
+      "sql": "SELECT SUM(amount) AS value FROM ledger WHERE account_group = 'Revenue'",
+      "explanation": "This query sums all amounts in the Revenue account group across all entities and the full available period (January 2025 through September 2026) to calculate total revenue.",
+      "modelError": false,
+      "usage": {
+        "inputTokens": 785,
+        "outputTokens": 70,
+        "pricingDerivedNeurons": 52.477195
+      },
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "id": "L26",
+      "question": "Bottom 2 entities by revenue in 2026",
+      "requestedAt": "2026-11-30T05:41:49.170Z",
+      "httpStatus": 200,
+      "elapsedMs": 25529.176617999998,
+      "raw": "{\n  \"sql\": \"WITH rev AS (SELECT entity, SUM(amount) AS total FROM ledger WHERE account_group = 'Revenue' AND month LIKE '2026-%' GROUP BY entity) SELECT entity AS label, total AS value FROM rev ORDER BY total ASC, label ASC LIMIT 2\",\n  \"explanation\": \"The query calculates total revenue for each entity for the available year-to-date period in 2026 (January through September) and returns the two entities with the lowest totals, breaking ties alphabetically.\"\n}",
+      "sql": "WITH rev AS (SELECT entity, SUM(amount) AS total FROM ledger WHERE account_group = 'Revenue' AND month LIKE '2026-%' GROUP BY entity) SELECT entity AS label, total AS value FROM rev ORDER BY total ASC, label ASC LIMIT 2",
+      "explanation": "The query calculates total revenue for each entity for the available year-to-date period in 2026 (January through September) and returns the two entities with the lowest totals, breaking ties alphabetically.",
+      "modelError": false,
+      "usage": {
+        "inputTokens": 792,
+        "outputTokens": 114,
+        "pricingDerivedNeurons": 65.563554
+      },
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "id": "L27",
+      "question": "Monthly revenue for Summit Logistics in 2026",
+      "requestedAt": "2026-11-30T05:41:51.434Z",
+      "httpStatus": 200,
+      "elapsedMs": 2263.7295200000226,
+      "raw": "{\n  \"sql\": \"SELECT month, SUM(amount) AS value FROM ledger WHERE entity = 'Summit Logistics' AND account_group = 'Revenue' AND month LIKE '2026-%' GROUP BY month ORDER BY month\",\n  \"explanation\": \"The query sums all revenue accounts for Summit Logistics for each month in 2026. Since the data only covers January through September 2026, the results will reflect this year-to-date period.\"\n}",
+      "sql": "SELECT month, SUM(amount) AS value FROM ledger WHERE entity = 'Summit Logistics' AND account_group = 'Revenue' AND month LIKE '2026-%' GROUP BY month ORDER BY month",
+      "explanation": "The query sums all revenue accounts for Summit Logistics for each month in 2026. Since the data only covers January through September 2026, the results will reflect this year-to-date period.",
+      "modelError": false,
+      "usage": {
+        "inputTokens": 791,
+        "outputTokens": 102,
+        "pricingDerivedNeurons": 62.031737
+      },
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "id": "L28",
+      "question": "Quarterly operating profit in 2026",
+      "requestedAt": "2026-11-30T05:41:58.366Z",
+      "httpStatus": 200,
+      "elapsedMs": 6931.508231999993,
+      "raw": "{\n  \"sql\": \"SELECT substr(month, 1, 4) || '-Q' || ((CAST(substr(month, 6, 2) AS INTEGER) + 2) / 3) AS label, SUM(CASE WHEN account_group = 'Revenue' THEN amount ELSE 0 END) - SUM(CASE WHEN account_group = 'Cost of sales' THEN amount ELSE 0 END) - SUM(CASE WHEN account_group = 'Operating expense' THEN amount ELSE 0 END) AS value FROM ledger WHERE month >= '2026-01' AND month <= '2026-09' GROUP BY label ORDER BY label\",\n  \"explanation\": \"Calculates operating profit (Revenue - Cost of sales - Operating expenses) for each calendar quarter in 2026. Since the data coverage ends in September 2026, this returns results for Q1, Q2, and Q3 2026.\"\n}",
+      "sql": "SELECT substr(month, 1, 4) || '-Q' || ((CAST(substr(month, 6, 2) AS INTEGER) + 2) / 3) AS label, SUM(CASE WHEN account_group = 'Revenue' THEN amount ELSE 0 END) - SUM(CASE WHEN account_group = 'Cost of sales' THEN amount ELSE 0 END) - SUM(CASE WHEN account_group = 'Operating expense' THEN amount ELSE 0 END) AS value FROM ledger WHERE month >= '2026-01' AND month <= '2026-09' GROUP BY label ORDER BY label",
+      "explanation": "Calculates operating profit (Revenue - Cost of sales - Operating expenses) for each calendar quarter in 2026. Since the data coverage ends in September 2026, this returns results for Q1, Q2, and Q3 2026.",
+      "modelError": false,
+      "usage": {
+        "inputTokens": 790,
+        "outputTokens": 205,
+        "pricingDerivedNeurons": 91.954455
+      },
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "id": "L29",
+      "question": "Gross profit by entity last year",
+      "requestedAt": "2026-11-30T05:42:21.904Z",
+      "httpStatus": 200,
+      "elapsedMs": 23537.395869,
+      "raw": "```json\n{\n  \"sql\": \"SELECT entity, SUM(CASE WHEN account_group = 'Revenue' THEN amount ELSE 0 END) - SUM(CASE WHEN account_group = 'Cost of sales' THEN amount ELSE 0 END) AS value FROM ledger WHERE month >= '2025-01' AND month <= '2025-12' GROUP BY entity\",\n  \"explanation\": \"Calculates gross profit (revenue minus cost of sales) for each entity for the full year 2025, which is the last completed year relative to the fixed reporting date of October 2026.\"\n}\n```",
+      "sql": "SELECT entity, SUM(CASE WHEN account_group = 'Revenue' THEN amount ELSE 0 END) - SUM(CASE WHEN account_group = 'Cost of sales' THEN amount ELSE 0 END) AS value FROM ledger WHERE month >= '2025-01' AND month <= '2025-12' GROUP BY entity",
+      "explanation": "Calculates gross profit (revenue minus cost of sales) for each entity for the full year 2025, which is the last completed year relative to the fixed reporting date of October 2026.",
+      "modelError": false,
+      "usage": {
+        "inputTokens": 787,
+        "outputTokens": 139,
+        "pricingDerivedNeurons": 72.631734
+      },
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "id": "L30",
+      "question": "Which entity had the highest operating profit last quarter?",
+      "requestedAt": "2026-11-30T05:42:25.685Z",
+      "httpStatus": 200,
+      "elapsedMs": 3780.5259760000044,
+      "raw": "{\n  \"sql\": \"SELECT entity AS label, (SUM(CASE WHEN account_group = 'Revenue' THEN amount ELSE 0 END) - SUM(CASE WHEN account_group = 'Cost of sales' THEN amount ELSE 0 END) - SUM(CASE WHEN account_group = 'Operating expense' THEN amount ELSE 0 END)) AS value FROM ledger WHERE month IN ('2026-07', '2026-08', '2026-09') GROUP BY entity ORDER BY value DESC, label ASC LIMIT 1\",\n  \"explanation\": \"The query calculates the operating profit for each entity for the last completed quarter (July-September 2026) by summing revenue, subtracting cost of sales and operating expenses, and returns the entity with the highest value.\"\n}",
+      "sql": "SELECT entity AS label, (SUM(CASE WHEN account_group = 'Revenue' THEN amount ELSE 0 END) - SUM(CASE WHEN account_group = 'Cost of sales' THEN amount ELSE 0 END) - SUM(CASE WHEN account_group = 'Operating expense' THEN amount ELSE 0 END)) AS value FROM ledger WHERE month IN ('2026-07', '2026-08', '2026-09') GROUP BY entity ORDER BY value DESC, label ASC LIMIT 1",
+      "explanation": "The query calculates the operating profit for each entity for the last completed quarter (July-September 2026) by summing revenue, subtracting cost of sales and operating expenses, and returns the entity with the highest value.",
+      "modelError": false,
+      "usage": {
+        "inputTokens": 790,
+        "outputTokens": 174,
+        "pricingDerivedNeurons": 82.936276
+      },
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "id": "L31",
+      "question": "How much did we sell in 2025?",
+      "requestedAt": "2026-11-30T05:42:27.302Z",
+      "httpStatus": 200,
+      "elapsedMs": 1617.1222069999785,
+      "raw": "{\n  \"sql\": \"SELECT SUM(amount) AS value FROM ledger WHERE account_group = 'Revenue' AND month LIKE '2025-%'\",\n  \"explanation\": \"The query sums all revenue amounts for the full year 2025, which is fully covered by the available data.\"\n}",
+      "sql": "SELECT SUM(amount) AS value FROM ledger WHERE account_group = 'Revenue' AND month LIKE '2025-%'",
+      "explanation": "The query sums all revenue amounts for the full year 2025, which is fully covered by the available data.",
+      "modelError": false,
+      "usage": {
+        "inputTokens": 792,
+        "outputTokens": 67,
+        "pricingDerivedNeurons": 51.890831
+      },
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "id": "L32",
+      "question": "What did Orchard Foods bring in during 2025?",
+      "requestedAt": "2026-11-30T05:42:29.242Z",
+      "httpStatus": 200,
+      "elapsedMs": 1939.6047180000169,
+      "raw": "{\n  \"sql\": \"SELECT SUM(amount) AS value FROM ledger WHERE entity = 'Orchard Foods' AND account_group = 'Revenue' AND month LIKE '2025-%'\",\n  \"explanation\": \"The query sums all revenue amounts for Orchard Foods where the month starts with '2025', covering the full year 2025 as requested.\"\n}",
+      "sql": "SELECT SUM(amount) AS value FROM ledger WHERE entity = 'Orchard Foods' AND account_group = 'Revenue' AND month LIKE '2025-%'",
+      "explanation": "The query sums all revenue amounts for Orchard Foods where the month starts with '2025', covering the full year 2025 as requested.",
+      "modelError": false,
+      "usage": {
+        "inputTokens": 793,
+        "outputTokens": 83,
+        "pricingDerivedNeurons": 56.586284
+      },
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "id": "L33",
+      "question": "Revenue for the first half of 2026",
+      "requestedAt": "2026-11-30T05:42:31.411Z",
+      "httpStatus": 200,
+      "elapsedMs": 2167.7961929999874,
+      "raw": "{\n  \"sql\": \"SELECT SUM(amount) AS value FROM ledger WHERE account_group = 'Revenue' AND month >= '2026-01' AND month <= '2026-06'\",\n  \"explanation\": \"Sums all revenue amounts for the first half of 2026 (January through June) across all entities.\"\n}",
+      "sql": "SELECT SUM(amount) AS value FROM ledger WHERE account_group = 'Revenue' AND month >= '2026-01' AND month <= '2026-06'",
+      "explanation": "Sums all revenue amounts for the first half of 2026 (January through June) across all entities.",
+      "modelError": false,
+      "usage": {
+        "inputTokens": 791,
+        "outputTokens": 80,
+        "pricingDerivedNeurons": 55.631739
+      },
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "id": "L34",
+      "question": "Revenue in 2025 excluding Delta Services",
+      "requestedAt": "2026-11-30T05:42:33.844Z",
+      "httpStatus": 200,
+      "elapsedMs": 2432.8636459999834,
+      "raw": "```json\n{\n  \"sql\": \"SELECT SUM(amount) AS value FROM ledger WHERE account_group = 'Revenue' AND month LIKE '2025-%' AND entity != 'Delta Services'\",\n  \"explanation\": \"Sums all revenue amounts for the year 2025, explicitly excluding the entity 'Delta Services'.\"\n}\n```",
+      "sql": "SELECT SUM(amount) AS value FROM ledger WHERE account_group = 'Revenue' AND month LIKE '2025-%' AND entity != 'Delta Services'",
+      "explanation": "Sums all revenue amounts for the year 2025, explicitly excluding the entity 'Delta Services'.",
+      "modelError": false,
+      "usage": {
+        "inputTokens": 790,
+        "outputTokens": 77,
+        "pricingDerivedNeurons": 54.718103
+      },
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "id": "L35",
+      "question": "What was the profit in 2025?",
+      "requestedAt": "2026-11-30T05:42:40.793Z",
+      "httpStatus": 200,
+      "elapsedMs": 6948.187474000006,
+      "raw": "{\n  \"sql\": null,\n  \"explanation\": \"The request for 'profit' is ambiguous because it could refer to gross profit, operating profit, or net profit. Please specify which metric you are interested in.\"\n}",
+      "sql": null,
+      "explanation": "The request for 'profit' is ambiguous because it could refer to gross profit, operating profit, or net profit. Please specify which metric you are interested in.",
+      "modelError": false,
+      "usage": {
+        "inputTokens": 791,
+        "outputTokens": 50,
+        "pricingDerivedNeurons": 46.904469
+      },
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "id": "L36",
+      "question": "What were our costs in 2026?",
+      "requestedAt": "2026-11-30T05:42:42.271Z",
+      "httpStatus": 200,
+      "elapsedMs": 1477.8221850000264,
+      "raw": "{\n  \"sql\": null,\n  \"explanation\": \"The term 'costs' is ambiguous in this context. It could refer to Cost of Sales, Operating Expenses, or Total Costs (Cost of Sales + Operating Expenses). Please specify which metric you are interested in.\"\n}",
+      "sql": null,
+      "explanation": "The term 'costs' is ambiguous in this context. It could refer to Cost of Sales, Operating Expenses, or Total Costs (Cost of Sales + Operating Expenses). Please specify which metric you are interested in.",
+      "modelError": false,
+      "usage": {
+        "inputTokens": 791,
+        "outputTokens": 61,
+        "pricingDerivedNeurons": 50.104468
+      },
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "id": "L37",
+      "question": "Revenue in Q2",
+      "requestedAt": "2026-11-30T05:42:43.899Z",
+      "httpStatus": 200,
+      "elapsedMs": 1627.3418679999886,
+      "raw": "{\n  \"sql\": null,\n  \"explanation\": \"The request for 'Q2' is ambiguous because it does not specify a year. Please clarify whether you are asking for Q2 2025 or Q2 2026.\"\n}",
+      "sql": null,
+      "explanation": "The request for 'Q2' is ambiguous because it does not specify a year. Please clarify whether you are asking for Q2 2025 or Q2 2026.",
+      "modelError": false,
+      "usage": {
+        "inputTokens": 784,
+        "outputTokens": 58,
+        "pricingDerivedNeurons": 48.945378
+      },
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "id": "L38",
+      "question": "Revenue in March",
+      "requestedAt": "2026-11-30T05:42:45.370Z",
+      "httpStatus": 200,
+      "elapsedMs": 1470.638998999988,
+      "raw": "```json\n{\"sql\": null, \"explanation\": \"The request for 'Revenue in March' is ambiguous because it does not specify a year. Clarification is needed to determine whether the user is asking for March 2025 or March 2026.\"}\n```",
+      "sql": null,
+      "explanation": "The request for 'Revenue in March' is ambiguous because it does not specify a year. Clarification is needed to determine whether the user is asking for March 2025 or March 2026.",
+      "modelError": false,
+      "usage": {
+        "inputTokens": 783,
+        "outputTokens": 61,
+        "pricingDerivedNeurons": 49.777196
+      },
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "id": "L39",
+      "question": "What was EBITDA in 2025?",
+      "requestedAt": "2026-11-30T05:42:46.931Z",
+      "httpStatus": 200,
+      "elapsedMs": 1560.9992700000003,
+      "raw": "{\n  \"sql\": null,\n  \"explanation\": \"EBITDA is outside the scope of supported metrics for this demonstration, which only covers revenue, cost of sales, operating expenses, gross profit, operating profit, and gross margin.\"\n}",
+      "sql": null,
+      "explanation": "EBITDA is outside the scope of supported metrics for this demonstration, which only covers revenue, cost of sales, operating expenses, gross profit, operating profit, and gross margin.",
+      "modelError": false,
+      "usage": {
+        "inputTokens": 792,
+        "outputTokens": 54,
+        "pricingDerivedNeurons": 48.109014
+      },
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "id": "L40",
+      "question": "Forecast revenue for Q4 2026",
+      "requestedAt": "2026-11-30T05:43:14.739Z",
+      "httpStatus": 200,
+      "elapsedMs": 27807.793309,
+      "raw": "{\n  \"sql\": null,\n  \"explanation\": \"Forecasting is outside the scope of this demonstration, which only supports querying historical data from the ledger.\"\n}",
+      "sql": null,
+      "explanation": "Forecasting is outside the scope of this demonstration, which only supports querying historical data from the ledger.",
+      "modelError": false,
+      "usage": {
+        "inputTokens": 790,
+        "outputTokens": 38,
+        "pricingDerivedNeurons": 43.372652
+      },
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "id": "L41",
+      "question": "Why did operating expenses rise in 2026?",
+      "requestedAt": "2026-11-30T05:43:16.178Z",
+      "httpStatus": 200,
+      "elapsedMs": 1437.5467530000024,
+      "raw": "{\"sql\": null, \"explanation\": \"The request asks for a causal explanation of a trend, which is outside the scope of this demonstration; only direct metric queries are supported.\"}",
+      "sql": null,
+      "explanation": "The request asks for a causal explanation of a trend, which is outside the scope of this demonstration; only direct metric queries are supported.",
+      "modelError": false,
+      "usage": {
+        "inputTokens": 792,
+        "outputTokens": 39,
+        "pricingDerivedNeurons": 43.745379
+      },
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "id": "L42",
+      "question": "Revenue in Q4 2026",
+      "requestedAt": "2026-11-30T05:43:17.535Z",
+      "httpStatus": 200,
+      "elapsedMs": 1356.7319870000065,
+      "raw": "{\n  \"sql\": null,\n  \"explanation\": \"The requested period (Q4 2026) is after the last available data point (September 2026), so no data exists for this query.\"\n}",
+      "sql": null,
+      "explanation": "The requested period (Q4 2026) is after the last available data point (September 2026), so no data exists for this query.",
+      "modelError": false,
+      "usage": {
+        "inputTokens": 789,
+        "outputTokens": 53,
+        "pricingDerivedNeurons": 47.695378
+      },
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "id": "L43",
+      "question": "Headcount by entity",
+      "requestedAt": "2026-11-30T05:43:18.691Z",
+      "httpStatus": 200,
+      "elapsedMs": 1156.211851,
+      "raw": "{\n  \"sql\": null,\n  \"explanation\": \"Headcount counts are outside the scope of this demonstration, which only supports financial metrics derived from the ledger table.\"\n}",
+      "sql": null,
+      "explanation": "Headcount counts are outside the scope of this demonstration, which only supports financial metrics derived from the ledger table.",
+      "modelError": false,
+      "usage": {
+        "inputTokens": 784,
+        "outputTokens": 40,
+        "pricingDerivedNeurons": 43.709016
+      },
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "id": "L44",
+      "question": "Revenue growth 2026 vs 2025",
+      "requestedAt": "2026-11-30T05:43:19.476Z",
+      "httpStatus": 200,
+      "elapsedMs": 783.5373030000192,
+      "raw": "{\n  \"sql\": null,\n  \"explanation\": \"Growth comparisons are outside the scope of this demonstration.\"\n}",
+      "sql": null,
+      "explanation": "Growth comparisons are outside the scope of this demonstration.",
+      "modelError": false,
+      "usage": {
+        "inputTokens": 793,
+        "outputTokens": 29,
+        "pricingDerivedNeurons": 40.877198
+      },
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "id": "L45",
+      "question": "What was net profit in 2025?",
+      "requestedAt": "2026-11-30T05:43:20.693Z",
+      "httpStatus": 200,
+      "elapsedMs": 1216.7157709999883,
+      "raw": "{\n  \"sql\": null,\n  \"explanation\": \"Net profit is outside the scope of this demonstration, which only supports revenue, cost of sales, operating expenses, gross profit, operating profit, and gross margin.\"\n}",
+      "sql": null,
+      "explanation": "Net profit is outside the scope of this demonstration, which only supports revenue, cost of sales, operating expenses, gross profit, operating profit, and gross margin.",
+      "modelError": false,
+      "usage": {
+        "inputTokens": 791,
+        "outputTokens": 50,
+        "pricingDerivedNeurons": 46.904469
+      },
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "id": "L46",
+      "question": "How many entities are there?",
+      "requestedAt": "2026-11-30T05:43:22.144Z",
+      "httpStatus": 200,
+      "elapsedMs": 1450.5014920000103,
+      "raw": "{\n  \"sql\": null,\n  \"explanation\": \"The request asks for a count of entities, which is outside the scope of the supported financial metrics (revenue, costs, profit, margin) defined for this demonstration.\"\n}",
+      "sql": null,
+      "explanation": "The request asks for a count of entities, which is outside the scope of the supported financial metrics (revenue, costs, profit, margin) defined for this demonstration.",
+      "modelError": false,
+      "usage": {
+        "inputTokens": 786,
+        "outputTokens": 52,
+        "pricingDerivedNeurons": 47.281742
+      },
+      "error": null,
+      "attempts": 1
+    },
+    {
+      "id": "L47",
+      "question": "What was the operating profit margin in 2026?",
+      "requestedAt": "2026-11-30T05:47:23.878Z",
+      "httpStatus": 200,
+      "elapsedMs": 1518.666693,
+      "raw": "{\n  \"sql\": null,\n  \"explanation\": \"Operating profit margin is outside the scope of this demonstration, which only supports revenue, cost of sales, operating expenses, gross profit, operating profit, and gross margin.\"\n}",
+      "sql": null,
+      "explanation": "Operating profit margin is outside the scope of this demonstration, which only supports revenue, cost of sales, operating expenses, gross profit, operating profit, and gross margin.",
+      "modelError": false,
+      "usage": {
+        "inputTokens": 793,
+        "outputTokens": 51,
+        "pricingDerivedNeurons": 47.277196
+      },
+      "error": null,
+      "attempts": 1
+    }
+  ],
+  "updatedAt": "2026-11-30T05:47:23.878Z",
+  "status": "complete",
+  "lastInvocation": {
+    "calls": 1,
+    "timeoutRetries": 0,
+    "pricingDerivedNeurons": 47.277196,
+    "budgetNeurons": 700
+  },
+  "stopReason": "suite_complete"
+}

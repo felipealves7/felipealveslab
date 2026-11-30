@@ -33,10 +33,11 @@ test('Airport chart skips rehearsals', () => {
   assert.throws(() => airportChartData(onlyRehearsal), /No saved non-rehearsal/);
 });
 
-test('Ledger chart: six runs on the 47 page questions, as in the page table', async () => {
+test('Ledger chart: seven runs on the 47 page questions, as in the page table', async () => {
   const d = ledgerChartData(ledger);
   assert.equal(d.total, 47);
   assert.deepEqual(d.bars.map((b) => `${b.model} · ${b.prompt} · ${b.right}`), [
+    'Qwen 3.8 27B · live · 47',
     'Qwen 3.8 27B · candidate · 42',
     'Gemma 4 26B A4B · candidate · 36',
     'Qwen2.5-Coder 32B · candidate · 35',

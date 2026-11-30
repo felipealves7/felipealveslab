@@ -41,7 +41,7 @@ export function ledgerChartData(results, suite = 'legacy47') {
     if (r.questions !== total || !Number.isSafeInteger(r.rightOnAllFour) || r.rightOnAllFour < 0 || r.rightOnAllFour > total) {
       throw new Error(`Run ${r.githubRunNumber} has an invalid score`);
     }
-    return { run: r.githubRunNumber, model: name, prompt: r.prompt, right: r.rightOnAllFour, total };
+    return { run: r.githubRunNumber, model: name, prompt: r.promptName ?? r.prompt, right: r.rightOnAllFour, total };
   });
   bars.sort((a, b) => b.right - a.right || a.run - b.run);
   return { total, bars };

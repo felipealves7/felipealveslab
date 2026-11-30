@@ -13,6 +13,8 @@
     {"file": "runs/run-15.json", "githubRunNumber": 15, "githubRunId": 43625718546, "artifact": "ledger-eval-run-15", "artifactSha256": "0a3881387d322fae78a975eeb6c12c30792b7f02d9b85cdb0e4e73f98664405b"},
     {"file": "runs/run-16.json", "githubRunNumber": 16, "githubRunId": 43626182429, "artifact": "ledger-eval-run-16", "artifactSha256": "080492f0b823341234741899971693639370e7bf8eff568adfffdb7e5fab9937"},
     {"file": "runs/run-17.json", "githubRunNumber": 17, "githubRunId": 43626191972, "artifact": "ledger-eval-run-17", "artifactSha256": "f6745bec181b2257a56fbb1db7605dcc1bdee2bed4518d8aa2659b6fbe952226"},
-    {"file": "runs/run-18.json", "githubRunNumber": 18, "githubRunId": 43626565763, "artifact": "ledger-eval-run-18", "artifactSha256": "99024d9a681032749cc80ecb5aaf4c4112a7780af8b8c501b23eb25da6355347"}
+    {"file": "runs/run-18.json", "githubRunNumber": 18, "githubRunId": 43626565763, "artifact": "ledger-eval-run-18", "artifactSha256": "99024d9a681032749cc80ecb5aaf4c4112a7780af8b8c501b23eb25da6355347"},
+    {"file": "runs/run-23.json", "githubRunNumber": 23, "githubRunId": 46361895482, "artifact": "ledger-eval-run-23", "artifactSha256": "d5c27762e4a52bc983792b730a1cd533d7c117cebf1e432def4e6b3a3b6c306a"},
+    {"file": "runs/run-24.json", "githubRunNumber": 24, "githubRunId": 46361912801, "artifact": "ledger-eval-run-24", "artifactSha256": "086b583ccbee8f51d326b74aa1a81b0235d1ddf5e927a2ba7ac0245d37a4de87"}
   ]
 }

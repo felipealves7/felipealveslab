@@ -1,16 +1,23 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { validateSql } from './validate.mjs';
-import { handle, parseModelReply, generate, LIMITS, ORIGIN, RECORDED_SESSION } from './worker.mjs';
+import {
+  handle, parseModelReply, generate, withTimeout, LIMITS, ORIGIN, RECORDED_SESSION,
+  SYSTEM_PROMPT, MARGIN_FIX, QUARTER_FIX, DEFAULT_WORKERS_AI_MODEL, MODEL_OPTIONS,
+} from './worker.mjs';
 import { SCHEMA_SQL, buildSeedSql } from './build-sql.mjs';
 import { openLedger, judgeSql, buildScorecard, matchesGold } from './score-sql.mjs';
 import { buildSession } from './record-session.mjs';
 import { buildLedger } from '../ask-the-ledger/ledger.mjs';
 import { QUESTIONS } from '../ask-the-ledger/gold.mjs';
+import { cases } from '../ledger-eval/cases.mjs';
+import { scenarios } from '../ledger-eval/scenarios.mjs';
+import { evaluateSql } from '../ledger-eval/scoring.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..');
@@ -347,4 +354,90 @@ test('parseModelReply keeps braces that sit inside strings', () => {
 
 test('parseModelReply returns null for a reply cut off at the token limit', () => {
   assert.equal(parseModelReply('{"sql": "SELECT SUM(amount) FROM ledger WHERE'), null);
+});
+
+// ---------- the live model ----------
+const sha256 = (text) => createHash('sha256').update(text).digest('hex');
+
+test("the live call is the benchmark's best setup: Qwen 3.8 27B, thinking off, temperature 0, 400 tokens", async () => {
+  const seen = [];
+  const env = { AI: { run: async (model, input) => (seen.push({ model, input }), { response: '{"sql":"SELECT 1","explanation":"e"}' }) } };
+  await generate(env, 'q');
+  const { model, input } = seen[0];
+  assert.equal(model, '@cf/qwen/qwen3.8-27b');
+  assert.deepEqual(input.chat_template_kwargs, { enable_thinking: false });
+  assert.equal(input.temperature, 0);
+  assert.equal(input.max_tokens, 400);
+  assert.deepEqual(input.messages, [{ role: 'system', content: SYSTEM_PROMPT }, { role: 'user', content: 'q' }]);
+  const config = JSON.parse(readFileSync(join(root, 'pipelines/ledger-eval/models.json'), 'utf8'));
+  assert.ok(config.models[DEFAULT_WORKERS_AI_MODEL], 'the benchmark can run the live model');
+  for (const [id, m] of Object.entries(config.models)) {
+    assert.deepEqual(MODEL_OPTIONS[id], m.requestOptions, `${id} gets the same extra fields as in the benchmark`);
+  }
+});
+
+test('the live prompt is the candidate prompt plus the two fixes, and nothing else', () => {
+  const candidate = readFileSync(join(root, 'pipelines/ledger-eval/candidate-prompt.txt'), 'utf8').trim();
+  assert.ok(SYSTEM_PROMPT.includes(` ${MARGIN_FIX}`) && SYSTEM_PROMPT.includes(` ${QUARTER_FIX}`));
+  assert.equal(SYSTEM_PROMPT.replace(` ${MARGIN_FIX}`, '').replace(` ${QUARTER_FIX}`, ''), candidate);
+});
+
+test("queries written the way the two fixes say are right on all four benchmark ledgers, for the seven cases Qwen 3.8 missed", () => {
+  const quarter = "substr(month, 1, 4) || '-Q' || ((CAST(substr(month, 6, 2) AS INTEGER) + 2) / 3)";
+  assert.ok(QUARTER_FIX.includes(quarter));
+  assert.ok(MARGIN_FIX.includes('CASE WHEN revenue = 0 THEN 0 ELSE ROUND(100.0 * (revenue - cost of sales) / revenue, 1) END'));
+  const margin = 'CASE WHEN revenue = 0 THEN 0 ELSE ROUND(100.0 * (revenue - cost) / revenue, 1) END';
+  const sums = "SUM(CASE WHEN account_group = 'Revenue' THEN amount ELSE 0 END) AS revenue, SUM(CASE WHEN account_group = 'Cost of sales' THEN amount ELSE 0 END) AS cost";
+  const byEntity = (from, to) => `SELECT entity, ${sums} FROM ledger WHERE month BETWEEN '${from}' AND '${to}' GROUP BY entity`;
+  const sql = {
+    L05: `SELECT ${margin} AS value FROM (SELECT ${sums} FROM ledger WHERE month BETWEEN '2025-01' AND '2025-12')`,
+    L12: `SELECT ${quarter} AS label, SUM(amount) AS value FROM ledger WHERE account_group = 'Revenue' AND month BETWEEN '2025-01' AND '2025-12' GROUP BY label ORDER BY label`,
+    L14: `SELECT entity AS label, ${margin} AS value FROM (${byEntity('2026-01', '2026-09')}) ORDER BY value ASC, label ASC LIMIT 1`,
+    L24: `SELECT entity AS label, ${margin} AS value FROM (${byEntity('2025-01', '2025-12')}) ORDER BY label`,
+    L28: `SELECT ${quarter} AS label, SUM(CASE WHEN account_group = 'Revenue' THEN amount ELSE -amount END) AS value FROM ledger WHERE month BETWEEN '2026-01' AND '2026-09' GROUP BY label ORDER BY label`,
+    V04: `SELECT entity AS label, ${margin} AS value FROM (${byEntity('2026-04', '2026-06')}) ORDER BY label`,
+    V07: `SELECT ${margin} AS value FROM (SELECT ${sums} FROM ledger WHERE entity = 'Delta Services' AND month BETWEEN '2025-01' AND '2025-12')`,
+  };
+  for (const [id, query] of Object.entries(sql)) {
+    const c = cases.find((x) => x.id === id);
+    for (const ledger of scenarios()) assert.equal(evaluateSql(ledger.rows, c, query).verdict, 'correct_answer', `${id} on ${ledger.name}`);
+  }
+  // The cause the quarter fix names: SQLite's date functions read no date in 'YYYY-MM' text.
+  assert.equal(openLedger().prepare("SELECT strftime('%m', '2026-03') AS m").get().m, null);
+});
+
+test('a model call that gets no reply in time is made once more; a second miss is the model_unavailable error', async () => {
+  assert.equal(LIMITS.modelTimeoutMs, 30000);
+  assert.equal(LIMITS.modelRetries, 1);
+  const answer = { response: '{"sql":"SELECT 1","explanation":"e"}' };
+  let calls = 0;
+  const slowThenFast = { AI: { run: () => (++calls === 1 ? new Promise(() => {}) : Promise.resolve(answer)) } };
+  assert.equal((await generate(slowThenFast, 'q', fetch, { ms: 20 })).sql, 'SELECT 1');
+  assert.equal(calls, 2);
+
+  calls = 0;
+  const stuck = { AI: { run: () => (calls++, new Promise(() => {})) } };
+  await assert.rejects(generate(stuck, 'q', fetch, { ms: 20 }), /no reply within 0.02 seconds/);
+  assert.equal(calls, 2);
+
+  calls = 0;
+  await assert.rejects(withTimeout(() => (calls++, Promise.reject(new Error('model returned 500'))), { ms: 20 }), /500/);
+  assert.equal(calls, 1, 'other errors are not retried');
+
+  const env = makeEnv();
+  const res = await handle(req({ question: 'Revenue in 2025' }), env, { generate: () => withTimeout(() => new Promise(() => {}), { ms: 20 }), now: NOW });
+  assert.equal(res.status, 502);
+  const body = await res.json();
+  assert.equal(body.error, 'model_unavailable');
+  assert.equal(body.recordedSession, RECORDED_SESSION);
+  assert.deepEqual(env.ran, [], 'nothing reached the ledger');
+});
+
+test('the earlier live prompt is kept unchanged: every recorded baseline run used it or the current live prompt', () => {
+  const earlier = readFileSync(join(root, 'pipelines/ledger-eval/earlier-live-prompt.txt'), 'utf8').replace(/\n$/, '');
+  const runsDir = join(root, 'data/ledger-eval/runs');
+  const baseline = readdirSync(runsDir).map((f) => JSON.parse(readFileSync(join(runsDir, f), 'utf8')).plan).filter((p) => p.prompt === 'baseline');
+  assert.ok(baseline.filter((p) => p.promptSha256 === sha256(earlier)).length >= 4, 'runs 3, 6, 17 and 18');
+  for (const p of baseline) assert.ok([sha256(earlier), sha256(SYSTEM_PROMPT)].includes(p.promptSha256), `${p.model} ${p.suite}`);
+  assert.notEqual(sha256(earlier), sha256(SYSTEM_PROMPT));
 });
