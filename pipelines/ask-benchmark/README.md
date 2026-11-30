@@ -9,10 +9,17 @@ it.
 | A | None: the model alone |
 | B | Web search, web fetch and code execution (Claude API server tools), with felipealveslab.com and this repository blocked so the model cannot read the Lab's own copy of the data |
 | C | The ledger's semantic layer: `list_metrics` and `query_metrics` over `pipelines/semantic-layer` |
-| D | C plus approved calculations (`compute`: growth, correlation, before and after with an optional control). Catalogue tools join when `catalogue.yaml` lists series |
+| D | C plus approved calculations (`compute`: growth, correlation, before and after with an optional control). Catalogue tools join once they are switched on for the series in `catalogue.yaml` |
 
 Every setup ends with `submit_answer`: a number or rows, or a decline, with an explanation, a caveat
 and sources.
+
+## The catalogue
+
+`catalogue.yaml` lists the public series setup D may fetch: five so far, from ONS, OxCGRT and Banco
+Central do Brasil, each with its request, unit, frequency, release lag, revisions and licence, and the
+date those were read from the provider. `test_catalogue.py` checks that every entry has every field
+and that each request's placeholders are filled.
 
 ## Questions
 
