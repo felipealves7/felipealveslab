@@ -109,6 +109,7 @@ A shock is a fairer test than a trend. Here a rule hit 40 airports and left the 
 
 - Analysis and pipeline: `pipelines/aviation-reliability/project/`, the code of package `aviation-reliability-v1` (30 October 2026) byte for byte. Python download and ingest, dbt models on DuckDB, a Python notebook and a Tableau Public draft. The `flight-rebuild` workflow reruns it in GitHub Actions and checks the result against the saved files. The package is also public as a Kaggle dataset; the cells above are exact copies of its files.
 - This page: pull request https://github.com/felipealves7/felipealveslab/pull/27
+- The project in this repository, rebuilt in GitHub Actions: pull request https://github.com/felipealves7/felipealveslab/pull/97
 - The shutdown test: pull request https://github.com/felipealves7/felipealveslab/pull/76. Pipeline `pipelines/aviation-shutdown/`, saved files `data/aviation-shutdown/`, built and tested in this repository.
 - The charts in Altair (`charts/aviation_months.py`, `charts/aviation_delays.py`): pull request https://github.com/felipealves7/felipealveslab/pull/79
 - Saved files: `data/aviation-reliability/`, copied byte for byte from the package, with SHA-256 in its README. Code: `src/lib/aviation/` and `src/components/Aviation*.astro`. Tests: `scripts/aviation-page.test.mjs`, which pins every figure on this page to the saved files.
