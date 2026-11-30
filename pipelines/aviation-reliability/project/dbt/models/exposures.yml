@@ -1,0 +1,20 @@
+version: 2
+exposures:
+- name: kaggle_aviation_reliability
+  type: analysis
+  maturity: low
+  owner:
+    name: Felipe Alves
+  description: Notebook. Native execution and release pending account access and approval.
+  depends_on:
+  - ref('mart_month')
+  - ref('mart_route_month')
+  - ref('mart_network_day')
+- name: tableau_aviation_reliability
+  type: dashboard
+  maturity: low
+  owner:
+    name: Felipe Alves
+  description: Native Tableau dashboard pending account access and approval.
+  depends_on:
+  - ref('mart_route_month')

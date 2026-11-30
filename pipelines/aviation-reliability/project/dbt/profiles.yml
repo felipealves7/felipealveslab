@@ -1,0 +1,10 @@
+aviation_reliability:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('AVIATION_DB') }}"
+      threads: 4
+      settings:
+        memory_limit: 4GB
+        preserve_insertion_order: false

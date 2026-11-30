@@ -1,0 +1,13 @@
+dbt-core==1.12.6
+dbt-duckdb==1.11.1
+duckdb==1.4.4
+pandas==2.2.3
+numpy==2.3.5
+scipy==1.17.0
+matplotlib==3.10.8
+pyarrow==26.0.0
+nbformat==5.11.1
+nbconvert==7.17.2
+pytest==9.2.0
+PyYAML==6.0.3
+ipython==9.17.1

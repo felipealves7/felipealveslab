@@ -102,12 +102,12 @@ A shock is a fairer test than a trend. Here a rule hit 40 airports and left the 
 - **The 2026 drop could be chance.** The range in How I know includes zero.
 - **The shutdown test compares groups of routes.** It cannot separate the FAA order from the controller shortages and weather of the same days. Routes between two unlisted airports are few: 7,896 flights over the ten order days.
 - **A fixed snapshot.** BTS can revise past months. The SHA-256 of every archive is in `data/aviation-reliability/source-manifest.json`; a refresh would replace whole months.
-- **Not rebuilt here.** This site does not rerun the pipeline. It recomputes every figure from the saved monthly table and checks that table against the independent counts.
+- **Rebuilt in Actions, not by the site.** The site does not rerun the pipeline: it recomputes every figure from the saved monthly table and checks that table against the independent counts. The pipeline itself reruns in GitHub Actions from the 20 BTS archives, and on 30 November 2026 it rebuilt that table byte for byte, with 92 of 92 data tests passing.
 - **Tableau and Kaggle are extras.** This page does not depend on them. When checked signed out on 1 November 2026, the Tableau dashboard (revision 1.4, republished that day) and the Kaggle notebook and dataset were public. In that check, four of the dashboard's states matched the project's data and September 2026 showed no data; its own year, month and airport controls were not clicked. On wide screens, this page asks public.tableau.com for the dashboard as you reach it; phones get a link to it instead.
 
 ## How it was built
 
-- Analysis and pipeline: a standalone project outside this repository, package `aviation-reliability-v1` of 30 October 2026. Python download and ingest, dbt models on DuckDB, a Python notebook and a Tableau Public draft. Its files, code included, are public as a Kaggle dataset; the cells above are exact copies of them.
+- Analysis and pipeline: `pipelines/aviation-reliability/project/`, the code of package `aviation-reliability-v1` (30 October 2026) byte for byte. Python download and ingest, dbt models on DuckDB, a Python notebook and a Tableau Public draft. The `flight-rebuild` workflow reruns it in GitHub Actions and checks the result against the saved files. The package is also public as a Kaggle dataset; the cells above are exact copies of its files.
 - This page: pull request https://github.com/felipealves7/felipealveslab/pull/27
 - The shutdown test: pull request https://github.com/felipealves7/felipealveslab/pull/76. Pipeline `pipelines/aviation-shutdown/`, saved files `data/aviation-shutdown/`, built and tested in this repository.
 - The charts in Altair (`charts/aviation_months.py`, `charts/aviation_delays.py`): pull request https://github.com/felipealves7/felipealveslab/pull/79

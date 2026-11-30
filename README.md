@@ -27,7 +27,8 @@ Each exhibit is a page backed by code, saved output and tests in this repository
 - The agents' prompts: [`.claude/prompts/`](.claude/prompts/)
 
 Stack: Astro, hosted on Cloudflare Pages. Lab pipelines run in plain Node; the flight-reliability
-analysis was built with Python and dbt on DuckDB, and its outputs and code are in
+project runs in Python and dbt on DuckDB: its code is in `pipelines/aviation-reliability/project/`,
+rebuilt in GitHub Actions from the BTS archives, and its saved outputs are in
 `data/aviation-reliability/`. The Lab and case-study charts are made with Altair in Python, in one
 site theme (`charts/`). The Ask the Ledger live box is a Cloudflare Worker on Workers AI and D1.
 Tests and build checks run in GitHub Actions.
