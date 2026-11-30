@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { compact, root, scoreStored, sha256 } from './build-results.mjs';
+import { SYSTEM_PROMPT } from '../ledger-api/worker.mjs';
 
 const read = (p) => readFileSync(join(root, p), 'utf8');
 const results = JSON.parse(read('data/ledger-eval/results.json'));
@@ -17,8 +18,13 @@ const original = (r) => r.ledgers.original_seed_2027;
 const question = (n, id) => runs.get(n).perQuestion.find((q) => q.id === id);
 
 test('every stored run is complete, from the benchmark workflow, and matches its recorded checksum', () => {
-  assert.deepEqual(results.runs.map((r) => r.githubRunNumber), [3, 4, 5, 6, 7, 8, 12, 14, 15, 16, 17, 18]);
-  assert.equal(manifest.runs.length, 12);
+  assert.deepEqual(results.runs.map((r) => r.githubRunNumber), [3, 4, 5, 6, 7, 8, 12, 14, 15, 16, 17, 18, 23, 24]);
+  assert.equal(manifest.runs.length, 14);
+  // Prompts are named by their text: the workflow's baseline option ran the Worker's earlier prompt, then the live one.
+  assert.deepEqual(Object.fromEntries(results.runs.map((r) => [r.githubRunNumber, r.promptName])), {
+    3: 'baseline', 4: 'candidate', 5: 'candidate', 6: 'baseline', 7: 'candidate', 8: 'candidate', 12: 'candidate', 14: 'candidate',
+    15: 'candidate', 16: 'candidate', 17: 'baseline', 18: 'baseline', 23: 'live', 24: 'live',
+  });
   for (const entry of manifest.runs) {
     const text = readFileSync(join(root, 'data/ledger-eval', entry.file));
     const run = JSON.parse(text);
@@ -59,17 +65,17 @@ test('scoring the smallest stored run again gives exactly the stored numbers', a
   assert.deepEqual(again, runs.get(8));
 });
 
-// The twelve table rows, in the page's order, with the numbers the page must show.
+// The fourteen table rows, in the page's order, with the numbers the page must show.
 const ROWS = [[3, '47 page questions · baseline · Qwen2.5-Coder 32B'], [4, '47 page questions · candidate · Qwen2.5-Coder 32B'],
   [17, '47 page questions · baseline · Gemma 4 26B A4B'], [12, '47 page questions · candidate · Gemma 4 26B A4B'],
-  [15, '47 page questions · candidate · Qwen 3.8 27B'], [5, '47 page questions · candidate · Llama 3.2 3B'],
+  [15, '47 page questions · candidate · Qwen 3.8 27B'], [23, '47 page questions · live · Qwen 3.8 27B'], [5, '47 page questions · candidate · Llama 3.2 3B'],
   [6, '20 newer questions · baseline · Qwen2.5-Coder 32B'], [7, '20 newer questions · candidate · Qwen2.5-Coder 32B'],
   [18, '20 newer questions · baseline · Gemma 4 26B A4B'], [14, '20 newer questions · candidate · Gemma 4 26B A4B'],
-  [16, '20 newer questions · candidate · Qwen 3.8 27B'], [8, '20 newer questions · candidate · Llama 3.2 3B']];
+  [16, '20 newer questions · candidate · Qwen 3.8 27B'], [24, '20 newer questions · live · Qwen 3.8 27B'], [8, '20 newer questions · candidate · Llama 3.2 3B']];
 
 test('the benchmark table on the page shows the computed numbers, row by row', () => {
   const lines = page.split('\n').filter((l) => /^\| (47 page|20 newer) questions/.test(l));
-  assert.equal(lines.length, 12);
+  assert.equal(lines.length, 14);
   const of = (n, d) => `${n} of ${d}`;
   ROWS.forEach(([n, label], i) => {
     const r = runs.get(n);
@@ -81,15 +87,20 @@ test('the benchmark table on the page shows the computed numbers, row by row', (
 
 test('the numbers quoted in the prose are the computed ones', () => {
   const total = results.runs.reduce((a, r) => a + r.usage.neurons, 0);
-  assert.equal(total, 9798);
-  assert.match(page, /The twelve runs used 9,798 neurons, about US\$0\.11 at list price/);
-  assert.match(page, /The twelve stored benchmark runs used 9,798 neurons in all, about US\$0\.11 at list price/);
-  assert.equal(Math.round(results.runs.reduce((a, r) => a + r.usage.listPriceUsd, 0) * 100) / 100, 0.11);
+  assert.equal(total, 13783);
+  assert.match(page, /The fourteen runs used 13,783 neurons, about US\$0\.15 at list price/);
+  assert.match(page, /The fourteen stored benchmark runs used 13,783 neurons in all, about US\$0\.15 at list price/);
+  assert.equal(Math.round(results.runs.reduce((a, r) => a + r.usage.listPriceUsd, 0) * 100) / 100, 0.15);
   // The headline: Qwen 3.8 27B with the candidate prompt, against the live setup.
   assert.deepEqual([15, 16, 3, 6].map((n) => runs.get(n).rightOnAllFour), [42, 18, 31, 10]);
   assert.deepEqual([15, 16].map((n) => [original(runs.get(n)).declinedCorrectly, original(runs.get(n)).declinesAsked]), [[13, 13], [10, 10]]);
   assert.match(page, /right on all four ledgers for 42 of 47 page questions and 18 of 20 newer ones, and declined every question it should have: 13 of 13 and 10 of 10/);
   assert.match(page, /scored 31 and 10/);
+  // The live setup: Qwen 3.8 27B with the live prompt, the candidate prompt plus the two fixes.
+  assert.deepEqual([23, 24].map((n) => runs.get(n).rightOnAllFour), [47, 20]);
+  assert.deepEqual([23, 24].map((n) => [original(runs.get(n)).declinedCorrectly, original(runs.get(n)).declinesAsked, original(runs.get(n)).declinedWrongly]), [[13, 13, 0], [10, 10, 0]]);
+  for (const n of [23, 24]) assert.equal(runs.get(n).promptSha256, sha256(SYSTEM_PROMPT), `run ${n} used the live prompt`);
+  assert.match(page, /With the live prompt, Qwen 3.8 27B was right on all four ledgers for 47 of 47 and 20 of 20, and declined 13 of 13 and 10 of 10/);
   // Gemma 4 declines by prompt: baseline 3 of 13 and 5 of 10, candidate 12 of 13 and 8 of 10.
   assert.deepEqual([17, 18, 12, 14].map((n) => original(runs.get(n)).declinedCorrectly), [3, 5, 12, 8]);
   assert.match(page, /declined correctly in 3 of 13 and 5 of 10 cases; with the candidate prompt, 12 of 13 and 8 of 10/);
@@ -98,12 +109,16 @@ test('the numbers quoted in the prose are the computed ones', () => {
   const retried = [15, 16].flatMap((n) => JSON.parse(read(`data/ledger-eval/runs/run-${n}.json`)).records).filter((x) => (x.attempts ?? 1) > 1).length;
   assert.equal(retried, 3);
   assert.match(page, /its 95th percentile was 17\.2 seconds on the 47 questions, and 3 of its 67 calls were sent a second time/);
-  // About 23 neurons a question for the live model and prompt; 50 questions is about 1,200.
-  const perQuestion = runs.get(3).usage.neurons / 47;
-  assert.equal(Math.round(perQuestion), 23);
-  assert.equal(Math.round((perQuestion * 50) / 100) * 100, 1200);
-  assert.match(page, /about 23 neurons a question/);
-  assert.match(page, /would use about 1,200/);
+  assert.equal((runs.get(23).responseMs.p95 / 1000).toFixed(1), '23.5');
+  const retriedLive = [23, 24].flatMap((n) => JSON.parse(read(`data/ledger-eval/runs/run-${n}.json`)).records).filter((x) => (x.attempts ?? 1) > 1).length;
+  assert.equal(retriedLive, 2);
+  assert.match(page, /With the live prompt, its 95th percentile was 23\.5 seconds on the 47, and 2 of 67 calls were sent a second time/);
+  // About 60 neurons a question for the live model and prompt; 50 questions is about 3,000.
+  const perQuestion = runs.get(23).usage.neurons / 47;
+  assert.equal(Math.round(perQuestion), 60);
+  assert.equal(Math.round((perQuestion * 50) / 100) * 100, 3000);
+  assert.match(page, /about 60 neurons a question/);
+  assert.match(page, /would use about 3,000/);
   // Gains of the candidate prompt over the baseline.
   assert.equal(runs.get(4).rightOnAllFour - runs.get(3).rightOnAllFour, 4);
   assert.equal(runs.get(7).rightOnAllFour - runs.get(6).rightOnAllFour, 3);
@@ -119,6 +134,8 @@ test('the misses the page names for Qwen 3.8 27B are in the data as described', 
   const misses = (n) => runs.get(n).perQuestion.filter((q) => !q.rightOnAllFour).map((q) => q.id);
   assert.deepEqual(misses(15), ['L05', 'L12', 'L14', 'L24', 'L28']);
   assert.deepEqual(misses(16), ['V04', 'V07']);
+  // With the live prompt's two fixes, none.
+  assert.deepEqual([misses(23), misses(24)], [[], []]);
   // Gross margin: wrong only on the zero-revenue ledger, where the query returned no value instead of 0.
   for (const [n, id] of [[15, 'L05'], [15, 'L14'], [15, 'L24'], [16, 'V04'], [16, 'V07']]) {
     assert.deepEqual(question(n, id).verdicts, ['correct_answer', 'correct_answer', 'wrong_answer', 'correct_answer'], `${n} ${id}`);

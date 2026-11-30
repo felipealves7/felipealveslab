@@ -25,7 +25,7 @@ Suggested order, started after 00:00 UTC (04:00 in Dubai) so the day's allowance
 | 1 | 3 | candidate | llama-3.2-3b | legacy47 | 47 | 1,000 |
 | 2 | 4–6 | as runs 1–3 | | validation20 | 20 | 1,200 / 1,800 / 500 |
 
-**Scoring the live prompt.** Two runs, with prompt `baseline` and model `@cf/qwen/qwen3.8-27b`: suite `legacy47` with max requests 47 and a budget of 3,500 neurons, then suite `validation20` with max requests 20 and a budget of 1,500. With the candidate prompt, Qwen 3.8 used 2,606 and 1,073 neurons (runs 15 and 16).
+**Scoring the live prompt.** Runs 23 and 24 (30 November 2026), with prompt `baseline` and model `@cf/qwen/qwen3.8-27b`, on `legacy47` and `validation20`. Before each call the runner reserves the most that call could cost, about 300 neurons for Qwen 3.8 against about 60 actually used, so a budget needs that much room above what the calls will use. A timed-out call that is sent again counts as a second request.
 
 Llama 3.2 3B (`@cf/meta/llama-3.2-3b-instruct`, runs 3 and 6 above) is on Cloudflare's list of models retired on 20 November 2026 ([changelog](https://developers.cloudflare.com/changelog/post/2026-11-05-planned-model-deprecations/), opened 2026-11-14). It is no longer offered in the workflow or `models.json`; its two stored runs stay in `data/ledger-eval/` as a record.
 
