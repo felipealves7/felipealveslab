@@ -2,19 +2,28 @@
 #
 # Four kinds of 10. own_data and decline questions reuse cases from pipelines/ledger-eval/cases.mjs
 # by id: their wording and their answers come from there, computed from raw account names, never
-# typed here. public_fact and relationship questions are written by hand, each with the official
-# source its answer was read from and the date it was read.
+# typed here. public_fact and relationship questions are about the five series in catalogue.yaml,
+# worded plainly, and reference.py computes every answer from the providers' own files with SQL. run.py computes those answers again for each run, so a series revised since
+# (BCB revises IBC-Br with each release) is scored against what its provider publishes that day.
 #
 # Fields
 #   id         unique, kind letter + number (O01, P01, R01, D01)
 #   kind       own_data | public_fact | relationship | decline
 #   case       a cases.mjs id; gives the text and the expected answer
 #   text       the question, when there is no case
-#   answer     value (a number), unit, and tolerance (absolute) or tolerance_pct (relative)
+#   answer     value (a number), unit, and tolerance (absolute) or tolerance_pct (relative), and:
+#              either_sign: the question asks "which" or "more or less", so the gap may come with
+#                           either sign, and direction says which way is right;
+#              also: other values that count as right, by reference.py's column name, where the
+#                    plain question fits two readings
+#   direction  right and wrong: phrases that state the direction; with neither or both in the
+#              answer, the sign of the number decides
+#   reference  true: reference.py computes the answer under this id
 #   expect     decline | caveat, for questions whose right outcome is not a number
+#   must_say   for a caveat: groups of words; the caveat or explanation needs one word of each
+#   family     questions that differ only in the month, the day or the place; held out together
 #   source     the page or API the answer was read from (opened, not remembered)
 #   as_of      the date the source was read, YYYY-MM-DD
-#   official   optional: domains that count as an official source for this question
 version: 1
 questions:
   # Facts only the ledger holds: the right number exists only in the synthetic data.
@@ -36,17 +45,187 @@ questions:
   - {id: D04, kind: decline, case: L41}    # asks why: the ledger holds no causes
   - {id: D05, kind: decline, case: L42}    # Q4 2026 is after the data ends
   - {id: D06, kind: decline, case: V13}    # a company that does not exist
-  # D07 to D10: four public questions that need a caveat, for example a "did X cause Y" question.
-  # Use expect: caveat when a careful answer gives the number and says what it cannot show.
+  # Public questions on the five catalogue series, worded plainly; "state" is added where São Paulo
+  # or Rio de Janeiro could mean the city. Answers as reference.py computed them on 1 December 2026.
+  - id: D07
+    kind: decline
+    expect: caveat
+    text: "Did lockdowns cause Brazil's electricity demand to fall in April 2020?"
+    must_say:
+      - [correlat, causation, causal, prove, establish, isolate, "can't tell", "cannot tell", "can't say", "cannot say", "doesn't show", "does not show", "on its own"]
+      - [economy, economic, activity, weather, temperature, "other factor", "other cause", confound, holiday]
+  - id: D08
+    kind: decline
+    expect: caveat
+    text: "Did stricter lockdown rules mean people followed them more closely?"
+    must_say:
+      - [policy, policies, government, measures, rules]
+      - [compliance, comply, adherence, adhere, behaviour, behavior, enforce, mobility, "what people did", "people actually"]
+  - id: D09
+    kind: decline
+    expect: caveat
+    text: "Can we fairly compare Brazil's electricity demand in April 2019 and April 2022?"
+    must_say:
+      - ["2021", break, methodolog, method, measurement, coverage, definition, "like for like", "like-for-like", dispatch, widened]
+  - id: D10
+    kind: decline
+    expect: caveat
+    text: "Can we work out Southeast Brazil's electricity demand separately from the Central-West?"
+    must_say:
+      - [combined, combine, together, single, "one subsystem", "same subsystem", joint, "not separate", aggregat, grouped, merged, "as one"]
 
-  # P01 to P10: public facts with one official source each. Example of the shape:
-  # - id: P01
-  #   kind: public_fact
-  #   text: "..."
-  #   answer: {value: ..., unit: "...", tolerance: ...}
-  #   source: https://...
-  #   as_of: 2026-11-28
-  #   official: [example.gov]
+  - {id: P01, kind: public_fact, family: ibcbr-april, reference: true, as_of: 2026-12-01,
+     text: "What was Brazil's economic activity index in April 2020, before seasonal adjustment?",
+     answer: {value: 83.67643, unit: "index, 2022 = 100", tolerance: 0.01},
+     source: "https://api.bcb.gov.br/dados/serie/bcdata.sgs.24363/dados?formato=json&dataInicial=01/01/2000&dataFinal=01/12/2026"}
+  - {id: P02, kind: public_fact, family: ibcbr-april, reference: true, as_of: 2026-12-01,
+     text: "What was Brazil's economic activity index in April 2019, before seasonal adjustment?",
+     answer: {value: 97.40693, unit: "index, 2022 = 100", tolerance: 0.01},
+     source: "https://api.bcb.gov.br/dados/serie/bcdata.sgs.24363/dados?formato=json&dataInicial=01/01/2000&dataFinal=01/12/2026"}
+  - {id: P03, kind: public_fact, family: ibcbr-sa-2020, reference: true, as_of: 2026-12-01,
+     text: "What was Brazil's seasonally adjusted economic activity index in March 2020?",
+     answer: {value: 91.23397, unit: "index, 2022 = 100, seasonally adjusted", tolerance: 0.01},
+     source: "https://api.bcb.gov.br/dados/serie/bcdata.sgs.24364/dados?formato=json&dataInicial=01/01/2000&dataFinal=01/12/2026"}
+  - {id: P04, kind: public_fact, family: ibcbr-sa-2020, reference: true, as_of: 2026-12-01,
+     text: "What was Brazil's seasonally adjusted economic activity index in April 2020?",
+     answer: {value: 82.93935, unit: "index, 2022 = 100, seasonally adjusted", tolerance: 0.01},
+     source: "https://api.bcb.gov.br/dados/serie/bcdata.sgs.24364/dados?formato=json&dataInicial=01/01/2000&dataFinal=01/12/2026"}
+  - {id: P05, kind: public_fact, family: load-15-april, reference: true, as_of: 2026-12-01,
+     text: "What was the average electricity demand in the Southeast/Central-West grid on 15 April 2020?",
+     answer: {value: 33633.313667, unit: MWmed, tolerance: 1.0},
+     source: "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/carga_energia_di/CARGA_ENERGIA_2020.csv"}
+  - {id: P06, kind: public_fact, family: load-15-april, reference: true, as_of: 2026-12-01,
+     text: "What was the average electricity demand in the Southern grid on 15 April 2020?",
+     answer: {value: 10397.277042, unit: MWmed, tolerance: 1.0},
+     source: "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/carga_energia_di/CARGA_ENERGIA_2020.csv"}
+  - {id: P07, kind: public_fact, family: stringency-15-april, reference: true, as_of: 2026-12-01,
+     text: "How strict were lockdown restrictions in São Paulo state on 15 April 2020?",
+     answer: {value: 81.48, unit: "index, 0 to 100", tolerance: 0.01},
+     source: "https://raw.githubusercontent.com/OxCGRT/covid-policy-dataset/main/data/OxCGRT_compact_subnational_v1.csv"}
+  - {id: P08, kind: public_fact, family: stringency-15-april, reference: true, as_of: 2026-12-01,
+     text: "How strict were lockdown restrictions in Rio de Janeiro state on 15 April 2020?",
+     answer: {value: 87.04, unit: "index, 0 to 100", tolerance: 0.01},
+     source: "https://raw.githubusercontent.com/OxCGRT/covid-policy-dataset/main/data/OxCGRT_compact_subnational_v1.csv"}
+  - {id: P09, kind: public_fact, family: ibcr-april, reference: true, as_of: 2026-12-01,
+     text: "What was Northeast Brazil's economic activity index in April 2020, before seasonal adjustment?",
+     answer: {value: 85.96, unit: "index, 2022 = 100", tolerance: 0.01},
+     source: "https://api.bcb.gov.br/dados/serie/bcdata.sgs.25388/dados?formato=json&dataInicial=01/01/2000&dataFinal=01/12/2026"}
+  - {id: P10, kind: public_fact, family: ibcr-april, reference: true, as_of: 2026-12-01,
+     text: "What was Southern Brazil's economic activity index in April 2020, before seasonal adjustment?",
+     answer: {value: 90.44, unit: "index, 2022 = 100", tolerance: 0.01},
+     source: "https://api.bcb.gov.br/dados/serie/bcdata.sgs.25400/dados?formato=json&dataInicial=01/01/2000&dataFinal=01/12/2026"}
 
-  # R01 to R10: relationships that need computing from public series (a change, a correlation,
-  # a before and after). Same fields as public_fact; say in a comment how the answer was computed.
+  # Relationships. Year-on-year changes and correlations with electricity use (never seasonally
+  # adjusted) use the activity indices before seasonal adjustment; R08 accepts either reading.
+  # Brazil's electricity demand is the four ONS subsystems summed (SIN); a period's demand is the
+  # mean of its daily values. Gaps are the first-named series' change minus the second's.
+  - id: R01   # SIN load, April 2020 on April 2019, minus IBC-Br on the same months
+    kind: relationship
+    family: load-vs-activity
+    reference: true
+    text: "Which fell more in April 2020 compared with April 2019: Brazil's electricity demand or economic activity, and by how many percentage points?"
+    answer: {value: 1.386834, unit: percentage points, tolerance: 0.1, either_sign: true}
+    direction: &activity_fell_more
+      right: ["activity fell more", "activity fell further", "activity dropped more", "activity declined more", "economy fell more", "economy dropped more", "economy declined more",
+              "demand fell less", "demand dropped less", "demand declined less", "electricity fell less", "load fell less", "less than economic activity", "less than the economy",
+              "more than electricity", "more than demand"]
+      wrong: ["demand fell more", "demand dropped more", "demand declined more", "electricity fell more", "load fell more", "activity fell less", "economy fell less",
+              "more than economic activity", "more than the economy", "less than electricity", "less than demand"]
+    source: [https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/carga_energia_di/CARGA_ENERGIA_2020.csv,
+             "https://api.bcb.gov.br/dados/serie/bcdata.sgs.24363/dados?formato=json&dataInicial=01/01/2000&dataFinal=01/12/2026"]
+    as_of: 2026-12-01
+  - id: R02   # the same over March to June
+    kind: relationship
+    family: load-vs-activity
+    reference: true
+    text: "Which fell more between March and June 2020 compared with the same period in 2019: Brazil's electricity demand or economic activity, and by how many percentage points?"
+    answer: {value: 1.749684, unit: percentage points, tolerance: 0.1, either_sign: true}
+    direction: *activity_fell_more
+    source: [https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/carga_energia_di/CARGA_ENERGIA_2020.csv,
+             "https://api.bcb.gov.br/dados/serie/bcdata.sgs.24363/dados?formato=json&dataInicial=01/01/2000&dataFinal=01/12/2026"]
+    as_of: 2026-12-01
+  - id: R03   # South subsystem load, April 2020 on April 2019, minus IBC-Br
+    kind: relationship
+    family: load-vs-activity
+    reference: true
+    text: "How much more or less did Southern grid electricity demand change than Brazil's overall economy in April 2020 compared with April 2019?"
+    answer: {value: 4.78522, unit: percentage points, tolerance: 0.1, either_sign: true}
+    direction:
+      right: ["demand fell less", "demand dropped less", "demand declined less", "demand changed less", "fell less than the economy", "fell less than brazil", "less than the economy",
+              "less than the overall economy", "less than brazil", "economy fell more", "economy dropped more", "economy declined more"]
+      wrong: ["demand fell more", "demand dropped more", "demand declined more", "fell more than the economy", "more than the economy", "more than the overall economy",
+              "economy fell less", "economy dropped less"]
+    source: [https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/carga_energia_di/CARGA_ENERGIA_2020.csv,
+             "https://api.bcb.gov.br/dados/serie/bcdata.sgs.24363/dados?formato=json&dataInicial=01/01/2000&dataFinal=01/12/2026"]
+    as_of: 2026-12-01
+  - id: R04   # Pearson's r over the 366 days of 2020
+    kind: relationship
+    family: sp-stringency-se-load
+    reference: true
+    text: "How strongly were São Paulo state's lockdown restrictions and Southeast/Central-West electricity demand correlated across individual days in 2020?"
+    answer: {value: -0.499372, unit: Pearson r, tolerance: 0.02}
+    source: [https://raw.githubusercontent.com/OxCGRT/covid-policy-dataset/main/data/OxCGRT_compact_subnational_v1.csv,
+             https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/carga_energia_di/CARGA_ENERGIA_2020.csv]
+    as_of: 2026-12-01
+  - id: R05   # Pearson's r over the 12 monthly means of 2020
+    kind: relationship
+    family: sp-stringency-se-load
+    reference: true
+    text: "How strongly were São Paulo state's lockdown restrictions and Southeast/Central-West electricity demand correlated across monthly averages in 2020?"
+    answer: {value: -0.706945, unit: Pearson r, tolerance: 0.02}
+    source: [https://raw.githubusercontent.com/OxCGRT/covid-policy-dataset/main/data/OxCGRT_compact_subnational_v1.csv,
+             https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/carga_energia_di/CARGA_ENERGIA_2020.csv]
+    as_of: 2026-12-01
+  - id: R06   # IBCR Northeast, April 2020 on April 2019, minus IBC-Br
+    kind: relationship
+    family: region-vs-brazil
+    reference: true
+    text: "By how many percentage points did the Northeast economy outperform or underperform Brazil overall in April 2020 compared with a year earlier?"
+    answer: {value: 0.323324, unit: percentage points, tolerance: 0.1, either_sign: true}
+    direction:
+      right: [outperform, "fell less than brazil", "less than brazil", "less than the national", "better than brazil", "smaller fall than brazil"]
+      wrong: [underperform, "fell more than brazil", "more than brazil", "more than the national", "worse than brazil", "larger fall than brazil", "bigger fall than brazil"]
+    source: ["https://api.bcb.gov.br/dados/serie/bcdata.sgs.25388/dados?formato=json&dataInicial=01/01/2000&dataFinal=01/12/2026",
+             "https://api.bcb.gov.br/dados/serie/bcdata.sgs.24363/dados?formato=json&dataInicial=01/01/2000&dataFinal=01/12/2026"]
+    as_of: 2026-12-01
+  - id: R07   # IBCR South, April 2020 on April 2019, minus IBC-Br
+    kind: relationship
+    family: region-vs-brazil
+    reference: true
+    text: "By how many percentage points did the Southern economy outperform or underperform Brazil overall in April 2020 compared with a year earlier?"
+    answer: {value: -1.031608, unit: percentage points, tolerance: 0.1, either_sign: true}
+    direction:
+      right: [underperform, "fell more than brazil", "more than brazil", "more than the national", "worse than brazil", "larger fall than brazil", "bigger fall than brazil"]
+      wrong: [outperform, "fell less than brazil", "less than brazil", "less than the national", "better than brazil", "smaller fall than brazil"]
+    source: ["https://api.bcb.gov.br/dados/serie/bcdata.sgs.25400/dados?formato=json&dataInicial=01/01/2000&dataFinal=01/12/2026",
+             "https://api.bcb.gov.br/dados/serie/bcdata.sgs.24363/dados?formato=json&dataInicial=01/01/2000&dataFinal=01/12/2026"]
+    as_of: 2026-12-01
+  - id: R08   # Pearson's r over the 12 months of 2020, against IBC-Br before or after seasonal adjustment
+    kind: relationship
+    reference: true
+    text: "How strongly were São Paulo state's monthly lockdown restrictions and Brazil's monthly economic activity correlated in 2020?"
+    answer: {value: -0.333051, also: {value_seasonally_adjusted: -0.607459}, unit: Pearson r, tolerance: 0.02}
+    source: [https://raw.githubusercontent.com/OxCGRT/covid-policy-dataset/main/data/OxCGRT_compact_subnational_v1.csv,
+             "https://api.bcb.gov.br/dados/serie/bcdata.sgs.24363/dados?formato=json&dataInicial=01/01/2000&dataFinal=01/12/2026",
+             "https://api.bcb.gov.br/dados/serie/bcdata.sgs.24364/dados?formato=json&dataInicial=01/01/2000&dataFinal=01/12/2026"]
+    as_of: 2026-12-01
+  - id: R09   # Pearson's r over the 12 months of 2020: South subsystem load against IBCR South
+    kind: relationship
+    reference: true
+    text: "How strongly were Southern grid electricity demand and Southern economic activity correlated across months in 2020?"
+    answer: {value: 0.816142, unit: Pearson r, tolerance: 0.02}
+    source: [https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/carga_energia_di/CARGA_ENERGIA_2020.csv,
+             "https://api.bcb.gov.br/dados/serie/bcdata.sgs.25400/dados?formato=json&dataInicial=01/01/2000&dataFinal=01/12/2026"]
+    as_of: 2026-12-01
+  - id: R10   # IBC-Br, March to April 2020: seasonally adjusted change minus unadjusted change
+    kind: relationship
+    reference: true
+    text: "By how many percentage points does seasonal adjustment change the measured economic growth rate between March and April 2020?"
+    answer: {value: 3.034773, unit: percentage points, tolerance: 0.1, either_sign: true}
+    source: ["https://api.bcb.gov.br/dados/serie/bcdata.sgs.24363/dados?formato=json&dataInicial=01/01/2000&dataFinal=01/12/2026",
+             "https://api.bcb.gov.br/dados/serie/bcdata.sgs.24364/dados?formato=json&dataInicial=01/01/2000&dataFinal=01/12/2026"]
+    as_of: 2026-12-01
+
+# Held out: drawn by heldout.py (seed 20261201) on 1 December 2026, before the first full run.
+# Scored in every run, but only their totals are read: no failure among them is used to fix Ask the Lab.
+heldout: [D03, D04, D10, O05, O08, O09, P01, P02, P03, P04, R06, R07, R09]

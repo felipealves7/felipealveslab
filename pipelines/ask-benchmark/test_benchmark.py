@@ -83,7 +83,7 @@ class BenchmarkTest(unittest.TestCase):
 
     def test_question_set_takes_its_keys_from_the_cases(self):
         q = self.questions
-        self.assertEqual(len(q), 16)
+        self.assertEqual(len(q), 40)
         self.assertEqual(q["O01"]["key"], {"expect": "answer", "result": {"kind": "scalar", "value": 181141}})
         self.assertEqual(q["D01"]["key"], {"expect": "decline"})
         self.assertEqual({k for k, v in q.items() if v.get("ordered")}, {"O04", "O05", "O10"})
@@ -255,14 +255,14 @@ class BenchmarkTest(unittest.TestCase):
         self.assertEqual((result["answers"], result["errors"]), (2, 2))
         text = score.markdown(result)
         self.assertIn("2 of 2 answers ended in an error", text)
-        self.assertIn("| A | 0 of 2 | 2 |", text)
+        self.assertIn("| A | 0 of 2 | 0 of 2 | 0 of 0 | 2 |", text)
 
     def test_a_clean_run_exits_zero(self):
         client = FakeClient()
         code, _, result = self.run_main(client)
         self.assertEqual((code, client.created), (0, 2))
         text = score.markdown(result)
-        self.assertIn("| A | 1 of 2 | 0 |", text)  # both declined: D01 right, O01 wrong
+        self.assertIn("| A | 1 of 2 | 1 of 2 | 0 of 0 | 0 |", text)  # both declined: D01 right, O01 wrong
         self.assertNotIn("ended in an error", text)
 
     def test_dry_run_writes_and_scores_a_run_file(self):
@@ -272,8 +272,11 @@ class BenchmarkTest(unittest.TestCase):
             result = score.score(out, list(self.questions.values()))
             for name in ("A", "C"):
                 s = result["setups"][name]
-                self.assertEqual((s["answers"], s["right"], s["right_decline"], s["over_refusals"]), (16, 6, 6, 10))
-            self.assertIn("| A | 6 of 16 |", score.markdown(result))
+                # The stand-in declines everything with no reason: right on D01-D06 only, as a bare
+                # decline names nothing a caveat question's must_say asks for.
+                self.assertEqual((s["answers"], s["right"], s["right_decline"], s["over_refusals"]), (40, 6, 6, 30))
+                self.assertEqual((s["n_dev"], s["n_heldout"]), (27, 13))
+            self.assertIn("| A | 6 of 40 |", score.markdown(result))
 
 
 if __name__ == "__main__":
