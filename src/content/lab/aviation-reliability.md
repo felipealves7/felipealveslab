@@ -10,7 +10,7 @@ dataSource: "US Bureau of Transportation Statistics, Reporting Carrier On-Time P
 dataLicence: "Public US federal flight records. The Data.gov record https://catalog.data.gov/dataset/bts-flight-data gives https://www.usa.gov/government-works as its licence. No Creative Commons licence is claimed."
 dataFreshness: 2026-10-30
 synthetic: false
-limits: "Reported US domestic flights only, counted per flight, not per passenger. It shows what changed, not why, and blames no airport or airline. One full year of seasons. The fall in on-time arrivals is within normal repeat-period variation. A fixed snapshot, not refreshed. The shutdown test compares groups of routes; it cannot separate the FAA order from the controller shortages and weather of the same days."
+limits: "Reported US domestic flights only, counted per flight, not per passenger. It shows what changed, not why, and blames no airport or airline. One full year of seasons. The fall in on-time arrivals is within normal repeat-period variation. The figures are the 30 October 2026 snapshot; later months are saved separately. The shutdown test compares groups of routes; it cannot separate the FAA order from the controller shortages and weather of the same days."
 runningCost: "US$0 a month. The page reads saved files. A free weekly GitHub Actions job adds each month BTS publishes to the project's data; no paid service."
 builtBy: "https://github.com/felipealves7/felipealveslab/pull/27"
 published: 2026-11-01

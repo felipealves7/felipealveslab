@@ -34,7 +34,7 @@ on:
   workflow_dispatch:
     inputs:
       end:
-        description: Last month to include, YYYY-MM (leave empty for the latest BTS publishes)
+        description: Last month to include, YYYY-MM, from 2026-08 on (leave empty for the latest BTS publishes)
         type: string
         default: ''
 
