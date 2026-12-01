@@ -18,7 +18,7 @@ Colours, all on the chart surface CREAM (#f8f6f0):
 
 import altair as alt
 
-SANS = '"Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif'
+SANS = '"Inter", "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif'
 CREAM = "#f8f6f0"
 INK = "#1a1a17"
 MUTED = "#656561"
@@ -45,10 +45,10 @@ CONFIG = {
     "view": {"stroke": None},
     "axis": {
         "labelFont": SANS,
-        "labelFontSize": 11,
+        "labelFontSize": 12,
         "labelColor": MUTED,
         "titleFont": SANS,
-        "titleFontSize": 11,
+        "titleFontSize": 12,
         "titleFontWeight": 400,
         "titleColor": MUTED,
         "gridColor": GRID,
@@ -83,14 +83,14 @@ CONFIG = {
     "rule": {"color": INK, "strokeWidth": 1, "opacity": 0.45},
     "bar": {"color": DATA},
     "rect": {"color": DATA},
-    "text": {"font": SANS, "fontSize": 11, "color": INK},
+    "text": {"font": SANS, "fontSize": 12, "color": INK},
     "range": {"category": SERIES},
     "legend": {
         "labelFont": SANS,
-        "labelFontSize": 11,
+        "labelFontSize": 12,
         "labelColor": INK,
         "titleFont": SANS,
-        "titleFontSize": 11,
+        "titleFontSize": 12,
         "titleColor": MUTED,
         "titleFontWeight": 400,
         "orient": "top",

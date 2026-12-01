@@ -1,4 +1,4 @@
 /* /lab/spring-clock-change-road-deaths. Site tokens from legacy.css. The chart is styled by
    altair-charts.css and charts/theme.py. */
 .dst-essay { margin: 14px 0 4px; }
-.dst-essay summary { cursor: pointer; font-size: 14px; font-weight: 650; margin: 6px 0 10px; }
+.dst-essay summary { cursor: pointer; font-size: var(--fs-small); font-weight: 650; margin: 6px 0 10px; }

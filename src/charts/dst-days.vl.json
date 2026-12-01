@@ -7,16 +7,16 @@
    "top": 10,
    "bottom": 6
   },
-  "font": "\"Avenir Next\", \"Segoe UI\", \"Helvetica Neue\", Arial, sans-serif",
+  "font": "\"Inter\", \"Avenir Next\", \"Segoe UI\", \"Helvetica Neue\", Arial, sans-serif",
   "view": {
    "stroke": null
   },
   "axis": {
-   "labelFont": "\"Avenir Next\", \"Segoe UI\", \"Helvetica Neue\", Arial, sans-serif",
-   "labelFontSize": 11,
+   "labelFont": "\"Inter\", \"Avenir Next\", \"Segoe UI\", \"Helvetica Neue\", Arial, sans-serif",
+   "labelFontSize": 12,
    "labelColor": "#656561",
-   "titleFont": "\"Avenir Next\", \"Segoe UI\", \"Helvetica Neue\", Arial, sans-serif",
-   "titleFontSize": 11,
+   "titleFont": "\"Inter\", \"Avenir Next\", \"Segoe UI\", \"Helvetica Neue\", Arial, sans-serif",
+   "titleFontSize": 12,
    "titleFontWeight": 400,
    "titleColor": "#656561",
    "gridColor": "#dddcd6",
@@ -41,7 +41,7 @@
    "labelPadding": 6
   },
   "header": {
-   "labelFont": "\"Avenir Next\", \"Segoe UI\", \"Helvetica Neue\", Arial, sans-serif",
+   "labelFont": "\"Inter\", \"Avenir Next\", \"Segoe UI\", \"Helvetica Neue\", Arial, sans-serif",
    "labelFontSize": 12,
    "labelFontWeight": 600,
    "labelColor": "#1a1a17",
@@ -80,8 +80,8 @@
    "color": "#4f5744"
   },
   "text": {
-   "font": "\"Avenir Next\", \"Segoe UI\", \"Helvetica Neue\", Arial, sans-serif",
-   "fontSize": 11,
+   "font": "\"Inter\", \"Avenir Next\", \"Segoe UI\", \"Helvetica Neue\", Arial, sans-serif",
+   "fontSize": 12,
    "color": "#1a1a17"
   },
   "range": {
@@ -92,18 +92,18 @@
    ]
   },
   "legend": {
-   "labelFont": "\"Avenir Next\", \"Segoe UI\", \"Helvetica Neue\", Arial, sans-serif",
-   "labelFontSize": 11,
+   "labelFont": "\"Inter\", \"Avenir Next\", \"Segoe UI\", \"Helvetica Neue\", Arial, sans-serif",
+   "labelFontSize": 12,
    "labelColor": "#1a1a17",
-   "titleFont": "\"Avenir Next\", \"Segoe UI\", \"Helvetica Neue\", Arial, sans-serif",
-   "titleFontSize": 11,
+   "titleFont": "\"Inter\", \"Avenir Next\", \"Segoe UI\", \"Helvetica Neue\", Arial, sans-serif",
+   "titleFontSize": 12,
    "titleColor": "#656561",
    "titleFontWeight": 400,
    "orient": "top",
    "symbolStrokeWidth": 2
   },
   "title": {
-   "font": "\"Avenir Next\", \"Segoe UI\", \"Helvetica Neue\", Arial, sans-serif",
+   "font": "\"Inter\", \"Avenir Next\", \"Segoe UI\", \"Helvetica Neue\", Arial, sans-serif",
    "fontSize": 15,
    "fontWeight": 600,
    "color": "#1a1a17",

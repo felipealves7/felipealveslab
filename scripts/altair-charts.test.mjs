@@ -40,7 +40,7 @@ test('the saved spec is Altair output in the site theme, reading the results fil
   assert.deepEqual(spec.data, { url: '/data/ccee-pld/results.json', format: { property: 'summary.daily', type: 'json' } });
   assert.doesNotMatch(JSON.stringify(spec), /"values"/, 'no data is copied into the spec');
   assert.equal(spec.config.background, '#f8f6f0');
-  assert.match(spec.config.font, /^"Avenir Next"/);
+  assert.match(spec.config.font, /^"Inter"/);
   assert.equal(spec.config.line.color, '#4f5744');
 });
 
@@ -151,7 +151,7 @@ test('relative paths put every point exactly where the rounded absolute path doe
 test('build-time text widths are close to the site sans, not Vega\'s 0.8 em fallback', () => {
   const w = textWidth({ fontSize: 12, fontWeight: 600 }, 'NORDESTE · peak 662 on 9 Oct 2024');
   assert.ok(w > 180 && w < 240, String(w));
-  assert.equal(Math.round(textWidth({ fontSize: 11 }, '2024')), 24);
+  assert.equal(Math.round(textWidth({ fontSize: 12 }, '2024')), 30);
 });
 
 test('the figure: a drawing for wide columns and one for a 375 px phone, the compiled chart, buttons and a table', async () => {

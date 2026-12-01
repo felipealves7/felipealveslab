@@ -1,21 +1,37 @@
-/* Canonical Felipe Alves identity mark — shared by every page. */
-.brand-mark{
-  width:56px!important;
-  height:50px!important;
-  flex:0 0 56px!important;
-  border:0!important;
-  border-radius:0!important;
-  font-size:0!important;
-  background-image:url("/assets/fa-signature-v2.svg")!important;
-  background-repeat:no-repeat!important;
-  background-position:center!important;
-  background-size:contain!important;
-  transition:transform .18s ease!important;
+/* Site identity: the site's own two typefaces, one type scale, and the name in the header.
+   Inter and EB Garamond are served from /fonts under the SIL Open Font License 1.1 (licences there),
+   so every device shows the same type. Shared by every page. */
+
+@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url("/fonts/inter-latin-wght-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url("/fonts/inter-latin-ext-wght-normal.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Inter";font-style:italic;font-weight:100 900;font-display:swap;src:url("/fonts/inter-latin-wght-italic.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Inter";font-style:italic;font-weight:100 900;font-display:swap;src:url("/fonts/inter-latin-ext-wght-italic.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"EB Garamond";font-style:normal;font-weight:400 800;font-display:swap;src:url("/fonts/eb-garamond-latin-wght-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"EB Garamond";font-style:normal;font-weight:400 800;font-display:swap;src:url("/fonts/eb-garamond-latin-ext-wght-normal.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"EB Garamond";font-style:italic;font-weight:400 800;font-display:swap;src:url("/fonts/eb-garamond-latin-wght-italic.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"EB Garamond";font-style:italic;font-weight:400 800;font-display:swap;src:url("/fonts/eb-garamond-latin-ext-wght-italic.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+
+/* One type scale of seven sizes. Every font size on the site is one of these steps.
+   Phone and tablet values here; desktop values from 981 px. */
+:root{
+  --fs-label:12px;   /* labels set in capitals */
+  --fs-small:14px;   /* captions, sources, notes, tables, menus */
+  --fs-body:16px;    /* running text */
+  --fs-title:20px;   /* ledes, card and step titles, pull quotes */
+  --fs-section:26px; /* section headings */
+  --fs-number:30px;  /* key figures */
+  --fs-display:34px; /* page titles */
 }
-.brand:hover .brand-mark{transform:rotate(-1deg)!important}
-@media(max-width:720px){
-  .brand-mark{width:48px!important;height:44px!important;flex-basis:48px!important}
+@media(min-width:981px){
+  :root{--fs-small:15px;--fs-body:17px;--fs-title:24px;--fs-section:34px;--fs-number:40px;--fs-display:56px}
 }
-@media(max-width:420px){
-  .brand-mark{width:50px!important;height:46px!important;flex-basis:50px!important}
-}
+
+/* Running text, code and code blocks sit on the same scale. Naming a monospace family keeps
+   browsers from shrinking code to their own 13 px default. */
+body{font-size:var(--fs-body)}
+code,kbd,samp,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+code{overflow-wrap:anywhere}
+pre{font-size:var(--fs-small)}
+
+/* The mark is the name, set in type. */
+.brand-name{font-family:var(--serif);font-size:24px;font-weight:500;letter-spacing:0;line-height:1;white-space:nowrap}

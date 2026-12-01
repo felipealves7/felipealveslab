@@ -55,20 +55,20 @@ export function siteLoader() {
 }
 
 // Node has no canvas to measure text, and Vega's fallback (0.8 em a character) makes labels look
-// wider than they are, which would move the layout. These widths, in 1/1000 em, are Helvetica's,
-// close to the site's sans; text at weight 600 and over is taken as 6% wider.
-const EM = { ' ': 278, ',': 278, '.': 278, '·': 278, ':': 278, ';': 278, '-': 333, '–': 556, '/': 278, '(': 333, ')': 333, '$': 556, '%': 889, "'": 191, '’': 222 };
-for (const c of '0123456789') EM[c] = 556;
-Object.assign(EM, { A: 667, B: 667, C: 722, D: 722, E: 667, F: 611, G: 778, H: 722, I: 278, J: 500, K: 667, L: 556, M: 833, N: 722, O: 778, P: 667, Q: 778, R: 722, S: 667, T: 611, U: 722, V: 667, W: 944, X: 667, Y: 667, Z: 611 });
-Object.assign(EM, { a: 556, b: 556, c: 500, d: 556, e: 556, f: 278, g: 556, h: 556, i: 222, j: 222, k: 500, l: 222, m: 833, n: 556, o: 556, p: 556, q: 556, r: 333, s: 500, t: 278, u: 556, v: 500, w: 722, x: 500, y: 500, z: 500 });
+// wider than they are, which would move the layout. These widths, in 1/1000 em, are Inter's, the
+// site's sans, read from public/fonts; text at weight 600 and over is taken as 2% wider.
+const EM = { ' ': 281, ',': 288, '.': 288, '·': 288, ':': 288, ';': 302, '-': 460, '–': 500, '/': 360, '(': 365, ')': 365, '$': 642, '%': 982, "'": 300, '’': 261 };
+Object.assign(EM, { 0: 631, 1: 407, 2: 610, 3: 618, 4: 646, 5: 593, 6: 620, 7: 566, 8: 619, 9: 620 });
+Object.assign(EM, { A: 690, B: 654, C: 730, D: 722, E: 601, F: 590, G: 746, H: 743, I: 269, J: 571, K: 672, L: 565, M: 903, N: 753, O: 765, P: 639, Q: 765, R: 644, S: 642, T: 646, U: 744, V: 690, W: 985, X: 682, Y: 679, Z: 629 });
+Object.assign(EM, { a: 562, b: 612, c: 571, d: 612, e: 583, f: 370, g: 613, h: 591, i: 242, j: 242, k: 549, l: 242, m: 876, n: 591, o: 600, p: 612, q: 612, r: 376, s: 528, t: 327, u: 591, v: 562, w: 818, x: 546, y: 562, z: 552 });
 
 export function textWidth(item, text) {
-  const size = item.fontSize != null ? +item.fontSize || 0 : 11;
+  const size = item.fontSize != null ? +item.fontSize || 0 : 12;
   const s = text == null ? '' : String(text).trim();
   let em = 0;
   for (const c of s) em += EM[c] ?? 600;
   const bold = +item.fontWeight >= 600 || item.fontWeight === 'bold';
-  return (em / 1000) * size * (bold ? 1.06 : 1);
+  return (em / 1000) * size * (bold ? 1.02 : 1);
 }
 
 // Numbers in path data and transforms to one decimal, which is finer than a pixel at 2x.
