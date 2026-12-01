@@ -1,0 +1,632 @@
+version: 2
+models:
+- name: raw_flights
+  description: All reported source rows in selected monthly archives. No sampling
+    or imputation.
+- name: stg_flights
+  description: Typed fields and stable BTS airport identity.
+  columns:
+  - name: flight_id
+    description: Period plus original row; whole periods replaced on revisions.
+    data_tests:
+    - unique
+    - not_null
+  - name: natural_key
+    description: Date, DOT carrier, flight number, origin/destination IDs and scheduled
+      departure.
+    data_tests:
+    - unique
+    - not_null
+- name: fct_flights
+  description: Additive flight facts. Incremental processing replaces complete declared
+    months, including updates and deletions.
+  columns:
+  - name: flight_id
+    description: Source record identity.
+    data_tests:
+    - unique
+    - not_null
+  - name: source_period
+    description: YYYY-MM partition.
+    data_tests:
+    - not_null
+  - name: origin_id
+    description: Stable BTS id.
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_airports')
+          field: airport_id
+  - name: destination_id
+    description: Stable BTS id.
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_airports')
+          field: airport_id
+  - name: observed_arrivals
+    description: Not cancelled or diverted; delay is observed.
+  - name: on_time
+    description: Observed arrival strictly less than 15 minutes late.
+  - name: delayed
+    description: Observed arrival at least 15 minutes late.
+  - name: unclassified
+    description: Neither cancelled nor diverted, but arrival delay absent.
+  - name: arrival_delay_sum
+    description: Signed minutes; early arrivals reduce the sum.
+  - name: positive_delay_sum
+    description: max(arrival delay,0); early arrivals contribute zero.
+- name: dim_airports
+  description: One row per BTS id. Historical codes retained in chronological label.
+  columns:
+  - name: airport_id
+    description: BTS id.
+    data_tests:
+    - unique
+    - not_null
+  - name: airport
+    description: Historical code label.
+    data_tests:
+    - not_null
+- name: mart_month
+  description: Canonical additive mart; airport grouping means departure origin and
+    subsequent arrival outcome.
+  config:
+    contract:
+      enforced: true
+  columns:
+  - name: source_period
+    description: Grouping dimension source_period
+    data_tests:
+    - not_null
+    data_type: varchar
+  - name: year
+    description: Grouping dimension year
+    data_tests:
+    - not_null
+    data_type: integer
+  - name: month
+    description: Grouping dimension month
+    data_tests:
+    - not_null
+    data_type: integer
+  - name: scheduled
+    description: Additive measure. Sum before dividing; see methodology.
+    data_tests:
+    - not_null
+    data_type: bigint
+    constraints:
+    - type: not_null
+    - type: check
+      expression: scheduled>=0
+  - name: cancelled
+    description: Additive measure. Sum before dividing; see methodology.
+    data_tests:
+    - not_null
+    data_type: bigint
+    constraints:
+    - type: not_null
+    - type: check
+      expression: cancelled>=0
+  - name: diverted
+    description: Additive measure. Sum before dividing; see methodology.
+    data_tests:
+    - not_null
+    data_type: bigint
+    constraints:
+    - type: not_null
+    - type: check
+      expression: diverted>=0
+  - name: observed_arrivals
+    description: Additive measure. Sum before dividing; see methodology.
+    data_tests:
+    - not_null
+    data_type: bigint
+    constraints:
+    - type: not_null
+    - type: check
+      expression: observed_arrivals>=0
+  - name: on_time
+    description: Additive measure. Sum before dividing; see methodology.
+    data_tests:
+    - not_null
+    data_type: bigint
+    constraints:
+    - type: not_null
+    - type: check
+      expression: on_time>=0
+  - name: delayed
+    description: Additive measure. Sum before dividing; see methodology.
+    data_tests:
+    - not_null
+    data_type: bigint
+    constraints:
+    - type: not_null
+    - type: check
+      expression: delayed>=0
+  - name: unclassified
+    description: Additive measure. Sum before dividing; see methodology.
+    data_tests:
+    - not_null
+    data_type: bigint
+    constraints:
+    - type: not_null
+    - type: check
+      expression: unclassified>=0
+  - name: arrival_delay_sum
+    description: Additive measure. Sum before dividing; see methodology.
+    data_tests:
+    - not_null
+    data_type: double
+    constraints:
+    - type: not_null
+  - name: positive_delay_sum
+    description: Additive measure. Sum before dividing; see methodology.
+    data_tests:
+    - not_null
+    data_type: double
+    constraints:
+    - type: not_null
+    - type: check
+      expression: positive_delay_sum>=0
+- name: mart_airport_month
+  description: Canonical additive mart; airport grouping means departure origin and
+    subsequent arrival outcome.
+  config:
+    contract:
+      enforced: true
+  columns:
+  - name: source_period
+    description: Grouping dimension source_period
+    data_tests:
+    - not_null
+    data_type: varchar
+  - name: year
+    description: Grouping dimension year
+    data_tests:
+    - not_null
+    data_type: integer
+  - name: month
+    description: Grouping dimension month
+    data_tests:
+    - not_null
+    data_type: integer
+  - name: origin_id
+    description: Grouping dimension origin_id
+    data_tests:
+    - not_null
+    data_type: integer
+  - name: origin
+    description: Grouping dimension origin
+    data_tests:
+    - not_null
+    data_type: varchar
+  - name: origin_city
+    description: Grouping dimension origin_city
+    data_tests:
+    - not_null
+    data_type: varchar
+  - name: scheduled
+    description: Additive measure. Sum before dividing; see methodology.
+    data_tests:
+    - not_null
+    data_type: bigint
+    constraints:
+    - type: not_null
+    - type: check
+      expression: scheduled>=0
+  - name: cancelled
+    description: Additive measure. Sum before dividing; see methodology.
+    data_tests:
+    - not_null
+    data_type: bigint
+    constraints:
+    - type: not_null
+    - type: check
+      expression: cancelled>=0
+  - name: diverted
+    description: Additive measure. Sum before dividing; see methodology.
+    data_tests:
+    - not_null
+    data_type: bigint
+    constraints:
+    - type: not_null
+    - type: check
+      expression: diverted>=0
+  - name: observed_arrivals
+    description: Additive measure. Sum before dividing; see methodology.
+    data_tests:
+    - not_null
+    data_type: bigint
+    constraints:
+    - type: not_null
+    - type: check
+      expression: observed_arrivals>=0
+  - name: on_time
+    description: Additive measure. Sum before dividing; see methodology.
+    data_tests:
+    - not_null
+    data_type: bigint
+    constraints:
+    - type: not_null
+    - type: check
+      expression: on_time>=0
+  - name: delayed
+    description: Additive measure. Sum before dividing; see methodology.
+    data_tests:
+    - not_null
+    data_type: bigint
+    constraints:
+    - type: not_null
+    - type: check
+      expression: delayed>=0
+  - name: unclassified
+    description: Additive measure. Sum before dividing; see methodology.
+    data_tests:
+    - not_null
+    data_type: bigint
+    constraints:
+    - type: not_null
+    - type: check
+      expression: unclassified>=0
+  - name: arrival_delay_sum
+    description: Additive measure. Sum before dividing; see methodology.
+    data_tests:
+    - not_null
+    data_type: double
+    constraints:
+    - type: not_null
+  - name: positive_delay_sum
+    description: Additive measure. Sum before dividing; see methodology.
+    data_tests:
+    - not_null
+    data_type: double
+    constraints:
+    - type: not_null
+    - type: check
+      expression: positive_delay_sum>=0
+- name: mart_route_month
+  description: Canonical additive mart; airport grouping means departure origin and
+    subsequent arrival outcome.
+  config:
+    contract:
+      enforced: true
+  columns:
+  - name: source_period
+    description: Grouping dimension source_period
+    data_tests:
+    - not_null
+    data_type: varchar
+  - name: year
+    description: Grouping dimension year
+    data_tests:
+    - not_null
+    data_type: integer
+  - name: month
+    description: Grouping dimension month
+    data_tests:
+    - not_null
+    data_type: integer
+  - name: origin_id
+    description: Grouping dimension origin_id
+    data_tests:
+    - not_null
+    data_type: integer
+  - name: origin
+    description: Grouping dimension origin
+    data_tests:
+    - not_null
+    data_type: varchar
+  - name: destination_id
+    description: Grouping dimension destination_id
+    data_tests:
+    - not_null
+    data_type: integer
+  - name: destination
+    description: Grouping dimension destination
+    data_tests:
+    - not_null
+    data_type: varchar
+  - name: carrier
+    description: Grouping dimension carrier
+    data_tests:
+    - not_null
+    data_type: varchar
+  - name: departure_band
+    description: Grouping dimension departure_band
+    data_tests:
+    - not_null
+    data_type: varchar
+  - name: scheduled
+    description: Additive measure. Sum before dividing; see methodology.
+    data_tests:
+    - not_null
+    data_type: bigint
+    constraints:
+    - type: not_null
+    - type: check
+      expression: scheduled>=0
+  - name: cancelled
+    description: Additive measure. Sum before dividing; see methodology.
+    data_tests:
+    - not_null
+    data_type: bigint
+    constraints:
+    - type: not_null
+    - type: check
+      expression: cancelled>=0
+  - name: diverted
+    description: Additive measure. Sum before dividing; see methodology.
+    data_tests:
+    - not_null
+    data_type: bigint
+    constraints:
+    - type: not_null
+    - type: check
+      expression: diverted>=0
+  - name: observed_arrivals
+    description: Additive measure. Sum before dividing; see methodology.
+    data_tests:
+    - not_null
+    data_type: bigint
+    constraints:
+    - type: not_null
+    - type: check
+      expression: observed_arrivals>=0
+  - name: on_time
+    description: Additive measure. Sum before dividing; see methodology.
+    data_tests:
+    - not_null
+    data_type: bigint
+    constraints:
+    - type: not_null
+    - type: check
+      expression: on_time>=0
+  - name: delayed
+    description: Additive measure. Sum before dividing; see methodology.
+    data_tests:
+    - not_null
+    data_type: bigint
+    constraints:
+    - type: not_null
+    - type: check
+      expression: delayed>=0
+  - name: unclassified
+    description: Additive measure. Sum before dividing; see methodology.
+    data_tests:
+    - not_null
+    data_type: bigint
+    constraints:
+    - type: not_null
+    - type: check
+      expression: unclassified>=0
+  - name: arrival_delay_sum
+    description: Additive measure. Sum before dividing; see methodology.
+    data_tests:
+    - not_null
+    data_type: double
+    constraints:
+    - type: not_null
+  - name: positive_delay_sum
+    description: Additive measure. Sum before dividing; see methodology.
+    data_tests:
+    - not_null
+    data_type: double
+    constraints:
+    - type: not_null
+    - type: check
+      expression: positive_delay_sum>=0
+- name: mart_airport_day
+  description: Canonical additive mart; airport grouping means departure origin and
+    subsequent arrival outcome.
+  config:
+    contract:
+      enforced: true
+  columns:
+  - name: flight_date
+    description: Grouping dimension flight_date
+    data_tests:
+    - not_null
+    data_type: date
+  - name: year
+    description: Grouping dimension year
+    data_tests:
+    - not_null
+    data_type: integer
+  - name: month
+    description: Grouping dimension month
+    data_tests:
+    - not_null
+    data_type: integer
+  - name: origin_id
+    description: Grouping dimension origin_id
+    data_tests:
+    - not_null
+    data_type: integer
+  - name: origin
+    description: Grouping dimension origin
+    data_tests:
+    - not_null
+    data_type: varchar
+  - name: scheduled
+    description: Additive measure. Sum before dividing; see methodology.
+    data_tests:
+    - not_null
+    data_type: bigint
+    constraints:
+    - type: not_null
+    - type: check
+      expression: scheduled>=0
+  - name: cancelled
+    description: Additive measure. Sum before dividing; see methodology.
+    data_tests:
+    - not_null
+    data_type: bigint
+    constraints:
+    - type: not_null
+    - type: check
+      expression: cancelled>=0
+  - name: diverted
+    description: Additive measure. Sum before dividing; see methodology.
+    data_tests:
+    - not_null
+    data_type: bigint
+    constraints:
+    - type: not_null
+    - type: check
+      expression: diverted>=0
+  - name: observed_arrivals
+    description: Additive measure. Sum before dividing; see methodology.
+    data_tests:
+    - not_null
+    data_type: bigint
+    constraints:
+    - type: not_null
+    - type: check
+      expression: observed_arrivals>=0
+  - name: on_time
+    description: Additive measure. Sum before dividing; see methodology.
+    data_tests:
+    - not_null
+    data_type: bigint
+    constraints:
+    - type: not_null
+    - type: check
+      expression: on_time>=0
+  - name: delayed
+    description: Additive measure. Sum before dividing; see methodology.
+    data_tests:
+    - not_null
+    data_type: bigint
+    constraints:
+    - type: not_null
+    - type: check
+      expression: delayed>=0
+  - name: unclassified
+    description: Additive measure. Sum before dividing; see methodology.
+    data_tests:
+    - not_null
+    data_type: bigint
+    constraints:
+    - type: not_null
+    - type: check
+      expression: unclassified>=0
+  - name: arrival_delay_sum
+    description: Additive measure. Sum before dividing; see methodology.
+    data_tests:
+    - not_null
+    data_type: double
+    constraints:
+    - type: not_null
+  - name: positive_delay_sum
+    description: Additive measure. Sum before dividing; see methodology.
+    data_tests:
+    - not_null
+    data_type: double
+    constraints:
+    - type: not_null
+    - type: check
+      expression: positive_delay_sum>=0
+- name: mart_network_day
+  description: Canonical additive mart; airport grouping means departure origin and
+    subsequent arrival outcome.
+  config:
+    contract:
+      enforced: true
+  columns:
+  - name: flight_date
+    description: Grouping dimension flight_date
+    data_tests:
+    - not_null
+    data_type: date
+  - name: year
+    description: Grouping dimension year
+    data_tests:
+    - not_null
+    data_type: integer
+  - name: month
+    description: Grouping dimension month
+    data_tests:
+    - not_null
+    data_type: integer
+  - name: scheduled
+    description: Additive measure. Sum before dividing; see methodology.
+    data_tests:
+    - not_null
+    data_type: bigint
+    constraints:
+    - type: not_null
+    - type: check
+      expression: scheduled>=0
+  - name: cancelled
+    description: Additive measure. Sum before dividing; see methodology.
+    data_tests:
+    - not_null
+    data_type: bigint
+    constraints:
+    - type: not_null
+    - type: check
+      expression: cancelled>=0
+  - name: diverted
+    description: Additive measure. Sum before dividing; see methodology.
+    data_tests:
+    - not_null
+    data_type: bigint
+    constraints:
+    - type: not_null
+    - type: check
+      expression: diverted>=0
+  - name: observed_arrivals
+    description: Additive measure. Sum before dividing; see methodology.
+    data_tests:
+    - not_null
+    data_type: bigint
+    constraints:
+    - type: not_null
+    - type: check
+      expression: observed_arrivals>=0
+  - name: on_time
+    description: Additive measure. Sum before dividing; see methodology.
+    data_tests:
+    - not_null
+    data_type: bigint
+    constraints:
+    - type: not_null
+    - type: check
+      expression: on_time>=0
+  - name: delayed
+    description: Additive measure. Sum before dividing; see methodology.
+    data_tests:
+    - not_null
+    data_type: bigint
+    constraints:
+    - type: not_null
+    - type: check
+      expression: delayed>=0
+  - name: unclassified
+    description: Additive measure. Sum before dividing; see methodology.
+    data_tests:
+    - not_null
+    data_type: bigint
+    constraints:
+    - type: not_null
+    - type: check
+      expression: unclassified>=0
+  - name: arrival_delay_sum
+    description: Additive measure. Sum before dividing; see methodology.
+    data_tests:
+    - not_null
+    data_type: double
+    constraints:
+    - type: not_null
+  - name: positive_delay_sum
+    description: Additive measure. Sum before dividing; see methodology.
+    data_tests:
+    - not_null
+    data_type: double
+    constraints:
+    - type: not_null
+    - type: check
+      expression: positive_delay_sum>=0

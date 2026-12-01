@@ -1,6 +1,6 @@
 // Figures for /lab/aviation-reliability, computed when the site is built. Pure; no network.
 //
-// The inputs in data/aviation-reliability/ are byte-for-byte copies from the standalone project's
+// The inputs in data/aviation-reliability/ are byte-for-byte copies from the flight project's
 // package (aviation-reliability-v1, 30 Oct 2026). This module recomputes every figure the page shows
 // from the monthly totals, and stops the build when they disagree with the saved analysis or with the
 // totals counted straight from the original BTS files. Tested in scripts/aviation-page.test.mjs.
