@@ -1,4 +1,5 @@
-"""The flight project in project/ is the published package's code, byte for byte, and nothing else.
+"""The flight project in project/ is the published package's code, byte for byte, and nothing else,
+apart from the changes listed in CHANGED_SINCE_V3.
 
 Run from the repository root: python -m unittest discover -s pipelines/aviation-reliability
 """
@@ -22,6 +23,14 @@ PACKAGE_FILES = {
     "methodology.md": "e5a19f06b12e438faf271260c555f064663b381c2ff50a429a11e3a3b3627624",
     "data-sources.md": "06e26c2a173ec0312785764b4c24e7cab05f6d1641ab972c2e9c141850f7d417",
     "limitations.md": "a9e52cad7b69f1fd831a7cf7107cce4fdba6a3e09fe73f2b2a023e7e6b71c24b",
+}
+# Package files changed in this repository, with their SHA-256 now and what the change does. Every other
+# file stays byte for byte Version 3's.
+CHANGED_SINCE_V3 = {
+    "scripts/export_analyze.py": (
+        "9f8353f0e3d2f15774b71b4a55b2dff7609ca826f366dc79dc4d74889486b8b1",
+        "checks and reports as many months as the run downloaded, so refresh.py can add new months",
+    ),
 }
 # Written for this repository.
 REPO_FILES = {"README.md", ".gitignore"}
@@ -59,7 +68,15 @@ class ProjectCopyTest(unittest.TestCase):
         self.assertEqual(len(self.listed), 34)
         for rel, digest in self.listed.items():
             with self.subTest(file=rel):
-                self.assertEqual(sha256(PROJECT / rel), digest)
+                expected = CHANGED_SINCE_V3[rel][0] if rel in CHANGED_SINCE_V3 else digest
+                self.assertEqual(sha256(PROJECT / rel), expected)
+
+    def test_every_change_is_to_a_published_file_and_says_what_it_does(self):
+        for rel, (digest, what) in CHANGED_SINCE_V3.items():
+            with self.subTest(file=rel):
+                self.assertIn(rel, self.listed)
+                self.assertNotEqual(digest, self.listed[rel], "unchanged: remove it from CHANGED_SINCE_V3")
+                self.assertTrue(what.strip())
 
     def test_the_configuration_and_documents_are_the_packages(self):
         for rel, digest in PACKAGE_FILES.items():

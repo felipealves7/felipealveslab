@@ -1,11 +1,14 @@
 # aviation-reliability
 
-The flight-reliability project behind `/lab/aviation-reliability`, and the two checks that tie it to
-the saved files the page reads, in `data/aviation-reliability/`:
+The flight-reliability project behind `/lab/aviation-reliability`, the two checks that tie it to
+the saved files the page reads, in `data/aviation-reliability/`, and its monthly refresh:
 
-- `project/`: the project's code, byte for byte the public package's (see `project/README.md`).
+- `project/`: the project's code, byte for byte the public package's apart from one change to its
+  export step (see `project/README.md`).
 - `fetch_package.py`: downloads the public package from Kaggle and checks it against the saved files.
 - `compare_rebuild.py`: checks a rebuild of the project, from the original BTS archives, against them.
+- `refresh.py`: runs the project through the latest month BTS publishes, checks the result and stages
+  the files the `flight-runs` branch keeps.
 
 ## What the package check does
 
@@ -63,6 +66,39 @@ python pipelines/aviation-reliability/project/scripts/reproduce.py --download --
 python pipelines/aviation-reliability/compare_rebuild.py
 ```
 
+## The monthly refresh
+
+The page's figures are the 30 October 2026 snapshot. The `flight-refresh` workflow keeps the
+project's own data current without touching them. `refresh.py` runs the project's steps from January
+2025 to the latest month BTS publishes (download, ingestion, the dbt build with its data tests in a
+temporary DuckDB database, the analysis, the Python tests, the incremental-load check and the Tableau
+file), then checks three things:
+
+- the dbt build: every model built and every data test passed, 9 and 92 as `validation-summary.json` records;
+- the months: every one from January 2025 to the last month, none missing;
+- the months the page uses, January 2025 to August 2026: row for row against
+  `data/aviation-reliability/mart_month.csv`. A month BTS revised fails the run and is named, so
+  nothing revised is saved unseen.
+
+A run that passes is saved on the branch `flight-runs`. `latest/` holds the newest run's files: the
+route-by-month file for Tableau, the monthly, airport and delay tables, the archive manifest and the
+run's record. `runs/<YYYY-MM>/` keeps each saved run's record and monthly table. A run whose data
+equal the saved run's saves nothing.
+
+BTS posts each month on no fixed day: the Last-Modified dates of the 21 archives in use fall anywhere
+from the 1st to the 30th of a month. So the workflow looks every Tuesday at 04:41 UTC and runs in full
+only when BTS has a month that `flight-runs` does not hold yet. It also runs after merges that change
+the refresh, the project or the workflow, and by hand from the Actions tab, where a last month can be
+given. On pull requests it runs in full and saves nothing. Locally:
+
+```sh
+pip install -r pipelines/aviation-reliability/project/requirements.txt
+python pipelines/aviation-reliability/refresh.py --latest               # the newest month BTS publishes
+python pipelines/aviation-reliability/refresh.py --stage /tmp/flight    # run, check and stage the files
+```
+
+Exit codes: 0 passed; 1 a check failed; 2 a step failed, with its log in `project/evidence/`.
+
 ## Results
 
 - Package check, 26 November 2026: Version 3 holds 125 files. 34 of 34 source files and 16 of 16 copies matched.
@@ -70,3 +106,7 @@ python pipelines/aviation-reliability/compare_rebuild.py
   models built and 92 of 92 data tests passed; 11,730,351 flights in 20 monthly files; and
   `mart_month.csv`, `delay_histogram.csv`, `independent-raw-totals.json` and `analysis-results.json`
   came out byte for byte the published files.
+- Refresh, 1 December 2026, run locally on Python 3.13: 21 of 21 months, January 2025 to September
+  2026; 9 of 9 models built and 92 of 92 data tests passed; the 20 months the page uses were unchanged
+  since 30 October 2026. September 2026 adds 570,266 scheduled flights, from the archive BTS posted on
+  19 November 2026.

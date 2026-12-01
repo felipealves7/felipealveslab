@@ -11,14 +11,14 @@ for t in ['mart_month','mart_airport_month','mart_route_month','mart_airport_day
     frames[t]=f
 m=frames['mart_month']
 raw=pd.DataFrame(json.loads((ROOT/'evidence/independent-raw-totals.json').read_text())).rename(columns={'period':'source_period'})
-joined=m.merge(raw,on='source_period',suffixes=('_dbt','_csv'),validate='one_to_one');assert len(joined)==20
+joined=m.merge(raw,on='source_period',suffixes=('_dbt','_csv'),validate='one_to_one');assert len(joined)==len(raw)==len(m)
 comparisons=[]
 for c in COUNTS:
     diff=(joined[c+'_dbt']-joined[c+'_csv']).abs().max();assert diff<1e-6,(c,diff)
-    comparisons.append({'metric':c,'periods':20,'max_absolute_difference':float(diff),'passed':True})
+    comparisons.append({'metric':c,'periods':len(raw),'max_absolute_difference':float(diff),'passed':True})
 assert int(raw.source_flag_mismatches.sum())==0
 verification={'passed':True,'raw_csv_vs_dbt':comparisons,'total_rows':int(m.scheduled.sum()),
- 'source_flag_mismatches':0,'unclassified_rows':int(m.unclassified.sum()),'periods':20,
+ 'source_flag_mismatches':0,'unclassified_rows':int(m.unclassified.sum()),'periods':len(raw),
  'date_min':con.execute('select min(flight_date) from fct_flights').fetchone()[0].isoformat(),
  'date_max':con.execute('select max(flight_date) from fct_flights').fetchone()[0].isoformat()}
 (ROOT/'evidence/kpi-reconciliation.json').write_text(json.dumps(verification,indent=2)+'\n')

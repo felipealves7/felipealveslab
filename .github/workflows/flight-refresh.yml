@@ -1,0 +1,212 @@
+name: flight-refresh
+
+# Keeps the flight project current: January 2025 to the latest month BTS publishes, run with the
+# project's own code (pipelines/aviation-reliability/project/) by refresh.py, which also checks that
+# every dbt model built, every data test passed and no month the Lab page uses has changed. A run that
+# passes is saved on the branch "flight-runs": latest/ holds the newest run's files and
+# runs/<YYYY-MM>/ keeps the record of each saved run. It never pushes to main. The Lab page's own
+# figures stay the 30 October 2026 snapshot in data/aviation-reliability/.
+#
+# BTS posts each month on no fixed day: the Last-Modified dates of the 21 archives in use fall
+# anywhere from the 1st to the 30th of a month. So the job looks every Tuesday at 04:41 UTC and runs
+# in full only when BTS has a month that flight-runs does not hold yet. It also runs in full after
+# each merge that changes the refresh, the project or this file, and by hand from the Actions tab,
+# where a last month can be given. On pull requests only the "refresh" job runs, with a read-only
+# token, and nothing is saved.
+#
+# refresh.py exit codes: 0 passed; 1 a check failed; 2 a step failed. Only a passed run is saved.
+
+on:
+  schedule:
+    - cron: '41 4 * * 2'
+  push:
+    branches: [main]
+    paths:
+      - 'pipelines/aviation-reliability/refresh.py'
+      - 'pipelines/aviation-reliability/project/**'
+      - '.github/workflows/flight-refresh.yml'
+  pull_request:
+    paths:
+      - 'pipelines/aviation-reliability/refresh.py'
+      - 'pipelines/aviation-reliability/test_refresh.py'
+      - 'pipelines/aviation-reliability/project/**'
+      - '.github/workflows/flight-refresh.yml'
+  workflow_dispatch:
+    inputs:
+      end:
+        description: Last month to include, YYYY-MM (leave empty for the latest BTS publishes)
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flight-refresh-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    outputs:
+      end: ${{ steps.plan.outputs.end }}
+      run: ${{ steps.plan.outputs.run }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: pipelines/aviation-reliability/project/requirements.txt
+
+      - name: Find the last month to include
+        id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          GIVEN: ${{ inputs.end }}
+        run: |
+          set -euo pipefail
+          if [ -n "$GIVEN" ]; then
+            end=$GIVEN
+          else
+            end=$(python pipelines/aviation-reliability/refresh.py --latest)
+          fi
+          if ! [[ "$end" =~ ^20[0-9]{2}-(0[1-9]|1[0-2])$ ]]; then
+            echo "::error::The last month must be YYYY-MM; got: $end"
+            exit 1
+          fi
+          saved=""
+          if git fetch --quiet --depth=1 origin flight-runs 2>/dev/null; then
+            saved=$(git show FETCH_HEAD:latest/refresh.json | jq -r .end)
+          fi
+          echo "end=$end" >> "$GITHUB_OUTPUT"
+          if [ "$EVENT" = schedule ] && [ "$end" = "$saved" ]; then
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "BTS publishes through $end, which flight-runs already holds: nothing to do." | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            echo "Refreshing January 2025 to $end. flight-runs holds: ${saved:-nothing yet}."
+          fi
+
+      - name: Unit tests, with no network
+        if: steps.plan.outputs.run == 'true'
+        run: python -m unittest discover -s pipelines/aviation-reliability
+
+      - name: Install the project's pinned tools
+        if: steps.plan.outputs.run == 'true'
+        run: pip install -r pipelines/aviation-reliability/project/requirements.txt
+
+      - name: Refresh and check
+        if: steps.plan.outputs.run == 'true'
+        env:
+          END: ${{ steps.plan.outputs.end }}
+        run: >-
+          python pipelines/aviation-reliability/refresh.py --end "$END"
+          --stage "$RUNNER_TEMP/flight-runs" --summary "$GITHUB_STEP_SUMMARY"
+
+      - name: Show the failed step's log
+        if: failure() && steps.plan.outputs.run == 'true'
+        run: |
+          for f in pipelines/aviation-reliability/project/evidence/*.log; do
+            [ -f "$f" ] || continue
+            echo "::group::$(basename "$f")"
+            tail -n 60 "$f"
+            echo "::endgroup::"
+          done
+
+      - name: Keep the files to save
+        if: steps.plan.outputs.run == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: flight-runs
+          path: ${{ runner.temp }}/flight-runs/
+          retention-days: 14
+          if-no-files-found: error
+
+      - name: Keep the run's evidence
+        if: always() && steps.plan.outputs.run == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: flight-refresh-evidence
+          path: |
+            pipelines/aviation-reliability/project/evidence/
+            pipelines/aviation-reliability/project/dbt/target/run_results.json
+          retention-days: 30
+          if-no-files-found: ignore
+
+  save:
+    needs: refresh
+    # Runs only after a passed refresh, never on pull requests.
+    if: ${{ github.event_name != 'pull_request' && needs.refresh.outputs.run == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write # only to push the flight-runs branch; main is protected by its ruleset
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: flight-runs
+          path: ${{ runner.temp }}/flight-runs
+
+      - name: Save the run on the flight-runs branch
+        env:
+          STAGED: ${{ runner.temp }}/flight-runs
+          END: ${{ needs.refresh.outputs.end }}
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/README.md" <<'EOF'
+          # flight-runs
+
+          The flight project, refreshed when BTS publishes a new month: written by
+          `.github/workflows/flight-refresh.yml` on `main`. Only runs that passed every check are saved.
+
+          - `latest/`: the newest run, January 2025 to its last month. `aviation-reliability-route-month.csv`
+            is the route-by-month file for Tableau; `mart_month.csv`, `mart_airport_month.csv` and
+            `delay_histogram.csv` are the project's tables; `source-manifest.json` records each BTS
+            archive (URL, bytes, SHA-256, retrieval time); `refresh.json` records the run and its checks.
+          - `runs/<YYYY-MM>/`: each saved run's `refresh.json` and monthly table, by its last month.
+
+          Source: US Bureau of Transportation Statistics, Reporting Carrier On-Time Performance
+          (1987-present), https://transtats.bts.gov/PREZIP/. Public US federal flight records; licence and
+          provenance in `data/aviation-reliability/README.md` on `main`. Code and method:
+          `pipelines/aviation-reliability/`. The Lab page's own figures stay the 30 October 2026 snapshot.
+          EOF
+          parent=""
+          if git ls-remote --exit-code --heads origin flight-runs > /dev/null; then
+            git fetch --quiet --depth=1 origin flight-runs
+            parent=$(git rev-parse FETCH_HEAD)
+          fi
+          # Nothing to save when every data file equals the saved run's: only refresh.json would differ.
+          if [ -n "$parent" ]; then
+            same=true
+            for f in "$STAGED"/latest/*; do
+              name=$(basename "$f")
+              [ "$name" = refresh.json ] && continue
+              saved=$(git rev-parse -q --verify "$parent:latest/$name" || true)
+              [ "$saved" = "$(git hash-object "$f")" ] || same=false
+            done
+            if [ "$same" = true ]; then
+              echo "The data equal the run saved on flight-runs: nothing new to save." | tee -a "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+          fi
+          # Build the commit in a separate index, from the saved tree, without checking the branch out.
+          export GIT_INDEX_FILE="$RUNNER_TEMP/flight-runs.index"
+          if [ -n "$parent" ]; then git read-tree "$parent"; else git read-tree --empty; fi
+          git rm -r -q --cached --ignore-unmatch latest
+          add() { git update-index --add --cacheinfo "100644,$(git hash-object -w "$1"),$2"; }
+          add "$RUNNER_TEMP/README.md" README.md
+          while IFS= read -r rel; do add "$STAGED/$rel" "$rel"; done < <(cd "$STAGED" && find latest runs -type f | sort)
+          tree=$(git write-tree)
+          # "[CF-Pages-Skip]" first: Cloudflare Pages does not try to build this data-only branch.
+          commit=$(git commit-tree "$tree" ${parent:+-p "$parent"} -m "[CF-Pages-Skip] flight refresh: January 2025 to $END")
+          git push --quiet origin "$commit:refs/heads/flight-runs"
+          echo "Saved on flight-runs: January 2025 to $END." | tee -a "$GITHUB_STEP_SUMMARY"

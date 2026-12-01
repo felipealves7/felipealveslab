@@ -11,7 +11,7 @@ dataLicence: "Public US federal flight records. The Data.gov record https://cata
 dataFreshness: 2026-10-30
 synthetic: false
 limits: "Reported US domestic flights only, counted per flight, not per passenger. It shows what changed, not why, and blames no airport or airline. One full year of seasons. The fall in on-time arrivals is within normal repeat-period variation. A fixed snapshot, not refreshed. The shutdown test compares groups of routes; it cannot separate the FAA order from the controller shortages and weather of the same days."
-runningCost: "US$0 a month. A fixed snapshot: the page reads saved files. No scheduled job and no paid service."
+runningCost: "US$0 a month. The page reads saved files. A free weekly GitHub Actions job adds each month BTS publishes to the project's data; no paid service."
 builtBy: "https://github.com/felipealves7/felipealveslab/pull/27"
 published: 2026-11-01
 ---
@@ -107,11 +107,11 @@ A shock is a fairer test than a trend. Here a rule hit 40 airports and left the 
 
 ## How it was built
 
-- Analysis and pipeline: `pipelines/aviation-reliability/project/`, the code of package `aviation-reliability-v1` (30 October 2026) byte for byte. Python download and ingest, dbt models on DuckDB, a Python notebook and a Tableau Public draft. The `flight-rebuild` workflow reruns it in GitHub Actions and checks the result against the saved files. The package is also public as a Kaggle dataset; the cells above are exact copies of its files.
+- Analysis and pipeline: `pipelines/aviation-reliability/project/`, the code of package `aviation-reliability-v1` (30 October 2026), byte for byte apart from its export step, which checks as many months as a run downloads. Python download and ingest, dbt models on DuckDB, a Python notebook and a Tableau Public draft. The `flight-rebuild` workflow reruns it in GitHub Actions and checks the result against the saved files. The `flight-refresh` workflow runs it again each time BTS publishes a new month and saves the result on the `flight-runs` branch; the figures on this page stay the 30 October snapshot. The package is also public as a Kaggle dataset; the cells above are exact copies of its files.
 - This page: pull request https://github.com/felipealves7/felipealveslab/pull/27
 - The project in this repository, rebuilt in GitHub Actions: pull request https://github.com/felipealves7/felipealveslab/pull/97
 - The shutdown test: pull request https://github.com/felipealves7/felipealveslab/pull/76. Pipeline `pipelines/aviation-shutdown/`, saved files `data/aviation-shutdown/`, built and tested in this repository.
 - The charts in Altair (`charts/aviation_months.py`, `charts/aviation_delays.py`): pull request https://github.com/felipealves7/felipealveslab/pull/79
 - Saved files: `data/aviation-reliability/`, copied byte for byte from the package, with SHA-256 in its README. Code: `src/lib/aviation/` and `src/components/Aviation*.astro`. Tests: `scripts/aviation-page.test.mjs`, which pins every figure on this page to the saved files.
 - On other platforms, checked signed out on 1 November 2026: the [dashboard on Tableau Public](https://public.tableau.com/app/profile/felipealves7/viz/BTSFlightReliability/Flightreliability), the [notebook on Kaggle](https://www.kaggle.com/code/felipealves7/aviation-reliability-what-average-delay-hides) and the [dataset on Kaggle](https://www.kaggle.com/datasets/felipealves7/aviation-reliability-bts-foundation-v1). The record of that check, with the figures read off the dashboard, is `data/aviation-reliability/external.json`.
-- Running cost: US$0 a month. Saved files, no scheduled job, no paid service.
+- Running cost: US$0 a month. The page reads saved files; the weekly `flight-refresh` job runs free in GitHub Actions; no paid service.
