@@ -17,6 +17,7 @@ rewrites them; the `flight-rebuild` workflow reruns the project and checks its o
   https://www.usa.gov/government-works as its licence; that address redirects to USAGov's page on
   government works and copyright. No Creative Commons licence is claimed. Opened on 1 November 2026.
 - **Retrieved:** 30 October 2026. A fixed snapshot; no update cadence. BTS can revise past months.
+  The `flight-refresh` workflow saves later months on the `flight-runs` branch; these files stay as they are.
 - **Synthetic:** no.
 - **Personal data:** none. Rows are flights, aggregated here to months and 15-minute delay bands.
 

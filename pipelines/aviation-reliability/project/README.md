@@ -6,10 +6,13 @@ ingested, modelled and tested in dbt on DuckDB, then analysed in Python.
 
 Every file here except this README and `.gitignore` is the published package's file, byte for byte:
 Version 3 of the Kaggle dataset
-[`felipealves7/aviation-reliability-bts-foundation-v1`](https://www.kaggle.com/datasets/felipealves7/aviation-reliability-bts-foundation-v1).
+[`felipealves7/aviation-reliability-bts-foundation-v1`](https://www.kaggle.com/datasets/felipealves7/aviation-reliability-bts-foundation-v1),
+with one change: `scripts/export_analyze.py` checks and reports as many months as the run
+downloaded, where Version 3 expects 20, so `../refresh.py` can add each new month.
 `../test_project_copy.py` holds them to that: the 34 source files against
-`data/aviation-reliability/source-code-checksums.json`, and the requirements, the dbt
-configuration and the three documents against the SHA-256 read from Version 3.
+`data/aviation-reliability/source-code-checksums.json` or, for the changed file, its new SHA-256 in
+`CHANGED_SINCE_V3`, and the requirements, the dbt configuration and the three documents against the
+SHA-256 read from Version 3.
 
 ## What is here
 
