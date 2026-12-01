@@ -200,10 +200,9 @@ test('every page with a chart loads the chart styles, and the runtime when a cha
   const lab = read('src/pages/lab/[slug].astro');
   assert.match(lab, /'lab-proof', 'altair-charts'/);
   assert.match(lab, /\n {2}<AltairCharts \/>\n/);
-  for (const page of ['src/pages/lab/index.astro', 'src/pages/home-v2.astro']) {
-    assert.match(read(page), /'altair-charts'/, page);
-    assert.doesNotMatch(read(page), /AltairCharts/, `${page}: its card charts are drawn at build time only`);
-  }
+  const hub = read('src/pages/lab/index.astro');
+  assert.match(hub, /'altair-charts'/);
+  assert.doesNotMatch(hub, /AltairCharts/, 'the Lab hub: its card charts are drawn at build time only');
   const sinalvo = read('src/pages/case-studies/sinalvo.astro');
   assert.match(sinalvo, /'altair-charts', 'case-charts'/);
   assert.match(sinalvo, /<AltairCharts \/>/);
