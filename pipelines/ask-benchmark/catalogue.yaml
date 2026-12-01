@@ -1,14 +1,92 @@
 # The indicator catalogue: the public series that setup D may fetch, and what each one means.
-# Empty until the first five are chosen (week 2 of the plan). Every entry needs every field:
+# Five proposed series, each checked against its provider's page and API on 30 November 2026.
+# Setup D's catalogue tools read this file once they are switched on. Every entry needs every field:
 #
 # - id: short_snake_case
 #   name: what the series measures, in plain words
 #   provider: the agency that publishes it
-#   api: the request that returns it (SDMX key or URL template)
+#   api: the request that returns it (SDMX key or URL template; {placeholders} are filled per call)
+#   codes: (only for a series published per area) the code that fills {code} for each area
 #   unit: unit of the values, with currency and base year where relevant
 #   frequency: daily | monthly | quarterly | annual
 #   release_lag: how long after the period the first value appears
 #   revisions: whether and how often published values change
 #   licence: the licence name, with a link to its text
 #   docs: the provider's page describing the series
-series: []
+#   checked: the date the fields above were read from the provider
+series:
+  - id: ons_load_daily
+    name: Electricity load in each of the grid's four subsystems, averaged over each day
+    provider: ONS (Operador Nacional do Sistema Elétrico), Brazil's grid operator
+    # One semicolon-separated file per year, 2000 to the current year (also .parquet and .xlsx).
+    # Columns: id_subsistema (N, NE, S, SE), nom_subsistema, din_instante (the day), val_cargaenergiamwmed.
+    api: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/carga_energia_di/CARGA_ENERGIA_{year}.csv
+    unit: MWmed, the average megawatts over the day (times 24 gives the day's MWh)
+    frequency: daily
+    release_lag: about 2 days; ONS refreshes the file at 12:00 and 19:00 Brasília time, and on 30 November 2026 it ran to 28 November
+    revisions: >-
+      Yes. ONS says values can change after publication, through a recurring consistency check.
+      The measure also widened twice: from March 2021 it adds forecast output from plants ONS does
+      not dispatch, and from 29 April 2023 estimated small-scale distributed generation (MMGD), from
+      weather forecasts. Days on either side of those dates are not like for like.
+    licence: Creative Commons Attribution (cc-by on the ONS portal record; CC BY 4.0 in the AWS Open Data registry), https://creativecommons.org/licenses/by/4.0/
+    docs: https://dados.ons.org.br/dataset/carga-energia
+    checked: 2026-11-30
+
+  - id: oxcgrt_stringency_br_states
+    name: How strict COVID-19 rules were in each of Brazil's 27 states, day by day
+    provider: Oxford COVID-19 Government Response Tracker (OxCGRT), Blavatnik School of Government, University of Oxford
+    # 43 MB with every country. Keep CountryCode BRA and Jurisdiction STATE_TOTAL (RegionCode BR_AC
+    # to BR_TO); read Date (YYYYMMDD) and StringencyIndex_Average. STATE_TOTAL counts every rule that
+    # applies to a state's residents, federal ones included.
+    api: https://raw.githubusercontent.com/OxCGRT/covid-policy-dataset/main/data/OxCGRT_compact_subnational_v1.csv
+    unit: >-
+      index from 0 to 100: the average of nine indicators (school, workplace and public-event
+      closures, limits on gatherings, public transport, stay-at-home rules, internal movement,
+      international travel and public information campaigns), each scored 0 to 100
+    frequency: daily
+    release_lag: none; complete from 1 January 2020 to 31 December 2022, published in full as v1 in June 2023 and no longer updated
+    revisions: none since v1
+    licence: "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Credit: Oxford COVID-19 Government Response Tracker, Blavatnik School of Government, University of Oxford"
+    docs: https://github.com/OxCGRT/covid-policy-dataset/blob/main/documentation_and_codebook.md
+    checked: 2026-11-30
+
+  - id: bcb_ibcbr
+    name: Brazil's economic activity index (IBC-Br), month by month, not seasonally adjusted
+    provider: Banco Central do Brasil (BCB), Departamento Econômico
+    # Returns [{"data": "01/09/2026", "valor": "109.42914"}, ...]: the first day of each month, the value as text.
+    api: https://api.bcb.gov.br/dados/serie/bcdata.sgs.24363/dados?formato=json&dataInicial={dd/MM/yyyy}&dataFinal={dd/MM/yyyy}
+    unit: index, 2022 = 100
+    frequency: monthly
+    release_lag: about 7 weeks; each month is published in the middle of the second month after it (September 2026 was out by 16 November 2026)
+    revisions: possible with each release; shown for the seasonally adjusted series (bcb_ibcbr_sa), not measured for this one
+    licence: ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/ (share-alike for any database built from it)
+    docs: https://dadosabertos.bcb.gov.br/dataset/24363-indice-de-atividade-economica-do-banco-central---ibc-br
+    checked: 2026-11-30
+
+  - id: bcb_ibcbr_sa
+    name: Brazil's economic activity index (IBC-Br), month by month, seasonally adjusted
+    provider: Banco Central do Brasil (BCB), Departamento Econômico
+    api: https://api.bcb.gov.br/dados/serie/bcdata.sgs.24364/dados?formato=json&dataInicial={dd/MM/yyyy}&dataFinal={dd/MM/yyyy}
+    unit: index, 2022 = 100, seasonally adjusted
+    frequency: monthly
+    release_lag: about 7 weeks, published with bcb_ibcbr
+    revisions: yes; a release can change past months (the September 2026 release cut August's rise from 0.34% to 0.12% on the month)
+    licence: ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/ (share-alike for any database built from it)
+    docs: https://dadosabertos.bcb.gov.br/dataset/24364-indice-de-atividade-economica-do-banco-central-ibc-br---com-ajuste-sazonal
+    checked: 2026-11-30
+
+  - id: bcb_ibcr_regions
+    name: Economic activity index for each of Brazil's five regions (IBCR), month by month, not seasonally adjusted
+    provider: Banco Central do Brasil (BCB), Departamento Econômico
+    # IBGE's five regions, not ONS's four subsystems (ONS joins the Southeast and the Centre-West):
+    # a join to ons_load_daily needs a region-to-subsystem mapping, such as data/power-lockdown/bridge.csv.
+    api: https://api.bcb.gov.br/dados/serie/bcdata.sgs.{code}/dados?formato=json&dataInicial={dd/MM/yyyy}&dataFinal={dd/MM/yyyy}
+    codes: {"N": 25406, "NE": 25388, "CO": 25381, "SE": 25393, "S": 25400}
+    unit: index, 2022 = 100 (the Northeast and Southeast series average 100.0 over 2022)
+    frequency: monthly
+    release_lag: about 7 weeks; on 30 November 2026 all five ran to September 2026, as IBC-Br did
+    revisions: not verified
+    licence: ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/ (as named on BCB's open data page for each region)
+    docs: https://dadosabertos.bcb.gov.br/dataset/25388-sgs (Northeast; the other four are listed at https://dadosabertos.bcb.gov.br/dataset?q=IBCR)
+    checked: 2026-11-30
