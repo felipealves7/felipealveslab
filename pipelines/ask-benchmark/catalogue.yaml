@@ -1,6 +1,7 @@
 # The indicator catalogue: the public series that setup D may fetch, and what each one means.
-# Five proposed series, each checked against its provider's page and API on 30 November 2026.
-# Setup D's catalogue tools read this file once they are switched on. Every entry needs every field:
+# Five series, each checked against its provider's page and API on 30 November 2026. Setup D's
+# catalogue tools (catalogue.py) fetch a series once its entry names a reader. Every entry needs every
+# field, apart from codes and areas:
 #
 # - id: short_snake_case
 #   name: what the series measures, in plain words
@@ -14,6 +15,10 @@
 #   licence: the licence name, with a link to its text
 #   docs: the provider's page describing the series
 #   checked: the date the fields above were read from the provider
+#   reader: the reader in catalogue.py for the provider's format (bcb_sgs, ons_daily_csv or
+#           oxcgrt_compact); a series without one is listed but not offered to setup D
+#   areas: (only for a series published per area) each area's code and name; the codes are the
+#          provider's own, read from its files on 1 December 2026
 series:
   - id: ons_load_daily
     name: Electricity load in each of the grid's four subsystems, averaged over each day
@@ -32,6 +37,8 @@ series:
     licence: Creative Commons Attribution (cc-by on the ONS portal record; CC BY 4.0 in the AWS Open Data registry), https://creativecommons.org/licenses/by/4.0/
     docs: https://dados.ons.org.br/dataset/carga-energia
     checked: 2026-11-30
+    reader: ons_daily_csv
+    areas: {N: North, NE: Northeast, S: South, SE: Southeast and Centre-West}
 
   - id: oxcgrt_stringency_br_states
     name: How strict COVID-19 rules were in each of Brazil's 27 states, day by day
@@ -50,6 +57,12 @@ series:
     licence: "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Credit: Oxford COVID-19 Government Response Tracker, Blavatnik School of Government, University of Oxford"
     docs: https://github.com/OxCGRT/covid-policy-dataset/blob/main/documentation_and_codebook.md
     checked: 2026-11-30
+    reader: oxcgrt_compact
+    areas: {AC: Acre, AL: Alagoas, AP: Amapá, AM: Amazonas, BA: Bahia, CE: Ceará, DF: Distrito Federal,
+            ES: Espírito Santo, GO: Goiás, MA: Maranhão, MT: Mato Grosso, MS: Mato Grosso do Sul,
+            MG: Minas Gerais, PA: Pará, PB: Paraíba, PR: Paraná, PE: Pernambuco, PI: Piauí,
+            RJ: Rio de Janeiro, RN: Rio Grande do Norte, RS: Rio Grande do Sul, RO: Rondônia,
+            RR: Roraima, SC: Santa Catarina, SP: São Paulo, SE: Sergipe, TO: Tocantins}
 
   - id: bcb_ibcbr
     name: Brazil's economic activity index (IBC-Br), month by month, not seasonally adjusted
@@ -63,6 +76,7 @@ series:
     licence: ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/ (share-alike for any database built from it)
     docs: https://dadosabertos.bcb.gov.br/dataset/24363-indice-de-atividade-economica-do-banco-central---ibc-br
     checked: 2026-11-30
+    reader: bcb_sgs
 
   - id: bcb_ibcbr_sa
     name: Brazil's economic activity index (IBC-Br), month by month, seasonally adjusted
@@ -75,6 +89,7 @@ series:
     licence: ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/ (share-alike for any database built from it)
     docs: https://dadosabertos.bcb.gov.br/dataset/24364-indice-de-atividade-economica-do-banco-central-ibc-br---com-ajuste-sazonal
     checked: 2026-11-30
+    reader: bcb_sgs
 
   - id: bcb_ibcr_regions
     name: Economic activity index for each of Brazil's five regions (IBCR), month by month, not seasonally adjusted
@@ -90,3 +105,5 @@ series:
     licence: ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/ (as named on BCB's open data page for each region)
     docs: https://dadosabertos.bcb.gov.br/dataset/25388-sgs (Northeast; the other four are listed at https://dadosabertos.bcb.gov.br/dataset?q=IBCR)
     checked: 2026-11-30
+    reader: bcb_sgs
+    areas: {N: North, NE: Northeast, CO: Centre-West, SE: Southeast, S: South}

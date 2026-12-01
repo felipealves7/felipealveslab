@@ -9,7 +9,7 @@ it.
 | A | None: the model alone |
 | B | Web search, web fetch and code execution (Claude API server tools), with felipealveslab.com and this repository blocked so the model cannot read the Lab's own copy of the data |
 | C | The ledger's semantic layer: `list_metrics` and `query_metrics` over `pipelines/semantic-layer` |
-| D | C plus approved calculations (`compute`: growth, correlation, before and after with an optional control). Catalogue tools join once they are switched on for the series in `catalogue.yaml` |
+| D | C plus the official public series in `catalogue.yaml` (`list_series` and `get_series`, fetched from each provider) and approved calculations (`compute`: growth, correlation, before and after with an optional control) |
 
 Every setup ends with `submit_answer`: a number or rows, or a decline, with an explanation, a caveat
 and sources.
@@ -20,6 +20,24 @@ and sources.
 Central do Brasil, each with its request, unit, frequency, release lag, revisions and licence, and the
 date those were read from the provider. `test_catalogue.py` checks that every entry has every field
 and that each request's placeholders are filled.
+
+A series is switched on for setup D when its entry names a reader in `catalogue.py`, which turns the
+provider's own format into dated values without changing them: `bcb_sgs` for Banco Central do
+Brasil's SGS API, `ons_daily_csv` for ONS's yearly files and `oxcgrt_compact` for OxCGRT's compact
+file. All five series have one.
+
+- `list_series` shows the model each series' unit, frequency, areas, release lag, revisions and
+  licence.
+- `get_series` fetches one series for a range of months, for one to six areas where the series is
+  published per area. Values are as published, or with period `month` or `year` the mean of the
+  published values in that period. The result names any period that holds fewer values than it
+  should, and the dates the provider's data start and end. It is stored for `compute`, like a
+  semantic-layer result.
+- Each file is downloaded once per run, so every question and every setup reads the same data.
+  `run.sources.json`, next to the run file, lists every download with its URL, size, SHA-256 and time.
+
+`python pipelines/ask-benchmark/catalogue.py --check` fetches the latest values of each series, to
+see that every provider answers. `test_catalogue_tools.py` runs both tools on made-up provider files.
 
 ## Questions
 
@@ -49,6 +67,7 @@ and `budget_usd`. It needs the `ANTHROPIC_API_KEY` repository secret. Locally:
 pip install -r pipelines/ask-benchmark/requirements.txt
 python pipelines/ask-benchmark/run.py --dry-run --setups A,C      # plumbing only, no calls
 python pipelines/ask-benchmark/score.py bench-runs/run.jsonl
+python pipelines/ask-benchmark/catalogue.py --check               # every provider answers (network)
 python -m unittest discover -s pipelines/ask-benchmark            # scripted model, no calls
 ```
 
@@ -71,5 +90,6 @@ monthly spend limit is the backstop.
 ## Limits
 
 - One model. Three runs per question show consistency, not a distribution.
-- Setup B depends on what the web returns on the day of the run.
+- Setup B depends on what the web returns on the day of the run, and setup D on what each provider
+  publishes that day; `run.sources.json` records exactly which files D read.
 - Causal language is flagged by a word list, not judged.
