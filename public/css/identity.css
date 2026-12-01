@@ -34,4 +34,4 @@ code{overflow-wrap:anywhere}
 pre{font-size:var(--fs-small)}
 
 /* The mark is the name, set in type. */
-.brand-name{font-family:var(--serif);font-size:24px;font-weight:500;letter-spacing:0;line-height:1;white-space:nowrap}
+.brand-name{font-family:var(--serif);font-size:var(--fs-title);font-weight:500;letter-spacing:0;line-height:1;white-space:nowrap}
