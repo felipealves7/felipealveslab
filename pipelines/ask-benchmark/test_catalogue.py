@@ -6,14 +6,19 @@ Run from the repository root: python -m unittest discover -s pipelines/ask-bench
 import datetime as dt
 import re
 import string
+import sys
 import unittest
 from pathlib import Path
 
 import yaml
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+
+import catalogue  # noqa: E402
+
 FIELDS = ["id", "name", "provider", "api", "unit", "frequency", "release_lag", "revisions", "licence", "docs", "checked"]
-OPTIONAL = {"codes"}
+OPTIONAL = {"codes", "reader", "areas"}
 FREQUENCIES = {"daily", "monthly", "quarterly", "annual"}
 PLACEHOLDERS = {"year", "code", "dd/MM/yyyy"}
 
@@ -79,6 +84,26 @@ class CatalogueTest(unittest.TestCase):
     def test_the_regional_series_name_five_regions(self):
         regions = next(s for s in self.series if s["id"] == "bcb_ibcr_regions")
         self.assertEqual(sorted(regions["codes"]), ["CO", "N", "NE", "S", "SE"])
+
+    def test_a_reader_is_one_catalogue_py_knows_for_a_frequency_it_reads(self):
+        for s in self.series:
+            if "reader" in s:
+                with self.subTest(series=s["id"]):
+                    self.assertIn(s["reader"], catalogue.READERS)
+                    self.assertIn(s["frequency"], catalogue.PERIODS)
+
+    def test_a_series_published_per_area_names_each_area_once(self):
+        for s in self.series:
+            with self.subTest(series=s["id"]):
+                per_area = s.get("reader") in catalogue.PER_AREA or "codes" in s
+                self.assertEqual("areas" in s, per_area)
+                if per_area:
+                    self.assertTrue(s["areas"])
+                    for code, name in s["areas"].items():
+                        self.assertRegex(code, r"^[A-Z]{1,3}$")
+                        self.assertIsInstance(name, str)
+                if "codes" in s:
+                    self.assertEqual(list(s["areas"]), list(s["codes"]), "the same areas, in the same order")
 
     def test_no_secrets_in_any_request(self):
         for s in self.series:

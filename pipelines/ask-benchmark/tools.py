@@ -1,7 +1,8 @@
 """The client-side tools the benchmark gives the model, and the code that runs them.
 
-Every number these tools return is computed here, from the semantic layer or from a stored result.
-The model only chooses what to ask; it never does the arithmetic itself.
+Every number these tools return is computed here, from the semantic layer, from a public series
+fetched by catalogue.py, or from a stored result. The model only chooses what to ask; it never does
+the arithmetic itself.
 """
 
 from __future__ import annotations
@@ -15,6 +16,8 @@ from typing import Any, Callable
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "semantic-layer"))
 
+from catalogue import CatalogueError, Sources, describe, fit  # noqa: E402
+from catalogue import query as query_series  # noqa: E402
 from semantic_query import FILTER_DIMENSIONS, FILTER_OPS, GROUP_BYS, MAX_ROWS, SemanticLayerError  # noqa: E402
 
 # Coverage of the synthetic ledger and the month in which its questions are asked
@@ -95,6 +98,41 @@ QUERY_METRICS = {
     },
 }
 
+LIST_SERIES = {
+    "name": "list_series",
+    "description": (
+        "List the official public series you can fetch with get_series: what each measures, its provider, "
+        "unit and frequency, its areas, how late it is published, how it is revised, and its licence."
+    ),
+    "input_schema": {"type": "object", "properties": {}},
+}
+
+
+def get_series_tool(entries: list[dict]) -> dict:
+    """get_series, offering the series switched on in the catalogue."""
+    return {
+        "name": "get_series",
+        "description": (
+            "Fetch one public series from its official provider (see list_series) for a range of months, and "
+            "store it for compute. Values are as published, or with period 'month' or 'year' the mean of the "
+            "published values in that period; the result says when a period holds fewer values than it should. "
+            "For a series published per area, name 1 to 6 area codes: each becomes a column. Months are "
+            "'YYYY-MM' and both ends are included."
+        ),
+        "input_schema": {
+            "type": "object",
+            "properties": {
+                "series_id": {"type": "string", "enum": [e["id"] for e in entries]},
+                "start_month": {"type": "string", "description": "First month, 'YYYY-MM'."},
+                "end_month": {"type": "string", "description": "Last month, 'YYYY-MM'."},
+                "areas": {"type": "array", "items": {"type": "string"}, "description": "Area codes from list_series, for a series published per area."},
+                "period": {"type": "string", "enum": ["day", "month", "year"], "description": "Default: the series' own. 'day' only for a daily series."},
+            },
+            "required": ["series_id", "start_month", "end_month"],
+        },
+    }
+
+
 COMPUTE = {
     "name": "compute",
     "description": (
@@ -127,15 +165,19 @@ def _round(v: float, places: int = 6) -> float:
 class Toolbox:
     """Runs the client tools of one setup for one question. Stored results live for that question only."""
 
-    def __init__(self, layer=None, catalogue: list[dict] | None = None) -> None:
+    def __init__(self, layer=None, catalogue: list[dict] | None = None, sources: Sources | None = None) -> None:
         self.layer = layer
         self.catalogue = catalogue or []
+        self.series = {e["id"]: e for e in self.catalogue}
+        self.sources = sources or (Sources() if self.catalogue else None)
         self.results: dict[str, dict] = {}
         self.handlers: dict[str, Callable[[dict], Any]] = {
             "list_metrics": self.list_metrics,
             "query_metrics": self.query_metrics,
             "compute": self.compute,
         }
+        if self.catalogue:
+            self.handlers.update(list_series=self.list_series, get_series=self.get_series)
 
     def call(self, name: str, args: dict) -> tuple[str, bool]:
         """Run a tool. Returns the JSON text for the model and whether it is an error."""
@@ -144,7 +186,7 @@ class Toolbox:
             return json.dumps({"error": f"No tool called {name!r} in this setup."}), True
         try:
             out = handler(args or {})
-        except (ToolError, SemanticLayerError) as e:
+        except (ToolError, SemanticLayerError, CatalogueError) as e:
             return json.dumps({"error": str(e)}), True
         text = json.dumps(out, default=str)
         if len(text) > RESULT_CHARS:
@@ -178,6 +220,16 @@ class Toolbox:
         if not result.rows:
             return {"result_id": rid, "rows": [], "note": "No rows: the ledger has no data for this scope."}
         return {"result_id": rid, **result.as_dict()}
+
+    # Public series from the catalogue ------------------------------------------------------------
+    def list_series(self, _args: dict) -> dict:
+        return describe(self.catalogue)
+
+    def get_series(self, args: dict) -> dict:
+        stored, sent = query_series(self.series, self.sources, args)
+        rid = f"r{len(self.results) + 1}"
+        self.results[rid] = stored
+        return fit({"result_id": rid, **sent}, RESULT_CHARS - 500)
 
     # Approved calculations -------------------------------------------------------------------
     def _column(self, rid: str, column: str) -> tuple[list[Any], list[float]]:

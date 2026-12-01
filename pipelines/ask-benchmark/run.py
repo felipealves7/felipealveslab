@@ -4,6 +4,8 @@
 
 Needs ANTHROPIC_API_KEY in the environment. It stops before its next call once --max-calls or
 --budget-usd is reached, and writes one JSON line per answer, so a stopped run keeps what it has.
+When setup D fetches public series, every download is listed next to the run file, in
+run.sources.json, with its URL, size, SHA-256 and time.
 --dry-run swaps in a stand-in model that sends nothing, to check the plumbing.
 """
 
@@ -25,6 +27,8 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[1]
 sys.path.insert(0, str(HERE))
 
+from catalogue import Sources, switched_on  # noqa: E402
+from catalogue import load as load_catalogue  # noqa: E402
 from setups import MODEL, make_setups, with_direct_web  # noqa: E402
 from tools import Toolbox  # noqa: E402
 
@@ -209,7 +213,8 @@ def main(argv=None, client=None) -> int:
     p.add_argument("--dry-run", action="store_true")
     a = p.parse_args(argv)
 
-    setups = make_setups(a.max_searches, a.max_fetches)
+    catalogue = switched_on(load_catalogue())
+    setups = make_setups(a.max_searches, a.max_fetches, catalogue)
     chosen = [s.strip().upper() for s in a.setups.split(",") if s.strip()]
     unknown = [s for s in chosen if s not in setups]
     if unknown or not chosen:
@@ -232,7 +237,8 @@ def main(argv=None, client=None) -> int:
     started = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
     header = {"type": "run", "model": MODEL, "setups": chosen, "runs": a.runs, "questions": len(questions),
               "started": started, "prices": PRICES, "max_calls": a.max_calls, "budget_usd": a.budget_usd,
-              "max_searches": a.max_searches, "max_fetches": a.max_fetches, "dry_run": a.dry_run}
+              "max_searches": a.max_searches, "max_fetches": a.max_fetches, "dry_run": a.dry_run,
+              "catalogue": [e["id"] for e in catalogue] if any(setups[s].uses_catalogue for s in chosen) else []}
     a.out.parent.mkdir(parents=True, exist_ok=True)
     if not a.dry_run:
         refused = preflight(client)
@@ -250,6 +256,7 @@ def main(argv=None, client=None) -> int:
         layer = SemanticLayer.open()
 
     guard = Guard(a.max_calls, a.budget_usd)
+    sources = Sources()  # one per run: each public file is downloaded once, and every answer reads the same copy
     answered = errors = 0
     fatal = None
     with a.out.open("w") as f:
@@ -259,7 +266,8 @@ def main(argv=None, client=None) -> int:
                 for s in chosen:
                     if not guard.allows() or fatal:
                         break
-                    rec = ask(client, setups[s], q, Toolbox(layer), guard)
+                    box = Toolbox(layer, catalogue if setups[s].uses_catalogue else None, sources)
+                    rec = ask(client, setups[s], q, box, guard)
                     rec.update({"type": "answer", "run": run, "kind": q["kind"]})
                     f.write(json.dumps(rec, default=str) + "\n")
                     f.flush()
@@ -269,6 +277,8 @@ def main(argv=None, client=None) -> int:
                         fatal = rec["error"]
         if fatal:
             f.write(json.dumps({"type": "stop", "before_first_question": False, "error": fatal}) + "\n")
+    if sources.record:
+        a.out.with_suffix(".sources.json").write_text(json.dumps({"downloads": sources.record}, indent=2) + "\n")
     stopped = "" if guard.allows() else " (stopped at the call or budget cap)"
     print(f"{answered} answers, {guard.calls} calls, US${guard.spent:.4f}{stopped} -> {a.out}")
     if fatal:
