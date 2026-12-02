@@ -63,8 +63,10 @@ def load_cases() -> dict[str, dict]:
 
 
 def load_questions(path: Path = HERE / "questions.yaml", cases: dict | None = None) -> list[dict]:
-    """Questions with their answer keys. Case-based keys come from cases.mjs, never from the YAML."""
-    raw = yaml.safe_load(path.read_text())["questions"]
+    """Questions with their answer keys. Case-based keys come from cases.mjs, never from the YAML.
+    Each question's split says whether it is held out (see heldout.py)."""
+    doc = yaml.safe_load(path.read_text())
+    raw, heldout = doc["questions"], set(doc.get("heldout") or [])
     cases = cases if cases is not None else load_cases()
     seen, out = set(), []
     for q in raw:
@@ -77,14 +79,35 @@ def load_questions(path: Path = HERE / "questions.yaml", cases: dict | None = No
             spec = c.get("spec") or {}
             out.append({**q, "text": c["text"], "key": key, "metric": spec.get("metric"), "ordered": bool(spec.get("rank"))})
         elif q.get("expect") in ("decline", "caveat"):
-            out.append({**q, "key": {"expect": q["expect"]}})
+            out.append({**q, "key": {"expect": q["expect"], "must_say": q.get("must_say") or []}})
         else:
             a = q.get("answer") or {}
             missing = [f for f in ("text", "source", "as_of") if not q.get(f)] + ([] if a.get("value") is not None else ["answer.value"])
             if missing:
                 raise ValueError(f"{q['id']} is missing {', '.join(missing)}")
-            out.append({**q, "key": {"expect": "answer", "value": a["value"], "tolerance": a.get("tolerance"), "tolerance_pct": a.get("tolerance_pct")}})
+            out.append({**q, "key": {"expect": "answer", "value": a["value"], "tolerance": a.get("tolerance"),
+                                     "tolerance_pct": a.get("tolerance_pct"), "either_sign": bool(a.get("either_sign")),
+                                     "also": dict(a.get("also") or {}), "direction": q.get("direction")}})
+    for q in out:
+        q["split"] = "heldout" if q["id"] in heldout else "dev"
+    unknown = heldout - {q["id"] for q in out}
+    if unknown:
+        raise ValueError(f"heldout names unknown questions: {', '.join(sorted(unknown))}")
     return out
+
+
+def apply_references(questions: list[dict], refs: dict) -> int:
+    """Score public questions against reference.py's answers for this run; returns how many changed key."""
+    answers = refs.get("answers") or {}
+    n = 0
+    for q in questions:
+        cols = answers.get(q["id"])
+        if q.get("reference") and cols:
+            key = q["key"]
+            key["value"] = cols["value"]
+            key["also"] = {name: cols[name] for name in key.get("also", {}) if name in cols}
+            n += 1
+    return n
 
 
 def _blocks(content) -> list:
@@ -238,7 +261,8 @@ def main(argv=None, client=None) -> int:
     header = {"type": "run", "model": MODEL, "setups": chosen, "runs": a.runs, "questions": len(questions),
               "started": started, "prices": PRICES, "max_calls": a.max_calls, "budget_usd": a.budget_usd,
               "max_searches": a.max_searches, "max_fetches": a.max_fetches, "dry_run": a.dry_run,
-              "catalogue": [e["id"] for e in catalogue] if any(setups[s].uses_catalogue for s in chosen) else []}
+              "catalogue": [e["id"] for e in catalogue] if any(setups[s].uses_catalogue for s in chosen) else [],
+              "heldout": [q["id"] for q in questions if q.get("split") == "heldout"], "keys": "questions.yaml"}
     a.out.parent.mkdir(parents=True, exist_ok=True)
     if not a.dry_run:
         refused = preflight(client)
@@ -255,6 +279,17 @@ def main(argv=None, client=None) -> int:
 
         layer = SemanticLayer.open()
 
+    if not a.dry_run and any(q.get("reference") for q in questions):
+        # Public answers as their providers publish them today, kept next to the run file for score.py.
+        try:
+            from reference import references  # noqa: PLC0415
+
+            refs = references()
+            a.out.with_suffix(".references.json").write_text(json.dumps(refs, indent=2) + "\n")
+            apply_references(questions, refs)
+            header["keys"] = f"reference.py, computed {refs['computed_at']}"
+        except Exception as e:  # noqa: BLE001 - a provider down must not stop the run; the YAML keys stand
+            print(f"reference.py failed ({e}); public questions are scored against questions.yaml.", file=sys.stderr)
     guard = Guard(a.max_calls, a.budget_usd)
     sources = Sources()  # one per run: each public file is downloaded once, and every answer reads the same copy
     answered = errors = 0
@@ -268,7 +303,7 @@ def main(argv=None, client=None) -> int:
                         break
                     box = Toolbox(layer, catalogue if setups[s].uses_catalogue else None, sources)
                     rec = ask(client, setups[s], q, box, guard)
-                    rec.update({"type": "answer", "run": run, "kind": q["kind"]})
+                    rec.update({"type": "answer", "run": run, "kind": q["kind"], "split": q.get("split", "dev")})
                     f.write(json.dumps(rec, default=str) + "\n")
                     f.flush()
                     answered += 1

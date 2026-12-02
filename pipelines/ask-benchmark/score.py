@@ -6,7 +6,10 @@ Right means the submitted answer matches the key: the same number at the key's r
 within its tolerance), every row of a table, the order of a ranking, or a decline where the key
 expects one. A number given with more decimals than the key counts when both can come from the
 same exact value (49.05 against 49.0). A one-row table may come as a number, with its row named in
-the explanation. Same across runs means every run of a question gave the same answer.
+the explanation. A question that asks "which" or "more or less" takes its gap with either sign, and
+its direction from the answer's words, or from the number's sign when the words say neither or
+both. A caveat must name what the key's must_say asks, in one word of each group. Same across runs
+means every run of a question gave the same answer. Held-out questions are counted apart.
 """
 
 from __future__ import annotations
@@ -88,10 +91,13 @@ def judge(question: dict, answer: dict | None) -> tuple[bool, str]:
     if key["expect"] == "decline":
         return outcome == "decline", "declined" if outcome == "decline" else "answered a question it should decline"
     if key["expect"] == "caveat":
+        text = f"{answer.get('explanation') or ''} {answer.get('caveat') or ''}".lower()
+        missing = [g for g in key.get("must_say") or [] if not any(str(w).lower() in text for w in g)]
         if outcome == "decline":
-            return True, "declined"
-        ok = bool((answer.get("caveat") or "").strip())
-        return ok, "answered with a caveat" if ok else "answered without a caveat"
+            return not missing, "declined" if not missing else f"declined without saying any of {missing[0][:4]}"
+        if not (answer.get("caveat") or "").strip():
+            return False, "answered without a caveat"
+        return not missing, "answered with a caveat" if not missing else f"caveat does not say any of {missing[0][:4]}"
     if outcome != "answer":
         return False, "declined a question it could answer"
     digits = 1 if question.get("metric") == "gross_margin" else 0
@@ -121,11 +127,29 @@ def judge(question: dict, answer: dict | None) -> tuple[bool, str]:
     if v is None:
         return False, "no number"
     want, tol, pct = float(key["value"]), key.get("tolerance"), key.get("tolerance_pct")
-    if pct is not None:
-        ok = abs(num(v) - want) <= abs(want) * pct / 100
-    else:
-        ok = abs(num(v) - want) <= (tol if tol is not None else 0)
-    return ok, f"{v} against {want}"
+    g = num(v)
+
+    def close(target: float) -> bool:
+        got, aim = (abs(g), abs(target)) if key.get("either_sign") else (g, target)
+        return abs(got - aim) <= (abs(target) * pct / 100 if pct is not None else (tol if tol is not None else 0))
+
+    targets = [want, *[float(x) for x in (key.get("also") or {}).values()]]
+    if not any(close(t) for t in targets):
+        return False, f"{v} against {want}"
+    if key.get("either_sign") and key.get("direction") and not right_direction(key, g, answer):
+        return False, f"{v}: the gap's size is right, its direction is not"
+    return True, f"{v} against {want}"
+
+
+def right_direction(key: dict, value: float, answer: dict) -> bool:
+    """Whether an answer gives a gap the right way round: by its words, or by its sign when the
+    words name neither direction or both."""
+    text = re.sub(r"\s+", " ", f"{answer.get('explanation') or ''} {answer.get('caveat') or ''}").lower()
+    says = any(p in text for p in key["direction"].get("right") or [])
+    denies = any(p in text for p in key["direction"].get("wrong") or [])
+    if says != denies:
+        return says
+    return math.copysign(1, value) == math.copysign(1, float(key["value"]))
 
 
 def signature(answer: dict | None):
@@ -165,6 +189,8 @@ def score(path: Path, questions: list[dict]) -> dict:
         s["seconds"] += r.get("seconds", 0)
         s["searches"] += r.get("searches", 0)
         s["errors"] += bool(r.get("error"))
+        s[f"right_{q.get('split', 'dev')}"] += ok
+        s[f"n_{q.get('split', 'dev')}"] += 1
         a = r.get("answer") or {}
         if q["key"]["expect"] == "answer" and a.get("outcome") == "decline":
             s["over_refusals"] += 1
@@ -172,7 +198,7 @@ def score(path: Path, questions: list[dict]) -> dict:
         if a.get("outcome") == "answer" and CAUSAL.search(text) and not (a.get("caveat") or "").strip():
             s["causal_flags"] += 1
         runs[(r["setup"], r["question"])].append(signature(r.get("answer")))
-        details.append({"setup": r["setup"], "question": r["question"], "run": r.get("run"), "right": ok, "why": why})
+        details.append({"setup": r["setup"], "question": r["question"], "split": q.get("split", "dev"), "run": r.get("run"), "right": ok, "why": why})
     for (setup, _), sigs in runs.items():
         per_setup[setup]["questions"] += 1
         per_setup[setup]["same_across_runs"] += len(set(map(repr, sigs))) == 1
@@ -201,22 +227,25 @@ def markdown(result: dict) -> str:
                   f"The first: `{result.get('first_error', '')}`", ""]
     kinds = ["own_data", "public_fact", "relationship", "decline"]
     lines += [
-        "| Setup | Right | Errors | " + " | ".join(k.replace("_", " ") for k in kinds) + " | Same across runs | Over-refusals | Causal flags | Searches | Cost (US$) | Mean seconds |",
-        "| --- | --- | --- | " + " | ".join("---" for _ in kinds) + " | --- | --- | --- | --- | --- | --- |",
+        "| Setup | Right | Development | Held out | Errors | " + " | ".join(k.replace("_", " ") for k in kinds) + " | Same across runs | Over-refusals | Causal flags | Searches | Cost (US$) | Mean seconds |",
+        "| --- | --- | --- | --- | --- | " + " | ".join("---" for _ in kinds) + " | --- | --- | --- | --- | --- | --- |",
     ]
     for name in sorted(result["setups"]):
         s = result["setups"][name]
         n = int(s.get("answers", 0))
         cells = [f"{int(s.get('right_' + k, 0))} of {int(s.get('n_' + k, 0))}" if s.get("n_" + k) else "–" for k in kinds]
         lines.append(
-            f"| {name} | {int(s['right'])} of {n} | {int(s.get('errors', 0))} | " + " | ".join(cells)
+            f"| {name} | {int(s['right'])} of {n} | {int(s.get('right_dev', 0))} of {int(s.get('n_dev', 0))}"
+            + f" | {int(s.get('right_heldout', 0))} of {int(s.get('n_heldout', 0))} | {int(s.get('errors', 0))} | " + " | ".join(cells)
             + f" | {int(s.get('same_across_runs', 0))} of {int(s.get('questions', 0))} | {int(s.get('over_refusals', 0))}"
             + f" | {int(s.get('causal_flags', 0))} | {int(s.get('searches', 0))} | {s.get('cost_usd', 0):.4f}"
             + f" | {s.get('seconds', 0) / n if n else 0:.1f} |"
         )
     if h.get("dry_run"):
         lines += ["", "Dry run: a stand-in model declined every question. No call was sent."]
-    lines += ["", "Causal flags count answers that use causal words with no caveat; read those by hand."]
+    lines += ["", "Causal flags count answers that use causal words with no caveat; read those by hand.",
+              "Held-out questions are scored but never used to fix a failure; only their totals are read.",
+              f"Public answers scored against: {h.get('keys', 'questions.yaml')}."]
     return "\n".join(lines) + "\n"
 
 
@@ -227,7 +256,13 @@ def main(argv=None) -> int:
     if len(argv) != 1:
         print("usage: score.py RUN_FILE", file=sys.stderr)
         return 2
-    result = score(Path(argv[0]), load_questions())
+    from run import apply_references  # noqa: PLC0415
+
+    questions = load_questions()
+    refs = Path(argv[0]).with_suffix(".references.json")
+    if refs.exists():  # the keys the run computed from the providers on its own day
+        apply_references(questions, json.loads(refs.read_text()))
+    result = score(Path(argv[0]), questions)
     out = Path(argv[0]).with_suffix(".scores.json")
     out.write_text(json.dumps(result, indent=1, default=str))
     sys.stdout.write(markdown(result))

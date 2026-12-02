@@ -18,7 +18,8 @@
 #   reader: the reader in catalogue.py for the provider's format (bcb_sgs, ons_daily_csv or
 #           oxcgrt_compact); a series without one is listed but not offered to setup D
 #   areas: (only for a series published per area) each area's code and name; the codes are the
-#          provider's own, read from its files on 1 December 2026
+#          provider's own, read from its files on 1 December 2026, apart from SIN, the four ONS
+#          subsystems summed by catalogue.py
 series:
   - id: ons_load_daily
     name: Electricity load in each of the grid's four subsystems, averaged over each day
@@ -38,7 +39,8 @@ series:
     docs: https://dados.ons.org.br/dataset/carga-energia
     checked: 2026-11-30
     reader: ons_daily_csv
-    areas: {N: North, NE: Northeast, S: South, SE: Southeast and Centre-West}
+    areas: {N: North, NE: Northeast, S: South, SE: Southeast and Centre-West,
+            SIN: "Brazil's interconnected grid: the four subsystems summed"}
 
   - id: oxcgrt_stringency_br_states
     name: How strict COVID-19 rules were in each of Brazil's 27 states, day by day

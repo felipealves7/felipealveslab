@@ -117,6 +117,11 @@ class ReadersTest(unittest.TestCase):
         body = ons([("N", "2026-01-01", 7649.438875000001), ("SE", "2026-01-01 00:00:00", 40463.7935)])
         self.assertEqual(catalogue.parse_ons(body), {"N": {"2026-01-01": 7649.438875000001}, "SE": {"2026-01-01": 40463.7935}})
 
+    def test_sin_is_the_four_subsystems_summed_on_the_days_all_four_have(self):
+        body = ons([("N", "2026-01-01", 1.0), ("NE", "2026-01-01", 2.0), ("S", "2026-01-01", 3.0), ("SE", "2026-01-01", 4.0),
+                    ("N", "2026-01-02", 1.0), ("NE", "2026-01-02", 2.0), ("S", "2026-01-02", 3.0)])
+        self.assertEqual(catalogue.parse_ons(body)["SIN"], {"2026-01-01": 10.0})
+
     def test_oxcgrt_keeps_brazils_state_totals_only(self):
         self.assertEqual(catalogue.parse_oxcgrt(OXCGRT), {"SP": {"2020-04-01": 80.0, "2020-04-02": 70.0}, "AM": {"2020-04-01": 60.0}})
 
@@ -134,7 +139,7 @@ class ListSeriesTest(ToolTest):
         self.assertEqual([s["id"] for s in out["series"]], ["ons_load_daily", "oxcgrt_stringency_br_states", "bcb_ibcbr",
                                                             "bcb_ibcbr_sa", "bcb_ibcr_regions"])
         per_area = {s["id"]: len(s["areas"]) for s in out["series"] if "areas" in s}
-        self.assertEqual(per_area, {"ons_load_daily": 4, "oxcgrt_stringency_br_states": 27, "bcb_ibcr_regions": 5})
+        self.assertEqual(per_area, {"ons_load_daily": 5, "oxcgrt_stringency_br_states": 27, "bcb_ibcr_regions": 5})
         self.assertEqual(self.web.asked, [], "listing downloads nothing")
 
     def test_the_list_fits_in_one_tool_result(self):
@@ -261,6 +266,38 @@ class ComputeOnSeriesTest(ToolTest):
         out, _ = self.call("compute", {"function": "correlation", "result_id": a, "value_column": "value",
                                        "other_result_id": b, "other_column": "NE"})
         self.assertEqual((out["r"], out["n"]), (1.0, 4))
+
+    def test_change_from_one_month_to_another_and_the_gap_with_a_second_series(self):
+        a = self.get(series_id="bcb_ibcbr", start_month="2020-01", end_month="2020-06")["result_id"]
+        b = self.get(series_id="bcb_ibcr_regions", areas=["NE"], start_month="2020-01", end_month="2020-06")["result_id"]
+        out, is_error = self.call("compute", {"function": "change", "result_id": a, "value_column": "value", "from_label": "2020-01",
+                                              "to_label": "2020-06", "other_result_id": b, "other_column": "NE"})
+        self.assertFalse(is_error, out)
+        self.assertEqual(out["value"], {"column": "value", "from_mean": 101.0, "to_mean": 106.0, "change_pct": 4.950495})
+        self.assertEqual(out["other"], {"column": "NE", "from_mean": 91.0, "to_mean": 96.0, "change_pct": 5.494505})
+        self.assertEqual(out["gap_pp"], -0.54401)
+
+    def test_change_between_the_means_of_two_periods(self):
+        rid = self.get(series_id="bcb_ibcbr", start_month="2020-01", end_month="2020-06")["result_id"]
+        out, _ = self.call("compute", {"function": "change", "result_id": rid, "value_column": "value", "from_label": "2020-01",
+                                       "from_until": "2020-03", "to_label": "2020-04", "to_until": "2020-06"})
+        self.assertEqual((out["rows_each"], out["value"]["from_mean"], out["value"]["to_mean"]), (3, 102.0, 105.0))
+        self.assertNotIn("gap_pp", out)
+
+    def test_change_refuses_unequal_periods_and_missing_labels(self):
+        a = self.get(series_id="bcb_ibcbr", start_month="2020-01", end_month="2020-06")["result_id"]
+        b = self.get(series_id="bcb_ibcr_regions", areas=["NE"], start_month="2020-03", end_month="2020-06")["result_id"]
+        out, is_error = self.call("compute", {"function": "change", "result_id": a, "value_column": "value", "from_label": "2020-01",
+                                              "from_until": "2020-02", "to_label": "2020-06"})
+        self.assertTrue(is_error)
+        self.assertIn("like with like", out["error"])
+        out, is_error = self.call("compute", {"function": "change", "result_id": a, "value_column": "value", "from_label": "2020-01",
+                                              "to_label": "2020-06", "other_result_id": b, "other_column": "NE"})
+        self.assertTrue(is_error)
+        self.assertIn("no row for 2020-01", out["error"])
+        out, is_error = self.call("compute", {"function": "change", "result_id": a, "value_column": "value", "from_label": "2019-12",
+                                              "to_label": "2020-06"})
+        self.assertIn("not a label", out["error"])
 
     def test_a_long_result_sends_its_ends_and_keeps_every_row_for_compute(self):
         rows = [[f"r{i:04d}", float(i)] for i in range(1000)]

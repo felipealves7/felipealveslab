@@ -137,19 +137,26 @@ COMPUTE = {
     "name": "compute",
     "description": (
         "Run an approved calculation on a stored result (each query_metrics result has a result_id). "
-        "growth: the change from each row to the next, in %. correlation: Pearson's r between two "
-        "columns, or between a column and one in another result matched on the first column. "
-        "before_after: the mean before and from split_label on, and the difference; with "
+        "growth: the change from each row to the next, in %. change: the % change from one row (or "
+        "the mean of rows from_label to from_until) to another (or the mean of rows to_label to "
+        "to_until); with other_column, the same change for it, from this or another result with the "
+        "same labels, and the gap between the two changes in percentage points. correlation: Pearson's "
+        "r between two columns, or between a column and one in another result matched on the first "
+        "column. before_after: the mean before and from split_label on, and the difference; with "
         "control_column, the difference in differences."
     ),
     "input_schema": {
         "type": "object",
         "properties": {
-            "function": {"type": "string", "enum": ["growth", "correlation", "before_after"]},
+            "function": {"type": "string", "enum": ["growth", "change", "correlation", "before_after"]},
             "result_id": {"type": "string"},
             "value_column": {"type": "string"},
-            "other_column": {"type": "string", "description": "correlation: the second column."},
-            "other_result_id": {"type": "string", "description": "correlation: take other_column from this result instead."},
+            "from_label": {"type": "string", "description": "change: the first row of the base period."},
+            "from_until": {"type": "string", "description": "change: the last row of the base period, if it has more than one."},
+            "to_label": {"type": "string", "description": "change: the first row of the period compared with it."},
+            "to_until": {"type": "string", "description": "change: the last row of that period, if it has more than one."},
+            "other_column": {"type": "string", "description": "change or correlation: the second column."},
+            "other_result_id": {"type": "string", "description": "change or correlation: take other_column from this result instead."},
             "split_label": {"type": "string", "description": "before_after: the first label of the after period."},
             "control_column": {"type": "string", "description": "before_after: a column for a group the change did not reach."},
         },
@@ -256,6 +263,33 @@ class Toolbox:
                 prev = values[i - 1]
                 out.append({"label": labels[i], "from": prev, "to": values[i], "growth_pct": None if prev == 0 else _round((values[i] / prev - 1) * 100)})
             return {"function": "growth", "column": col, "rows": out}
+        if fn == "change":
+            first = self._rows_between(labels, args.get("from_label"), args.get("from_until"), "from")
+            second = self._rows_between(labels, args.get("to_label"), args.get("to_until"), "to")
+            if len(first) != len(second):
+                raise ToolError(f"The two periods hold {len(first)} and {len(second)} rows: compare like with like.")
+            picked = [labels[i] for i in first + second]
+
+            def stat(column: str, vs: list[float]) -> dict:
+                a, b = sum(vs[i] for i in first) / len(first), sum(vs[i] for i in second) / len(second)
+                return {"column": column, "from_mean": _round(a), "to_mean": _round(b),
+                        "change_pct": None if a == 0 else _round((b / a - 1) * 100)}
+
+            out = {"function": "change", "from": [labels[first[0]], labels[first[-1]]], "to": [labels[second[0]], labels[second[-1]]],
+                   "rows_each": len(first), "value": stat(col, values)}
+            other = args.get("other_column")
+            if other:
+                other_labels, other_values = self._column(args.get("other_result_id") or rid, other)
+                lookup = dict(zip(other_labels, other_values))
+                missing = [l for l in picked if l not in lookup]
+                if missing:
+                    raise ToolError(f"{other!r} has no row for {', '.join(map(str, missing[:3]))}: both need the same labels.")
+                aligned = [lookup.get(l, 0.0) for l in labels]
+                out["other"] = stat(other, aligned)
+                if out["value"]["change_pct"] is not None and out["other"]["change_pct"] is not None:
+                    out["gap_pp"] = _round(out["value"]["change_pct"] - out["other"]["change_pct"])
+                    out["note"] = "gap_pp is the value column's change minus the other column's, in percentage points."
+            return out
         if fn == "correlation":
             other = args.get("other_column")
             if not other:
@@ -295,4 +329,16 @@ class Toolbox:
                 out["control"] = change(control)
                 out["difference_in_differences"] = _round(out["treated"]["difference"] - out["control"]["difference"])
             return out
-        raise ToolError(f"Unknown function {fn!r}. Use growth, correlation or before_after.")
+        raise ToolError(f"Unknown function {fn!r}. Use growth, change, correlation or before_after.")
+
+    @staticmethod
+    def _rows_between(labels: list, start, until, name: str) -> list[int]:
+        if start not in labels:
+            raise ToolError(f"{name}_label {start!r} is not a label. Labels run from {labels[0]} to {labels[-1]}.")
+        end = start if until in (None, "") else until
+        if end not in labels:
+            raise ToolError(f"{name}_until {until!r} is not a label. Labels run from {labels[0]} to {labels[-1]}.")
+        i, j = labels.index(start), labels.index(end)
+        if j < i:
+            raise ToolError(f"{name}_until comes before {name}_label.")
+        return list(range(i, j + 1))

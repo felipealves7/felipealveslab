@@ -5,6 +5,8 @@ knows. Each reader turns one provider's format into dated values, without changi
 
 - bcb_sgs: Banco Central do Brasil's SGS API (JSON); the whole series in one request, or one per area.
 - ons_daily_csv: ONS's open-data files, one semicolon-separated CSV per year with every subsystem.
+  The one value a reader derives is SIN, Brazil's interconnected grid: the four subsystems summed,
+  for each day all four have.
 - oxcgrt_compact: OxCGRT's compact subnational CSV (43 MB), read once per run.
 
 get_series returns a series as published, or the mean of the published values in each month or year,
@@ -117,6 +119,11 @@ def parse_ons(body: bytes) -> dict:
         if r["val_cargaenergiamwmed"] in (None, ""):
             continue
         out.setdefault(r["id_subsistema"], {})[r["din_instante"][:10]] = float(r["val_cargaenergiamwmed"])
+    subsystems = [out[k] for k in ("N", "NE", "S", "SE") if k in out]
+    if len(subsystems) == 4:  # SIN: the four summed, on the days all four have
+        days = set.intersection(*(set(s) for s in subsystems))
+        if days:
+            out["SIN"] = {d: sum(s[d] for s in subsystems) for d in sorted(days)}
     return out
 
 
