@@ -1,0 +1,54 @@
+---
+// The Work index: the record of what I did inside organisations. The career strip and Other milestones
+// come from src/data/profile.ts; each case is a row built from its record in src/data/records.ts.
+import { getCollection } from 'astro:content';
+import type { ComponentProps } from 'astro/types';
+import Base from '../../layouts/Base.astro';
+import WorkRow from '../../components/WorkRow.astro';
+import { siteCards, workCards, countPhrase } from '../../lib/records.mjs';
+import { CAREER, otherMilestones } from '../../data/profile.ts';
+
+const cases: ComponentProps<typeof WorkRow>['card'][] = workCards(siteCards(await getCollection('lab')));
+const lede = `What I did inside organisations: the problem, my part in it and what changed. ${countPhrase(cases.length, 'case')} from ten years at Emirates Group, dnata and CCEE.`;
+// Each stage is as wide as the years it lasted; the last runs to now.
+const columns = CAREER.map((s, i) => (i < CAREER.length - 1 ? `${CAREER[i + 1].from - s.from}fr` : 'auto')).join(' ');
+const stages = CAREER.map((s, i) => {
+  const now = i === CAREER.length - 1;
+  const at = s.place.indexOf(', ');
+  return {
+    now,
+    years: now ? `${s.from}–now` : String(s.from),
+    head: at === -1 ? s.place : s.place.slice(0, at),
+    tail: at === -1 ? '' : s.place.slice(at),
+  };
+});
+---
+<Base title="Work — Felipe Alves" description={lede} css={['work']} bodyClass="work-page" world="work" noise={false}>
+  <main class="work-shell work-index">
+    <section class="work-hero">
+      <div class="work-hero-text">
+        <h1>Work</h1>
+        <p>{lede}</p>
+      </div>
+      <figure class="career" aria-label="Career at a glance">
+        <ol style={`--career-columns:${columns}`}>
+          {stages.map((s) => (
+            <li class:list={['career-stage', { 'career-now': s.now }]}><strong>{s.years}</strong> {s.head}{s.tail && <span class="work-tail">{s.tail}</span>}</li>
+          ))}
+        </ol>
+      </figure>
+    </section>
+
+    <section class="work-cases" aria-label="Cases">
+      {cases.map((c) => <WorkRow card={c} />)}
+    </section>
+
+    <section class="work-milestones" aria-labelledby="other-milestones">
+      <h2 id="other-milestones">Other milestones</h2>
+      <ol>
+        {otherMilestones().map((m) => <li><strong>{m.years}</strong> <span>{m.short}</span></li>)}
+      </ol>
+      <p><a href="/milestones">The full timeline is on About</a> · <a href="/cv/felipe-alves-cv.pdf" download>CV (PDF)</a></p>
+    </section>
+  </main>
+</Base>

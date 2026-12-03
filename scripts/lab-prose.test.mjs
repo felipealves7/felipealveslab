@@ -59,8 +59,12 @@ test('the Lab stylesheet scrolls wrapped tables, wraps long links and sizes the 
 });
 
 test('the hidden attribute always hides, on every page', () => {
-  assert.match(read('public/css/site-fixes.css'), /\[hidden\]\{display:none!important\}/);
+  // base.css carries the rule, and the page frame loads base.css on every page.
+  assert.match(read('public/css/base.css'), /\[hidden\]\{display:none!important\}/);
+  assert.match(read('src/layouts/Base.astro'), /<link rel="stylesheet" href="\/css\/base\.css" \/>/);
+  assert.match(read('src/layouts/CaseLayout.astro'), /<Base\b/);
   const pages = ['src/pages/index.astro', 'src/pages/milestones.astro', 'src/pages/behind-the-scenes.astro', 'src/pages/404.astro', 'src/pages/lab/index.astro', 'src/pages/lab/[slug].astro', 'src/pages/lab/how-its-built.astro',
+    ...readdirSync(new URL('../src/pages/work/', import.meta.url)).map((f) => `src/pages/work/${f}`),
     ...readdirSync(new URL('../src/pages/case-studies/', import.meta.url)).map((f) => `src/pages/case-studies/${f}`)];
-  for (const p of pages) assert.match(read(p), /'site-fixes'/, `${p} loads site-fixes.css`);
+  for (const p of pages) assert.match(read(p), /<(Base|CaseLayout)\b/, `${p} is built on the page frame, which loads base.css`);
 });

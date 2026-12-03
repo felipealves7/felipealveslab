@@ -1,7 +1,7 @@
 ---
 // The header on every page: the wordmark, linking home, then Work · Lab · About · CV. The link to
-// the page's world is underlined: ink for Work and About, the mark colour for the Lab. Work points
-// to the home page's work section and About to Milestones until /work and /about are built.
+// the page's world is underlined: ink for Work and About, the mark colour for the Lab. About points
+// to Milestones until /about is built.
 import Wordmark from './Wordmark.astro';
 
 interface Props {
@@ -19,7 +19,7 @@ const current = (linkWorld: 'work' | 'lab' | 'about', href: string) => (href ===
   <div class="masthead-inner">
     <Wordmark link />
     <nav class="masthead-nav" aria-label="Main">
-      <a href="/#work" aria-current={current('work', '/#work')}>Work</a>
+      <a href="/work" aria-current={current('work', '/work')}>Work</a>
       <a class="masthead-lab" href="/lab" aria-current={current('lab', '/lab')}>Lab</a>
       <a href="/milestones" aria-current={current('about', '/milestones')}>About</a>
       <a class="masthead-cv" href="/cv/felipe-alves-cv.pdf" download>CV<span class="visually-hidden"> (PDF)</span><span class="masthead-cv-arrow" aria-hidden="true"> ↓</span></a>

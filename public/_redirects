@@ -1,2 +1,6 @@
-# Cloudflare Pages redirects: source, destination, status. 302 keeps them temporary.
+# Cloudflare Pages redirects: source, destination, status. 301 for an address that moved for good,
+# 302 for one kept temporarily.
+/case-studies/aviation-platform /work/aviation-platform 301
+/case-studies/finance-forecasting /work/finance-forecasting 301
+/case-studies/risk-analysis /work/risk-analysis 301
 /case-studies/einvoicing / 302

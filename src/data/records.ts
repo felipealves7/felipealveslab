@@ -15,14 +15,38 @@ export interface Figure {
   label?: string;
 }
 
+/** What a Work row's frame shows where the case has no still: words and numbers from the case page. */
+export interface Panel {
+  /** One line above the rows. */
+  heading?: string;
+  /** Label and value pairs, such as two rules and the day each one picks. */
+  rows?: { label: string; value: string }[];
+  /** One large figure that restates the case's illustration, such as "3 lists → 1 ranking". */
+  figure?: string;
+}
+
 /** The record's main artifact, shown in a frame on its card. */
 export interface Artifact {
   /** A still exported from the artifact, served from public/. Left out where the page draws the artifact itself. */
   still?: string;
   /** The still's alt text. */
   alt?: string;
+  /** More stills from the same artifact, shown after the first on the Work page. */
+  more?: { still: string; alt: string }[];
+  /** What the frame shows where there is no still. */
+  panel?: Panel;
   /** The line under the frame: what it shows, and that it is illustrative where it is. */
   label: string;
+}
+
+/** Where the Work page's row words a case differently from its card on the home page. */
+export interface RowWording {
+  /** A shorter summary. */
+  summary?: string;
+  /** The result as the row says it, where it reads as a sentence. */
+  result?: string;
+  /** Shown as "My part" in place of the role, where the role alone undersells the part played. */
+  part?: string;
 }
 
 interface RecordBase {
@@ -46,8 +70,11 @@ export interface WorkRecord extends RecordBase {
   organisation: string;
   /** The tools line on the card. */
   tools?: string;
+  /** A line of public context, shown after the result where other cases show their tools. */
+  context?: string;
   /** Lab pages in the same field. Relations are stored here only: a Lab page finds its cases from them. */
   related: string[];
+  row?: RowWording;
 }
 
 /** A Lab piece built by hand rather than from the content collection. Its card shows the same facts as an experiment's. */
@@ -66,7 +93,7 @@ export type SiteRecord = WorkRecord | LabRecord;
 export const RECORDS: readonly SiteRecord[] = [
   {
     slug: 'finance-forecasting',
-    href: '/case-studies/finance-forecasting',
+    href: '/work/finance-forecasting',
     world: 'work',
     kind: 'Case',
     title: 'Fixing a rule inside a cash-flow forecast',
@@ -78,11 +105,24 @@ export const RECORDS: readonly SiteRecord[] = [
     result: { value: 'Adopted', label: 'by the product' },
     field: 'Finance',
     related: ['ask-the-ledger'],
-    artifact: { label: 'Made-up payroll, from the case’s illustration' },
+    row: {
+      summary: 'The payroll forecast used the earliest payment date it had seen, so one early payment could pull it forward. I changed it to the date that recurs most often.',
+      result: 'The product adopted the rule.',
+    },
+    artifact: {
+      label: 'Made-up payroll, from the case’s illustration',
+      panel: {
+        heading: 'A salary paid on the 25th, once early on the 22nd',
+        rows: [
+          { label: 'Old rule: earliest date seen', value: '22nd' },
+          { label: 'New rule: most frequent', value: '25th' },
+        ],
+      },
+    },
   },
   {
     slug: 'aviation-platform',
-    href: '/case-studies/aviation-platform',
+    href: '/work/aviation-platform',
     world: 'work',
     kind: 'Case',
     title: 'Rebuilding an airport baggage system, from discovery to first release',
@@ -91,17 +131,28 @@ export const RECORDS: readonly SiteRecord[] = [
     role: 'Technical Product Owner',
     years: '2024–25',
     result: { value: 'First release delivered · five-year roadmap' },
+    context: 'DXB: 99.9% of bags on time, 82M+ bags in 2022',
     field: 'Aviation',
     related: ['aviation-reliability', 'airport-data-contract'],
     artifact: {
       still: '/assets/case-studies/aviation/loader-load.webp',
       alt: 'Green screen with a tick: LOAD. Right flight, right class. Tag ZZ 214893, ZZ 301, Economy. Place it in AKE 41207 ZZ; 24 bags in this unit.',
+      more: [
+        {
+          still: '/assets/case-studies/aviation/loader-wrong-flight.webp',
+          alt: 'Red screen with a cross: DO NOT LOAD. Wrong flight. Tag ZZ 214877, booked on ZZ 305 to Manchester. Send it back to sortation.',
+        },
+        {
+          still: '/assets/case-studies/aviation/loader-offloaded.webp',
+          alt: 'Red screen with a cross: DO NOT LOAD. Baggage offloaded. Tag ZZ 214851. An offloaded bag cannot be loaded into a unit.',
+        },
+      ],
       label: 'Figma prototype of a loader’s check. Illustrative screens: flights, tags and units are invented.',
     },
   },
   {
     slug: 'risk-analysis',
-    href: '/case-studies/risk-analysis',
+    href: '/work/risk-analysis',
     world: 'work',
     kind: 'Case',
     title: 'Spotting risky traders in Brazil’s power market',
@@ -110,10 +161,17 @@ export const RECORDS: readonly SiteRecord[] = [
     role: 'Business Analyst',
     years: '2021–22',
     tools: 'SQL + SAS',
-    result: { value: '−32%', label: 'trading-agent leverage' },
+    result: { value: '−32%', label: 'trading-agent leverage against the previous 12-month average' },
     field: 'Energy',
     related: ['brazil-power-price-contract', 'brazil-lockdown-power-load'],
-    artifact: { label: 'The case’s illustration: three warning lists combined into one score, on invented market participants.' },
+    row: {
+      summary: 'A framework that watches each trader’s exposure, equity and leverage, built with Internal Audit and Market Security.',
+      part: 'Led the delivery, from the rules to the data and the reports',
+    },
+    artifact: {
+      label: 'The case’s illustration: three warning lists combined into one score, on invented market participants.',
+      panel: { figure: '3 lists → 1 ranking' },
+    },
   },
   {
     slug: 'sinalvo',

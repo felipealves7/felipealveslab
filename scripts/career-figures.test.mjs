@@ -9,19 +9,18 @@ const text = (p) => readFileSync(new URL(`../src/pages/${p}`, import.meta.url), 
   .replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
 const home = text('index.astro');
 const milestones = text('milestones.astro');
-const aviation = text('case-studies/aviation-platform.astro');
-const risk = text('case-studies/risk-analysis.astro');
+const aviation = text('work/aviation-platform.astro');
+const risk = text('work/risk-analysis.astro');
 // Hidden for now (the underscore keeps Astro from building it); its figures must still agree.
 const einvoicing = text('case-studies/_einvoicing.astro');
 
-test('BRS: 75 features, a five-year roadmap and two Scrum teams wherever they appear', () => {
-  assert.match(home, /75 features I wrote during discovery/);
-  assert.match(aviation, /75 product features authored/);
-  assert.match(milestones, /75 features/);
+test('BRS: a five-year roadmap and two Scrum teams wherever they appear, and the case counts no features', () => {
   for (const [name, page] of [['home', home], ['aviation case study', aviation], ['milestones', milestones]]) {
     assert.match(page, /5-year roadmap|five-year roadmap/, `${name}: five-year roadmap`);
-    assert.match(page, /2 Scrum teams|two Scrum teams/, `${name}: two Scrum teams`);
+    assert.match(page, /2 Scrum teams|two Scrum teams/i, `${name}: two Scrum teams`);
   }
+  // The case states the first release and the roadmap; it gives no count of features.
+  assert.doesNotMatch(aviation, /\b\d+\s+(?:product\s+)?features\b/);
   assert.match(aviation, /82M\+/);
   assert.match(milestones, /82M\+/);
 });

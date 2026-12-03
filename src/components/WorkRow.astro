@@ -1,0 +1,86 @@
+---
+// One case on the Work page, with the same facts in the same places for every case: organisation, role
+// and years on the left; the title, what I did and what came of it in the middle; the case's artifact in a
+// grey frame on the right. Everything comes from the case's record in src/data/records.ts, so a new case
+// is one more record. Below 720 px the facts become one line and the frame comes before the link; phones
+// show each fact up to its first comma.
+import { figureText } from '../lib/records.mjs';
+
+interface Figure { value: string; label?: string }
+interface Props {
+  /** A Work card from src/lib/records.mjs. */
+  card: {
+    href: string;
+    title: string;
+    summary: string;
+    organisation: string;
+    role: string;
+    years: string;
+    result: Figure;
+    tools: string | null;
+    context: string | null;
+    row: { summary?: string; result?: string; part?: string };
+    artifact: {
+      still?: string;
+      alt?: string;
+      more?: { still: string; alt: string }[];
+      panel?: { heading?: string; rows?: { label: string; value: string }[]; figure?: string };
+      label: string;
+    };
+  };
+}
+
+const { card } = Astro.props;
+const { row, artifact } = card;
+const result = row.result ?? figureText(card.result);
+const after = card.tools ?? card.context;
+// A result that reads as a sentence is followed by a space, a figure by a dot.
+const joiner = /[.!?]$/.test(result) ? ' ' : ' · ';
+// "Emirates / dnata, Dubai International Airport" → ["Emirates / dnata", ", Dubai International Airport"].
+const cut = (text: string) => {
+  const i = text.indexOf(', ');
+  return i === -1 ? [text, ''] : [text.slice(0, i), text.slice(i)];
+};
+const facts = [
+  ['Organisation', card.organisation],
+  row.part ? ['My part', row.part] : ['Role', card.role],
+  ['Years', card.years],
+].map(([label, value]) => [label, ...cut(value)]);
+// Each tool or line of context stays on one line: "SQL + SAS", "DXB: 99.9% of bags on time".
+const afterParts = after ? after.split(' · ').map(cut) : [];
+const stills = artifact.still ? [{ still: artifact.still, alt: artifact.alt ?? '' }, ...(artifact.more ?? [])] : [];
+const panel = artifact.panel;
+---
+<article class="work-row">
+  <dl class="work-row-facts">
+    {facts.map(([label, head, tail]) => (
+      <div><dt>{label}</dt><dd>{head}{tail && <span class="work-tail">{tail}</span>}</dd></div>
+    ))}
+  </dl>
+  <div class="work-row-main">
+    <h2><a href={card.href}>{card.title}</a></h2>
+    <p>{row.summary ?? card.summary}</p>
+    <p class="work-row-result">{result}{afterParts.length > 0 && <Fragment>{joiner}{afterParts.map(([head, tail], i) => (
+      <Fragment>{i > 0 && ' · '}<span class="work-nowrap">{head}</span>{tail && <span class="work-tail">{tail}</span>}</Fragment>
+    ))}</Fragment>}</p>
+  </div>
+  <figure class="work-frame work-row-art">
+    {stills.length > 0 ? (
+      <div class="work-stills">
+        {stills.map((s) => <img src={s.still} alt={s.alt} width="360" height="640" loading="lazy" decoding="async" />)}
+      </div>
+    ) : panel && (
+      <div class="work-panel">
+        {panel.heading && <p class="work-panel-heading">{panel.heading}</p>}
+        {panel.rows && (
+          <dl class="work-panel-rows">
+            {panel.rows.map((r) => <div><dt>{r.label}</dt><dd>{r.value}</dd></div>)}
+          </dl>
+        )}
+        {panel.figure && <p class="work-panel-figure">{panel.figure}</p>}
+      </div>
+    )}
+    <figcaption>{artifact.label}</figcaption>
+  </figure>
+  <p class="work-row-link"><a href={card.href}>Read the case<span class="visually-hidden">: {card.title}</span> <span aria-hidden="true">→</span></a></p>
+</article>

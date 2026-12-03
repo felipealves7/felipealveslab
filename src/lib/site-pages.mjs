@@ -3,11 +3,12 @@
 // scripts/sitemap.test.mjs checks this list against the files in src/pages.
 export const SITE_PAGES = [
   '/',
+  '/work',
+  '/work/aviation-platform',
+  '/work/finance-forecasting',
+  '/work/risk-analysis',
   '/milestones',
   '/behind-the-scenes',
-  '/case-studies/aviation-platform',
-  '/case-studies/finance-forecasting',
-  '/case-studies/risk-analysis',
   '/case-studies/sinalvo',
   '/lab',
   '/lab/how-its-built',
