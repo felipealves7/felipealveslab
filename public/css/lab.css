@@ -267,7 +267,7 @@
 .lab-page .button.primary{background:var(--color-ink);color:var(--color-paper)}
 .lab-shell .button:hover{color:var(--color-ink);background:var(--color-lab-tint)}
 .lab-shell .button.primary:hover{color:var(--color-paper);background:var(--color-ink);text-decoration:underline}
-.lab-page .text-link{font-size:var(--fs-small);font-weight:600}
+.lab-page .text-link{display:inline-block;min-height:24px;font-size:var(--fs-small);font-weight:600;line-height:24px}
 
 /* ---------- Ask the Ledger: the scripted demo and the live box ---------- */
 .ledger-demo{border:1px solid var(--color-rule);padding:18px 20px;margin:22px 0;background:var(--color-paper)}
