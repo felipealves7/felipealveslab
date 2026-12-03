@@ -8,7 +8,7 @@ import { readdirSync } from 'node:fs';
 import { compileChart, renderStatic, siteLoader, relativePolyline, textWidth, withRows, loadSpec, widthSignal } from '../src/lib/charts/render.mjs';
 import { pldFigure, pldDaily, longDate, SUBMARKETS } from '../src/lib/charts/pld.mjs';
 import { WIDE, NARROW, CARD_NARROW } from '../src/lib/charts/figure.mjs';
-import { dstRows, dstFigure } from '../src/lib/charts/dst.mjs';
+import { dstRows, dstFigure, dstLeadRows, dstLeadSummary, dstLeadFigure } from '../src/lib/charts/dst.mjs';
 import { powerRows, powerFigure } from '../src/lib/charts/power.mjs';
 import { monthRows, delayRows, monthsFigure, delaysFigure } from '../src/lib/charts/aviation.mjs';
 import { barRows } from '../src/lib/charts/bars.mjs';
@@ -222,7 +222,7 @@ test('every page with a chart loads the chart styles, and the runtime when a cha
 
 test('every saved spec is Altair output in the site theme that compiles with no warning', () => {
   const names = readdirSync(new URL('../src/charts/', import.meta.url)).filter((f) => f.endsWith('.vl.json')).map((f) => f.replace('.vl.json', ''));
-  assert.deepEqual(names.sort(), ['aviation-delays', 'aviation-months', 'bars', 'bars-change', 'checks', 'dst-days', 'pld-daily', 'power-lockdown', 'zoom']);
+  assert.deepEqual(names.sort(), ['aviation-delays', 'aviation-months', 'bars', 'bars-change', 'checks', 'dst-days', 'dst-lead', 'pld-daily', 'power-lockdown', 'zoom']);
   for (const name of names) {
     const vl = loadSpec(name);
     assert.match(vl.usermeta.generator, /^charts\/[a-z_]+\.py$/, name);
@@ -271,6 +271,37 @@ test('the clock-change chart: three lines over the same days, from the saved res
   const broken = structuredClone(r);
   broken.chart.pre[3].offset += 1;
   assert.throws(() => dstRows(broken), /does not line up/);
+});
+
+test('the lead piece on /lab: each March day in ink on the Lab orange, the work week after the change in white rings', async () => {
+  const r = json('data/dst-crashes/results.json');
+  const rows = dstLeadRows(r);
+  assert.deepEqual(rows.map((x) => [x.offset, x.value]), r.chart.post.map((d) => [d.offset, d.index]), 'the March series of the lab page\'s chart');
+  assert.deepEqual(rows.filter((x) => x.part === 'week').map((x) => x.offset), r.design.treat, 'the work week is the study\'s own');
+  assert.deepEqual(rows.filter((x) => x.part === 'change').map((x) => x.offset), [0]);
+  const s = dstLeadSummary(r);
+  assert.deepEqual([s.before, s.after, s.days], [14, 13, 5]);
+  assert.equal(s.years, '2007 to 2024 without 2020');
+  const week = r.chart.post.filter((d) => r.design.treat.includes(d.offset)).map((d) => d.index);
+  const others = r.chart.post.filter((d) => !r.design.treat.includes(d.offset)).map((d) => d.index);
+  assert.deepEqual([s.low, s.high], [Math.min(...week), Math.max(...week)]);
+  assert.equal(s.aboveAll, Math.min(...week) > Math.max(...others));
+  const html = await dstLeadFigure(r);
+  assert.doesNotMatch(html, /data-altair|altair-spec/, 'drawn at build time only');
+  const svgs = [...html.matchAll(/<svg [^]*?<\/svg>/g)].map((m) => m[0]);
+  assert.deepEqual(svgs.map((svg) => Number(svg.match(/ width="([\d.]+)"/)[1])), [WIDE, NARROW], 'one drawing for a wide card, one for a 375 px phone');
+  for (const svg of svgs) {
+    const points = (layer) => (svg.match(new RegExp(`<g class="mark-symbol role-mark ${layer}_marks"[^>]*>([^]*?)</g>`))?.[1].match(/<path /g) ?? []).length;
+    assert.deepEqual([points('layer_1'), points('layer_2'), points('layer_3')], [rows.length - 6, 1, 5], 'every day drawn once: the days, the change Sunday, the work week');
+    const colours = new Set([...svg.matchAll(/(?:fill|stroke)="(#[0-9a-f]{6})"/gi)].map((m) => m[1].toLowerCase()));
+    assert.deepEqual([...colours].sort(), ['#191919', '#ffffff'], 'ink, and white only inside the rings');
+    assert.doesNotMatch(svg, /stroke="#ffffff"/);
+    assert.deepEqual(texts(svg), ['\u221214 days', '+13']);
+  }
+  assert.match(html, /aria-label="Fatal crashes on each day from 14 days before to 13 days after the March clock change, 2007 to 2024 without 2020, [^"]*The five work days after the change run from 1\.061 to 1\.103 times an ordinary day, above every other day\."/);
+  const broken = structuredClone(r);
+  delete broken.design.treat;
+  assert.throws(() => dstLeadRows(broken), /no work week/);
 });
 
 test('the lockdown chart: four panels over the same days, gaps on holidays, from the saved results', async () => {

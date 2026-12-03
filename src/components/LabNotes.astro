@@ -1,0 +1,24 @@
+---
+// Lab notes: the facts of a Lab piece in one place, on the Lab tint, beside its header. Labels in the
+// Lab's mono, values in Inter. The page passes the rows: for an experiment, from its front matter;
+// for a venture, from its own facts.
+interface Row {
+  label: string;
+  value: string;
+  /** Makes the value a link. */
+  href?: string;
+}
+interface Props {
+  rows: Row[];
+}
+
+const { rows } = Astro.props;
+---
+<aside class="lab-notes" aria-labelledby="lab-notes-title">
+  <p class="lab-notes-title" id="lab-notes-title">Lab notes</p>
+  <dl>
+    {rows.map((r) => (
+      <div><dt>{r.label}</dt><dd>{r.href ? <a href={r.href}>{r.value}</a> : r.value}</dd></div>
+    ))}
+  </dl>
+</aside>

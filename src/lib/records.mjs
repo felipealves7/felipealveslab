@@ -160,6 +160,13 @@ export function nextCase(caseSlug, cards) {
   return i === -1 || work.length < 2 ? null : work[(i + 1) % work.length];
 }
 
+/** The Lab piece after this one, newest first; after the oldest, the newest. Null when there is no other. */
+export function nextPiece(slug, cards) {
+  const lab = labCards(cards);
+  const i = lab.findIndex((c) => c.slug === slug);
+  return i === -1 || lab.length < 2 ? null : lab[(i + 1) % lab.length];
+}
+
 /** A figure in words: its value and what it measures ("−32% trading-agent leverage"), or the value alone. */
 export const figureText = (f) => (f.label ? `${f.value} ${f.label}` : f.value);
 

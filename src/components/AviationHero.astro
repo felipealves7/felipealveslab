@@ -1,26 +1,22 @@
 ---
-// Result-first hero for /lab/aviation-reliability. Every figure is recomputed at build time from
+// The result piece at the top of /lab/aviation-reliability, under the Lab header (which has the title
+// and, in Lab notes, the page's facts). Every figure is recomputed at build time from
 // data/aviation-reliability/mart_month.csv by src/lib/aviation/metrics.mjs, and the build stops if it
 // disagrees with the saved analysis (cached-results.json).
 import monthsCsv from '../../data/aviation-reliability/mart_month.csv?raw';
 import saved from '../../data/aviation-reliability/cached-results.json';
-import { parseMonths, matched, checkAgainstSaved, overview, headline, fmtInt, fmtValue, fmtChange, METRICS } from '../lib/aviation/metrics.mjs';
+import { parseMonths, matched, checkAgainstSaved, headline, fmtValue, fmtChange, METRICS } from '../lib/aviation/metrics.mjs';
 
-interface Props { type: string; }
 interface Metric { key: keyof typeof METRICS; label: string; short: string; definition: string; before: number; after: number }
-const { type } = Astro.props;
 const rows = parseMonths(monthsCsv);
 const m = matched(rows);
 checkAgainstSaved(m, saved);
-const o = overview(rows);
 const h = headline(m);
 const [y0, y1] = m.years as [number, number];
 const tiles = (m.metrics as unknown as Metric[]).filter((x) => x.key !== 'mean_positive_delay');
 ---
 <section class="av-hero section-shell">
   <div>
-    <span class="eyebrow">Data &amp; AI Lab · data engineering</span>
-    <h1>Flight reliability: what an average delay hides</h1>
     <p class="av-lede">
       Did US flights get more reliable in {y1}? No. They got a little worse, and the number most people
       quote hid it: the average arrival delay was {h.delayBefore} in {h.span} {y0} and {h.delayAfter} in
@@ -42,11 +38,3 @@ const tiles = (m.metrics as unknown as Metric[]).filter((x) => x.key !== 'mean_p
     ))}
   </div>
 </section>
-<div class="section-shell">
-  <div class="av-facts">
-    <div><span>Type</span>{type}</div>
-    <div><span>Data</span>Real: US Bureau of Transportation Statistics, reported on-time records</div>
-    <div><span>Flights</span>{fmtInt(o.flights)} scheduled, {o.from} to {o.to}</div>
-    <div><span>Limit</span>It shows what changed, not why. No airport or airline is blamed</div>
-  </div>
-</div>
