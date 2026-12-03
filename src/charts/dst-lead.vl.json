@@ -1,0 +1,325 @@
+{
+ "config": {
+  "background": "transparent",
+  "padding": {
+   "left": 8,
+   "right": 14,
+   "top": 10,
+   "bottom": 6
+  },
+  "font": "Inter, \"Helvetica Neue\", Arial, sans-serif",
+  "view": {
+   "stroke": null
+  },
+  "axis": {
+   "labelFont": "\"IBM Plex Mono\", Menlo, Consolas, monospace",
+   "labelFontSize": 12,
+   "labelColor": "#5a5f5c",
+   "titleFont": "Inter, \"Helvetica Neue\", Arial, sans-serif",
+   "titleFontSize": 12,
+   "titleFontWeight": 400,
+   "titleColor": "#5a5f5c",
+   "gridColor": "#d5d8d6",
+   "gridWidth": 1,
+   "domainColor": "#5a5f5c",
+   "tickColor": "#5a5f5c",
+   "labelPadding": 5
+  },
+  "axisX": {
+   "grid": true,
+   "domain": true,
+   "ticks": true,
+   "tickSize": 4,
+   "labelFlush": true
+  },
+  "axisY": {
+   "grid": true,
+   "domain": false,
+   "ticks": false,
+   "minExtent": 40,
+   "maxExtent": 40,
+   "labelPadding": 6
+  },
+  "header": {
+   "labelFont": "Inter, \"Helvetica Neue\", Arial, sans-serif",
+   "labelFontSize": 12,
+   "labelFontWeight": 600,
+   "labelColor": "#191919",
+   "labelAnchor": "start",
+   "labelAngle": 0,
+   "labelOrient": "top",
+   "labelPadding": 6,
+   "titleFontSize": 0
+  },
+  "facet": {
+   "spacing": 20
+  },
+  "line": {
+   "color": "#191919",
+   "strokeWidth": 2,
+   "strokeJoin": "round",
+   "strokeCap": "round"
+  },
+  "point": {
+   "color": "#191919",
+   "filled": true,
+   "size": 64,
+   "stroke": "#ffffff",
+   "strokeWidth": 2,
+   "opacity": 1
+  },
+  "rule": {
+   "color": "#191919",
+   "strokeWidth": 1,
+   "opacity": 0.45
+  },
+  "bar": {
+   "color": "#191919"
+  },
+  "rect": {
+   "color": "#191919"
+  },
+  "text": {
+   "font": "Inter, \"Helvetica Neue\", Arial, sans-serif",
+   "fontSize": 12,
+   "color": "#191919"
+  },
+  "range": {
+   "category": [
+    "#191919",
+    "#a62c16",
+    "#5a5f5c"
+   ]
+  },
+  "legend": {
+   "labelFont": "Inter, \"Helvetica Neue\", Arial, sans-serif",
+   "labelFontSize": 12,
+   "labelColor": "#191919",
+   "titleFont": "Inter, \"Helvetica Neue\", Arial, sans-serif",
+   "titleFontSize": 12,
+   "titleColor": "#5a5f5c",
+   "titleFontWeight": 400,
+   "orient": "top",
+   "symbolStrokeWidth": 2
+  },
+  "title": {
+   "font": "Inter, \"Helvetica Neue\", Arial, sans-serif",
+   "fontSize": 15,
+   "fontWeight": 600,
+   "color": "#191919",
+   "anchor": "start"
+  }
+ },
+ "layer": [
+  {
+   "data": {
+    "values": [
+     {}
+    ]
+   },
+   "mark": {
+    "type": "rule",
+    "aria": false,
+    "color": "#191919",
+    "opacity": 1,
+    "strokeWidth": 1
+   },
+   "encoding": {
+    "y": {
+     "axis": null,
+     "datum": 1.0
+    }
+   }
+  },
+  {
+   "data": {
+    "name": "rows"
+   },
+   "mark": {
+    "type": "point",
+    "aria": false,
+    "color": "#191919",
+    "filled": true,
+    "opacity": 1,
+    "size": {
+     "expr": "width < 500 ? 30 : 42"
+    },
+    "stroke": "#191919",
+    "strokeWidth": 0
+   },
+   "encoding": {
+    "x": {
+     "axis": {
+      "domain": false,
+      "grid": false,
+      "labelColor": "#191919",
+      "labelExpr": "datum.value < 0 ? '−' + abs(datum.value) + ' days' : '+' + datum.value",
+      "labelFlush": 20,
+      "labelPadding": 8,
+      "ticks": false,
+      "title": null,
+      "values": [
+       -14,
+       13
+      ]
+     },
+     "field": "offset",
+     "scale": {
+      "domain": [
+       -14.5,
+       13.5
+      ],
+      "nice": false,
+      "zero": false
+     },
+     "type": "quantitative"
+    },
+    "y": {
+     "axis": null,
+     "field": "value",
+     "scale": {
+      "nice": false,
+      "padding": 9,
+      "zero": false
+     },
+     "type": "quantitative"
+    }
+   },
+   "transform": [
+    {
+     "filter": "datum.part === 'day'"
+    }
+   ]
+  },
+  {
+   "data": {
+    "name": "rows"
+   },
+   "mark": {
+    "type": "point",
+    "aria": false,
+    "color": "#191919",
+    "filled": false,
+    "opacity": 1,
+    "size": {
+     "expr": "width < 500 ? 80 : 110"
+    },
+    "strokeWidth": 2
+   },
+   "encoding": {
+    "x": {
+     "axis": {
+      "domain": false,
+      "grid": false,
+      "labelColor": "#191919",
+      "labelExpr": "datum.value < 0 ? '−' + abs(datum.value) + ' days' : '+' + datum.value",
+      "labelFlush": 20,
+      "labelPadding": 8,
+      "ticks": false,
+      "title": null,
+      "values": [
+       -14,
+       13
+      ]
+     },
+     "field": "offset",
+     "scale": {
+      "domain": [
+       -14.5,
+       13.5
+      ],
+      "nice": false,
+      "zero": false
+     },
+     "type": "quantitative"
+    },
+    "y": {
+     "axis": null,
+     "field": "value",
+     "scale": {
+      "nice": false,
+      "padding": 9,
+      "zero": false
+     },
+     "type": "quantitative"
+    }
+   },
+   "transform": [
+    {
+     "filter": "datum.part === 'change'"
+    }
+   ]
+  },
+  {
+   "data": {
+    "name": "rows"
+   },
+   "mark": {
+    "type": "point",
+    "aria": false,
+    "fill": "#ffffff",
+    "filled": true,
+    "opacity": 1,
+    "size": {
+     "expr": "width < 500 ? 100 : 140"
+    },
+    "stroke": "#191919",
+    "strokeWidth": 2
+   },
+   "encoding": {
+    "x": {
+     "axis": {
+      "domain": false,
+      "grid": false,
+      "labelColor": "#191919",
+      "labelExpr": "datum.value < 0 ? '−' + abs(datum.value) + ' days' : '+' + datum.value",
+      "labelFlush": 20,
+      "labelPadding": 8,
+      "ticks": false,
+      "title": null,
+      "values": [
+       -14,
+       13
+      ]
+     },
+     "field": "offset",
+     "scale": {
+      "domain": [
+       -14.5,
+       13.5
+      ],
+      "nice": false,
+      "zero": false
+     },
+     "type": "quantitative"
+    },
+    "y": {
+     "axis": null,
+     "field": "value",
+     "scale": {
+      "nice": false,
+      "padding": 9,
+      "zero": false
+     },
+     "type": "quantitative"
+    }
+   },
+   "transform": [
+    {
+     "filter": "datum.part === 'week'"
+    }
+   ]
+  }
+ ],
+ "description": "Fatal crashes on each day from 14 days before to 13 days after the March clock change, against an ordinary day of the same weekday (1.0), in the states that change their clocks.",
+ "height": 110,
+ "usermeta": {
+  "generator": "charts/dst_lead.py",
+  "rows": [
+   "rows"
+  ],
+  "altair": "6.3.0"
+ },
+ "width": 650,
+ "$schema": "https://vega.github.io/schema/vega-lite/v6.4.1.json"
+}

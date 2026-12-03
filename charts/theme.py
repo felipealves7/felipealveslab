@@ -20,6 +20,8 @@ their contrast on paper (#ffffff):
 - Gridlines and the rest of a whole in RULE #d5d8d6; the empty part of a bar in WORK_GREY #e7e9e7.
 - Check states: PASS (INK), TOLERATED (the Lab tint, TINT, with an ink edge), FAIL (MARK). A state
   always carries a word as well, never colour alone.
+- The Lab's lead piece on /lab sits on the Lab orange, ORANGE #e64d2e, where only ink reaches 4.5:1
+  (4.6:1): its chart (dst_lead.py) is drawn in INK, with PAPER only as the fill inside an ink ring.
 """
 
 import altair as alt
@@ -35,6 +37,7 @@ MARK = "#a62c16"
 RULE = "#d5d8d6"
 WORK_GREY = "#e7e9e7"
 TINT = "#f6ebe6"
+ORANGE = "#e64d2e"
 GRID = RULE
 BASELINE = MUTED
 TRACK = WORK_GREY  # the empty part of a bar

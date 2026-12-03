@@ -1,0 +1,39 @@
+---
+// The header of a Lab page: the way back to the Lab, the line of facts in the Lab's mono, the title
+// (a "Name: question?" title shows the name above the question), the answer's number with the finding,
+// then Lab notes beside it. A venture has no answer block: its own opening goes in the slot.
+import LabNotes from './LabNotes.astro';
+import { metaParts, splitTitle } from '../lib/lab/bench.mjs';
+
+interface Props {
+  /** The piece's Lab card, from src/lib/records.mjs. */
+  card: { kind: string; field: string; title: string; date: string | null; status: string; series: string | null; synthetic: boolean };
+  /** The page's own title, where it differs from the card's. */
+  title?: string;
+  /** The answer's number, shown with the finding. */
+  answer?: { value: string } | null;
+  finding?: string;
+  notes: { label: string; value: string; href?: string }[];
+}
+
+const { card, title = card.title, answer = null, finding, notes } = Astro.props;
+const { name, headline } = splitTitle(title);
+// A phone leaves out the status when it is Live, so the line keeps the series.
+const parts = metaParts(card).map((p) => ({ ...p, wide: p.key === 'status' && p.text === 'Live' }));
+---
+<p class="lab-back"><a href="/lab"><span aria-hidden="true">← </span>Lab</a></p>
+<header class="lab-head">
+  <div class="lab-head-text">
+    <p class="lab-meta">{parts.map((p) => <span class:list={[p.wide && 'lab-meta-wide']}>{p.text}</span>)}</p>
+    <slot name="kicker" />
+    <h1 class="lab-title">{name && <span class="lab-title-name">{name}<span class="visually-hidden">:</span></span>}{headline}</h1>
+    {answer && finding && (
+      <div class="lab-answer">
+        <p class="lab-answer-value">{answer.value}</p>
+        <p class="lab-answer-text">{finding}</p>
+      </div>
+    )}
+    <slot />
+  </div>
+  <LabNotes rows={notes} />
+</header>

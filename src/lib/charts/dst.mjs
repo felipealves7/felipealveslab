@@ -27,6 +27,58 @@ export function dstRows(results) {
   }));
 }
 
+// The lead piece on /lab (charts/dst_lead.py): the March series of the chart above, one row per
+// day, each marked as the change Sunday, a day of the work week after it (the study's design) or
+// another day.
+export function dstLeadRows(results) {
+  const week = results?.design?.treat;
+  if (!Array.isArray(week) || week.length === 0 || week.some((d) => !Number.isInteger(d) || d <= 0)) {
+    throw new Error('The clock-change results have no work week after the change');
+  }
+  return dstRows(results).map((r) => ({
+    offset: r.offset,
+    day: r.day,
+    value: r.post,
+    part: r.offset === 0 ? 'change' : week.includes(r.offset) ? 'week' : 'day',
+  }));
+}
+
+// What the lead chart shows, in words for its label: the days it spans, the years of the March
+// series, and the range of the work week after the change against every other day.
+export function dstLeadSummary(results) {
+  const rows = dstLeadRows(results);
+  const week = rows.filter((r) => r.part === 'week').map((r) => r.value);
+  const others = rows.filter((r) => r.part !== 'week').map((r) => r.value);
+  const [from, to] = results.eras?.[1]?.years ?? [];
+  if (!Number.isInteger(from) || !Number.isInteger(to)) throw new Error('The clock-change results have no years for the March series');
+  const left = (results.design.excludeYears ?? []).filter((y) => y >= from && y <= to);
+  return {
+    before: -Math.min(...rows.map((r) => r.offset)),
+    after: Math.max(...rows.map((r) => r.offset)),
+    years: `${from} to ${to}${left.length ? ` without ${left.join(' and ')}` : ''}`,
+    days: week.length,
+    low: Math.min(...week),
+    high: Math.max(...week),
+    aboveAll: Math.min(...week) > Math.max(...others),
+  };
+}
+
+const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven'];
+
+export async function dstLeadFigure(results) {
+  const s = dstLeadSummary(results);
+  const days = WORDS[s.days] ?? String(s.days);
+  return altairFigure({
+    id: 'dst-lead-chart',
+    vlSpec: loadSpec('dst-lead'),
+    rows: { rows: dstLeadRows(results) },
+    tag: 'div',
+    live: false,
+    className: 'altair-figure--lead',
+    label: `Fatal crashes on each day from ${s.before} days before to ${s.after} days after the March clock change, ${s.years}, against an ordinary day of the same weekday, in US states that change their clocks. The ${days} work days after the change run from ${s.low.toFixed(3)} to ${s.high.toFixed(3)} times an ordinary day${s.aboveAll ? ', above every other day' : ''}.`,
+  });
+}
+
 export async function dstFigure(results) {
   const rows = dstRows(results);
   const years = (e) => `${e.nYears} years`;

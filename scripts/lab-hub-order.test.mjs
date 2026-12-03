@@ -1,5 +1,6 @@
-// The /lab hub lists exhibits newest first and dates every claim about other platforms from the
-// exhibit's check record. They read the page sources and data; they do not build the site.
+// The /lab bench lists its pieces by date after the lead, and links the platforms other than this site
+// from the exhibit's check record, with no date typed in. They read the page sources and data; they do
+// not build the site.
 // Run: node --test scripts/lab-hub-order.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -25,18 +26,21 @@ test('every exhibit has a published date, so the hub can list it in order', () =
   assert.match(read('src/content/lab/_template.md'), /^published: \d{4}-\d{2}-\d{2}/m, 'the template carries the field');
 });
 
-test('the hub sorts by that date, newest first', () => {
+test('the bench puts the lead first, then the pieces by that date, newest first', () => {
   const hub = read('src/pages/lab/index.astro');
-  assert.match(hub, /sort\(\(a, b\) => \(b\.data\.published\?\.getTime\(\) \?\? 0\) - \(a\.data\.published\?\.getTime\(\) \?\? 0\)\)/);
+  assert.match(hub, /const lab = labCards\(cards\);\nconst \[lead, \.\.\.pieces\] = benchOrder\(lab\);/);
+  const bench = read('src/lib/lab/bench.mjs');
+  assert.match(bench, /const newestFirst = \(a, b\) => time\(b\) - time\(a\) \|\| a\.slug\.localeCompare\(b\.slug\);/);
+  assert.match(bench, /return \[first, \.\.\.experiments, \.\.\.ventures\];/);
 });
 
-test('the Outside this site section takes every date from the check record', () => {
+test('the line on other platforms links the addresses in the check record and types no date', () => {
   const hub = read('src/pages/lab/index.astro');
-  const section = hub.slice(hub.indexOf('lab-next-section'), hub.indexOf('</section>', hub.indexOf('lab-next-section')));
-  assert.ok(section.length > 0);
+  const line = hub.slice(hub.indexOf('<p class="bench-outside">'), hub.indexOf('</p>', hub.indexOf('<p class="bench-outside">')));
+  assert.ok(line.length > 0);
   const months = 'Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec';
-  assert.doesNotMatch(section, new RegExp(`\\b\\d{1,2} (${months})[a-z]* 20\\d\\d\\b`), 'no date typed into the page');
-  assert.match(section, /\{kaggleCheckedOn\}/);
+  assert.doesNotMatch(line, new RegExp(`\\b\\d{1,2} (${months})[a-z]* 20\\d\\d\\b`), 'no date typed into the page');
+  for (const field of ['ext.tableau.url', 'ext.kaggle.notebook.url', 'ext.kaggle.dataset.url']) assert.ok(line.includes(`href={${field}}`), field);
   const ext = JSON.parse(read('data/aviation-reliability/external.json'));
   const recheck = ext.kaggle.rechecked;
   assert.match(recheck.date, /^\d{4}-\d{2}-\d{2}$/);

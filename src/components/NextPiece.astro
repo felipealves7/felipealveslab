@@ -1,0 +1,21 @@
+---
+// The way on from a Lab page: the next piece on the Lab, newest first, with its kind, field, headline
+// and the number of its answer. The page finds it with nextPiece() in src/lib/records.mjs.
+import { splitTitle } from '../lib/lab/bench.mjs';
+
+interface Props {
+  card: { href: string; kind: string; field: string; title: string; answer: { value: string } | null };
+}
+
+const { card } = Astro.props;
+const { headline } = splitTitle(card.title);
+---
+<nav class="lab-next" aria-label="Next piece">
+  <a href={card.href}>
+    <span class="lab-next-text">
+      <span class="lab-next-meta">Next · {card.kind} · {card.field}</span>
+      <span class="lab-next-title">{headline}</span>
+    </span>
+    {card.answer && <span class="lab-next-value">{card.answer.value} <span aria-hidden="true">→</span></span>}
+  </a>
+</nav>

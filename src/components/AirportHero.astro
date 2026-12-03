@@ -1,15 +1,12 @@
 ---
-// Result-first hero for /lab/airport-data-contract. Built from the saved runs at build time; the
-// replay script fills the same fields again when the weekly branch has a newer run, and works out
-// the freshness badge in the browser. Every figure comes from summary.mjs.
+// The result piece at the top of /lab/airport-data-contract, under the Lab header (which has the title
+// and, in Lab notes, the page's facts). Built from the saved runs at build time; the replay script
+// fills the same fields again when the weekly branch has a newer run, and works out the freshness
+// badge in the browser. Every figure comes from summary.mjs.
 import results from '../../data/airport-contract/results.json';
 import { readsById } from '../../pipelines/airport-contract/contract.mjs';
 import { latest, counts, rowsChecked, headline, causes, fmtInt, fmtDate } from '../lib/airport/summary.mjs';
 
-interface Props {
-  type: string;
-}
-const { type } = Astro.props;
 const reads = readsById();
 const run = latest(results, false);
 const rehearsal = latest(results, true);
@@ -21,8 +18,6 @@ const rehearsalRed = rehearsal ? rehearsal.checks.filter((c: { passed: boolean }
 <div class="ah-wrap" data-airport-hero>
 <section class={`ah-hero section-shell${pass ? '' : ' is-fail'}`}>
   <div>
-    <span class="eyebrow">Data &amp; AI Lab · data engineering</span>
-    <h1>Airport data with a written contract</h1>
     <p class="ah-lede">
       A small weekly pipeline downloads three public files from OurAirports, checks them against
       <span data-field="rules">{n?.rules}</span> written rules, and says in one sentence what broke.
@@ -72,11 +67,5 @@ const rehearsalRed = rehearsal ? rehearsal.checks.filter((c: { passed: boolean }
       <a href="#airport-replay" data-airport-run="rehearsal">Replay it ↓</a>
     </div>
   )}
-  <div class="ah-facts">
-    <div><span>Type</span>{type}</div>
-    <div><span>Data</span>Real: OurAirports, Public Domain</div>
-    <div><span>Runs</span>Mondays, and after each change to the pipeline</div>
-    <div><span>Limit</span>It checks shape, ranges and links, not whether a name or a coordinate is right</div>
-  </div>
 </div>
 </div>
