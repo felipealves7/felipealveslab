@@ -6,7 +6,7 @@ The page builds the rows (src/lib/charts/bars.mjs):
 - `key`, `order` and `label`;
 - `value`, the bar's length, and `scaleMax`, the length of the whole track;
 - `text`, the value as printed, and `readout`, the tooltip, both written by the page;
-- `focus`, true for a row the page stands out in ink;
+- `focus`, true for a row the page stands out in the mark colour;
 - optional `lo` and `hi`, a range drawn across the bar, such as the spread behind a mean.
 
 "bars-change" is the same design for signed changes: bars run left or right of a centre line on a
@@ -32,23 +32,23 @@ def chart(signed: bool = False) -> alt.LayerChart:
         return alt.X(f"{field}:Q", axis=None, scale=scale, title=None)
 
     lead = -STEP / 2 + 3  # from the middle of a row up to its line of text
-    ink = "datum.key === active || datum.focus"
+    focus = "datum.key === active || datum.focus"
     track = rows.mark_bar(color=theme.TRACK, size=BAR, cornerRadius=3, aria=False).encode(x=at("start"), x2="scaleMax:Q", y=y)
     bars = (
         rows.mark_bar(size=BAR, cornerRadius=3, aria=False, tooltip=alt.ExprRef("datum.readout"))
-        .encode(x=at("zero"), x2="value:Q", y=y, color=alt.condition(ink, alt.value(theme.INK), alt.value(theme.DATA)))
+        .encode(x=at("zero"), x2="value:Q", y=y, color=alt.condition(focus, alt.value(theme.FOCUS), alt.value(theme.DATA)))
         .properties(name="bars")
     )
+    # The range is an ink line on a paper edge, so it shows across the bar as well as beyond it.
     spread = rows.transform_filter("isValid(datum.lo) && isValid(datum.hi)")
+    ends = spread.transform_fold(["lo", "hi"], as_=["end", "at"])
+    spread_edge = spread.mark_rule(color=theme.PAPER, strokeWidth=4, opacity=1, aria=False).encode(x=at("lo"), x2="hi:Q", y=y)
+    spread_ends_edge = ends.mark_tick(color=theme.PAPER, thickness=4, size=BAR + 8, opacity=1, aria=False).encode(x=at("at"), y=y)
     spread_line = spread.mark_rule(color=theme.INK, strokeWidth=2, opacity=1, aria=False).encode(x=at("lo"), x2="hi:Q", y=y)
-    spread_ends = (
-        spread.transform_fold(["lo", "hi"], as_=["end", "at"])
-        .mark_tick(color=theme.INK, thickness=2, size=BAR + 6, opacity=1, aria=False)
-        .encode(x=at("at"), y=y)
-    )
+    spread_ends = ends.mark_tick(color=theme.INK, thickness=2, size=BAR + 6, opacity=1, aria=False).encode(x=at("at"), y=y)
     label = rows.mark_text(align="left", baseline="middle", dy=lead, fontWeight=600, aria=False).encode(x=at("start"), y=y, text="label:N")
     value = rows.mark_text(align="right", baseline="middle", dy=lead, fontWeight=600, aria=False).encode(x=at("scaleMax"), y=y, text="text:N")
-    layers = [track, bars, spread_line, spread_ends, label, value]
+    layers = [track, bars, spread_edge, spread_ends_edge, spread_line, spread_ends, label, value]
     if signed:
         layers.insert(1, one.mark_rule(color=theme.BASELINE, opacity=1, aria=False).encode(x=alt.XDatum(0, axis=None)))
 

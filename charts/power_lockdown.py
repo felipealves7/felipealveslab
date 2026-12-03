@@ -49,7 +49,7 @@ def chart() -> alt.FacetChart:
     # Stringency: one cell a day along the foot of the panel, its opacity the index over 100.
     strip = (
         base.transform_calculate(day_end="datum.day_start + 86400000")
-        .mark_rect(color=theme.RUST, aria=False)
+        .mark_rect(color=theme.MARK, aria=False)
         .encode(
             x=x,
             x2="day_end:T",

@@ -47,7 +47,7 @@ def chart() -> alt.LayerChart:
         .encode(
             x=x,
             y=y,
-            color=alt.condition("datum.start === band", alt.value(theme.INK), alt.value(theme.DATA)),
+            color=alt.condition("datum.start === band", alt.value(theme.FOCUS), alt.value(theme.DATA)),
         )
         .properties(name="bars")
     )

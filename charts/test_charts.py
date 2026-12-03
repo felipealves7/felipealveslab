@@ -80,7 +80,7 @@ class Theme(unittest.TestCase):
         self.assertEqual(alt.theme.active, "felipealveslab")
         for module in build.CHARTS:
             config = saved(module)["config"]
-            self.assertEqual(config["background"], theme.CREAM, module.NAME)
+            self.assertEqual(config["background"], theme.BACKGROUND, module.NAME)
             self.assertEqual(config["font"], theme.SANS, module.NAME)
             self.assertEqual(config["range"]["category"], theme.SERIES, module.NAME)
             self.assertEqual(config["axisY"]["minExtent"], config["axisY"]["maxExtent"], module.NAME)
@@ -98,8 +98,10 @@ class Theme(unittest.TestCase):
             hi, lo = sorted([luminance(a), luminance(b)], reverse=True)
             return (hi + 0.05) / (lo + 0.05)
 
-        for colour in (theme.INK, theme.MUTED, theme.DATA):
-            self.assertGreaterEqual(ratio(colour, theme.CREAM), 4.5, colour)
+        # Charts sit on paper and on the Lab tint.
+        for surface in (theme.PAPER, theme.TINT):
+            for colour in (theme.INK, theme.MUTED, theme.MARK, theme.DATA, theme.FOCUS):
+                self.assertGreaterEqual(ratio(colour, surface), 4.5, f"{colour} on {surface}")
 
 
 class Live(unittest.TestCase):

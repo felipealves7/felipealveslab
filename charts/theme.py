@@ -1,54 +1,65 @@
 """The site's chart theme for Altair, registered as "felipealveslab".
 
-Every chart on felipealveslab.com uses this one theme, so charts share their fonts, text colours,
-gridlines and marks with the rest of the site (tokens in public/css/legacy.css).
+Every chart on felipealveslab.com uses this one theme, so charts share their typefaces, text
+colours, gridlines and marks with the rest of the site (tokens in public/css/tokens.css).
 
-Colours, all on the chart surface CREAM (#f8f6f0):
-- INK #1a1a17, 16.1:1, for titles, values and the item in focus.
-- MUTED #656561, 5.4:1, for axis labels: the site's rgba(26,26,23,.66) mixed onto the surface.
-- DATA #4f5744 (--olive2), 7.0:1: one series, and every bar.
-- Series in this order: DATA, COMPARE #9a9588 (the warm gray of the flight charts), RUST #a5562f.
-  The dataviz validator passes them on lightness, colour-blind separation (worst pair 14.0) and
-  normal vision (worst pair 16.6). DATA and COMPARE are low in chroma and COMPARE is under 3:1, so
-  a chart with more than one series labels them directly and has a table view. A fourth series
-  needs a validated colour added here first.
-- Check states: PASS (--olive), TOLERATED (a pale olive with an olive edge), FAIL (INK). A state
+Type: Inter for words and IBM Plex Mono for the numbers on the axes, served by the site from
+/fonts, at 12 px, the smallest size on the site's type scale.
+
+The chart has no background of its own: it takes the surface of the frame it sits in. Colours, with
+their contrast on paper (#ffffff):
+- INK #191919, 17.6:1, for text, values and the data: one series, every bar, a passed check.
+- MUTED #5a5f5c, 6.5:1, for axis labels, axis lines and a series shown as context, such as the
+  earlier year.
+- MARK #a62c16, 7.0:1, for what the page or the reader picks out: a bar in focus, the item pointed
+  at, a failed check. At 10% it is the band behind a stretch of days, the Lab tint on paper.
+- Series in this order: INK, MARK, MUTED. The dataviz validator passes them on colour-blind
+  separation (worst pair 9.7) and normal vision (worst pair 16.7), all three at 3:1 or more on
+  paper. INK and MUTED are greys by design, so its lightness and chroma checks flag them: a chart
+  with more than one series names each one in its legend or a label, and has a table view.
+- Gridlines and the rest of a whole in RULE #d5d8d6; the empty part of a bar in WORK_GREY #e7e9e7.
+- Check states: PASS (INK), TOLERATED (the Lab tint, TINT, with an ink edge), FAIL (MARK). A state
   always carries a word as well, never colour alone.
 """
 
 import altair as alt
 
-SANS = '"Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif'
-CREAM = "#f8f6f0"
-INK = "#1a1a17"
-MUTED = "#656561"
-GRID = "#dddcd6"
-BASELINE = "#aaa9a4"
-TRACK = "#e7e3d9"  # --paper2: the empty part of a bar
-DATA = "#4f5744"
-COMPARE = "#9a9588"
-RUST = "#a5562f"
-SERIES = [DATA, COMPARE, RUST]
-OLIVE = "#69715a"
-PALE = "#bcc0ac"
-SAND = "#d3cebe"
-PASS, TOLERATED, FAIL = OLIVE, PALE, INK
+SANS = 'Inter, "Helvetica Neue", Arial, sans-serif'
+MONO = '"IBM Plex Mono", Menlo, Consolas, monospace'
+SIZE = 12
+BACKGROUND = "transparent"
+PAPER = "#ffffff"
+INK = "#191919"
+MUTED = "#5a5f5c"
+MARK = "#a62c16"
+RULE = "#d5d8d6"
+WORK_GREY = "#e7e9e7"
+TINT = "#f6ebe6"
+GRID = RULE
+BASELINE = MUTED
+TRACK = WORK_GREY  # the empty part of a bar
+REST = RULE  # the rest of a whole, beside the part in focus
+DATA = INK
+FOCUS = MARK
+COMPARE = MUTED
+SERIES = [INK, MARK, MUTED]
+PASS, TOLERATED, FAIL = INK, TINT, MARK
 
 # The y axis keeps one width whatever its labels, so the chart can be laid out to the exact width
 # of the page column, at build time and in the browser alike.
 Y_AXIS_WIDTH = 40
 
 CONFIG = {
-    "background": CREAM,
+    "background": BACKGROUND,
     "padding": {"left": 8, "right": 14, "top": 10, "bottom": 6},
     "font": SANS,
     "view": {"stroke": None},
     "axis": {
-        "labelFont": SANS,
-        "labelFontSize": 11,
+        "labelFont": MONO,
+        "labelFontSize": SIZE,
         "labelColor": MUTED,
         "titleFont": SANS,
-        "titleFontSize": 11,
+        "titleFontSize": SIZE,
         "titleFontWeight": 400,
         "titleColor": MUTED,
         "gridColor": GRID,
@@ -68,7 +79,7 @@ CONFIG = {
     },
     "header": {
         "labelFont": SANS,
-        "labelFontSize": 12,
+        "labelFontSize": SIZE,
         "labelFontWeight": 600,
         "labelColor": INK,
         "labelAnchor": "start",
@@ -79,18 +90,18 @@ CONFIG = {
     },
     "facet": {"spacing": 20},
     "line": {"color": DATA, "strokeWidth": 2, "strokeJoin": "round", "strokeCap": "round"},
-    "point": {"color": DATA, "filled": True, "size": 64, "stroke": CREAM, "strokeWidth": 2, "opacity": 1},
+    "point": {"color": DATA, "filled": True, "size": 64, "stroke": PAPER, "strokeWidth": 2, "opacity": 1},
     "rule": {"color": INK, "strokeWidth": 1, "opacity": 0.45},
     "bar": {"color": DATA},
     "rect": {"color": DATA},
-    "text": {"font": SANS, "fontSize": 11, "color": INK},
+    "text": {"font": SANS, "fontSize": SIZE, "color": INK},
     "range": {"category": SERIES},
     "legend": {
         "labelFont": SANS,
-        "labelFontSize": 11,
+        "labelFontSize": SIZE,
         "labelColor": INK,
         "titleFont": SANS,
-        "titleFontSize": 11,
+        "titleFontSize": SIZE,
         "titleColor": MUTED,
         "titleFontWeight": 400,
         "orient": "top",

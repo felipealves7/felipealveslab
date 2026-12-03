@@ -1,21 +1,28 @@
 ---
+// The header on every page: the wordmark, linking home, then Work · Lab · About · CV. The link to
+// the page's world is underlined: ink for Work and About, the mark colour for the Lab. Work points
+// to the home page's work section and About to Milestones until /work and /about are built.
+import Wordmark from './Wordmark.astro';
+
 interface Props {
-  /** Marks the matching nav link as the current page. */
-  current?: 'milestones' | 'behind-the-scenes' | 'lab';
+  /** The world the page belongs to. */
+  world?: 'work' | 'lab' | 'about';
+  /** The page's own path, such as "/lab". */
+  path: string;
 }
-const { current } = Astro.props;
-const here = (name: string) => (current === name ? 'page' : undefined);
+
+const { world, path } = Astro.props;
+// "page" on the link to this page itself; "true" on the link to the world it belongs to.
+const current = (linkWorld: 'work' | 'lab' | 'about', href: string) => (href === path ? 'page' : linkWorld === world ? 'true' : undefined);
 ---
-<header class="site-header">
-  <a class="brand" href="/"><span class="brand-mark">FA</span><span class="brand-name">Felipe Alves</span></a>
-  <nav aria-label="Primary navigation">
-    <a href="/#work">Work</a>
-    <a href="/milestones" aria-current={here('milestones')}>Milestones</a>
-    <a href="/#thinking">Approach</a>
-    <a href="/lab" aria-current={here('lab')}>Lab</a>
-    <a href="/behind-the-scenes" aria-current={here('behind-the-scenes')}>Behind the Scenes</a>
-    <a href="mailto:hello@felipealveslab.com">Email</a>
-    <a href="/cv/felipe-alves-cv.pdf" download>CV</a>
-    <a href="https://www.linkedin.com/in/felipealves7" target="_blank" rel="noreferrer">LinkedIn ↗</a>
-  </nav>
+<header class="masthead">
+  <div class="masthead-inner">
+    <Wordmark link />
+    <nav class="masthead-nav" aria-label="Main">
+      <a href="/#work" aria-current={current('work', '/#work')}>Work</a>
+      <a class="masthead-lab" href="/lab" aria-current={current('lab', '/lab')}>Lab</a>
+      <a href="/milestones" aria-current={current('about', '/milestones')}>About</a>
+      <a class="masthead-cv" href="/cv/felipe-alves-cv.pdf" download>CV<span class="visually-hidden"> (PDF)</span><span class="masthead-cv-arrow" aria-hidden="true"> ↓</span></a>
+    </nav>
+  </div>
 </header>
