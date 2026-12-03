@@ -53,7 +53,7 @@ const label = card.answer?.label && note ? `${sentence(card.answer.label)} ${not
 const width = (right: number, total: number) => `${Math.round((right / total) * 1000) / 10}%`;
 ---
 <article class:list={['piece', `piece--${size}`]} data-kind={card.kind} style={`--span:${span}`} aria-labelledby={id}>
-  <p class="piece-meta">{parts.map((p) => <span class:list={[p.wide && 'piece-meta-wide']}>{p.text}</span>)}</p>
+  <p class="piece-meta">{parts.map((p, i) => <Fragment>{i > 0 && ' '}<span class:list={[p.wide && 'piece-meta-wide']}>{p.text}</span></Fragment>)}</p>
   <h2 class="piece-title" id={id}><a href={card.href}>{headline}</a></h2>
   {card.answer && (
     <p class="piece-answer"><span class="piece-value">{card.answer.value}</span> {label && <span class="piece-label">{label}</span>}</p>

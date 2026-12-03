@@ -24,9 +24,9 @@ const parts = metaParts(card).map((p) => ({ ...p, wide: p.key === 'status' && p.
 <p class="lab-back"><a href="/lab"><span aria-hidden="true">← </span>Lab</a></p>
 <header class="lab-head">
   <div class="lab-head-text">
-    <p class="lab-meta">{parts.map((p) => <span class:list={[p.wide && 'lab-meta-wide']}>{p.text}</span>)}</p>
+    <p class="lab-meta">{parts.map((p, i) => <Fragment>{i > 0 && ' '}<span class:list={[p.wide && 'lab-meta-wide']}>{p.text}</span></Fragment>)}</p>
     <slot name="kicker" />
-    <h1 class="lab-title">{name && <span class="lab-title-name">{name}<span class="visually-hidden">:</span></span>}{headline}</h1>
+    <h1 class="lab-title">{name && <Fragment><span class="lab-title-name">{name}<span class="visually-hidden">:</span></span>{' '}</Fragment>}{headline}</h1>
     {answer && finding && (
       <div class="lab-answer">
         <p class="lab-answer-value">{answer.value}</p>
