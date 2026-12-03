@@ -39,9 +39,10 @@ test('the saved spec is Altair output in the site theme, reading the results fil
   assert.match(spec.usermeta.altair, /^\d+\.\d+\.\d+$/);
   assert.deepEqual(spec.data, { url: '/data/ccee-pld/results.json', format: { property: 'summary.daily', type: 'json' } });
   assert.doesNotMatch(JSON.stringify(spec), /"values"/, 'no data is copied into the spec');
-  assert.equal(spec.config.background, '#f8f6f0');
-  assert.match(spec.config.font, /^"Avenir Next"/);
-  assert.equal(spec.config.line.color, '#4f5744');
+  assert.equal(spec.config.background, 'transparent', 'the chart takes the surface of its frame');
+  assert.match(spec.config.font, /^Inter,/);
+  assert.match(spec.config.axis.labelFont, /^"IBM Plex Mono",/, 'the numbers on the axes are in the mono');
+  assert.equal(spec.config.line.color, '#191919');
 });
 
 test('it compiles with no warning, and names what the page sets', () => {
@@ -84,8 +85,8 @@ test('pointing at a day draws the rule and the readout, with the four prices of 
   assert.equal((svg.match(/class="mark-rule role-mark /g) || []).length, 4);
   const i = daily.dates.indexOf(day);
   const { svg: none } = await renderStatic(vega, { width: 600 });
-  assert.equal((none.match(/<line [^>]*stroke="#1a1a17"/g) || []).length, 0, 'no rule when no day is pointed at');
-  assert.equal((svg.match(/<line [^>]*stroke="#1a1a17"/g) || []).length, 4);
+  assert.equal((none.match(/<line [^>]*stroke="#191919"/g) || []).length, 0, 'no rule when no day is pointed at');
+  assert.equal((svg.match(/<line [^>]*stroke="#191919"/g) || []).length, 4);
   // The readout's values come from the tooltip encoding: check the spec formats each submarket.
   const readout = JSON.stringify(vega).match(/"tooltip":\{"signal":"([^"\\]|\\.)*"/)[0];
   for (const s of SUBMARKETS) assert.ok(readout.includes(`\\"${s}\\": format(datum[\\"${s}\\"], \\",.2f\\")`), s);
@@ -148,10 +149,13 @@ test('relative paths put every point exactly where the rounded absolute path doe
   assert.equal(relativePolyline('M0,0L1,1'), 'M0,0L1,1', 'short paths stay as they are');
 });
 
-test('build-time text widths are close to the site sans, not Vega\'s 0.8 em fallback', () => {
+test('build-time text widths come from the site\'s own typefaces, not Vega\'s 0.8 em fallback', () => {
   const w = textWidth({ fontSize: 12, fontWeight: 600 }, 'NORDESTE · peak 662 on 9 Oct 2024');
   assert.ok(w > 180 && w < 240, String(w));
-  assert.equal(Math.round(textWidth({ fontSize: 11 }, '2024')), 24);
+  // Inter at 400 and 600, from the font file; IBM Plex Mono, 0.6 em a character.
+  assert.equal(Math.round(textWidth({ fontSize: 12 }, '2024')), 30);
+  assert.ok(textWidth({ fontSize: 12, fontWeight: 600 }, 'Mean') > textWidth({ fontSize: 12 }, 'Mean'));
+  assert.equal(Math.round(textWidth({ fontSize: 12, font: '"IBM Plex Mono", Menlo, Consolas, monospace' }, '1.20') * 10) / 10, 28.8);
 });
 
 test('the figure: a drawing for wide columns and one for a 375 px phone, the compiled chart, buttons and a table', async () => {
@@ -162,8 +166,8 @@ test('the figure: a drawing for wide columns and one for a 375 px phone, the com
   assert.deepEqual(widths, [WIDE, NARROW]);
   assert.equal(NARROW, 349, 'a 375 px phone: the column less the frame border');
   for (const [, label] of svgs) assert.ok(label.includes(`${longDate(results.summary.first)} to ${longDate(results.summary.last)}`));
-  // No text under 11 px in either drawing, so the phone drawing reads at 375 px without zooming.
-  for (const size of html.matchAll(/font-size="([\d.]+)px"/g)) assert.ok(Number(size[1]) >= 11, size[0]);
+  // No text under 12 px, the type scale's smallest step, so the phone drawing reads at 375 px without zooming.
+  for (const size of html.matchAll(/font-size="([\d.]+)px"/g)) assert.ok(Number(size[1]) >= 12, size[0]);
   // The compiled chart rides along as data the browser parses; nothing in it can close the element.
   const embedded = html.match(/<script type="application\/json" class="altair-spec">([^]*?)<\/script>/)[1];
   assert.doesNotMatch(embedded, /</);
@@ -222,8 +226,8 @@ test('every saved spec is Altair output in the site theme that compiles with no 
   for (const name of names) {
     const vl = loadSpec(name);
     assert.match(vl.usermeta.generator, /^charts\/[a-z_]+\.py$/, name);
-    assert.equal(vl.config.background, '#f8f6f0', name);
-    assert.deepEqual(vl.config.range.category, ['#4f5744', '#9a9588', '#a5562f'], name);
+    assert.equal(vl.config.background, 'transparent', name);
+    assert.deepEqual(vl.config.range.category, ['#191919', '#a62c16', '#5a5f5c'], name);
     const compiled = compileChart(vl);
     // Rows come from the page (usermeta.rows) or from a /data/ file; never written into the spec.
     if (vl.usermeta.rows) assert.ok(vl.usermeta.rows.every((r) => compiled.data.some((d) => d.name === r && !d.values)), name);
@@ -261,7 +265,7 @@ test('the clock-change chart: three lines over the same days, from the saved res
   assert.deepEqual(rows.map((x) => [x.post, x.pre, x.standard]), r.chart.post.map((d, i) => [d.index, r.chart.pre[i].index, r.chart.standard[i].index]));
   const html = await dstFigure(r);
   const svg = html.match(/<svg [^]*?<\/svg>/)[0];
-  assert.equal((svg.match(/<path [^>]*stroke="#4f5744"/g) ?? []).length >= 1, true);
+  assert.equal((svg.match(/<path [^>]*stroke="#191919"/g) ?? []).length >= 1, true);
   assert.match(svg, /stroke-dasharray="5,3"/, 'Arizona and Hawaii are dashed');
   for (const label of ['Change in March, 2007–2024', 'Change in April, 1996–2006', 'No change: Arizona and Hawaii', 'Work week after', 'Clocks change']) assert.ok(svg.includes(`>${label}</text>`), label);
   const broken = structuredClone(r);
@@ -321,7 +325,7 @@ test('the evidence cards: drawn once at card sizes, readable on a 375 px phone, 
     assert.doesNotMatch(html, /data-altair|altair-spec/, `${exhibit}: a card chart does not run live`);
     const widths = [...html.matchAll(/<svg [^>]*width="([\d.]+)"/g)].map((m) => Number(m[1]));
     assert.ok(Math.min(...widths) <= CARD_NARROW, exhibit);
-    for (const size of html.matchAll(/font-size="([\d.]+)px"/g)) assert.ok(Number(size[1]) >= 11, `${exhibit} ${size[0]}`);
+    for (const size of html.matchAll(/font-size="([\d.]+)px"/g)) assert.ok(Number(size[1]) >= 12, `${exhibit} ${size[0]}`);
     const full = await evidenceChart(exhibit, d);
     assert.match(full.html, /data-altair/, `${exhibit}: on its page the evidence chart runs live`);
   }

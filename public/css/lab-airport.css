@@ -5,7 +5,6 @@
   --warn:#8a6418;--warn-bg:rgba(176,128,40,.16);
   --fail:#a03c28;--fail-bg:rgba(160,60,40,.12);
   --code-bg:#1d1e1a;--code-ink:#e8e5da;--code-soft:rgba(232,229,218,.5);
-  --mono:ui-monospace,"SFMono-Regular","SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
 }
 
 /* ---------- hero ---------- */

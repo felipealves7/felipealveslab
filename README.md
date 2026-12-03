@@ -42,8 +42,8 @@ Tests and build checks run in GitHub Actions.
 - `charts/`: charts made with Altair in Python, with the site's chart theme. `python3 charts/build.py` writes each chart's Vega-Lite spec to `src/charts/`; the build draws it to SVG (`src/lib/charts/`) and the page runs it with Vega.
 - `pipelines/`: each exhibit's pipeline, with its tests next to it.
 - `data/`: saved outputs and small datasets, each with a `README` stating source, licence and date.
-- `public/`: stylesheets (linked per page in a fixed order; later files override earlier ones), page scripts, images, video, the CV and `_headers` (security headers and caching).
-- `scripts/`: repository checks and page tests run by CI. `scripts/check-links.mjs` fails if any internal link, asset or stylesheet reference does not exist.
+- `public/`: stylesheets (`public/css/tokens.css` and `public/css/base.css` on every page, then the page's own in a fixed order; later files override earlier ones), the site's typefaces with their licences (`public/fonts/`), page scripts, images, video, the CV and `_headers` (security headers and caching).
+- `scripts/`: repository checks and page tests run by CI. `scripts/check-links.mjs` fails if any internal link, asset or stylesheet reference does not exist; `scripts/contrast.test.mjs` fails if a colour pair in `public/css/tokens.css` is under 4.5:1 for text or 3:1 for controls.
 
 ```sh
 npm install

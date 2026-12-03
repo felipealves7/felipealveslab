@@ -148,7 +148,7 @@ test('the home card shows the same week, drawn to the same proportions', () => {
   assert.equal((home.match(/class="case-card[ "]/g) ?? []).length, 4);
 });
 
-test('the sector chart draws every sector, longest bar first, energy in ink', async () => {
+test('the sector chart draws every sector, longest bar first, energy in the mark colour', async () => {
   const rows = sectorChartData(figures);
   const html = await sectorFigure(figures);
   assert.equal(rows.length, figures.pncp90.sectors.length);
@@ -158,11 +158,11 @@ test('the sector chart draws every sector, longest bar first, energy in ink', as
     assert.ok(html.includes(`>${s.label.replace(/&/g, '&amp;')}</text>`), `${s.label} labelled`);
     assert.ok(html.includes(`>${int(s.formalTenders)} · median `), `${s.label} count`);
   }
-  // Only the energy bar is drawn in ink, in each of the two drawings.
+  // Every bar is ink and only the energy bar is in the mark colour, in each of the two drawings.
   const bars = [...html.matchAll(/<g class="mark-rect role-mark bars_marks"[^>]*>(.*?)<\/g>/g)].map((m) => [...m[1].matchAll(/fill="(#[0-9a-f]{6})"/g)].map((f) => f[1]));
   assert.equal(bars.length, 2);
-  for (const fills of bars) assert.deepEqual(fills, rows.map((r) => (r.focus ? '#1a1a17' : '#4f5744')));
-  assert.match(html, /Energy &amp; lighting, in ink: 1,618 formal tenders, third-highest median of 9 sectors\./);
+  for (const fills of bars) assert.deepEqual(fills, rows.map((r) => (r.focus ? '#a62c16' : '#191919')));
+  assert.match(html, /Energy &amp; lighting, in red: 1,618 formal tenders, third-highest median of 9 sectors\./);
 });
 
 test('the zoom chart shows the week, the energy slice and what it was made of', async () => {

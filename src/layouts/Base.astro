@@ -14,14 +14,16 @@ interface Props {
   script: string;
   /** The grain texture overlay. Every page has it except Behind the Scenes. */
   noise?: boolean;
-  current?: 'milestones' | 'behind-the-scenes' | 'lab';
+  /** The world the page belongs to: its link is underlined in the header and the body gets the class world-<name>. */
+  world?: 'work' | 'lab' | 'about';
   /** Keep a preview page out of search results. */
   noindex?: boolean;
 }
 
-const { title, description, ogDescription, ogType = 'website', css, bodyClass = '', script, noise = true, current, noindex = false } = Astro.props;
+const { title, description, ogDescription, ogType = 'website', css, bodyClass = '', script, noise = true, world, noindex = false } = Astro.props;
 
 const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '').replace(/\/$/, '');
+const pageClass = [bodyClass, world && `world-${world}`].filter(Boolean).join(' ');
 const canonical = new URL(path || '/', Astro.site).href;
 const ogImage = new URL('/assets/felipe.jpg', Astro.site).href;
 ---
@@ -41,14 +43,17 @@ const ogImage = new URL('/assets/felipe.jpg', Astro.site).href;
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <link rel="canonical" href={canonical} />
     <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <script is:inline>document.documentElement.classList.add('js')</script>
+    <link rel="stylesheet" href="/css/tokens.css" />
+    <link rel="stylesheet" href="/css/base.css" />
     {css.flatMap((name) => (name === 'styles' ? ['legacy', 'identity'] : [name])).map((name) => <link rel="stylesheet" href={`/css/${name}.css`} />)}
   </head>
-  <body class={bodyClass || undefined}>
+  <body class={pageClass || undefined}>
     {noise && <div class="noise" aria-hidden="true"></div>}
-    <SiteHeader current={current} />
+    <SiteHeader world={world} path={path || '/'} />
     <slot />
-    <SiteFooter onBehindTheScenes={current === 'behind-the-scenes'} />
+    <SiteFooter path={path || '/'} />
     <script is:inline src={`/js/${script}.js`}></script>
   </body>
 </html>

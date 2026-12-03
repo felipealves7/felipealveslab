@@ -46,4 +46,4 @@
 .altair-keys li { display: inline-flex; align-items: center; gap: 7px; }
 .altair-key { display: inline-block; width: 12px; height: 12px; border-radius: 2px; flex: none; }
 .altair-key--ink { background: var(--ink); }
-.altair-key--pale { background: #bcc0ac; }
+.altair-key--pale { background: #d5d8d6; }

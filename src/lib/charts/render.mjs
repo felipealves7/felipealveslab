@@ -55,20 +55,24 @@ export function siteLoader() {
 }
 
 // Node has no canvas to measure text, and Vega's fallback (0.8 em a character) makes labels look
-// wider than they are, which would move the layout. These widths, in 1/1000 em, are Helvetica's,
-// close to the site's sans; text at weight 600 and over is taken as 6% wider.
-const EM = { ' ': 278, ',': 278, '.': 278, '·': 278, ':': 278, ';': 278, '-': 333, '–': 556, '/': 278, '(': 333, ')': 333, '$': 556, '%': 889, "'": 191, '’': 222 };
-for (const c of '0123456789') EM[c] = 556;
-Object.assign(EM, { A: 667, B: 667, C: 722, D: 722, E: 667, F: 611, G: 778, H: 722, I: 278, J: 500, K: 667, L: 556, M: 833, N: 722, O: 778, P: 667, Q: 778, R: 722, S: 667, T: 611, U: 722, V: 667, W: 944, X: 667, Y: 667, Z: 611 });
-Object.assign(EM, { a: 556, b: 556, c: 500, d: 556, e: 556, f: 278, g: 556, h: 556, i: 222, j: 222, k: 500, l: 222, m: 833, n: 556, o: 556, p: 556, q: 556, r: 333, s: 500, t: 278, u: 556, v: 500, w: 722, x: 500, y: 500, z: 500 });
+// wider than they are, which would move the layout. These are the widths of the site's own typefaces,
+// in 1/1000 em: Inter's advance widths at weights 400 and 600, read from
+// public/fonts/inter-latin-wght-normal.woff2, used for text at under 600 and at 600 and over; and
+// IBM Plex Mono, 600 for every character. A character not listed is taken as 600.
+const INTER_CHARS = [...' !"#$%&\'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~·–—−’‘“”…×÷±°§€£ºª«»¹²³½¼¾•↓'];
+const inter = (widths) => new Map(INTER_CHARS.map((c, i) => [c, widths[i]]));
+const INTER_400 = inter([281,288,466,633,642,982,644,300,365,365,501,662,288,460,288,360,631,407,610,618,646,593,620,566,619,620,288,302,662,662,662,511,966,690,654,730,722,601,590,746,743,269,571,672,565,903,753,765,639,765,644,642,646,744,690,985,682,679,629,365,360,365,471,456,323,562,612,571,612,583,370,613,591,242,242,549,242,876,591,600,612,612,376,528,327,591,562,818,546,562,552,426,333,426,662,288,500,1000,662,261,261,440,440,864,662,662,662,456,568,667,611,482,454,583,583,304,442,446,847,802,882,562,834]);
+const INTER_600 = inter([252,321,523,644,650,1004,663,326,373,373,540,673,319,465,319,379,660,423,623,636,666,612,640,576,640,640,319,329,673,673,673,543,999,728,659,737,722,605,588,749,746,277,580,703,565,922,759,769,645,773,652,650,660,736,728,1020,720,713,652,373,379,373,481,469,351,574,624,583,624,591,389,625,612,262,262,569,262,900,612,609,624,624,397,549,353,612,587,839,569,588,566,455,359,455,673,319,500,1000,673,294,294,507,501,956,673,673,673,458,568,679,629,487,460,634,634,324,454,463,870,831,907,503,881]);
+const MONO_EM = 600;
 
 export function textWidth(item, text) {
   const size = item.fontSize != null ? +item.fontSize || 0 : 11;
   const s = text == null ? '' : String(text).trim();
+  if (/Plex Mono/.test(item.font ?? '')) return ([...s].length * MONO_EM / 1000) * size;
+  const widths = +item.fontWeight >= 600 || item.fontWeight === 'bold' ? INTER_600 : INTER_400;
   let em = 0;
-  for (const c of s) em += EM[c] ?? 600;
-  const bold = +item.fontWeight >= 600 || item.fontWeight === 'bold';
-  return (em / 1000) * size * (bold ? 1.06 : 1);
+  for (const c of s) em += widths.get(c) ?? 600;
+  return (em / 1000) * size;
 }
 
 // Numbers in path data and transforms to one decimal, which is finer than a pixel at 2x.

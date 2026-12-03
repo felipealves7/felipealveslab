@@ -32,8 +32,8 @@ def chart() -> alt.LayerChart:
             x=x,
             x2="end:Q",
             y=y,
-            color=alt.Color("tone:N", scale=alt.Scale(domain=["base", "focus", "muted"], range=[theme.SAND, theme.INK, theme.PALE]), legend=None),
-            stroke=alt.condition("datum.key === active", alt.value(theme.INK), alt.value(theme.CREAM)),
+            color=alt.Color("tone:N", scale=alt.Scale(domain=["base", "focus", "muted"], range=[theme.REST, theme.INK, theme.REST]), legend=None),
+            stroke=alt.condition("datum.key === active", alt.value(theme.FOCUS), alt.value(theme.PAPER)),
             strokeWidth=alt.condition("datum.key === active", alt.value(2), alt.value(1)),
         )
         .properties(name="segments")
