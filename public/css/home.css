@@ -101,3 +101,6 @@
 }
 /* Three metrics in one row on wide screens; narrower screens keep the two- and one-column grids. */
 @media (min-width:981px){.metrics--three{grid-template-columns:repeat(3,1fr)}}
+/* Below 720 px the headline's longest word, "Transformation.", is held to the width of the screen. */
+@media (max-width:720px){.hero h1{font-size:min(clamp(62px,18.5vw,82px),calc((100vw - 36px) / 6.7))}}
+@media (max-width:420px){.hero h1{font-size:min(58px,calc((100vw - 28px) / 6.7))}}

@@ -35,7 +35,7 @@
   --wordmark-footer: 30px;
   --wordmark-footer-tag: 23px;
 
-  /* Layout */
+  /* Layout: content up to 1200 px wide, with the side padding outside it */
   --page-max: 1200px;
   --page-pad: 20px;
   --header-height: 56px;
