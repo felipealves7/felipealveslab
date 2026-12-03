@@ -1,4 +1,4 @@
-/* The loader-scan prototype on /case-studies/aviation-platform, in a grey Work frame (work.css). Built on tokens.css.
+/* The loader-scan prototype on /work/aviation-platform, in a grey Work frame (work.css). Built on tokens.css.
    The verdict pills keep the prototype's own screen colours. */
 .loader-proto > h2{font-size:var(--fs-section);line-height:1.15;font-weight:650;letter-spacing:-.025em}
 .lp-frame{display:flex;flex-direction:column;gap:12px}

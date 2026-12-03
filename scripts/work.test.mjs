@@ -21,11 +21,28 @@ const cases = works.map((r) => ({ r, source: read(`src/pages${r.href}.astro`) })
 test('/work is a page, in the sitemap list, and the header’s Work link goes to it', () => {
   assert.ok(existsSync(new URL('../src/pages/work/index.astro', import.meta.url)));
   assert.ok(SITE_PAGES.includes('/work'));
+  for (const r of works) {
+    assert.match(r.href, new RegExp(`^/work/${r.slug}$`), `${r.slug}: Work cases live under /work`);
+    assert.ok(SITE_PAGES.includes(r.href), `${r.href} is in the sitemap list`);
+  }
   const nav = read('src/components/SiteHeader.astro');
   assert.match(nav, /<a href="\/work" aria-current=\{current\('work', '\/work'\)\}>Work<\/a>/);
   assert.match(nav, /<a href="\/milestones" aria-current=\{current\('about', '\/milestones'\)\}>About<\/a>/, 'About stays on Milestones until /about is built');
   // Old links to the home page's work section still land: the section keeps its id.
   assert.match(read('src/pages/index.astro'), /id="work"/);
+});
+
+test('the cases’ old addresses under /case-studies move permanently to /work', () => {
+  const redirects = read('public/_redirects').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#')).map((l) => l.split(/\s+/));
+  for (const r of works) {
+    const old = `/case-studies/${r.slug}`;
+    assert.deepEqual(redirects.find((x) => x[0] === old), [old, r.href, '301'], `${old} redirects to ${r.href} with a 301`);
+    assert.ok(!existsSync(new URL(`../src/pages${old}.astro`, import.meta.url)), `no page is built at ${old}, so the redirect applies`);
+  }
+  // Nothing on the site still links to an old address.
+  for (const file of ['src/pages/index.astro', 'src/pages/milestones.astro', 'src/pages/behind-the-scenes.astro', 'src/pages/lab/index.astro', 'src/pages/lab/[slug].astro']) {
+    for (const r of works) assert.ok(!read(file).includes(`/case-studies/${r.slug}`), `${file} links ${r.href}`);
+  }
 });
 
 test('the Work index is built from the records: one row per case, the count in words, no case typed by hand', () => {

@@ -93,7 +93,7 @@ export type SiteRecord = WorkRecord | LabRecord;
 export const RECORDS: readonly SiteRecord[] = [
   {
     slug: 'finance-forecasting',
-    href: '/case-studies/finance-forecasting',
+    href: '/work/finance-forecasting',
     world: 'work',
     kind: 'Case',
     title: 'Fixing a rule inside a cash-flow forecast',
@@ -122,7 +122,7 @@ export const RECORDS: readonly SiteRecord[] = [
   },
   {
     slug: 'aviation-platform',
-    href: '/case-studies/aviation-platform',
+    href: '/work/aviation-platform',
     world: 'work',
     kind: 'Case',
     title: 'Rebuilding an airport baggage system, from discovery to first release',
@@ -152,7 +152,7 @@ export const RECORDS: readonly SiteRecord[] = [
   },
   {
     slug: 'risk-analysis',
-    href: '/case-studies/risk-analysis',
+    href: '/work/risk-analysis',
     world: 'work',
     kind: 'Case',
     title: 'Spotting risky traders in Brazil’s power market',
@@ -161,7 +161,7 @@ export const RECORDS: readonly SiteRecord[] = [
     role: 'Business Analyst',
     years: '2021–22',
     tools: 'SQL + SAS',
-    result: { value: '−32%', label: 'trading-agent leverage' },
+    result: { value: '−32%', label: 'trading-agent leverage against the previous 12-month average' },
     field: 'Energy',
     related: ['brazil-power-price-contract', 'brazil-lockdown-power-load'],
     row: {

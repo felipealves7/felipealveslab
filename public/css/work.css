@@ -44,7 +44,7 @@
 .work-row-facts div,.work-row-facts dd{display:inline;margin:0}
 .work-row-facts div:first-child dd{font-weight:600;color:var(--color-ink)}
 .work-row-facts div+div::before{content:" · "}
-.work-row-facts div:last-child dd,.case-years{white-space:nowrap}
+.work-row-facts div:last-child dd,.case-years,.work-nowrap{white-space:nowrap}
 .work-row-main{grid-area:main;display:flex;flex-direction:column;gap:8px}
 .work-row h2{margin:0;font-size:var(--fs-section);line-height:1.12;font-weight:650;letter-spacing:-.025em}
 .work-row h2 a{text-decoration:none}

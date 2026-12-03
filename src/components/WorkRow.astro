@@ -46,7 +46,8 @@ const facts = [
   row.part ? ['My part', row.part] : ['Role', card.role],
   ['Years', card.years],
 ].map(([label, value]) => [label, ...cut(value)]);
-const [afterHead, afterTail] = after ? cut(after) : ['', ''];
+// Each tool or line of context stays on one line: "SQL + SAS", "DXB: 99.9% of bags on time".
+const afterParts = after ? after.split(' · ').map(cut) : [];
 const stills = artifact.still ? [{ still: artifact.still, alt: artifact.alt ?? '' }, ...(artifact.more ?? [])] : [];
 const panel = artifact.panel;
 ---
@@ -59,7 +60,9 @@ const panel = artifact.panel;
   <div class="work-row-main">
     <h2><a href={card.href}>{card.title}</a></h2>
     <p>{row.summary ?? card.summary}</p>
-    <p class="work-row-result">{result}{after && <Fragment>{joiner}{afterHead}{afterTail && <span class="work-tail">{afterTail}</span>}</Fragment>}</p>
+    <p class="work-row-result">{result}{afterParts.length > 0 && <Fragment>{joiner}{afterParts.map(([head, tail], i) => (
+      <Fragment>{i > 0 && ' · '}<span class="work-nowrap">{head}</span>{tail && <span class="work-tail">{tail}</span>}</Fragment>
+    ))}</Fragment>}</p>
   </div>
   <figure class="work-frame work-row-art">
     {stills.length > 0 ? (

@@ -1,4 +1,4 @@
-// The loader-scan prototype on /case-studies/aviation-platform reads data/aviation-platform/prototype.json.
+// The loader-scan prototype on /work/aviation-platform reads data/aviation-platform/prototype.json.
 // These tests check that record, the contrast figures the page computes from it, the four screen images and
 // the page source. They read the files; they do not build the site or call Figma.
 // Run: node --test scripts/loader-prototype.test.mjs
@@ -14,7 +14,7 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
 const data = JSON.parse(read('data/aviation-platform/prototype.json'));
 const copy = () => JSON.parse(JSON.stringify(data));
 const component = read('src/components/LoaderScanPrototype.astro');
-const page = read('src/pages/case-studies/aviation-platform.astro');
+const page = read('src/pages/work/aviation-platform.astro');
 const css = read('public/css/case-prototype.css');
 
 /** Width and height of a WebP file: lossy (VP8), lossless (VP8L) or extended (VP8X). */

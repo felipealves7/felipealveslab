@@ -9,8 +9,8 @@ const text = (p) => readFileSync(new URL(`../src/pages/${p}`, import.meta.url), 
   .replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
 const home = text('index.astro');
 const milestones = text('milestones.astro');
-const aviation = text('case-studies/aviation-platform.astro');
-const risk = text('case-studies/risk-analysis.astro');
+const aviation = text('work/aviation-platform.astro');
+const risk = text('work/risk-analysis.astro');
 // Hidden for now (the underscore keeps Astro from building it); its figures must still agree.
 const einvoicing = text('case-studies/_einvoicing.astro');
 

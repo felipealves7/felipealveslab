@@ -1,6 +1,6 @@
 # aviation-platform
 
-The record behind the loader-scan prototype on `/case-studies/aviation-platform`: where the Figma prototype
+The record behind the loader-scan prototype on `/work/aviation-platform`: where the Figma prototype
 lives, how it is embedded, the rules and acceptance criteria shown beside it, and the colours its contrast
 figures are computed from. The four screen images are in `public/assets/case-studies/aviation/`.
 
