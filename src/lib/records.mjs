@@ -1,0 +1,138 @@
+// One list of cards for the home page, /work and /lab: the hand-built pages in src/data/records.ts and
+// the Lab experiments in the content collection (src/content/lab/). Pages pass in the collection's
+// entries from getCollection('lab'); scripts/records.test.mjs passes the same entries read from the files.
+import { RECORDS, FIELDS } from '../data/records.ts';
+
+/** What each Lab page type is called on its card. A hand-built Lab piece is a Venture. */
+export const KIND_BY_TYPE = Object.freeze({
+  'research study': 'Research',
+  'production-like demo': 'Build',
+  experiment: 'Experiment',
+});
+
+/** The Lab's kinds, in the order its counts and any filter list them. */
+export const LAB_KINDS = Object.freeze(['Research', 'Build', 'Experiment', 'Venture']);
+
+const STATUS = Object.freeze({ building: 'Building', live: 'Live', retired: 'Retired' });
+// A series is a line on the piece, not a kind.
+const SERIES = Object.freeze({ 'human-variable': 'The Human Variable' });
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** "Nov 2026": the month a piece went live, in UTC. */
+export function monthLabel(date) {
+  return `${MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
+}
+
+const day = (iso) => new Date(`${iso}T00:00:00Z`);
+
+/** The card for a Lab experiment page, from its collection entry ({ id, data }). */
+export function labCard(entry) {
+  const d = entry.data;
+  const published = d.published ?? null;
+  return {
+    slug: entry.id,
+    href: `/lab/${entry.id}`,
+    world: 'lab',
+    kind: KIND_BY_TYPE[d.type],
+    field: d.field ?? null,
+    title: d.title,
+    question: d.question,
+    summary: d.finding ?? d.question,
+    answer: d.answer ?? null,
+    status: STATUS[d.status],
+    published,
+    date: published ? monthLabel(published) : null,
+    series: d.series ? SERIES[d.series] : null,
+    synthetic: d.synthetic,
+  };
+}
+
+/** The card for a hand-built page in src/data/records.ts. On the Lab, a Venture's result is its answer. */
+export function recordCard(r) {
+  const card = {
+    slug: r.slug,
+    href: r.href,
+    world: r.world,
+    kind: r.kind,
+    field: r.field,
+    title: r.title,
+    summary: r.summary,
+    role: r.role,
+    years: r.years,
+    artifact: { ...r.artifact },
+  };
+  if (r.world === 'work') {
+    return { ...card, organisation: r.organisation, tools: r.tools ?? null, result: { ...r.result }, related: [...r.related] };
+  }
+  const published = day(r.published);
+  return {
+    ...card,
+    question: null,
+    answer: { ...r.result },
+    status: r.status,
+    published,
+    date: monthLabel(published),
+    series: null,
+    synthetic: r.synthetic,
+  };
+}
+
+/** What would put a wrong or broken card on a page. An empty list when the records hold together. */
+export function recordProblems(labEntries, records = RECORDS) {
+  const problems = [];
+  const labs = new Map(labEntries.map((e) => [e.id, e]));
+  const slugs = new Set();
+  for (const r of records) {
+    const at = `${r.slug}:`;
+    if (slugs.has(r.slug) || labs.has(r.slug)) problems.push(`${at} another card has the same slug`);
+    slugs.add(r.slug);
+    if (!r.href.startsWith('/') || r.href.split('/').pop() !== r.slug) problems.push(`${at} the address ${r.href} does not end in the slug`);
+    if (!FIELDS.includes(r.field)) problems.push(`${at} "${r.field}" is not one of the fields (${FIELDS.join(', ')})`);
+    if (/e-?invoic/i.test(JSON.stringify(r))) problems.push(`${at} eInvoicing is not published, so it has no record`);
+    if (r.world === 'work') {
+      if (r.kind !== 'Case') problems.push(`${at} a Work record is a Case`);
+      for (const slug of r.related) {
+        const lab = labs.get(slug);
+        if (!lab) problems.push(`${at} the related Lab page "${slug}" does not exist`);
+        else if (lab.data.field !== r.field) problems.push(`${at} the related Lab page "${slug}" is filed under ${lab.data.field ?? 'no field'}, not ${r.field}`);
+      }
+    } else {
+      if (r.kind !== 'Venture') problems.push(`${at} a hand-built Lab record is a Venture`);
+      if ('related' in r) problems.push(`${at} relations are stored on the Work cases only`);
+    }
+  }
+  return problems;
+}
+
+const newestFirst = (a, b) => (b.published?.getTime() ?? 0) - (a.published?.getTime() ?? 0) || a.slug.localeCompare(b.slug);
+
+/** Every card: the Work cases in their listed order, then the Lab newest first. Throws if a record is broken. */
+export function siteCards(labEntries, records = RECORDS) {
+  const problems = recordProblems(labEntries, records);
+  if (problems.length) throw new Error(`src/data/records.ts:\n- ${problems.join('\n- ')}`);
+  const work = records.filter((r) => r.world === 'work').map(recordCard);
+  const lab = [...labEntries.map(labCard), ...records.filter((r) => r.world === 'lab').map(recordCard)].sort(newestFirst);
+  return [...work, ...lab];
+}
+
+export const workCards = (cards) => cards.filter((c) => c.world === 'work');
+export const labCards = (cards) => cards.filter((c) => c.world === 'lab');
+
+/** How many Lab pieces there are of each kind, in LAB_KINDS order, leaving out kinds with none. */
+export function kindCounts(cards) {
+  const lab = labCards(cards);
+  return LAB_KINDS.map((kind) => ({ kind, count: lab.filter((c) => c.kind === kind).length })).filter((k) => k.count > 0);
+}
+
+/** The Work cases that list a Lab page as related, for "From my work in the same field": title and address only. */
+export function casesFor(labSlug, records = RECORDS) {
+  return records.filter((r) => r.world === 'work' && r.related.includes(labSlug)).map((r) => ({ title: r.title, href: r.href }));
+}
+
+/** The Lab cards a Work case lists as related, in its order. */
+export function relatedLabs(caseSlug, cards) {
+  const work = workCards(cards).find((c) => c.slug === caseSlug);
+  if (!work) return [];
+  const lab = labCards(cards);
+  return work.related.map((slug) => lab.find((c) => c.slug === slug)).filter(Boolean);
+}

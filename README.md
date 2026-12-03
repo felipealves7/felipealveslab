@@ -37,6 +37,7 @@ Tests and build checks run in GitHub Actions.
 
 - `src/pages/`: the portfolio pages (home, milestones, behind the scenes, four case studies, 404), the Lab hub, the operating-model page and the exhibit page template.
 - `src/content/lab/`: one Markdown page per exhibit; `src/content.config.ts` is their schema.
+- `src/data/records.ts`: the hand-built pages (the case studies and sinalvo) as records; `src/lib/records.mjs` merges them with the Lab pages into one list of cards for the home page, Work and the Lab.
 - `src/layouts/Base.astro`, `src/components/`: shared page frame, header and footer, the exhibits' charts and explorers, and the four case-study illustrations.
 - `src/lib/`: build-time code behind the charts, the airport replay and the illustrations. The illustrations use synthetic data with fixed random seeds; the sinalvo case study's charts (`src/lib/case-studies/`) read recorded results from `data/sinalvo/`.
 - `charts/`: charts made with Altair in Python, with the site's chart theme. `python3 charts/build.py` writes each chart's Vega-Lite spec to `src/charts/`; the build draws it to SVG (`src/lib/charts/`) and the page runs it with Vega.

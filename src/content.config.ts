@@ -1,10 +1,12 @@
 import { defineCollection } from 'astro:content';
 import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
+import { FIELDS } from './data/records.ts';
 
 // Every Lab experiment is one Markdown file. A page that breaks this schema fails the build,
 // so a malformed page cannot go live. Files starting with "_" (the template) are ignored.
 // Career labs name a lane. Pages in The Human Variable series (series: human-variable) do not.
+// field and answer feed the cards on the home page and the Lab (src/lib/records.mjs).
 const lab = defineCollection({
   loader: glob({ pattern: '**/[^_]*.md', base: './src/content/lab' }),
   schema: z.object({
@@ -16,6 +18,10 @@ const lab = defineCollection({
     question: z.string().min(15),
     // The answer in one or two plain sentences: the page's hero and the Lab cards show it.
     finding: z.string().min(20).max(280).optional(),
+    // The label on its card. Work cases in the same field link to it (src/data/records.ts).
+    field: z.enum(FIELDS).optional(),
+    // The big number on its card and what it measures, both taken from the finding.
+    answer: z.object({ value: z.string().min(1).max(12), label: z.string().min(10).max(200) }).optional(),
     payer: z.string().min(5),
     dataSource: z.string().min(5),
     dataLicence: z.string().min(2),
