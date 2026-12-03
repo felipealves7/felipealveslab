@@ -102,12 +102,12 @@ export const RECORDS: readonly SiteRecord[] = [
     role: 'Finance Data Analytics Specialist',
     years: '2026–now',
     tools: 'Dataiku · Treasury',
-    result: { value: 'Adopted', label: 'by the product' },
+    result: { value: 'Adopted', label: 'group-wide: payroll forecast on the usual payday' },
     field: 'Finance',
     related: ['ask-the-ledger'],
     row: {
       summary: 'The payroll forecast used the earliest payment date it had seen, so one early payment could pull it forward. I changed it to the date that recurs most often.',
-      result: 'The product adopted the rule.',
+      result: 'Adopted group-wide: payroll now lands on the usual payday.',
     },
     artifact: {
       label: 'Made-up payroll, from the case’s illustration',
@@ -130,7 +130,7 @@ export const RECORDS: readonly SiteRecord[] = [
     organisation: 'Emirates / dnata, Dubai International Airport',
     role: 'Technical Product Owner',
     years: '2024–25',
-    result: { value: 'First release delivered · five-year roadmap' },
+    result: { value: 'First release live · five-year roadmap' },
     context: 'DXB: 99.9% of bags on time, 82M+ bags in 2022',
     field: 'Aviation',
     related: ['aviation-reliability', 'airport-data-contract'],

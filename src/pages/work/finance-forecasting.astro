@@ -14,7 +14,7 @@ import PayrollRuleIllustration from '../../components/PayrollRuleIllustration.as
     ['Platform', 'Dataiku + enterprise finance data'],
   ]}
 >
-<p slot="lede">The payroll forecast picked the earliest payment date it had seen, so one early payment could pull it forward. I changed the rule to the date that recurs most often, and the forecasting product adopted it. I co-own the product with Data Science, on the Finance side. It plans cash across many countries and currencies.</p>
+<p slot="lede">The payroll forecast picked the earliest payment date it had seen, so one early payment could pull it forward. I changed the rule to the date that recurs most often, and the forecasting product adopted it group-wide. I co-own the product with Data Science, on the Finance side. It plans cash across many countries and currencies.</p>
 
 <section class="case-section case-part" id="ownership">
   <p class="case-label">Ownership</p>
@@ -42,7 +42,7 @@ import PayrollRuleIllustration from '../../components/PayrollRuleIllustration.as
   <h2>The rule I changed.</h2>
   <p>The payroll forecast used the earliest payment date it had seen. The code did exactly what it was told; the assumption behind it did not hold. Picture a salary paid on the 25th every month, except once, when it went out on the 22nd. The old rule could then forecast the 22nd; the new one stays on the 25th. I tested whether the most frequent date was a better signal, and changed the rule to use it.</p>
   <div class="case-table-scroll">
-    <table class="decision-table"><thead><tr><th>Dimension</th><th>Before</th><th>After</th></tr></thead><tbody><tr><td>Rule</td><td>Choose the earliest observed payroll date.</td><td>Choose the date that recurs most frequently.</td></tr><tr><td>What could go wrong</td><td>A one-off early payment could pull the forecast forward.</td><td>The forecast follows the usual payday, and one exception no longer moves it.</td></tr><tr><td>Where it lives</td><td colspan="2">Business logic in the forecasting product, built on Dataiku.</td></tr><tr><td>Status</td><td colspan="2">Adopted in the forecasting product.</td></tr></tbody></table>
+    <table class="decision-table"><thead><tr><th>Dimension</th><th>Before</th><th>After</th></tr></thead><tbody><tr><td>Rule</td><td>Choose the earliest observed payroll date.</td><td>Choose the date that recurs most frequently.</td></tr><tr><td>What could go wrong</td><td>A one-off early payment could pull the forecast forward.</td><td>The forecast follows the usual payday, and one exception no longer moves it.</td></tr><tr><td>Where it lives</td><td colspan="2">Business logic in the forecasting product, built on Dataiku.</td></tr><tr><td>Status</td><td colspan="2">Adopted group-wide in the forecasting product.</td></tr></tbody></table>
   </div>
 </section>
 
