@@ -2,9 +2,13 @@
 title: "Flight reliability: what an average delay hides"
 type: "research study"
 lane: "data engineering"
+field: "Aviation"
 status: "live"
 question: "Did US domestic flights get more reliable in 2026, and does the average arrival delay give the right answer?"
 finding: "US flights got a little less reliable in 2026, and the average delay hid it: 9.33 minutes in both years, while cancellations rose from 1.57% to 2.20% of flights."
+answer:
+  value: "9.33 min"
+  label: "average delay in both years, while cancellations rose from 1.57% to 2.20% of flights"
 payer: "An airline or airport operations team, or an analyst who reports on-time performance, that needs a reliability measure cancellations cannot hide behind."
 dataSource: "US Bureau of Transportation Statistics, Reporting Carrier On-Time Performance (1987-present): 20 monthly archives from https://transtats.bts.gov/PREZIP/, January 2025 to August 2026; the shutdown test re-reads September to November 2025 from the same archive, downloaded on 22 November 2026"
 dataLicence: "Public US federal flight records. The Data.gov record https://catalog.data.gov/dataset/bts-flight-data gives https://www.usa.gov/government-works as its licence. No Creative Commons licence is claimed."

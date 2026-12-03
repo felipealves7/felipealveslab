@@ -2,9 +2,13 @@
 title: "The lost hour: does the spring clock change cost lives on the road?"
 type: "research study"
 series: "human-variable"
+field: "Roads"
 status: "live"
 question: "Does the spring clock change cost lives on US roads in the work week that follows it?"
 finding: "The spring clock change costs lives: in US states that change their clocks, fatal crashes ran 7.4% higher in the work week after it, about 30 extra deaths a year."
+answer:
+  value: "+7.4%"
+  label: "fatal crashes in the work week after the change, in US states that change their clocks"
 payer: "Road-safety agencies, insurers and fleet operators planning the week after the change, and legislators weighing permanent daylight saving time against permanent standard time."
 dataSource: "NHTSA Fatality Analysis Reporting System (FARS), national accident files 1996-2024 from https://static.nhtsa.gov/nhtsa/downloads/FARS/, downloaded 17 Nov 2026; IANA Time Zone Database release 2026f (US rules and zones); sun position computed for each crash."
 dataLicence: "FARS: US federal government work (17 U.S.C. 105); its Data.gov record lists rights as public. NHTSA's own terms page was not verified. IANA tz data: public domain."
