@@ -10,8 +10,8 @@ interface Props {
   /** Stylesheets in public/css, without extension. Order matters: later files override earlier ones. */
   css: string[];
   bodyClass?: string;
-  /** Script in public/js, without extension. */
-  script: string;
+  /** Script in public/js, without extension. Pages that need none leave it out. */
+  script?: string;
   /** The grain texture overlay. Every page has it except Behind the Scenes. */
   noise?: boolean;
   /** The world the page belongs to: its link is underlined in the header and the body gets the class world-<name>. */
@@ -54,6 +54,6 @@ const ogImage = new URL('/assets/felipe.jpg', Astro.site).href;
     <SiteHeader world={world} path={path || '/'} />
     <slot />
     <SiteFooter path={path || '/'} />
-    <script is:inline src={`/js/${script}.js`}></script>
+    {script && <script is:inline src={`/js/${script}.js`}></script>}
   </body>
 </html>

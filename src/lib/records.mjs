@@ -62,7 +62,15 @@ export function recordCard(r) {
     artifact: { ...r.artifact },
   };
   if (r.world === 'work') {
-    return { ...card, organisation: r.organisation, tools: r.tools ?? null, result: { ...r.result }, related: [...r.related] };
+    return {
+      ...card,
+      organisation: r.organisation,
+      tools: r.tools ?? null,
+      context: r.context ?? null,
+      result: { ...r.result },
+      related: [...r.related],
+      row: { ...r.row },
+    };
   }
   const published = day(r.published);
   return {
@@ -91,6 +99,14 @@ export function recordProblems(labEntries, records = RECORDS) {
     if (/e-?invoic/i.test(JSON.stringify(r))) problems.push(`${at} eInvoicing is not published, so it has no record`);
     if (r.world === 'work') {
       if (r.kind !== 'Case') problems.push(`${at} a Work record is a Case`);
+      const a = r.artifact;
+      if (!a.still && !a.panel) problems.push(`${at} the Work row's frame needs a still or a panel`);
+      if (a.more?.length && !a.still) problems.push(`${at} more stills follow a first still`);
+      if (a.panel && !a.panel.rows?.length && !a.panel.figure) problems.push(`${at} a panel shows rows or a figure`);
+      if (r.tools && r.context) problems.push(`${at} the row has one place after the result: tools or context, not both`);
+      for (const [key, text] of Object.entries(r.row ?? {})) {
+        if (typeof text !== 'string' || !text.trim()) problems.push(`${at} row.${key} is empty`);
+      }
       for (const slug of r.related) {
         const lab = labs.get(slug);
         if (!lab) problems.push(`${at} the related Lab page "${slug}" does not exist`);
@@ -135,4 +151,31 @@ export function relatedLabs(caseSlug, cards) {
   if (!work) return [];
   const lab = labCards(cards);
   return work.related.map((slug) => lab.find((c) => c.slug === slug)).filter(Boolean);
+}
+
+/** The Work case after this one, in the Work page's order; after the last, the first. Null when there is no other. */
+export function nextCase(caseSlug, cards) {
+  const work = workCards(cards);
+  const i = work.findIndex((c) => c.slug === caseSlug);
+  return i === -1 || work.length < 2 ? null : work[(i + 1) % work.length];
+}
+
+/** A figure in words: its value and what it measures ("−32% trading-agent leverage"), or the value alone. */
+export const figureText = (f) => (f.label ? `${f.value} ${f.label}` : f.value);
+
+/** The line above a case's title, in two parts: where ("Emirates / dnata · Dubai International Airport") and when ("2024–25"). */
+export const caseMetaParts = (c) => ({ place: c.organisation.split(', ').join(' · '), years: c.years });
+
+/** The line above a case's title: "Emirates / dnata · Dubai International Airport · 2024–25". */
+export const caseMeta = (c) => {
+  const { place, years } = caseMetaParts(c);
+  return `${place} · ${years}`;
+};
+
+const COUNT_WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
+
+/** A count that opens a sentence, in words up to twelve: "Three cases", "One case", "14 cases". */
+export function countPhrase(n, noun) {
+  const count = COUNT_WORDS[n] ?? String(n);
+  return `${count} ${n === 1 ? noun : `${noun}s`}`;
 }

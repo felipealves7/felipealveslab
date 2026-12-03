@@ -1,0 +1,61 @@
+---
+// The frame of every Work case page: the way back to Work, the shared header, the page's own sections,
+// then the Lab pages in the same field and the next case. The case's record in src/data/records.ts gives
+// the header its facts and the ending its links, so every case states them the same way.
+import { getCollection } from 'astro:content';
+import Base from './Base.astro';
+import CaseHeader from '../components/CaseHeader.astro';
+import { siteCards, workCards, relatedLabs, nextCase } from '../lib/records.mjs';
+
+interface Props {
+  /** The case's slug in src/data/records.ts. */
+  slug: string;
+  title: string;
+  description: string;
+  ogDescription?: string;
+  /** The page's own title, where it differs from the record's. */
+  heading?: string;
+  /** The page's facts, shown between Role and Result, as [label, value]. */
+  facts?: [string, string][];
+  /** More stylesheets in public/css, after work.css. */
+  css?: string[];
+}
+
+const { slug, title, description, ogDescription, heading, facts = [], css = [] } = Astro.props;
+interface LabCard { href: string; kind: string; field: string; date: string; status: string; title: string; answer: { value: string; label: string } | null }
+
+const cards = siteCards(await getCollection('lab'));
+const card = workCards(cards).find((c: { slug: string }) => c.slug === slug);
+if (!card) throw new Error(`src/data/records.ts has no Work case "${slug}"`);
+const labs: LabCard[] = relatedLabs(slug, cards);
+const next = nextCase(slug, cards);
+const meta = (lab: LabCard) =>
+  [lab.kind, lab.field, lab.date, lab.status === 'Live' ? null : lab.status].filter(Boolean).join(' · ');
+const sentence = (text: string) => (/[.!?]$/.test(text) ? text : `${text}.`);
+---
+<Base title={title} description={description} ogDescription={ogDescription} ogType="article" css={['work', ...css]} bodyClass="case-page" world="work" noise={false}>
+  <main class="work-shell case">
+    <p class="case-back"><a href="/work"><span aria-hidden="true">← </span>Work</a></p>
+    <CaseHeader card={card} heading={heading} facts={facts}><slot name="lede" /></CaseHeader>
+    <slot />
+    <div class="case-end">
+      {labs.length > 0 && (
+        <section class="case-labs" aria-labelledby="case-labs-title">
+          <h2 id="case-labs-title">From the Lab, also on {card.field.toLowerCase()}</h2>
+          <ul>
+            {labs.map((lab) => (
+              <li>
+                <a class="case-lab" href={lab.href}>
+                  <span class="case-lab-meta">{meta(lab)}</span>
+                  <strong class="case-lab-title">{lab.title}</strong>
+                  {lab.answer && <span class="case-lab-answer"><b>{lab.answer.value}</b> {sentence(lab.answer.label)}</span>}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {next && <p class="case-next"><a href={next.href}>Next case: {next.title} <span aria-hidden="true">→</span></a></p>}
+    </div>
+  </main>
+</Base>

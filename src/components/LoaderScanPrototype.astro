@@ -12,7 +12,7 @@ const links = figmaLinks(proto);
 const [labelLead, ...labelRest] = proto.label.split(/(?<=\.)\s+/);
 ---
 <section class="case-section loader-proto" id="mvp">
-  <span class="eyebrow">The MVP · clickable prototype</span>
+  <p class="case-label">The MVP · clickable prototype</p>
   <h2>Load, or don’t.</h2>
   <p>
     The MVP centred on one decision in the loader’s hand. The loader scans a unit, then a bag, and the handheld
@@ -26,22 +26,24 @@ const [labelLead, ...labelRest] = proto.label.split(/(?<=\.)\s+/);
     contrast ratio of {c.green}, and on the red screen {c.red}. Every result also carries a word and a shape, so
     colour is never the only signal.
   </p>
-  <p class="illustration-label"><strong>{labelLead}</strong> {labelRest.join(' ')}</p>
-  <div class="lp-live">
-    <iframe src={links.embed} title="Loader scan prototype, in Figma" loading="lazy" allowfullscreen></iframe>
-  </div>
-  <p class="lp-note">
-    The prototype loads from Figma as you reach it, and Figma sets its own cookies. Tap Scan unit, then Scan bag, and
-    pick a bag. <a href={links.proto} target="_blank" rel="noreferrer">Open it in Figma ↗</a>
-  </p>
-  <h3>The main screens</h3>
-  <div class="lp-screens">
-    {proto.screens.map((s) => (
-      <figure>
-        <img src={s.src} alt={s.alt} width="360" height="640" loading="lazy" decoding="async" />
-        <figcaption>{s.caption}</figcaption>
-      </figure>
-    ))}
+  <div class="work-frame lp-frame">
+    <p class="illustration-label"><strong>{labelLead}</strong> {labelRest.join(' ')}</p>
+    <div class="lp-live">
+      <iframe src={links.embed} title="Loader scan prototype, in Figma" loading="lazy" allowfullscreen></iframe>
+    </div>
+    <p class="lp-note">
+      The prototype loads from Figma as you reach it, and Figma sets its own cookies. Tap Scan unit, then Scan bag, and
+      pick a bag. <a href={links.proto} target="_blank" rel="noreferrer">Open it in Figma ↗</a>
+    </p>
+    <h3>The main screens</h3>
+    <div class="lp-screens">
+      {proto.screens.map((s) => (
+        <figure>
+          <img src={s.src} alt={s.alt} width="360" height="640" loading="lazy" decoding="async" />
+          <figcaption>{s.caption}</figcaption>
+        </figure>
+      ))}
+    </div>
   </div>
   <h3>The rules behind the colours</h3>
   <p>Any failed check turns the screen red.</p>

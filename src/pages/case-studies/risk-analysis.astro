@@ -1,16 +1,83 @@
 ---
-import Base from '../../layouts/Base.astro';
+import CaseLayout from '../../layouts/CaseLayout.astro';
 import RiskSignalsIllustration from '../../components/RiskSignalsIllustration.astro';
 ---
-<Base
+<CaseLayout
+  slug="risk-analysis"
   title={'Risk analytics case study — Felipe Alves'}
   description={"I led the delivery of a framework that watches the risk of Brazil's power traders not honouring their contracts. Leverage across the traders it monitored fell 32%."}
   ogDescription={'A risk framework for Brazil’s power traders, from the rules to the data and the reports. Leverage across the traders it monitored fell 32%.'}
-  ogType="article"
-  css={['styles', 'responsive', 'enhancements', 'site-fixes', 'illustrations']}
-  bodyClass="case-page"
-  script="script"
-  world="work"
+  heading="Spotting power traders who might not honour their contracts."
+  facts={[
+    ['Domain', 'Risk · compliance · energy market'],
+    ['Stack', 'SQL · ETL · SAS · BI PoCs'],
+  ]}
 >
-<main><section class="case-hero section-shell reveal"><div><span class="eyebrow">Case study 03 · Risk analytics</span><h1>Spotting power traders who might not honour their contracts.</h1><p>Leverage across the power traders this framework monitored fell 32%. I led the delivery of this framework at CCEE, which runs Brazil's wholesale electricity market. It joins what Internal Audit, Market Security and the technical teams each knew into one repeatable check of traders' exposure, equity and leverage.</p></div><div class="case-facts"><div><span>Role</span><strong>Business Analyst</strong></div><div><span>Domain</span><strong>Risk · compliance · energy market</strong></div><div><span>Outcome</span><strong>32% lower leverage across monitored trading agents</strong></div><div><span>Stack</span><strong>SQL · ETL · SAS · BI PoCs</strong></div></div></section><section class="case-body section-shell"><aside class="case-nav"><a href="#context">Context</a><a href="#problem">Problem</a><a href="#approach">Approach</a><a href="#outcome">Outcome</a><a href="#illustration">Illustration</a><a href="#ownership">Ownership</a><a href="#public-context">Public context</a><a href="#reflection">Reflection</a><a class="back-link" href="/#work">← Back to work</a></aside><div><section class="case-section" id="context"><span class="eyebrow">Context</span><h2>Three teams each held part of the picture.</h2><p>At CCEE, market and compliance decisions rest on complex rules, systems and data. Internal Audit, Market Security and the technology teams each held part of the picture. My job was to join those parts into a risk check that could run again and again.</p></section><section class="case-section" id="problem"><span class="eyebrow">Problem</span><h2>The rules had to become something a system could check.</h2><p>Risk and compliance rules had to become things a system could run: data definitions, data steps, analytical rules and reports. The aim was a structure that supports an investigation, so nobody has to rebuild the analysis by hand each time.</p></section><section class="case-section" id="approach"><span class="eyebrow">Approach</span><h2>I took the risk question all the way down to the data.</h2><div class="decision-grid"><div class="decision-card"><span>Requirements</span><h3>Turn concerns into requirements</h3><p>Worked with Internal Audit, Market Security and the technical teams to turn compliance concerns into written analytical requirements.</p></div><div class="decision-card"><span>Data</span><h3>Design the data</h3><p>Helped design the data model and the data loads (ETL), and used advanced SQL to pull, reshape and investigate the data.</p></div><div class="decision-card"><span>Analytics</span><h3>Build it and try it</h3><p>Helped build the SAS analytics, and tried early versions in Python, Power BI and Tableau.</p></div><div class="decision-card"><span>Decision support</span><h3>Make it useful to executives</h3><p>Wrote the findings and recommendations for executives, so the analysis could change what they did.</p></div></div></section><section class="case-section" id="outcome"><span class="eyebrow">Outcome</span><h2>Traders’ leverage fell 32%.</h2><div class="evidence-strip"><div class="evidence-pill">−32% trading-agent leverage</div><div class="evidence-pill">End-to-end framework delivery</div><div class="evidence-pill">Advanced SQL</div><div class="evidence-pill">Data modelling + ETL</div><div class="evidence-pill">Executive storytelling</div></div><p>Leverage across the electricity trading companies monitored through the Integrated Risk Analysis fell 32%. Leverage is how much a trader has at stake compared with its own money. The lower it is, the smaller the hole a trader leaves if it fails to honour its contracts, which is the risk the framework was built to contain. The figure shows the change across the traders it monitored; it does not separate the framework’s effect from everything else that changed in the market at the time.</p><p>The context: after traders failed to honour contracts in the price spike of February 2019, CCEE moved towards monitoring traders' exposure, equity and leverage (<a href="https://www.ccee.org.br/documents/80415/919440/20210825_CCEE_NT%203.1_Evolu%C3%A7ao%20do%20Monitoramento%20v.%20final-Manifesto%20(1).pdf/41580926-268b-87cb-ee9c-08d3543e26e9" target="_blank" rel="noreferrer">Technical Note 04925/2021 ↗</a>). The Integrated Risk Analysis assessed more than 60 metrics in 10 indicators across commercial, financial and operational pillars, and 93% of the agents invited shared their portfolios voluntarily (<a href="https://www.ccee.org.br/documents/80415/919440/20230316_Apresenta%C3%A7%C3%A3o_EncontroCCEE_Madalena.pdf/635a16e3-7eb6-cb47-7f46-f53fc122ef56" target="_blank" rel="noreferrer">CCEE, March 2023 ↗</a>). I led its delivery end to end with Internal Audit and Market Security, joining the business, analytical and technical work.</p></section><RiskSignalsIllustration /><section class="case-section" id="ownership"><span class="eyebrow">Ownership</span><h2>What I led, and what specialists built with me.</h2><div class="ownership-box"><div><h3>I led</h3><ul><li>End-to-end framework delivery</li><li>Requirements and stakeholder translation</li><li>Risk / compliance reporting definitions</li><li>Analytical PoCs and executive storytelling</li></ul></div><div><h3>I contributed with specialists</h3><ul><li>Data modelling</li><li>ETL design</li><li>SAS analytics implementation</li><li>Technical productionisation</li></ul></div></div></section><section class="case-section public-context" id="public-context"><span class="eyebrow">Independent public context</span><h2>The framework outlived my time there.</h2><p class="context-intro">I left CCEE in September 2022. Public sources show how the framework grew after that, and how it works.</p><div class="source-grid"><a class="source-card" href="https://www.ccee.org.br/documents/80415/919440/20230316_Apresenta%C3%A7%C3%A3o_EncontroCCEE_Madalena.pdf/635a16e3-7eb6-cb47-7f46-f53fc122ef56" target="_blank" rel="noreferrer"><span class="source-type">CCEE · 2023</span><strong>60+ metrics · 10 indicators · 3 pillars</strong><span>Public ARI operating model: commercial, financial and operational ↗</span></a><a class="source-card" href="https://www.ccee.org.br/en/web/guest/monitoramento-prudencial" target="_blank" rel="noreferrer"><span class="source-type">CCEE · current framework</span><strong>Prudential monitoring became formal market infrastructure</strong><span>REN 1.072/2023 and leverage-factor declarations ↗</span></a><a class="source-card" href="https://www.ccee.org.br/documents/80415/26443125/Manual%20Monitoramento%20Prudencial%20v2.pdf/5a801bf2-923b-1ecc-60aa-fd3446f571d1" target="_blank" rel="noreferrer"><span class="source-type">CCEE · public methodology</span><strong>The methodology is documented publicly</strong><span>Historical proposal, risk concepts and calculation premises ↗</span></a></div></section><section class="case-section" id="reflection"><span class="eyebrow">Reflection</span><h2>Most of the value came before any chart.</h2><p>What I took from it: good decisions depend on agreeing what each measure means and how the data is built, long before anything is drawn. My SQL and systems background let me question the problem at that level, instead of only presenting it.</p></section><section class="case-cta"><span class="eyebrow">Next</span><h2>Want to talk this through?</h2><div class="closing-actions"><a class="button primary" href="mailto:hello@felipealveslab.com">Email Felipe</a><a class="button ghost" href="https://www.linkedin.com/in/felipealves7" target="_blank" rel="noreferrer">LinkedIn ↗</a><a class="button ghost" href="/#work">More selected work</a></div></section></div></section></main>
-</Base>
+<p slot="lede">Leverage across the power traders this framework monitored fell 32%. I led the delivery of this framework at CCEE, which runs Brazil's wholesale electricity market. It joins what Internal Audit, Market Security and the technical teams each knew into one repeatable check of traders' exposure, equity and leverage.</p>
+
+<section class="case-section case-part" id="ownership">
+  <p class="case-label">Ownership</p>
+  <h2>What I led, and what specialists built with me.</h2>
+  <div class="ownership-box">
+    <div>
+      <h3>I led</h3>
+      <ul><li>End-to-end framework delivery</li><li>Requirements and stakeholder translation</li><li>Risk / compliance reporting definitions</li><li>Analytical PoCs and executive storytelling</li></ul>
+    </div>
+    <div>
+      <h3>I contributed with specialists</h3>
+      <ul><li>Data modelling</li><li>ETL design</li><li>SAS analytics implementation</li><li>Technical productionisation</li></ul>
+    </div>
+  </div>
+</section>
+
+<div class="case-pair">
+  <section class="case-section" id="context">
+    <p class="case-label">Context</p>
+    <h2>Three teams each held part of the picture.</h2>
+    <p>At CCEE, market and compliance decisions rest on complex rules, systems and data. Internal Audit, Market Security and the technology teams each held part of the picture. My job was to join those parts into a risk check that could run again and again.</p>
+  </section>
+  <section class="case-section" id="problem">
+    <p class="case-label">Problem</p>
+    <h2>The rules had to become something a system could check.</h2>
+    <p>Risk and compliance rules had to become things a system could run: data definitions, data steps, analytical rules and reports. The aim was a structure that supports an investigation, so nobody has to rebuild the analysis by hand each time.</p>
+  </section>
+</div>
+
+<section class="case-section" id="approach">
+  <p class="case-label">Approach</p>
+  <h2>I took the risk question all the way down to the data.</h2>
+  <ol class="case-steps">
+    <li><span class="case-step-label">Requirements</span><h3>Turn concerns into requirements</h3><p>Worked with Internal Audit, Market Security and the technical teams to turn compliance concerns into written analytical requirements.</p></li>
+    <li><span class="case-step-label">Data</span><h3>Design the data</h3><p>Helped design the data model and the data loads (ETL), and used advanced SQL to pull, reshape and investigate the data.</p></li>
+    <li><span class="case-step-label">Analytics</span><h3>Build it and try it</h3><p>Helped build the SAS analytics, and tried early versions in Python, Power BI and Tableau.</p></li>
+    <li><span class="case-step-label">Decision support</span><h3>Make it useful to executives</h3><p>Wrote the findings and recommendations for executives, so the analysis could change what they did.</p></li>
+  </ol>
+</section>
+
+<section class="case-section" id="outcome">
+  <p class="case-label">Outcome</p>
+  <h2>Traders’ leverage fell 32%.</h2>
+  <ul class="evidence-strip"><li class="evidence-pill">−32% trading-agent leverage</li><li class="evidence-pill">End-to-end framework delivery</li><li class="evidence-pill">Advanced SQL</li><li class="evidence-pill">Data modelling + ETL</li><li class="evidence-pill">Executive storytelling</li></ul>
+  <p>Leverage across the electricity trading companies monitored through the Integrated Risk Analysis fell 32%. Leverage is how much a trader has at stake compared with its own money. The lower it is, the smaller the hole a trader leaves if it fails to honour its contracts, which is the risk the framework was built to contain. The figure shows the change across the traders it monitored; it does not separate the framework’s effect from everything else that changed in the market at the time.</p>
+  <p>The context: after traders failed to honour contracts in the price spike of February 2019, CCEE moved towards monitoring traders' exposure, equity and leverage (<a href="https://www.ccee.org.br/documents/80415/919440/20210825_CCEE_NT%203.1_Evolu%C3%A7ao%20do%20Monitoramento%20v.%20final-Manifesto%20(1).pdf/41580926-268b-87cb-ee9c-08d3543e26e9" target="_blank" rel="noreferrer">Technical Note 04925/2021 ↗</a>). The Integrated Risk Analysis assessed more than 60 metrics in 10 indicators across commercial, financial and operational pillars, and 93% of the agents invited shared their portfolios voluntarily (<a href="https://www.ccee.org.br/documents/80415/919440/20230316_Apresenta%C3%A7%C3%A3o_EncontroCCEE_Madalena.pdf/635a16e3-7eb6-cb47-7f46-f53fc122ef56" target="_blank" rel="noreferrer">CCEE, March 2023 ↗</a>). I led its delivery end to end with Internal Audit and Market Security, joining the business, analytical and technical work.</p>
+</section>
+
+<RiskSignalsIllustration />
+
+<section class="case-section public-context" id="public-context">
+  <p class="case-label">Independent public context</p>
+  <h2>The framework outlived my time there.</h2>
+  <p class="context-intro">I left CCEE in September 2022. Public sources show how the framework grew after that, and how it works.</p>
+  <div class="source-grid">
+    <a class="source-card" href="https://www.ccee.org.br/documents/80415/919440/20230316_Apresenta%C3%A7%C3%A3o_EncontroCCEE_Madalena.pdf/635a16e3-7eb6-cb47-7f46-f53fc122ef56" target="_blank" rel="noreferrer"><span class="source-type">CCEE · 2023<span aria-hidden="true"> ↗</span></span><strong>60+ metrics · 10 indicators · 3 pillars</strong><span>Public ARI operating model: commercial, financial and operational</span></a>
+    <a class="source-card" href="https://www.ccee.org.br/en/web/guest/monitoramento-prudencial" target="_blank" rel="noreferrer"><span class="source-type">CCEE · current framework<span aria-hidden="true"> ↗</span></span><strong>Prudential monitoring became formal market infrastructure</strong><span>REN 1.072/2023 and leverage-factor declarations</span></a>
+    <a class="source-card" href="https://www.ccee.org.br/documents/80415/26443125/Manual%20Monitoramento%20Prudencial%20v2.pdf/5a801bf2-923b-1ecc-60aa-fd3446f571d1" target="_blank" rel="noreferrer"><span class="source-type">CCEE · public methodology<span aria-hidden="true"> ↗</span></span><strong>The methodology is documented publicly</strong><span>Historical proposal, risk concepts and calculation premises</span></a>
+  </div>
+</section>
+
+<section class="case-section" id="reflection">
+  <p class="case-label">Reflection</p>
+  <h2>Most of the value came before any chart.</h2>
+  <p>What I took from it: good decisions depend on agreeing what each measure means and how the data is built, long before anything is drawn. My SQL and systems background let me question the problem at that level, instead of only presenting it.</p>
+</section>
+</CaseLayout>

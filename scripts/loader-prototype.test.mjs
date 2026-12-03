@@ -91,10 +91,13 @@ test('the Figma links open one file at one starting screen', () => {
 
 test('the page embeds the prototype to load as the visitor reaches it, with the stills as the fallback', () => {
   assert.match(page, /import LoaderScanPrototype from '\.\.\/\.\.\/components\/LoaderScanPrototype\.astro'/);
-  assert.match(page, /<a href="#approach">Approach<\/a><a href="#mvp">MVP<\/a>/);
-  assert.match(page, /<\/section><LoaderScanPrototype \/><section class="case-section" id="evidence">/);
+  // The prototype is the case's main artifact: it follows what I owned and comes before the context.
+  const at = (s) => page.indexOf(s);
+  assert.ok(at('id="ownership"') > -1 && at('id="ownership"') < at('<LoaderScanPrototype />'), 'after the ownership section');
+  assert.ok(at('<LoaderScanPrototype />') < at('id="context"'), 'before the context');
   assert.match(page, /'case-prototype'/);
   assert.match(component, /id="mvp"/);
+  assert.match(component, /class="work-frame lp-frame"/, 'the live prototype and its stills sit in a grey Work frame');
   const frames = component.match(/<iframe[^>]*>/g) ?? [];
   assert.equal(frames.length, 1, 'one embed, in the HTML: no click needed');
   assert.match(frames[0], /src=\{links\.embed\}/);

@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import { RECORDS, FIELDS } from '../src/data/records.ts';
 import {
   KIND_BY_TYPE, LAB_KINDS, monthLabel, labCard, recordCard, recordProblems, siteCards, workCards, labCards,
-  kindCounts, casesFor, relatedLabs,
+  kindCounts, casesFor, relatedLabs, nextCase, figureText, caseMeta, caseMetaParts, countPhrase,
 } from '../src/lib/records.mjs';
 import { EMPLOYER_TERMS, findingOf } from './check-content.mjs';
 import { SITE_PAGES } from '../src/lib/site-pages.mjs';
@@ -75,15 +75,27 @@ function pageFile(href) {
   return [`${base}.astro`, join(base, 'index.astro')].find((f) => existsSync(f) && !basename(f).startsWith('_')) ?? null;
 }
 
-/** What a visitor reads on the page at an address: a Lab page's title, finding and body, or a page's markup without its tags. */
-function pageText(href) {
+/** The Work record a case page hands to src/layouts/CaseLayout.astro, or null for a page built without it. */
+function caseOf(source) {
+  const slug = /<CaseLayout\b[\s\S]*?\bslug="([^"]+)"/.exec(source)?.[1];
+  return RECORDS.find((r) => r.world === 'work' && r.slug === slug) ?? null;
+}
+
+/** What the shared case header (src/components/CaseHeader.astro) shows from a record: where and when, the role and the result. */
+const headerText = (r) => `${caseMeta(r)}\n${r.role}\n${figureText(r.result)}`;
+
+/** What a visitor reads on the page at an address: a Lab page's title, finding and body, or a page's markup
+ *  without its tags, with the shared header of a case page. `own: true` leaves the header out: the page's own words. */
+function pageText(href, { own = false } = {}) {
   const file = pageFile(href);
   if (!file) return '';
   if (href.startsWith('/lab/')) {
     const { data, body } = frontMatter(readFileSync(file, 'utf8'));
     return norm(stripTags(`${data.title}\n${data.finding ?? ''}\n${body}`));
   }
-  return norm(stripTags(readFileSync(file, 'utf8').replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '')));
+  const source = readFileSync(file, 'utf8');
+  const record = own ? null : caseOf(source);
+  return norm(stripTags(`${source.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n/, '')}\n${record ? headerText(record) : ''}`));
 }
 
 // --- Is a figure on its page? ---------------------------------------------------------------------------
@@ -125,10 +137,6 @@ function appearsOn(text, value) {
 
 /** The numbers written in a label: each must be on the page too. */
 const numbersIn = (label) => norm(label).match(new RegExp(`(?<![\\d.,])${NUM}`, 'gu')) ?? [];
-
-// The baggage case page takes its new header, with this result, when the Work pages are built. Until then
-// its result is checked the other way round, so this entry has to go when the page shows it.
-const NEXT_ON_PAGE = new Set(['aviation-platform']);
 
 const works = RECORDS.filter((r) => r.world === 'work');
 let cards = [];
@@ -193,12 +201,29 @@ test('every answer is on its page, with the numbers in its label', () => {
 test('every result is on its page, with the numbers in its label', () => {
   for (const r of RECORDS) {
     const text = pageText(r.href);
-    if (NEXT_ON_PAGE.has(r.slug)) {
-      assert.ok(!appearsOn(text, r.result.value), `${r.href} now shows its result: remove ${r.slug} from NEXT_ON_PAGE`);
-      continue;
-    }
     assert.ok(appearsOn(text, r.result.value), `${r.slug}: "${r.result.value}" is not on ${r.href}`);
     for (const n of numbersIn(r.result.label ?? '')) assert.ok(standalone(n).test(text), `${r.slug}: ${n}, in the result's label, is not on ${r.href}`);
+  }
+});
+
+test('every case page is built on the case layout with its own record, and its own words carry the numbers in its result', () => {
+  for (const r of works) {
+    const source = readFileSync(pageFile(r.href), 'utf8');
+    assert.equal(caseOf(source)?.slug, r.slug, `${r.href} hands its slug to CaseLayout, so its header shows its record`);
+    const own = pageText(r.href, { own: true });
+    for (const n of numbersIn(figureText(r.result))) assert.ok(standalone(n).test(own), `${r.slug}: ${n}, in the result, is not in the page's own words`);
+  }
+});
+
+test('every number in a Work row’s own wording is on its case page', () => {
+  for (const r of works) {
+    const own = pageText(r.href, { own: true });
+    const panel = r.artifact.panel ?? {};
+    // A panel's figure restates the illustration's title in numerals ("3 lists → 1 ranking"), so it is not counted here.
+    const lines = [r.context, r.row?.summary, r.row?.result, r.row?.part, panel.heading, ...(panel.rows ?? []).flatMap((x) => [x.label, x.value])];
+    for (const line of lines.filter(Boolean)) {
+      for (const n of numbersIn(line)) assert.ok(standalone(n).test(own), `${r.slug}: ${n}, in "${line}", is not on ${r.href}`);
+    }
   }
 });
 
@@ -223,14 +248,21 @@ test('every artifact has its line, stills exist with alt text, and case artifact
   for (const r of RECORDS) {
     assert.ok(r.artifact.label.length > 0, `${r.slug}: the artifact's line`);
     if (r.artifact.still) {
-      assert.ok(existsSync(join(root, 'public', r.artifact.still)), `${r.slug}: ${r.artifact.still} is in public/`);
-      assert.ok(r.artifact.alt && r.artifact.alt.length > 10, `${r.slug}: the still has alt text`);
-      const screen = screens.find((s) => s.src === r.artifact.still);
-      if (screen) assert.equal(r.artifact.alt, screen.alt, `${r.slug}: the alt text is the prototype's own`);
+      const stills = [{ still: r.artifact.still, alt: r.artifact.alt }, ...(r.artifact.more ?? [])];
+      assert.equal(new Set(stills.map((s) => s.still)).size, stills.length, `${r.slug}: a still is listed twice`);
+      for (const s of stills) {
+        assert.ok(existsSync(join(root, 'public', s.still)), `${r.slug}: ${s.still} is in public/`);
+        assert.ok(s.alt && s.alt.length > 10, `${r.slug}: ${s.still} has alt text`);
+        const screen = screens.find((x) => x.src === s.still);
+        if (screen) assert.equal(s.alt, screen.alt, `${r.slug}: the alt text of ${s.still} is the prototype's own`);
+      }
     } else {
       assert.equal(r.artifact.alt, undefined, `${r.slug}: alt text without a still`);
+      assert.equal(r.artifact.more, undefined, `${r.slug}: more stills without a first`);
     }
   }
+  // Every Work row's frame shows something: stills, or a panel of rows or one figure.
+  for (const r of works) assert.ok(r.artifact.still || r.artifact.panel?.rows?.length || r.artifact.panel?.figure, `${r.slug}: the frame is empty`);
   // Case artifacts are illustrations on invented data, never the employer's, so each one says so.
   for (const r of works) assert.match(r.artifact.label, /\b(invented|made-up|illustrative|synthetic)\b/i, `${r.slug}: say the artifact is illustrative`);
 });
@@ -299,6 +331,29 @@ test('a broken record is reported, and the cards are not built from it', () => {
   assert.match(recordProblems(labEntries, [{ ...first, slug: 'elsewhere' }]).join('\n'), /does not end in the slug/);
   assert.match(recordProblems(labEntries, [{ ...first, field: 'Health' }]).join('\n'), /not one of the fields/);
   assert.throws(() => siteCards(labEntries, missing), /src\/data\/records\.ts/);
+  // The Work row: something in the frame, one line after the result, no empty wording.
+  const frame = (artifact) => recordProblems(labEntries, [{ ...first, artifact }]).join('\n');
+  assert.match(frame({ label: 'Invented data.' }), /needs a still or a panel/);
+  assert.match(frame({ label: 'Invented data.', panel: {} }), /a panel shows rows or a figure/);
+  assert.match(frame({ label: 'Invented data.', panel: { figure: '3 → 1' }, more: [{ still: '/x.webp', alt: 'A screen.' }] }), /more stills follow a first still/);
+  assert.match(recordProblems(labEntries, [{ ...first, tools: 'SQL', context: 'A line.' }]).join('\n'), /tools or context, not both/);
+  assert.match(recordProblems(labEntries, [{ ...first, row: { summary: ' ' } }]).join('\n'), /row\.summary is empty/);
+});
+
+test('the Work page’s helpers: the next case, the header line, a figure in words and a count in words', () => {
+  const order = workCards(cards).map((c) => c.slug);
+  assert.ok(order.length >= 2);
+  order.forEach((slug, i) => assert.equal(nextCase(slug, cards).slug, order[(i + 1) % order.length], `after ${slug}`));
+  assert.equal(nextCase('no-such-case', cards), null);
+  assert.equal(nextCase(order[0], workCards(cards).slice(0, 1)), null, 'one case has no next');
+  const baggage = RECORDS.find((r) => r.slug === 'aviation-platform');
+  assert.equal(caseMeta(baggage), 'Emirates / dnata · Dubai International Airport · 2024–25');
+  assert.deepEqual(caseMetaParts(baggage), { place: 'Emirates / dnata · Dubai International Airport', years: '2024–25' });
+  assert.equal(figureText({ value: '−32%', label: 'trading-agent leverage' }), '−32% trading-agent leverage');
+  assert.equal(figureText({ value: 'First release delivered · five-year roadmap' }), 'First release delivered · five-year roadmap');
+  assert.equal(countPhrase(3, 'case'), 'Three cases');
+  assert.equal(countPhrase(1, 'case'), 'One case');
+  assert.equal(countPhrase(14, 'case'), '14 cases');
 });
 
 test('a figure is found on a page only as the page states it', () => {
