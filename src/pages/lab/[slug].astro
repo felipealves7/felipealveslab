@@ -115,7 +115,7 @@ const notes = [
     {(isAirport || isLedger) && (
       <section class="section-shell lab-evidence-detail" aria-label="Recorded evidence chart">
         <div class="lab-evidence-intro"><span class="eyebrow">Evidence / chart</span><h2>Read the result before the explanation.</h2></div>
-        <LabEvidenceChart exhibit={isAirport ? 'airport' : 'ledger'} />
+        <LabEvidenceChart exhibit={isAirport ? 'airport' : 'benchmark'} />
       </section>
     )}
     {isAirport && <div class="section-shell"><AirportNotebook /></div>}

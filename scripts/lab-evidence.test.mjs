@@ -1,6 +1,26 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ledgerEvidence, airportEvidence } from '../src/lib/lab/evidence.mjs';
+import { readFileSync } from 'node:fs';
+import { ledgerEvidence, airportEvidence, benchmarkEvidence, benchmarkScores } from '../src/lib/lab/evidence.mjs';
+
+const json = (p) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url), 'utf8'));
+const bench = { scored: json('data/ask-benchmark/2026-12/run.scores.json'), rescored: json('data/ask-benchmark/2026-12/run.rescored.json') };
+
+test('Benchmark chart reads the saved December scores, governed data first, on a scale of 120', () => {
+  const e = benchmarkEvidence(bench);
+  assert.deepEqual(e.bars.map((b) => [b.key, b.value]), ['D', 'C', 'B', 'A'].map((k) => [k, bench.scored.setups[k].right]));
+  assert.equal(e.scaleMax, bench.scored.setups.D.answers);
+  assert.match(e.summary, new RegExp(['D', 'C', 'B', 'A'].map((k) => `${k} ${bench.rescored.setups[k].right}`).join(', ')));
+  assert.match(e.subtitle, /4 December 2026/);
+});
+test('Benchmark scores refuse files that were not marked on the same answers or model', () => {
+  const short = structuredClone(bench);
+  short.rescored.setups.B.answers = 60;
+  assert.throws(() => benchmarkScores(short), /same answers/);
+  const other = structuredClone(bench);
+  other.scored.header.model = 'another-model';
+  assert.throws(() => benchmarkScores(other), /Unexpected benchmark/);
+});
 
 const savedLedger = {
   synthetic: true, translator: 'keyword rules (not an LLM)',

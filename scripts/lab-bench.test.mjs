@@ -50,6 +50,7 @@ const saved = {
   airport: json('data/airport-contract/results.json'),
   ledgerEval: json('data/ledger-eval/results.json'),
   ledgerKeyword: json('data/ask-the-ledger/results.json'),
+  benchmark: { scored: json('data/ask-benchmark/2026-12/run.scores.json'), rescored: json('data/ask-benchmark/2026-12/run.rescored.json') },
   aviationExternal: json('data/aviation-reliability/external.json'),
 };
 const artifacts = benchArtifacts({ ...saved, records: RECORDS });
@@ -156,11 +157,13 @@ test('each card shows an artifact from its piece’s saved results, and the numb
   assert.equal(squares.cells.length, saved.pld.contract.length);
   assert.equal(`${squares.cells.filter((x) => x.status === 'pass').length}/${squares.cells.length}`, by['brazil-power-price-contract'].answer.value);
   assert.equal(squares.text, `${squares.cells.filter((x) => x.status === 'pass').length} of ${squares.cells.length} checks passed`);
-  // Ask the Ledger: the live box's model and prompt score the answer; the keyword rules score its label's figure.
+  // Ask the Ledger: the December benchmark's governed data scores the answer; the open web scores its label's figure.
   const bars = artifacts['ask-the-ledger'];
   const ledger = by['ask-the-ledger'];
   assert.equal(`${bars.rows[0].right}/${bars.total}`, ledger.answer.value);
-  assert.match(ledger.answer.label, new RegExp(`Keyword rules got ${bars.rows[1].right}\\.`));
+  assert.equal(bars.rows[0].right, saved.benchmark.scored.setups.D.right);
+  assert.equal(bars.rows[1].right, saved.benchmark.scored.setups.B.right);
+  assert.match(ledger.answer.label, new RegExp(`With the open web: ${bars.rows[1].right}\\.`));
   assert.equal(ledgerScores(saved.ledgerEval, saved.ledgerKeyword).model.id, DEFAULT_WORKERS_AI_MODEL, 'the run scored is the live box’s model');
   assert.equal(bars.link.href, '/lab/ask-the-ledger#ask-your-own-question-live-box');
   assert.match(read('src/content/lab/ask-the-ledger.md'), /^### Ask your own question \(live box\)$/m, 'the link lands on the live box');
