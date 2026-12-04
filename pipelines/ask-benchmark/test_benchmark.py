@@ -18,7 +18,7 @@ import run  # noqa: E402
 import score  # noqa: E402
 from semantic_query import SemanticLayer  # noqa: E402
 from setups import BLOCKED_DOMAINS, make_setups  # noqa: E402
-from tools import Toolbox  # noqa: E402
+from tools import LEDGER_METRICS, Toolbox  # noqa: E402
 
 
 def usage(i=1000, o=100, searches=0):
@@ -143,7 +143,32 @@ class BenchmarkTest(unittest.TestCase):
         self.assertEqual((rec["stop"], rec["web_callers"], rec["error"]), ("submitted", "direct", None))
         web = [t for t in client.calls[1]["tools"] if t.get("name") in ("web_search", "web_fetch")]
         self.assertTrue(all(t["allowed_callers"] == ["direct"] for t in web))
-        self.assertNotIn("allowed_callers", self.setups["B"].tools[0])
+
+    def test_setup_b_calls_web_search_and_fetch_directly(self):
+        tools = {t["name"]: t for t in self.setups["B"].tools}
+        self.assertEqual(tools["web_search"]["allowed_callers"], ["direct"])
+        self.assertEqual(tools["web_fetch"]["allowed_callers"], ["direct"])
+        self.assertNotIn("allowed_callers", tools["code_execution"])
+        self.assertEqual(tools["web_search"]["blocked_domains"], BLOCKED_DOMAINS)
+
+    def test_metric_tools_serve_the_ledger_only(self):
+        box = Toolbox(self.layer)
+        listed = json.loads(box.call("list_metrics", {})[0])
+        self.assertEqual(sorted(m["name"] for m in listed["metrics"]), sorted(LEDGER_METRICS))
+        self.assertEqual(listed["months_covered"], "2025-01 to 2026-09")
+        text, is_error = box.call("query_metrics", {"metrics": ["load_mwh"], "start_month": "2025-01", "end_month": "2025-03"})
+        self.assertTrue(is_error)
+        self.assertIn("Defined metrics: revenue, cost_of_sales", text)
+        ok = json.loads(box.call("query_metrics", {"metrics": ["gross_margin"], "start_month": "2025-01", "end_month": "2025-12"})[0])
+        self.assertAlmostEqual(ok["rows"][0][0], 48.2, places=1)
+
+    def test_ledger_metrics_match_the_ledger_model(self):
+        import yaml
+        models = Path(__file__).resolve().parents[1] / "semantic-layer" / "models" / "ledger"
+        names = [m["name"] for m in yaml.safe_load((models / "metrics.yml").read_text())["metrics"]]
+        for model in yaml.safe_load((models / "fct_ledger.yml").read_text())["models"]:
+            names += [m["name"] for m in model.get("metrics", [])]
+        self.assertEqual(sorted(names), sorted(LEDGER_METRICS))
 
     def test_budget_guard_stops_before_the_next_call(self):
         guard = run.Guard(max_calls=10, budget_usd=0.01)
