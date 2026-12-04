@@ -199,7 +199,7 @@ test('every chart is drawn at build time, with a table view and its source', asy
     assert.match(html, /class="altair-figure cs-figure"/);
   }
   assert.match(source, /import figures from '\.\.\/\.\.\/\.\.\/data\/sinalvo\/figures\.json'/);
-  assert.match(source, /css=\{\[[^\]]*'altair-charts'[^\]]*'case-charts'[^\]]*\]\}/);
+  assert.match(source, /css=\{\['lab', 'case-charts'\]\}/);
   assert.match(source, /<AltairCharts \/>/);
 });
 

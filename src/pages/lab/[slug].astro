@@ -61,10 +61,9 @@ const extraScript = entry.id === 'ask-the-ledger' ? '/js/ledger-live.js' : undef
 const isAirport = entry.id === 'airport-data-contract';
 const isLedger = entry.id === 'ask-the-ledger';
 const isAviation = entry.id === 'aviation-reliability';
-const isPld = entry.id === 'brazil-power-price-contract';
-const isDst = entry.id === 'spring-clock-change-road-deaths';
-const isPower = entry.id === 'brazil-lockdown-power-load';
-const css = ['lab', ...(isAirport ? ['lab-airport'] : []), 'lab-proof', 'altair-charts', ...(isAviation ? ['lab-aviation'] : []), ...(isPld ? ['lab-pld'] : []), ...(isDst ? ['lab-dst'] : []), ...(isPower ? ['lab-power'] : [])];
+// Every Lab page loads lab.css; the two pages with result pieces of their own add one stylesheet.
+const PAGE_CSS: Record<string, string> = { 'airport-data-contract': 'lab-airport', 'aviation-reliability': 'lab-aviation' };
+const css = ['lab', ...(PAGE_CSS[entry.id] ? [PAGE_CSS[entry.id]] : [])];
 
 // The piece's card, the Work cases in its field and the piece after it on the Lab.
 const cards = siteCards(await getCollection('lab'));
@@ -108,7 +107,6 @@ const notes = [
   css={css}
   bodyClass="lab-page lab-piece"
   world="lab"
-  noise={false}
 >
   <main class="lab-shell lab-study">
     <LabHeader card={card} answer={d.answer} finding={d.finding ?? d.question} notes={notes} />

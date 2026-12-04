@@ -33,7 +33,7 @@ const meta = (lab: LabCard) =>
   [lab.kind, lab.field, lab.date, lab.status === 'Live' ? null : lab.status].filter(Boolean).join(' · ');
 const sentence = (text: string) => (/[.!?]$/.test(text) ? text : `${text}.`);
 ---
-<Base title={title} description={description} ogDescription={ogDescription} ogType="article" css={['work', ...css]} bodyClass="case-page" world="work" noise={false}>
+<Base title={title} description={description} ogDescription={ogDescription} ogType="article" css={['work', ...css]} bodyClass="case-page" world="work">
   <main class="work-shell case">
     <p class="case-back"><a href="/work"><span aria-hidden="true">← </span>Work</a></p>
     <CaseHeader card={card} heading={heading} facts={facts}><slot name="lede" /></CaseHeader>

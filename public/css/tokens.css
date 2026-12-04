@@ -39,11 +39,6 @@
   --page-max: 1200px;
   --page-pad: 20px;
   --header-height: 56px;
-
-  /* Older names, so pages not yet rebuilt take the new typefaces with the rest of the site */
-  --serif: var(--font-sans);
-  --sans: var(--font-sans);
-  --mono: var(--font-mono);
 }
 
 @media (min-width: 981px) {

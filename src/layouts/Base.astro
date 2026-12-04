@@ -7,20 +7,19 @@ interface Props {
   description: string;
   ogDescription?: string;
   ogType?: 'website' | 'article';
-  /** Stylesheets in public/css, without extension. Order matters: later files override earlier ones. */
+  /** The page's own stylesheets in public/css, without extension, after tokens.css and base.css: at most
+   *  two, so no page loads more than four. Later files override earlier ones. */
   css: string[];
   bodyClass?: string;
   /** Script in public/js, without extension. Pages that need none leave it out. */
   script?: string;
-  /** The grain texture overlay. Every page has it except Behind the Scenes. */
-  noise?: boolean;
   /** The world the page belongs to: its link is underlined in the header and the body gets the class world-<name>. */
   world?: 'work' | 'lab' | 'about';
   /** Keep a preview page out of search results. */
   noindex?: boolean;
 }
 
-const { title, description, ogDescription, ogType = 'website', css, bodyClass = '', script, noise = true, world, noindex = false } = Astro.props;
+const { title, description, ogDescription, ogType = 'website', css, bodyClass = '', script, world, noindex = false } = Astro.props;
 
 const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '').replace(/\/$/, '');
 const pageClass = [bodyClass, world && `world-${world}`].filter(Boolean).join(' ');
@@ -34,7 +33,7 @@ const ogImage = new URL('/assets/felipe.jpg', Astro.site).href;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#181814" />
+    <meta name="theme-color" content="#191919" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={ogDescription ?? description} />
     <meta property="og:type" content={ogType} />
@@ -47,10 +46,9 @@ const ogImage = new URL('/assets/felipe.jpg', Astro.site).href;
     <script is:inline>document.documentElement.classList.add('js')</script>
     <link rel="stylesheet" href="/css/tokens.css" />
     <link rel="stylesheet" href="/css/base.css" />
-    {css.flatMap((name) => (name === 'styles' ? ['legacy', 'identity'] : [name])).map((name) => <link rel="stylesheet" href={`/css/${name}.css`} />)}
+    {css.map((name) => <link rel="stylesheet" href={`/css/${name}.css`} />)}
   </head>
   <body class={pageClass || undefined}>
-    {noise && <div class="noise" aria-hidden="true"></div>}
     <SiteHeader world={world} path={path || '/'} />
     <slot />
     <SiteFooter />

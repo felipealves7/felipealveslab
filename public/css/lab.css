@@ -1,17 +1,15 @@
-/* The Lab, the bench: /lab, the Lab pages (/lab/<slug>) and the ventures (/case-studies/sinalvo),
-   loaded after tokens.css and base.css. One lead finding on the Lab orange with its chart, then pieces
-   in mixed sizes: the Lab's metadata, data and labels in IBM Plex Mono, questions as headlines, answer
-   numbers large. Only ink goes on the Lab orange. Phones first; 720 px brings two columns, 981 px the
-   desktop type sizes and the bench's twelve columns.
-   Lab pages carry the class lab-page. Their own stylesheets (lab-airport.css, lab-proof.css,
-   altair-charts.css, case-charts.css ...) still use the site's older names for colours; on Lab pages
-   those names point at the tokens, so the olive and beige of the old design do not appear. */
+/* The Lab, the bench: /lab, the Lab pages (/lab/<slug>), /lab/how-its-built and the ventures
+   (/case-studies/sinalvo), loaded after tokens.css and base.css. One lead finding on the Lab orange with
+   its chart, then pieces in mixed sizes: the Lab's metadata, data and labels in IBM Plex Mono, questions
+   as headlines, answer numbers large. Only ink goes on the Lab orange. Phones first; 720 px brings two
+   columns, 981 px the desktop type sizes and the bench's twelve columns.
+   Lab pages carry the class lab-page. This file also holds what several Lab pages share: the live
+   charts, the evidence charts and notebooks, and the small pieces of single pages. The airport
+   contract, flight reliability, how-its-built and the venture add their own stylesheet. */
 
-/* ---------- The older colour names, on Lab pages ---------- */
+/* ---------- Check states and code, as the charts draw them (charts/theme.py): passed in ink, failed
+   in the mark colour ---------- */
 .lab-page{
-  --ink:var(--color-ink);--soft:var(--color-muted);--paper:var(--color-paper);--paper2:var(--color-lab-tint);
-  --cream:var(--color-paper);--line:var(--color-rule);--olive:var(--color-mark);--olive2:var(--color-mark);
-  /* Check states, as the charts draw them (charts/theme.py): passed in ink, failed in the mark colour */
   --pass:var(--color-ink);--pass-bg:var(--color-work-grey);--warn:var(--color-ink);--warn-bg:var(--color-lab-tint);
   --fail:var(--color-mark);--fail-bg:var(--color-lab-tint);
   --code-bg:var(--color-ink);--code-ink:var(--color-paper);--code-soft:rgba(255,255,255,.66);
@@ -233,36 +231,6 @@
 .lab-table-scroll:focus-visible{outline:2px solid var(--color-ink);outline-offset:2px}
 .lab-prose a{overflow-wrap:anywhere}
 
-/* ---------- The pages' own result pieces (lab-airport.css, lab-aviation.css, lab-proof.css), in the
-   Lab's type and colours: they follow the header under an ink rule ---------- */
-.lab-page .ah-hero,.lab-page .av-hero{padding:24px 0;border-top:1px solid var(--color-ink)}
-.lab-page .ah-lede,.lab-page .av-lede{font-size:var(--fs-body);line-height:1.55;letter-spacing:0;color:var(--color-ink)}
-.lab-page .ah-verdict,.lab-page .av-verdict{border-radius:0}
-.lab-page .av-verdict{background:var(--color-lab-tint)}
-.lab-page .ah-verdict p,.lab-page .av-verdict p,.lab-page .ah-proof p{font-size:var(--fs-body);line-height:1.45;letter-spacing:0}
-.lab-page .ah-verdict-kicker,.lab-page .av-verdict-kicker,.lab-page .ah-proof-kicker{font-family:var(--font-mono);font-size:var(--fs-label);font-weight:500;letter-spacing:.08em}
-.lab-page .ah-proof-kicker{color:var(--color-lab-on-ink)}
-.lab-page .ah-proof,.lab-page .ah-proof a,.lab-page .ah-status,.lab-page .ah-badge{border-radius:0}
-.lab-page .ah-stat-value,.lab-page .av-tile-value{font-size:var(--fs-number);font-weight:700;letter-spacing:-.03em}
-.lab-page .ah-badge.is-fresh{background:var(--color-work-grey)}
-.lab-page .lab-evidence-detail{padding:32px 0 24px}
-.lab-page .lab-evidence-intro h2,.lab-page .av-section-head h2{margin:8px 0 14px;font-size:var(--fs-section);line-height:1.12;font-weight:650;letter-spacing:-.03em}
-.lab-page .lab-evidence-chart,.lab-page .altair-frame,.lab-page .altair-controls button,.lab-page .lab-provenance{border-radius:0}
-.lab-page .lab-provenance{font-family:var(--font-mono);font-size:var(--fs-label);font-weight:500;letter-spacing:.06em}
-/* The replay of the airport pipeline */
-.lab-page .ar-rail{background:rgba(255,255,255,.94)}
-.lab-page .ar-rail-dot{box-shadow:0 0 0 3px var(--color-work-grey)}
-.lab-page .ar-file{background:var(--color-lab-tint)}
-.lab-page .ar-picker{background:var(--color-paper)}
-.lab-page .ar-cell-in .ar-cell-tag{color:var(--color-lab-on-ink)}
-.lab-page .ar-code:focus{outline-color:var(--color-lab-on-ink)}
-.lab-page .ar-tab[aria-selected="true"]{border-bottom-color:var(--color-lab-on-ink)}
-/* Secondary text that was set as faded ink, at the muted grey's 6.5:1 */
-.lab-page .ar-pick span,.lab-page .ar-rail-n,.lab-page .ar-cell-out .ar-cell-head,.lab-page .airport-replay .ar-table th,
-.lab-page .ar-board-col h4 span,.lab-page .ar-rule-tol,.lab-page .ar-branch-label,
-.lab-venture .cs-check-meta>time,.lab-venture .cs-check-meta>span:last-child:not(.cs-check-n){color:var(--color-muted)}
-@media (min-width:981px){.lab-page .ah-hero,.lab-page .av-hero{padding:32px 0 28px}}
-
 /* ---------- Buttons and text links in the pages' own pieces ---------- */
 .lab-page .button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border:1px solid var(--color-ink);background:var(--color-paper);color:var(--color-ink);font-size:var(--fs-small);font-weight:600;line-height:1.2;text-decoration:none}
 .lab-page .button.primary{background:var(--color-ink);color:var(--color-paper)}
@@ -333,6 +301,7 @@
 .lab-venture .cs-subhead{margin:32px 0 10px;font-size:var(--fs-title);line-height:1.25;font-weight:600;letter-spacing:-.015em}
 .lab-venture .cs-figure .altair-caption strong{font-size:var(--fs-title);line-height:1.25;font-weight:600;letter-spacing:-.015em}
 .lab-venture .cs-timeline time,.lab-venture .cs-check-meta>time,.lab-venture .cs-check-meta>span:last-child:not(.cs-check-n),.lab-venture .cs-verdict{font-family:var(--font-mono);font-size:var(--fs-label);font-weight:500;letter-spacing:.06em}
+.lab-venture .cs-check-meta>time,.lab-venture .cs-check-meta>span:last-child:not(.cs-check-n){color:var(--color-muted)}
 .lab-venture .cs-timeline strong,.lab-venture .cs-check-body h3{font-size:var(--fs-body);line-height:1.3;font-weight:600;letter-spacing:0}
 .lab-venture .cs-check-n{font-weight:650}
 .lab-venture .cs-verdict{border-radius:0}
@@ -345,3 +314,134 @@
   .lab-venture .case-section{margin-bottom:48px;padding-bottom:48px}
   .lab-venture .decision-card,.lab-venture .source-card{padding:18px}
 }
+
+/* ---------- Evidence charts and pipeline notebooks (the airport contract, Ask the Ledger and flight
+   reliability): built at build time from checked-in files, with their provenance ---------- */
+.lab-provenance{flex:0 0 auto;display:inline-block;border:1px solid var(--color-rule);background:var(--color-paper);padding:5px 9px;color:var(--color-mark);text-transform:uppercase;font:500 var(--fs-label)/1.2 var(--font-mono);letter-spacing:.06em}
+.lab-evidence-chart{min-width:0;margin:0;padding:24px;border:1px solid var(--color-rule);background:var(--color-paper)}
+.lab-evidence-top{display:flex;justify-content:space-between;align-items:start;gap:12px;margin-bottom:22px}
+.lab-evidence-top>span:first-child{min-width:0}
+.lab-evidence-top strong{display:block;font-size:14px;font-weight:700}
+.lab-evidence-top small{display:block;color:var(--color-muted);font-size:11px;margin-top:5px}
+.lab-chart-interpretation{font-size:13px;color:var(--color-muted);border-top:1px solid var(--color-rule);margin:19px 0 0;padding-top:15px}
+.lab-chart-source{margin:15px 0 0;font-size:10px;color:var(--color-muted);overflow-wrap:anywhere}
+.lab-chart-source code{font-size:10px}
+.lab-evidence-detail{padding:32px 0 24px;border-top:1px solid var(--color-rule)}
+.lab-evidence-intro h2{margin:8px 0 14px;font:650 var(--fs-section)/1.12 var(--font-sans);letter-spacing:-.03em}
+.lab-evidence-detail .lab-evidence-chart{max-width:900px}
+/* The notebooks are HTML only: details and summary, no script. */
+.lab-notebook{border-top:1px solid var(--color-rule);padding:65px 0 42px}
+.lab-notebook-heading{display:flex;justify-content:space-between;align-items:start;gap:25px;margin-bottom:30px}
+.lab-notebook-heading h2{max-width:850px;margin:12px 0 14px;font:400 clamp(37px,4.1vw,58px)/1.03 var(--font-sans);letter-spacing:-.045em}
+.lab-notebook-heading p{max-width:750px;font-size:15px;color:var(--color-muted)}
+.lab-notebook-steps{list-style:none;padding:0;margin:0;border-top:1px solid var(--color-rule)}
+.lab-notebook-steps>li{border-bottom:1px solid var(--color-rule)}
+.lab-notebook-steps summary{display:grid;grid-template-columns:50px 1fr 22px;align-items:center;gap:18px;padding:24px 4px;cursor:pointer;list-style:none}
+.lab-notebook-steps summary::-webkit-details-marker{display:none}
+.lab-notebook-steps summary:focus-visible{outline:2px solid var(--color-mark);outline-offset:2px}
+.lab-notebook-index{font:400 32px/1 var(--font-sans);color:var(--color-mark)}
+.lab-notebook-steps summary strong{display:block;font:400 24px/1.05 var(--font-sans)}
+.lab-notebook-steps summary small{display:block;font-size:12px;color:var(--color-muted);margin-top:7px}
+.lab-notebook-cue{font:400 24px/1 var(--font-sans);color:var(--color-mark)}
+.lab-notebook-steps details[open] .lab-notebook-cue{transform:rotate(45deg)}
+.lab-notebook-cells{padding:0 0 24px 68px;display:grid;gap:14px}
+.lab-notebook-cell{min-width:0;border:1px solid var(--color-rule);background:var(--color-paper);border-radius:6px;overflow:hidden}
+.lab-notebook-file{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--color-rule);font-size:11px}
+.lab-notebook-file>span{color:var(--color-muted)}
+.lab-notebook-file a{margin-left:auto;text-decoration:none;font-weight:700}
+.lab-notebook-file a:hover{text-decoration:underline}
+.lab-notebook-cell pre{margin:0;padding:18px;overflow-x:auto;white-space:pre;background:var(--color-paper);color:var(--color-ink);font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}
+.lab-notebook-cell code{font-family:inherit}
+.lab-notebook-note{font-size:12px;color:var(--color-muted);margin:20px 0 0}
+@media (max-width:720px){
+  .lab-notebook-heading{flex-direction:column;align-items:flex-start;gap:17px}
+  .lab-evidence-chart{padding:16px}
+  .lab-notebook{padding-top:45px}
+  .lab-notebook-steps summary{grid-template-columns:37px 1fr 18px;gap:12px;padding:20px 2px}
+  .lab-notebook-steps summary strong{font-size:22px}
+  .lab-notebook-index{font-size:28px}
+  .lab-notebook-cells{padding-left:0}
+  .lab-notebook-file a{margin-left:0}
+}
+@media (max-width:420px){
+  .lab-evidence-top{flex-direction:column}
+  .lab-evidence-chart{padding:13px}
+}
+
+/* ---------- Charts on Lab pages: captions, the live chart's controls and readout, the table under a
+   chart, keys and terms. The frame of every chart is in base.css. ---------- */
+.altair-caption{display:grid;gap:2px;margin:0 0 8px}
+.altair-caption strong{font-size:15px;line-height:1.3;color:var(--color-ink)}
+.altair-caption span{font-size:12px;line-height:1.45;color:rgba(26,26,23,.66)}
+.altair-figure--compact .altair-caption strong{font-size:14px}
+.altair-controls{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.altair-controls button{cursor:pointer;border:1px solid var(--color-rule);background:var(--color-paper);color:var(--color-ink);padding:7px 13px;min-height:36px;font:600 12px/1.2 var(--font-sans)}
+.altair-controls button:hover{border-color:rgba(26,26,23,.4)}
+.altair-controls button[aria-pressed="true"]{background:var(--color-ink);border-color:var(--color-ink);color:var(--color-paper)}
+.altair-controls button:disabled{cursor:default;opacity:.6}
+.altair-controls button:focus-visible,.altair-live:focus-visible{outline:2px solid var(--color-mark);outline-offset:2px}
+.altair-live{cursor:crosshair;touch-action:pan-y;outline:none}
+.altair-tip{position:absolute;top:34px;left:0;display:grid;gap:2px;max-width:min(300px,calc(100% - 8px));width:max-content;padding:8px 10px;background:var(--color-ink);color:rgba(255,255,255,.74);border-radius:6px;font-size:12px;line-height:1.35;font-variant-numeric:tabular-nums;pointer-events:none;z-index:2}
+.altair-tip strong,.altair-tip b{color:var(--color-paper);font-weight:650}
+.altair-tip strong{margin-bottom:2px;white-space:normal;max-width:260px}
+.altair-figure .altair-hint,.altair-figure .altair-note,.altair-figure .altair-source{font-size:12px;line-height:1.45;color:rgba(26,26,23,.62);margin:8px 0 0}
+.altair-figure .altair-note{color:rgba(26,26,23,.72)}
+.altair-table{margin:10px 0 0;overflow-x:auto}
+.altair-table summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--color-mark)}
+.altair-table table{width:100%;border-collapse:collapse;margin:8px 0;font-size:13px;font-variant-numeric:tabular-nums}
+.altair-table th,.altair-table td{text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid var(--color-rule);vertical-align:top}
+.altair-table p{font-size:12px;margin:0;color:rgba(26,26,23,.62)}
+.altair-figure code{font-size:.92em}
+.altair-figure--section{max-width:900px;margin:0}
+.altair-terms{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px 22px;margin:14px 0 0;font-size:12px;line-height:1.45}
+.altair-terms dt{font-weight:650;color:var(--color-ink)}
+.altair-terms dd{margin:2px 0 0;color:rgba(26,26,23,.66)}
+.altair-keys{list-style:none;display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0 0;padding:0;font-size:12px;line-height:1.4;color:rgba(26,26,23,.72)}
+.altair-keys li{display:inline-flex;align-items:center;gap:7px}
+.altair-key{display:inline-block;width:12px;height:12px;border-radius:2px;flex:none}
+.altair-key--ink{background:var(--color-ink)}
+.altair-key--pale{background:var(--color-rule)}
+
+/* ---------- The power price (/lab/brazil-power-price-contract): the explorer under the chart. Status
+   badges pair an icon and a word with the colour. ---------- */
+.pld-live{margin:18px 0 8px}
+.pld-block{margin:34px 0 0}
+.pld-block h3{font-family:var(--font-sans);font-weight:400;font-size:24px;letter-spacing:-.02em;margin:0 0 6px}
+.pld-intro,.pld-empty,.pld-fresh-note{font-size:13px;line-height:1.5;color:rgba(26,26,23,.68);margin:0 0 12px}
+.pld-empty{padding:12px 14px;border:1px dashed var(--color-rule);border-radius:6px}
+.pld-label{font-size:10px;text-transform:uppercase;letter-spacing:.14em;font-weight:700;color:var(--color-mark);margin:12px 0 4px}
+.pld-fresh{display:grid;gap:6px;padding:14px 16px;border:1px solid var(--color-rule);border-radius:8px;background:var(--color-paper)}
+.pld-fresh-text{font-size:14px}
+.pld-badge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:650;padding:2px 9px;border-radius:999px;border:1px solid currentColor;white-space:nowrap;width:max-content}
+.pld-badge--pass{color:#2f6b2f}
+.pld-badge--fail{color:#a3302b}
+.pld-badge--warn{color:#8a5a00}
+.pld-badge--skip{color:rgba(26,26,23,.62)}
+.pld-switch{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.pld-switch button{cursor:pointer;border:1px solid var(--color-rule);background:var(--color-paper);color:var(--color-ink);border-radius:999px;padding:7px 13px;font:600 12px/1.2 var(--font-sans)}
+.pld-switch button:hover{border-color:rgba(26,26,23,.4)}
+.pld-switch button[aria-pressed="true"]{background:var(--color-ink);border-color:var(--color-ink);color:var(--color-paper)}
+.pld-switch button:focus-visible{outline:2px solid var(--color-mark);outline-offset:2px}
+.pld-run-head{font-size:14px;margin:0 0 6px}
+.pld-causes{margin:0 0 8px;padding-left:18px;font-size:14px}
+.pld-table-wrap{overflow-x:auto}
+.lab-prose .pld-table-wrap table{font-size:13px;margin:8px 0}
+.lab-prose .pld-table-wrap td small{color:rgba(26,26,23,.62)}
+.pld-years td:nth-child(n+3),.pld-years th:nth-child(n+3){text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pld-checks td:nth-child(3),.pld-checks td:nth-child(4){white-space:nowrap}
+
+/* ---------- The lockdown study (/lab/brazil-lockdown-power-load): the dbt docs load in a frame on wide
+   screens as the reader reaches them (loading="lazy"); phones and narrow columns show the still taken
+   from the same docs. A hidden frame is never loaded. ---------- */
+.power-docs{margin:14px 0 22px}
+.power-docs-live{display:none;width:100%;height:620px;border:1px solid rgba(26,26,23,.18);border-radius:8px;background:var(--color-paper)}
+.power-docs-still{display:block;width:100%;height:auto;border-radius:8px}
+.power-docs figcaption{font-size:14px;margin-top:8px}
+@media (min-width:900px){
+  .power-docs-live{display:block}
+  .power-docs-still{display:none}
+}
+
+/* ---------- The clock change study (/lab/spring-clock-change-road-deaths): the essay folds away ---------- */
+.dst-essay{margin:14px 0 4px}
+.dst-essay summary{cursor:pointer;font-size:14px;font-weight:650;margin:6px 0 10px}

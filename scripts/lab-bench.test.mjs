@@ -193,7 +193,7 @@ test('/lab is built from the records: the lead with its chart, every other piece
   for (const c of lab) {
     assert.ok(!page.includes(c.title) && !standalone(c.answer.value).test(page), `${c.slug}: its title and answer come from its record`);
   }
-  assert.match(page, /css=\{\['lab', 'altair-charts'\]\}/, 'tokens, base, lab.css and the chart layout only');
+  assert.match(page, /css=\{\['lab'\]\}/, 'tokens, base and lab.css only');
   assert.doesNotMatch(page, /\bscript="/, 'and no script');
   assert.match(page, /bodyClass="lab-page"/);
   assert.match(page, /The Human Variable: questions about how people actually behave, tested on data about many people\./);
@@ -243,7 +243,6 @@ test('Lab pages load the Lab’s styles, not the old design’s, and no page scr
   for (const page of [slug, venture, read('src/pages/lab/index.astro')]) {
     assert.doesNotMatch(page, /'styles'|'responsive'|'enhancements'|'site-fixes'|'illustrations'/);
     assert.doesNotMatch(page, /\bscript="script"/);
-    assert.match(page, /noise=\{false\}/);
     assert.match(page, /world="lab"/);
   }
 });
@@ -257,7 +256,7 @@ test('the venture: the Lab header with its Venture label, its facts as Lab notes
   for (const [label, value] of [['Role', 'Product lead, directing AI agents'], ['Data', '360,217 public notices · 3 public finance sources'], ['Effort', 'About 20 hours in one week · no money spent'], ['Outcome', 'Stopped before build']]) {
     assert.ok(page.includes(`{ label: '${label}', value: '${value}' }`), `${label}: ${value}`);
   }
-  assert.match(page, /css=\{\['lab', 'altair-charts', 'case-charts'\]\}/);
+  assert.match(page, /css=\{\['lab', 'case-charts'\]\}/);
   assert.match(page, /bodyClass="lab-page lab-piece lab-venture"/);
   assert.doesNotMatch(page, /class="case-hero|class="case-facts/);
   for (const id of ['context', 'idea', 'approach', 'evidence', 'decision', 'what-changed', 'ownership', 'public-context', 'reflection']) {
@@ -265,14 +264,17 @@ test('the venture: the Lab header with its Venture label, its facts as Lab notes
   }
 });
 
-test('lab.css: only ink on the Lab orange, the older colour names point at the tokens, and no olive or beige', () => {
+test('lab.css: only ink on the Lab orange, the check states point at the tokens, and no olive or beige', () => {
   const css = read('public/css/lab.css').replace(/\/\*[^]*?\*\//g, '');
   assert.match(css, /\.piece--lead\{[^}]*background:var\(--color-lab-orange\);color:var\(--color-ink\)\}/);
   assert.match(css, /\.piece--lead \.piece-meta\{color:var\(--color-ink\)\}/);
-  for (const name of ['ink', 'soft', 'paper', 'paper2', 'cream', 'line', 'olive', 'olive2', 'pass', 'fail']) {
+  for (const name of ['pass', 'pass-bg', 'warn', 'warn-bg', 'fail', 'fail-bg', 'code-bg', 'code-ink']) {
     assert.match(css, new RegExp(`\\.lab-page\\{[^}]*--${name}:var\\(--color-[a-z-]+\\)`), `--${name} points at a token on Lab pages`);
   }
+  for (const name of ['ink', 'soft', 'paper', 'paper2', 'cream', 'line', 'olive', 'olive2', 'serif', 'sans', 'mono']) {
+    assert.doesNotMatch(css, new RegExp(`--${name}[:)]`), `the retired name --${name} is gone`);
+  }
   assert.doesNotMatch(css, /#69715a|#4f5744|#f0eee8|#e7e3d9|#f8f6f0|#a9b096|105,\s*113,\s*90|240,\s*238,\s*232/i, 'no olive or beige');
-  assert.doesNotMatch(css, /:root/, 'the older names change on Lab pages only, so other pages keep their look until their phase');
+  assert.doesNotMatch(css, /:root/, 'the Lab’s colours change on Lab pages only');
   assert.match(css, /@media \(max-width:719px\)\{\.piece-meta-wide,\.lab-meta-wide\{display:none\}\}/);
 });

@@ -26,9 +26,8 @@ const inWords = (n: number) => WORDS[n] ?? String(n);
   title="How the Lab is built — Felipe Alves Lab"
   description="How the Lab works: Felipe picks the questions and sets the rules, AI agents write the code and the tests, and nothing goes live until he merges it."
   ogType="article"
-  css={['styles', 'responsive', 'enhancements', 'site-fixes', 'lab', 'lab-proof', 'lab-methodology']}
-  bodyClass="case-page method-page"
-  script="script"
+  css={['lab', 'lab-methodology']}
+  bodyClass="lab-page method-page"
   world="lab"
 >
   <main id="method">
@@ -60,7 +59,7 @@ const inWords = (n: number) => WORDS[n] ?? String(n);
     <section class="section-shell method-section" aria-labelledby="controls-heading">
       <div class="method-section-top"><span class="eyebrow">02 / Controls register</span><h2 id="controls-heading">Each control, and the proof that it works.</h2></div>
       <p class="method-intro">Each row names a control, where it is written and what the public record shows, checked {CHECKED}.</p>
-      <table class="decision-table method-table">
+      <table class="method-table">
         <caption class="method-table-caption">Controls in this repository, with the evidence for each.</caption>
         <thead>
           <tr><th scope="col">Control</th><th scope="col">Written in</th><th scope="col">What the record shows</th><th scope="col">Status</th></tr>
