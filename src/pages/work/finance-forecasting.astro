@@ -1,0 +1,63 @@
+---
+import CaseLayout from '../../layouts/CaseLayout.astro';
+import PayrollRuleIllustration from '../../components/PayrollRuleIllustration.astro';
+---
+<CaseLayout
+  slug="finance-forecasting"
+  title={'Finance forecasting case study — Felipe Alves'}
+  description={'I co-own the Finance side of a group-wide cash-flow forecast with Data Science, and close the gaps between forecast and actual: balances, book against bank, late invoices and payroll timing.'}
+  ogDescription={'Four gaps closed between forecast and actual, in a group-wide cash-flow forecast.'}
+  heading="I co-own the Finance side of a group-wide cash forecast."
+  facts={[
+    ['Partners', 'Data Science · Treasury · Finance'],
+    ['Scope', 'Global outstations · multiple currencies'],
+    ['Platform', 'Dataiku + enterprise finance data'],
+  ]}
+>
+<p slot="lede">I co-own the Group’s cash-flow forecasting product with Data Science, on the Finance side. I trace gaps between forecast and actual to source data, integration and rules, and close them. The product plans cash across many countries and currencies.</p>
+
+<section class="case-section case-part" id="ownership">
+  <p class="case-label">Ownership</p>
+  <h2>I co-own the Finance side; Data Science owns the model.</h2>
+  <div class="ownership-box">
+    <div>
+      <h3>I own / contribute</h3>
+      <ul><li>Finance-domain investigations</li><li>Business-logic analysis</li><li>Targeted forecasting enhancements</li><li>Translation between Finance, Treasury and Data Science</li></ul>
+    </div>
+    <div>
+      <h3>Shared / specialist ownership</h3>
+      <ul><li>Broader Data Science model</li><li>Model architecture and specialist data-science decisions</li><li>Enterprise platform engineering</li></ul>
+    </div>
+  </div>
+</section>
+
+<section class="case-section" id="context">
+  <p class="case-label">Context</p>
+  <h2>My part is the Finance logic behind the model.</h2>
+  <p>The product combines company-wide Finance data, the model and what Treasury needs, across countries and currencies. I work on the Finance side: I look into gaps between forecast and actual, question the assumptions, and turn how the business really behaves into changes the model can use.</p>
+  <p>So far I have closed 4 gaps between forecast and actual.</p>
+  <ol class="case-steps">
+    <li><span class="case-step-label">Balances</span><h3>Opening against closing balances</h3><p>Mismatches between the two, traced and resolved.</p></li>
+    <li><span class="case-step-label">Bank</span><h3>Book against bank</h3><p>Differences caused by integrations that failed and values that kept changing.</p></li>
+    <li><span class="case-step-label">Invoices</span><h3>An outstation’s late invoices</h3><p>They were processed too late. The gap was in the process, not the model; once it closed, the forecast saw that outstation’s payments earlier.</p></li>
+    <li><span class="case-step-label">Payroll</span><h3>A date one early payment could pull forward</h3><p>The rule I changed, below.</p></li>
+  </ol>
+</section>
+
+<section class="case-section" id="logic-change">
+  <p class="case-label">One example</p>
+  <h2>The payroll rule I changed.</h2>
+  <p>The payroll forecast used the earliest payment date it had seen. The code did exactly what it was told; the assumption behind it did not hold. Picture a salary paid on the 25th every month, except once, when it went out on the 22nd. The old rule could then forecast the 22nd; the new one stays on the 25th. I tested whether the most frequent date was a better signal, and changed the rule to use it.</p>
+  <div class="case-table-scroll">
+    <table class="decision-table"><thead><tr><th>Dimension</th><th>Before</th><th>After</th></tr></thead><tbody><tr><td>Rule</td><td>Choose the earliest observed payroll date.</td><td>Choose the date that recurs most frequently.</td></tr><tr><td>What could go wrong</td><td>A one-off early payment could pull the forecast forward.</td><td>The forecast follows the usual payday, and one exception no longer moves it.</td></tr><tr><td>Where it lives</td><td colspan="2">Business logic in the forecasting product, built on Dataiku.</td></tr><tr><td>Status</td><td colspan="2">Adopted group-wide in the forecasting product.</td></tr></tbody></table>
+  </div>
+</section>
+
+<PayrollRuleIllustration />
+
+<section class="case-section" id="reflection">
+  <p class="case-label">Takeaway</p>
+  <h2>Where I add most: between Finance and the model.</h2>
+  <p>A clever model still needs the right business rule. My part is to understand how Finance really behaves, then write that down clearly enough to test and improve.</p>
+</section>
+</CaseLayout>

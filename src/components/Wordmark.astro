@@ -1,0 +1,20 @@
+---
+// The wordmark: "felipe alves" in Inter, then LAB in IBM Plex Mono, on one baseline. With `link`,
+// the whole mark is one link home; LAB is never a link of its own. Variants: on paper (LAB in the
+// mark colour), on ink (the name in white, LAB in orange), on Lab orange (all ink), and one colour
+// (the colour of the text around it). Sizes come from tokens.css and the styles from base.css.
+interface Props {
+  variant?: 'paper' | 'ink' | 'orange' | 'one-colour';
+  size?: 'header' | 'footer';
+  /** Make the whole mark a link to the home page. */
+  link?: boolean;
+}
+
+const { variant = 'paper', size = 'header', link = false } = Astro.props;
+const className = `wordmark wordmark--${variant} wordmark--${size}`;
+---
+{link ? (
+  <a class={className} href="/" aria-label="felipe alves LAB, home"><span class="wordmark-name">felipe alves</span><span class="wordmark-tag">LAB</span></a>
+) : (
+  <span class={className} role="img" aria-label="felipe alves LAB"><span class="wordmark-name">felipe alves</span><span class="wordmark-tag">LAB</span></span>
+)}

@@ -8,7 +8,7 @@ import { readdirSync } from 'node:fs';
 import { compileChart, renderStatic, siteLoader, relativePolyline, textWidth, withRows, loadSpec, widthSignal } from '../src/lib/charts/render.mjs';
 import { pldFigure, pldDaily, longDate, SUBMARKETS } from '../src/lib/charts/pld.mjs';
 import { WIDE, NARROW, CARD_NARROW } from '../src/lib/charts/figure.mjs';
-import { dstRows, dstFigure } from '../src/lib/charts/dst.mjs';
+import { dstRows, dstFigure, dstLeadRows, dstLeadSummary, dstLeadFigure } from '../src/lib/charts/dst.mjs';
 import { powerRows, powerFigure } from '../src/lib/charts/power.mjs';
 import { monthRows, delayRows, monthsFigure, delaysFigure } from '../src/lib/charts/aviation.mjs';
 import { barRows } from '../src/lib/charts/bars.mjs';
@@ -39,9 +39,10 @@ test('the saved spec is Altair output in the site theme, reading the results fil
   assert.match(spec.usermeta.altair, /^\d+\.\d+\.\d+$/);
   assert.deepEqual(spec.data, { url: '/data/ccee-pld/results.json', format: { property: 'summary.daily', type: 'json' } });
   assert.doesNotMatch(JSON.stringify(spec), /"values"/, 'no data is copied into the spec');
-  assert.equal(spec.config.background, '#f8f6f0');
-  assert.match(spec.config.font, /^"Avenir Next"/);
-  assert.equal(spec.config.line.color, '#4f5744');
+  assert.equal(spec.config.background, 'transparent', 'the chart takes the surface of its frame');
+  assert.match(spec.config.font, /^Inter,/);
+  assert.match(spec.config.axis.labelFont, /^"IBM Plex Mono",/, 'the numbers on the axes are in the mono');
+  assert.equal(spec.config.line.color, '#191919');
 });
 
 test('it compiles with no warning, and names what the page sets', () => {
@@ -84,8 +85,8 @@ test('pointing at a day draws the rule and the readout, with the four prices of 
   assert.equal((svg.match(/class="mark-rule role-mark /g) || []).length, 4);
   const i = daily.dates.indexOf(day);
   const { svg: none } = await renderStatic(vega, { width: 600 });
-  assert.equal((none.match(/<line [^>]*stroke="#1a1a17"/g) || []).length, 0, 'no rule when no day is pointed at');
-  assert.equal((svg.match(/<line [^>]*stroke="#1a1a17"/g) || []).length, 4);
+  assert.equal((none.match(/<line [^>]*stroke="#191919"/g) || []).length, 0, 'no rule when no day is pointed at');
+  assert.equal((svg.match(/<line [^>]*stroke="#191919"/g) || []).length, 4);
   // The readout's values come from the tooltip encoding: check the spec formats each submarket.
   const readout = JSON.stringify(vega).match(/"tooltip":\{"signal":"([^"\\]|\\.)*"/)[0];
   for (const s of SUBMARKETS) assert.ok(readout.includes(`\\"${s}\\": format(datum[\\"${s}\\"], \\",.2f\\")`), s);
@@ -148,10 +149,13 @@ test('relative paths put every point exactly where the rounded absolute path doe
   assert.equal(relativePolyline('M0,0L1,1'), 'M0,0L1,1', 'short paths stay as they are');
 });
 
-test('build-time text widths are close to the site sans, not Vega\'s 0.8 em fallback', () => {
+test('build-time text widths come from the site\'s own typefaces, not Vega\'s 0.8 em fallback', () => {
   const w = textWidth({ fontSize: 12, fontWeight: 600 }, 'NORDESTE · peak 662 on 9 Oct 2024');
   assert.ok(w > 180 && w < 240, String(w));
-  assert.equal(Math.round(textWidth({ fontSize: 11 }, '2024')), 24);
+  // Inter at 400 and 600, from the font file; IBM Plex Mono, 0.6 em a character.
+  assert.equal(Math.round(textWidth({ fontSize: 12 }, '2024')), 30);
+  assert.ok(textWidth({ fontSize: 12, fontWeight: 600 }, 'Mean') > textWidth({ fontSize: 12 }, 'Mean'));
+  assert.equal(Math.round(textWidth({ fontSize: 12, font: '"IBM Plex Mono", Menlo, Consolas, monospace' }, '1.20') * 10) / 10, 28.8);
 });
 
 test('the figure: a drawing for wide columns and one for a 375 px phone, the compiled chart, buttons and a table', async () => {
@@ -162,8 +166,8 @@ test('the figure: a drawing for wide columns and one for a 375 px phone, the com
   assert.deepEqual(widths, [WIDE, NARROW]);
   assert.equal(NARROW, 349, 'a 375 px phone: the column less the frame border');
   for (const [, label] of svgs) assert.ok(label.includes(`${longDate(results.summary.first)} to ${longDate(results.summary.last)}`));
-  // No text under 11 px in either drawing, so the phone drawing reads at 375 px without zooming.
-  for (const size of html.matchAll(/font-size="([\d.]+)px"/g)) assert.ok(Number(size[1]) >= 11, size[0]);
+  // No text under 12 px, the type scale's smallest step, so the phone drawing reads at 375 px without zooming.
+  for (const size of html.matchAll(/font-size="([\d.]+)px"/g)) assert.ok(Number(size[1]) >= 12, size[0]);
   // The compiled chart rides along as data the browser parses; nothing in it can close the element.
   const embedded = html.match(/<script type="application\/json" class="altair-spec">([^]*?)<\/script>/)[1];
   assert.doesNotMatch(embedded, /</);
@@ -196,21 +200,24 @@ test('in the browser: Vega runs with its interpreter, so the site needs no unsaf
   assert.doesNotMatch(live, /innerHTML/);
 });
 
-test('every page with a chart loads the chart styles, and the runtime when a chart is live', () => {
+test('every page with a chart gets the chart styles, and the runtime when a chart is live', () => {
+  // base.css, on every page, frames each chart and shows the drawing made for the frame's width;
+  // lab.css adds what only the Lab's pages use: the live charts' controls and readout, and the tables.
   const lab = read('src/pages/lab/[slug].astro');
-  assert.match(lab, /'lab-proof', 'altair-charts'/);
+  assert.match(lab, /const css = \['lab', /);
   assert.match(lab, /\n {2}<AltairCharts \/>\n/);
   const hub = read('src/pages/lab/index.astro');
-  assert.match(hub, /'altair-charts'/);
+  assert.match(hub, /css=\{\['lab'\]\}/);
   assert.doesNotMatch(hub, /AltairCharts/, 'the Lab hub: its card charts are drawn at build time only');
+  assert.match(read('src/pages/index.astro'), /css=\{\['front'\]\}/, 'the home page: its lead chart is framed by base.css');
   const sinalvo = read('src/pages/case-studies/sinalvo.astro');
-  assert.match(sinalvo, /'altair-charts', 'case-charts'/);
+  assert.match(sinalvo, /css=\{\['lab', 'case-charts'\]\}/);
   assert.match(sinalvo, /<AltairCharts \/>/);
   assert.match(read('src/components/AltairCharts.astro'), /import \{ mountCharts \} from '\.\.\/lib\/charts\/live\.mjs';/);
-  const css = read('public/css/altair-charts.css');
-  assert.match(css, /\.altair-frame \{[^}]*container-type: inline-size/);
-  assert.match(css, /@container \(max-width: 560px\) \{\n {2}\.altair-figure:not\(\.altair-figure--compact\) \.altair-static--wide \{ display: none; \}/);
-  assert.match(css, /\.altair-controls button \{[^}]*min-height: 36px/);
+  const base = read('public/css/base.css');
+  assert.match(base, /\.altair-frame\{[^}]*container-type:inline-size/);
+  assert.match(base, /@container \(max-width:560px\)\{\n {2}\.altair-figure:not\(\.altair-figure--compact\) \.altair-static--wide\{display:none\}/);
+  assert.match(read('public/css/lab.css'), /\.altair-controls button\{[^}]*min-height:36px/);
 });
 
 // ---------------------------------------------------------------------------------------------
@@ -218,12 +225,12 @@ test('every page with a chart loads the chart styles, and the runtime when a cha
 
 test('every saved spec is Altair output in the site theme that compiles with no warning', () => {
   const names = readdirSync(new URL('../src/charts/', import.meta.url)).filter((f) => f.endsWith('.vl.json')).map((f) => f.replace('.vl.json', ''));
-  assert.deepEqual(names.sort(), ['aviation-delays', 'aviation-months', 'bars', 'bars-change', 'checks', 'dst-days', 'pld-daily', 'power-lockdown', 'zoom']);
+  assert.deepEqual(names.sort(), ['aviation-delays', 'aviation-months', 'bars', 'bars-change', 'checks', 'dst-days', 'dst-lead', 'pld-daily', 'power-lockdown', 'zoom']);
   for (const name of names) {
     const vl = loadSpec(name);
     assert.match(vl.usermeta.generator, /^charts\/[a-z_]+\.py$/, name);
-    assert.equal(vl.config.background, '#f8f6f0', name);
-    assert.deepEqual(vl.config.range.category, ['#4f5744', '#9a9588', '#a5562f'], name);
+    assert.equal(vl.config.background, 'transparent', name);
+    assert.deepEqual(vl.config.range.category, ['#191919', '#a62c16', '#5a5f5c'], name);
     const compiled = compileChart(vl);
     // Rows come from the page (usermeta.rows) or from a /data/ file; never written into the spec.
     if (vl.usermeta.rows) assert.ok(vl.usermeta.rows.every((r) => compiled.data.some((d) => d.name === r && !d.values)), name);
@@ -261,12 +268,43 @@ test('the clock-change chart: three lines over the same days, from the saved res
   assert.deepEqual(rows.map((x) => [x.post, x.pre, x.standard]), r.chart.post.map((d, i) => [d.index, r.chart.pre[i].index, r.chart.standard[i].index]));
   const html = await dstFigure(r);
   const svg = html.match(/<svg [^]*?<\/svg>/)[0];
-  assert.equal((svg.match(/<path [^>]*stroke="#4f5744"/g) ?? []).length >= 1, true);
+  assert.equal((svg.match(/<path [^>]*stroke="#191919"/g) ?? []).length >= 1, true);
   assert.match(svg, /stroke-dasharray="5,3"/, 'Arizona and Hawaii are dashed');
   for (const label of ['Change in March, 2007–2024', 'Change in April, 1996–2006', 'No change: Arizona and Hawaii', 'Work week after', 'Clocks change']) assert.ok(svg.includes(`>${label}</text>`), label);
   const broken = structuredClone(r);
   broken.chart.pre[3].offset += 1;
   assert.throws(() => dstRows(broken), /does not line up/);
+});
+
+test('the lead piece on /lab: each March day in ink on the Lab orange, the work week after the change in white rings', async () => {
+  const r = json('data/dst-crashes/results.json');
+  const rows = dstLeadRows(r);
+  assert.deepEqual(rows.map((x) => [x.offset, x.value]), r.chart.post.map((d) => [d.offset, d.index]), 'the March series of the lab page\'s chart');
+  assert.deepEqual(rows.filter((x) => x.part === 'week').map((x) => x.offset), r.design.treat, 'the work week is the study\'s own');
+  assert.deepEqual(rows.filter((x) => x.part === 'change').map((x) => x.offset), [0]);
+  const s = dstLeadSummary(r);
+  assert.deepEqual([s.before, s.after, s.days], [14, 13, 5]);
+  assert.equal(s.years, '2007 to 2024 without 2020');
+  const week = r.chart.post.filter((d) => r.design.treat.includes(d.offset)).map((d) => d.index);
+  const others = r.chart.post.filter((d) => !r.design.treat.includes(d.offset)).map((d) => d.index);
+  assert.deepEqual([s.low, s.high], [Math.min(...week), Math.max(...week)]);
+  assert.equal(s.aboveAll, Math.min(...week) > Math.max(...others));
+  const html = await dstLeadFigure(r);
+  assert.doesNotMatch(html, /data-altair|altair-spec/, 'drawn at build time only');
+  const svgs = [...html.matchAll(/<svg [^]*?<\/svg>/g)].map((m) => m[0]);
+  assert.deepEqual(svgs.map((svg) => Number(svg.match(/ width="([\d.]+)"/)[1])), [WIDE, NARROW], 'one drawing for a wide card, one for a 375 px phone');
+  for (const svg of svgs) {
+    const points = (layer) => (svg.match(new RegExp(`<g class="mark-symbol role-mark ${layer}_marks"[^>]*>([^]*?)</g>`))?.[1].match(/<path /g) ?? []).length;
+    assert.deepEqual([points('layer_1'), points('layer_2'), points('layer_3')], [rows.length - 6, 1, 5], 'every day drawn once: the days, the change Sunday, the work week');
+    const colours = new Set([...svg.matchAll(/(?:fill|stroke)="(#[0-9a-f]{6})"/gi)].map((m) => m[1].toLowerCase()));
+    assert.deepEqual([...colours].sort(), ['#191919', '#ffffff'], 'ink, and white only inside the rings');
+    assert.doesNotMatch(svg, /stroke="#ffffff"/);
+    assert.deepEqual(texts(svg), ['\u221214 days', '+13']);
+  }
+  assert.match(html, /aria-label="Fatal crashes on each day from 14 days before to 13 days after the March clock change, 2007 to 2024 without 2020, [^"]*The five work days after the change run from 1\.061 to 1\.103 times an ordinary day, above every other day\."/);
+  const broken = structuredClone(r);
+  delete broken.design.treat;
+  assert.throws(() => dstLeadRows(broken), /no work week/);
 });
 
 test('the lockdown chart: four panels over the same days, gaps on holidays, from the saved results', async () => {
@@ -321,7 +359,7 @@ test('the evidence cards: drawn once at card sizes, readable on a 375 px phone, 
     assert.doesNotMatch(html, /data-altair|altair-spec/, `${exhibit}: a card chart does not run live`);
     const widths = [...html.matchAll(/<svg [^>]*width="([\d.]+)"/g)].map((m) => Number(m[1]));
     assert.ok(Math.min(...widths) <= CARD_NARROW, exhibit);
-    for (const size of html.matchAll(/font-size="([\d.]+)px"/g)) assert.ok(Number(size[1]) >= 11, `${exhibit} ${size[0]}`);
+    for (const size of html.matchAll(/font-size="([\d.]+)px"/g)) assert.ok(Number(size[1]) >= 12, `${exhibit} ${size[0]}`);
     const full = await evidenceChart(exhibit, d);
     assert.match(full.html, /data-altair/, `${exhibit}: on its page the evidence chart runs live`);
   }

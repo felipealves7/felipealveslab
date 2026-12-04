@@ -1,28 +1,28 @@
 {
  "config": {
-  "background": "#f8f6f0",
+  "background": "transparent",
   "padding": {
    "left": 8,
    "right": 14,
    "top": 10,
    "bottom": 6
   },
-  "font": "\"Avenir Next\", \"Segoe UI\", \"Helvetica Neue\", Arial, sans-serif",
+  "font": "Inter, \"Helvetica Neue\", Arial, sans-serif",
   "view": {
    "stroke": null
   },
   "axis": {
-   "labelFont": "\"Avenir Next\", \"Segoe UI\", \"Helvetica Neue\", Arial, sans-serif",
-   "labelFontSize": 11,
-   "labelColor": "#656561",
-   "titleFont": "\"Avenir Next\", \"Segoe UI\", \"Helvetica Neue\", Arial, sans-serif",
-   "titleFontSize": 11,
+   "labelFont": "\"IBM Plex Mono\", Menlo, Consolas, monospace",
+   "labelFontSize": 12,
+   "labelColor": "#5a5f5c",
+   "titleFont": "Inter, \"Helvetica Neue\", Arial, sans-serif",
+   "titleFontSize": 12,
    "titleFontWeight": 400,
-   "titleColor": "#656561",
-   "gridColor": "#dddcd6",
+   "titleColor": "#5a5f5c",
+   "gridColor": "#d5d8d6",
    "gridWidth": 1,
-   "domainColor": "#aaa9a4",
-   "tickColor": "#aaa9a4",
+   "domainColor": "#5a5f5c",
+   "tickColor": "#5a5f5c",
    "labelPadding": 5
   },
   "axisX": {
@@ -41,10 +41,10 @@
    "labelPadding": 6
   },
   "header": {
-   "labelFont": "\"Avenir Next\", \"Segoe UI\", \"Helvetica Neue\", Arial, sans-serif",
+   "labelFont": "Inter, \"Helvetica Neue\", Arial, sans-serif",
    "labelFontSize": 12,
    "labelFontWeight": 600,
-   "labelColor": "#1a1a17",
+   "labelColor": "#191919",
    "labelAnchor": "start",
    "labelAngle": 0,
    "labelOrient": "top",
@@ -55,58 +55,58 @@
    "spacing": 20
   },
   "line": {
-   "color": "#4f5744",
+   "color": "#191919",
    "strokeWidth": 2,
    "strokeJoin": "round",
    "strokeCap": "round"
   },
   "point": {
-   "color": "#4f5744",
+   "color": "#191919",
    "filled": true,
    "size": 64,
-   "stroke": "#f8f6f0",
+   "stroke": "#ffffff",
    "strokeWidth": 2,
    "opacity": 1
   },
   "rule": {
-   "color": "#1a1a17",
+   "color": "#191919",
    "strokeWidth": 1,
    "opacity": 0.45
   },
   "bar": {
-   "color": "#4f5744"
+   "color": "#191919"
   },
   "rect": {
-   "color": "#4f5744"
+   "color": "#191919"
   },
   "text": {
-   "font": "\"Avenir Next\", \"Segoe UI\", \"Helvetica Neue\", Arial, sans-serif",
-   "fontSize": 11,
-   "color": "#1a1a17"
+   "font": "Inter, \"Helvetica Neue\", Arial, sans-serif",
+   "fontSize": 12,
+   "color": "#191919"
   },
   "range": {
    "category": [
-    "#4f5744",
-    "#9a9588",
-    "#a5562f"
+    "#191919",
+    "#a62c16",
+    "#5a5f5c"
    ]
   },
   "legend": {
-   "labelFont": "\"Avenir Next\", \"Segoe UI\", \"Helvetica Neue\", Arial, sans-serif",
-   "labelFontSize": 11,
-   "labelColor": "#1a1a17",
-   "titleFont": "\"Avenir Next\", \"Segoe UI\", \"Helvetica Neue\", Arial, sans-serif",
-   "titleFontSize": 11,
-   "titleColor": "#656561",
+   "labelFont": "Inter, \"Helvetica Neue\", Arial, sans-serif",
+   "labelFontSize": 12,
+   "labelColor": "#191919",
+   "titleFont": "Inter, \"Helvetica Neue\", Arial, sans-serif",
+   "titleFontSize": 12,
+   "titleColor": "#5a5f5c",
    "titleFontWeight": 400,
    "orient": "top",
    "symbolStrokeWidth": 2
   },
   "title": {
-   "font": "\"Avenir Next\", \"Segoe UI\", \"Helvetica Neue\", Arial, sans-serif",
+   "font": "Inter, \"Helvetica Neue\", Arial, sans-serif",
    "fontSize": 15,
    "fontWeight": 600,
-   "color": "#1a1a17",
+   "color": "#191919",
    "anchor": "start"
   }
  },
@@ -115,7 +115,7 @@
    "mark": {
     "type": "bar",
     "aria": false,
-    "color": "#e7e3d9",
+    "color": "#e7e9e7",
     "cornerRadius": 3,
     "size": 12
    },
@@ -172,9 +172,9 @@
     "color": {
      "condition": {
       "test": "datum.key === active || datum.focus",
-      "value": "#1a1a17"
+      "value": "#a62c16"
      },
-     "value": "#4f5744"
+     "value": "#191919"
     },
     "x": {
      "axis": null,
@@ -219,7 +219,115 @@
    "mark": {
     "type": "rule",
     "aria": false,
-    "color": "#1a1a17",
+    "color": "#ffffff",
+    "opacity": 1,
+    "strokeWidth": 4
+   },
+   "encoding": {
+    "x": {
+     "axis": null,
+     "field": "lo",
+     "scale": {
+      "nice": false,
+      "zero": true
+     },
+     "title": null,
+     "type": "quantitative"
+    },
+    "x2": {
+     "field": "hi"
+    },
+    "y": {
+     "axis": null,
+     "field": "key",
+     "scale": {
+      "paddingInner": 0,
+      "paddingOuter": 0
+     },
+     "sort": {
+      "field": "order",
+      "op": "min"
+     },
+     "type": "nominal"
+    }
+   },
+   "transform": [
+    {
+     "calculate": "0",
+     "as": "start"
+    },
+    {
+     "calculate": "0",
+     "as": "zero"
+    },
+    {
+     "filter": "isValid(datum.lo) && isValid(datum.hi)"
+    }
+   ]
+  },
+  {
+   "mark": {
+    "type": "tick",
+    "aria": false,
+    "color": "#ffffff",
+    "opacity": 1,
+    "size": 20,
+    "thickness": 4
+   },
+   "encoding": {
+    "x": {
+     "axis": null,
+     "field": "at",
+     "scale": {
+      "nice": false,
+      "zero": true
+     },
+     "title": null,
+     "type": "quantitative"
+    },
+    "y": {
+     "axis": null,
+     "field": "key",
+     "scale": {
+      "paddingInner": 0,
+      "paddingOuter": 0
+     },
+     "sort": {
+      "field": "order",
+      "op": "min"
+     },
+     "type": "nominal"
+    }
+   },
+   "transform": [
+    {
+     "calculate": "0",
+     "as": "start"
+    },
+    {
+     "calculate": "0",
+     "as": "zero"
+    },
+    {
+     "filter": "isValid(datum.lo) && isValid(datum.hi)"
+    },
+    {
+     "fold": [
+      "lo",
+      "hi"
+     ],
+     "as": [
+      "end",
+      "at"
+     ]
+    }
+   ]
+  },
+  {
+   "mark": {
+    "type": "rule",
+    "aria": false,
+    "color": "#191919",
     "opacity": 1,
     "strokeWidth": 2
    },
@@ -269,7 +377,7 @@
    "mark": {
     "type": "tick",
     "aria": false,
-    "color": "#1a1a17",
+    "color": "#191919",
     "opacity": 1,
     "size": 18,
     "thickness": 2

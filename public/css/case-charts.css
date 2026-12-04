@@ -1,51 +1,48 @@
-/* Case-study pages: the sinalvo exhibits are the site's Altair charts (altair-charts.css,
-   charts/theme.py); this file frames them in the case study's type, and styles the page's timeline,
-   check list and boxes. */
+/* The venture (/case-studies/sinalvo), loaded after lab.css: its exhibits are the site's Altair charts
+   (charts/theme.py), framed here in the page's type, with the page's timeline, check list and boxes.
+   lab.css sets the venture's labels in the Lab's mono. Colours from tokens.css. */
 
-.case-hero .cs-wordmark{margin:22px 0 0;font-family:var(--serif);font-size:38px;line-height:1;letter-spacing:-.035em;color:var(--ink)}
-.case-hero .cs-wordmark span{color:var(--olive)}
+.cs-subhead{font-family:var(--font-sans);font-weight:400;font-size:30px;line-height:1.08;letter-spacing:-.03em;margin:46px 0 12px}
 
-.cs-subhead{font-family:var(--serif);font-weight:400;font-size:30px;line-height:1.08;letter-spacing:-.03em;margin:46px 0 12px}
-
-/* Figure frame for the Altair charts (src/lib/charts/sinalvo.mjs): the caption in the page's serif */
+/* Figure frame for the Altair charts (src/lib/charts/sinalvo.mjs) */
 .cs-figure.altair-figure{margin:30px 0 26px;max-width:760px}
 .cs-figure .altair-caption{gap:6px;margin:0 0 14px}
-.cs-figure .altair-caption strong{font-family:var(--serif);font-weight:400;font-size:25px;line-height:1.1;letter-spacing:-.02em}
+.cs-figure .altair-caption strong{font-family:var(--font-sans);font-weight:400;font-size:25px;line-height:1.1;letter-spacing:-.02em}
 .cs-figure .altair-caption span{line-height:1.5;color:rgba(26,26,23,.62)}
-.cs-figure .altair-table thead th{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--olive2)}
+.cs-figure .altair-table thead th{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--color-mark)}
 .cs-figure .altair-table tbody th{font-weight:600}
 
 /* Timeline strip */
-.cs-timeline{list-style:none;margin:36px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:2px solid var(--ink)}
+.cs-timeline{list-style:none;margin:36px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:2px solid var(--color-ink)}
 .cs-timeline li{position:relative;display:grid;gap:4px;align-content:start;padding:20px 14px 0 0}
-.cs-timeline li::before{content:"";position:absolute;top:-7px;left:0;width:12px;height:12px;border-radius:50%;background:var(--paper);border:2px solid var(--ink)}
-.cs-timeline li.is-turn::before{background:var(--ink)}
-.cs-timeline time{font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--olive2)}
-.cs-timeline strong{font-family:var(--serif);font-weight:400;font-size:21px;line-height:1.1;color:var(--ink)}
+.cs-timeline li::before{content:"";position:absolute;top:-7px;left:0;width:12px;height:12px;border-radius:50%;background:var(--color-paper);border:2px solid var(--color-ink)}
+.cs-timeline li.is-turn::before{background:var(--color-ink)}
+.cs-timeline time{font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--color-mark)}
+.cs-timeline strong{font-family:var(--font-sans);font-weight:400;font-size:21px;line-height:1.1;color:var(--color-ink)}
 .cs-timeline span{font-size:12px;line-height:1.45;color:rgba(26,26,23,.65)}
 
 /* Check list */
-.cs-checks{list-style:none;margin:30px 0 8px;padding:0;border-top:1px solid var(--line)}
-.cs-check{display:grid;grid-template-columns:60px minmax(0,1fr) auto;column-gap:18px;row-gap:8px;align-items:start;padding:16px 0;border-bottom:1px solid var(--line)}
+.cs-checks{list-style:none;margin:30px 0 8px;padding:0;border-top:1px solid var(--color-rule)}
+.cs-check{display:grid;grid-template-columns:60px minmax(0,1fr) auto;column-gap:18px;row-gap:8px;align-items:start;padding:16px 0;border-bottom:1px solid var(--color-rule)}
 .cs-check-meta{display:grid;gap:5px}
-.cs-check-n{font-family:var(--serif);font-size:28px;line-height:1;color:var(--ink)}
+.cs-check-n{font-family:var(--font-sans);font-size:28px;line-height:1;color:var(--color-ink)}
 .cs-check-meta>time,.cs-check-meta>span:last-child:not(.cs-check-n){font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:rgba(26,26,23,.55)}
-.cs-check-body h3{margin:0 0 4px;font-family:var(--serif);font-weight:400;font-size:21px;line-height:1.15;letter-spacing:-.01em;color:var(--ink)}
+.cs-check-body h3{margin:0 0 4px;font-family:var(--font-sans);font-weight:400;font-size:21px;line-height:1.15;letter-spacing:-.01em;color:var(--color-ink)}
 .cs-check-body p{margin:0;font-size:14px;line-height:1.5}
-.cs-verdict{justify-self:end;white-space:nowrap;padding:6px 10px;border:1px solid var(--olive2);border-radius:999px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--olive2)}
-.cs-verdict--warn{background:var(--ink);border-color:var(--ink);color:var(--cream)}
-.cs-verdict--gap{border:1.5px dashed var(--ink);color:var(--ink)}
-.cs-check--gap .cs-check-n{color:transparent;-webkit-text-stroke:1px var(--ink)}
+.cs-verdict{justify-self:end;white-space:nowrap;padding:6px 10px;border:1px solid var(--color-mark);border-radius:999px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--color-mark)}
+.cs-verdict--warn{background:var(--color-ink);border-color:var(--color-ink);color:var(--color-paper)}
+.cs-verdict--gap{border:1.5px dashed var(--color-ink);color:var(--color-ink)}
+.cs-check--gap .cs-check-n{color:transparent;-webkit-text-stroke:1px var(--color-ink)}
 
 /* Lists and boxes */
 .cs-misses{max-width:760px;margin:22px 0 30px;padding-left:20px;font-size:15px;line-height:1.55;color:rgba(26,26,23,.74)}
 .cs-misses li{margin:0 0 10px}
 .cs-rules{margin-bottom:30px}
-.cs-rules>div:last-child{border-color:var(--ink);background:var(--cream)}
+.cs-rules>div:last-child{border-color:var(--color-ink);background:var(--color-paper)}
 
 @media(max-width:720px){
   .cs-figure .altair-caption strong{font-size:23px}
-  .cs-timeline{grid-template-columns:1fr;gap:18px;margin:30px 0 0 6px;padding:2px 0;border-top:0;border-left:2px solid var(--ink)}
+  .cs-timeline{grid-template-columns:1fr;gap:18px;margin:30px 0 0 6px;padding:2px 0;border-top:0;border-left:2px solid var(--color-ink)}
   .cs-timeline li{padding:0 0 0 20px}
   .cs-timeline li::before{top:3px;left:-7px}
   .cs-check{grid-template-columns:40px minmax(0,1fr);column-gap:12px}

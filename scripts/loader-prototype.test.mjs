@@ -1,4 +1,4 @@
-// The loader-scan prototype on /case-studies/aviation-platform reads data/aviation-platform/prototype.json.
+// The loader-scan prototype on /work/aviation-platform reads data/aviation-platform/prototype.json.
 // These tests check that record, the contrast figures the page computes from it, the four screen images and
 // the page source. They read the files; they do not build the site or call Figma.
 // Run: node --test scripts/loader-prototype.test.mjs
@@ -14,7 +14,7 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
 const data = JSON.parse(read('data/aviation-platform/prototype.json'));
 const copy = () => JSON.parse(JSON.stringify(data));
 const component = read('src/components/LoaderScanPrototype.astro');
-const page = read('src/pages/case-studies/aviation-platform.astro');
+const page = read('src/pages/work/aviation-platform.astro');
 const css = read('public/css/case-prototype.css');
 
 /** Width and height of a WebP file: lossy (VP8), lossless (VP8L) or extended (VP8X). */
@@ -91,10 +91,13 @@ test('the Figma links open one file at one starting screen', () => {
 
 test('the page embeds the prototype to load as the visitor reaches it, with the stills as the fallback', () => {
   assert.match(page, /import LoaderScanPrototype from '\.\.\/\.\.\/components\/LoaderScanPrototype\.astro'/);
-  assert.match(page, /<a href="#approach">Approach<\/a><a href="#mvp">MVP<\/a>/);
-  assert.match(page, /<\/section><LoaderScanPrototype \/><section class="case-section" id="evidence">/);
+  // The prototype is the case's main artifact: it follows what I owned and comes before the context.
+  const at = (s) => page.indexOf(s);
+  assert.ok(at('id="ownership"') > -1 && at('id="ownership"') < at('<LoaderScanPrototype />'), 'after the ownership section');
+  assert.ok(at('<LoaderScanPrototype />') < at('id="context"'), 'before the context');
   assert.match(page, /'case-prototype'/);
   assert.match(component, /id="mvp"/);
+  assert.match(component, /class="work-frame lp-frame"/, 'the live prototype and its stills sit in a grey Work frame');
   const frames = component.match(/<iframe[^>]*>/g) ?? [];
   assert.equal(frames.length, 1, 'one embed, in the HTML: no click needed');
   assert.match(frames[0], /src=\{links\.embed\}/);

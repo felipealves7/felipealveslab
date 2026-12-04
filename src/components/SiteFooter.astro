@@ -1,17 +1,21 @@
 ---
-interface Props {
-  /** On the Behind the Scenes page the footer links to the work instead of to itself. */
-  onBehindTheScenes?: boolean;
-}
-const { onBehindTheScenes = false } = Astro.props;
+// The footer on every page, on ink: the wordmark, the contact links and the CV, then the site's two
+// lines. Behind the Scenes is linked from About.
+import Wordmark from './Wordmark.astro';
 ---
-<footer class="site-footer section-shell">
-  <span>Felipe Alves · Dubai</span>
-  <span class="footer-links">
-    <a href="/lab/how-its-built">Directed by Felipe. Built with AI agents.</a>
-    <a href="mailto:hello@felipealveslab.com">Email</a>
-    <a href="/cv/felipe-alves-cv.pdf" download>CV (PDF)</a>
-    {onBehindTheScenes ? <a href="/#work">Selected work</a> : <a href="/behind-the-scenes">Behind the Scenes</a>}
-    <a href="https://www.linkedin.com/in/felipealves7" target="_blank" rel="noreferrer">LinkedIn ↗</a>
-  </span>
+<footer class="colophon">
+  <div class="colophon-inner">
+    <Wordmark variant="ink" size="footer" />
+    <div class="colophon-text">
+      <p>
+        <a href="mailto:hello@felipealveslab.com">Email</a>
+        <a href="https://www.linkedin.com/in/felipealves7" target="_blank" rel="noreferrer">LinkedIn<span aria-hidden="true"> ↗</span></a>
+        <a href="/cv/felipe-alves-cv.pdf" download>CV (PDF)</a>
+      </p>
+      <p>
+        <span>Felipe Alves · Dubai</span>
+        <a href="/lab/how-its-built">Directed by Felipe. Built with AI agents.</a>
+      </p>
+    </div>
+  </div>
 </footer>

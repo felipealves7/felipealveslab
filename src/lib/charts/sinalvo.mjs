@@ -31,7 +31,7 @@ export function sectorFigure(f) {
     title: 'Energy: the fewest tenders, among the largest',
     subtitle: `Formal tenders (pregão and concorrência) on PNCP, ${short(f.pncp90.from)} to ${short(f.pncp90.to)} 2026, and each sector's median estimated value. Sector counts are estimates from a weighted sample of ${int(f.pncp90.sample)} notices (about ±${pct(f.pncp90.sampleErrorLarge)} for large sectors, ±${pct(f.pncp90.sampleErrorEnergy)} for energy).`,
     label: `Formal tenders by sector over 90 days, with each sector's median estimated value. ${rows.map((s) => `${s.label}: ${int(s.formalTenders)} tenders, median ${brlShort(s.medianFormalTender)}`).join('; ')}. Energy and lighting has the fewest tenders and the ${ordinal(d.energyMedianRank)}-highest median of ${d.sectorCount} sectors.`,
-    note: `${energy.label}, in ink: ${int(energy.formalTenders)} formal tenders, ${ordinal(d.energyMedianRank)}-highest median of ${d.sectorCount} sectors.`,
+    note: `${energy.label}, in red: ${int(energy.formalTenders)} formal tenders, ${ordinal(d.energyMedianRank)}-highest median of ${d.sectorCount} sectors.`,
     hint: 'Hover or tap a bar for its sector.',
     table: tableHtml(['Sector', 'Formal tenders, 90 days', 'Median estimated value'], rows.map((s) => [s.label, int(s.formalTenders), brlFull(s.medianFormalTender)])),
     source: SOURCE,

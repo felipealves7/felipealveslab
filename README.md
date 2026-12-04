@@ -35,15 +35,17 @@ Tests and build checks run in GitHub Actions.
 
 ## Layout
 
-- `src/pages/`: the portfolio pages (home, milestones, behind the scenes, four case studies, 404), the Lab hub, the operating-model page and the exhibit page template.
+- `src/pages/`: the portfolio pages (home, Work, About, behind the scenes, four case studies, 404), the Lab hub, the operating-model page and the exhibit page template.
 - `src/content/lab/`: one Markdown page per exhibit; `src/content.config.ts` is their schema.
-- `src/layouts/Base.astro`, `src/components/`: shared page frame, header and footer, the exhibits' charts and explorers, and the four case-study illustrations.
+- `src/data/records.ts`: the hand-built pages (the case studies and sinalvo) as records; `src/lib/records.mjs` merges them with the Lab pages into one list of cards for the home page, Work and the Lab. `src/data/profile.ts`: the career strip and the timeline of milestones that Work and About show.
+- `src/layouts/Base.astro`, `src/layouts/CaseLayout.astro`, `src/components/`: shared page frame, header and footer, the case pages' shared header and ending, the Work rows, the exhibits' charts and explorers, and the four case-study illustrations.
 - `src/lib/`: build-time code behind the charts, the airport replay and the illustrations. The illustrations use synthetic data with fixed random seeds; the sinalvo case study's charts (`src/lib/case-studies/`) read recorded results from `data/sinalvo/`.
 - `charts/`: charts made with Altair in Python, with the site's chart theme. `python3 charts/build.py` writes each chart's Vega-Lite spec to `src/charts/`; the build draws it to SVG (`src/lib/charts/`) and the page runs it with Vega.
 - `pipelines/`: each exhibit's pipeline, with its tests next to it.
 - `data/`: saved outputs and small datasets, each with a `README` stating source, licence and date.
-- `public/`: stylesheets (linked per page in a fixed order; later files override earlier ones), page scripts, images, video, the CV and `_headers` (security headers and caching).
-- `scripts/`: repository checks and page tests run by CI. `scripts/check-links.mjs` fails if any internal link, asset or stylesheet reference does not exist.
+- `public/`: stylesheets (`public/css/tokens.css` and `public/css/base.css` on every page, then at most two of the page's own: its world's, such as `public/css/lab.css`, and one for a page with pieces of its own; later files override earlier ones), the site's typefaces with their licences (`public/fonts/`), page scripts, images, video, the CV and `_headers` (security headers and caching).
+- `cv/`: the CV's source, `cv/felipe-alves-cv.html`, in the site's type and colours. `node scripts/cv-pdf.mjs` prints it with Chrome to `public/cv/felipe-alves-cv.pdf`, the file every CV link opens, and records both files' checksums; `scripts/cv.test.mjs` checks that the CV states the site's facts in the site's words and that the PDF was printed from the current source.
+- `scripts/`: repository checks and page tests run by CI. `scripts/check-links.mjs` fails if any internal link, asset or stylesheet reference does not exist; `scripts/contrast.test.mjs` fails if a colour pair in `public/css/tokens.css` is under 4.5:1 for text or 3:1 for controls; `scripts/stylesheets.test.mjs` fails if a page loads more than four stylesheets, if no page loads one of them, or if one brings back the olive, beige or older variable names of the design before Two Worlds.
 
 ```sh
 npm install

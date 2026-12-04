@@ -28,6 +28,7 @@ results change.
 | --- | --- | --- | --- |
 | `pld_daily.py` | `pld-daily` | `/lab/brazil-power-price-contract` | `/data/ccee-pld/results.json` |
 | `dst_days.py` | `dst-days` | `/lab/spring-clock-change-road-deaths` | rows from `data/dst-crashes/results.json` |
+| `dst_lead.py` | `dst-lead` | the lead piece on `/lab`, on the Lab orange: ink only, drawn at build time | rows from `data/dst-crashes/results.json` |
 | `aviation_months.py` | `aviation-months` | `/lab/aviation-reliability` | rows from `mart_month.csv` |
 | `aviation_delays.py` | `aviation-delays` | `/lab/aviation-reliability` | rows from `delay_histogram.csv` |
 | `bars.py` | `bars`, `bars-change` | Ask the Ledger benchmark, the Lab evidence cards, the Sinalvo sectors, kinds of work and payment grades | rows built by each page |

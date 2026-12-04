@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Felipe Alves — CV</title>
+<!-- The CV at /cv/felipe-alves-cv.pdf is printed from this file: node scripts/cv-pdf.mjs.
+     Its facts are the site's: scripts/cv.test.mjs checks them against src/data/records.ts and the home page.
+     The look is the site's: the tokens from public/css/tokens.css, Inter from public/fonts, and one orange
+     surface, as on the home page, with ink only on it. One A4 page; real text, so application systems read it. -->
+<style>
+@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;src:url("../public/fonts/inter-latin-wght-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;src:url("../public/fonts/inter-latin-ext-wght-normal.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+:root{--ink:#191919;--muted:#5A5F5C;--rule:#D5D8D6;--mark:#A62C16;--orange:#E64D2E}
+@page{size:A4;margin:0}
+*{box-sizing:border-box}
+html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+html,body{margin:0;padding:0}
+body{width:210mm;min-height:297mm;padding:12mm 14mm 10mm;background:#fff;color:var(--ink);font-family:"Inter",sans-serif;font-size:8.4pt;line-height:1.4;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+p,h1,h2,h3,ul{margin:0}
+
+/* Who I am */
+.head{display:grid;grid-template-columns:1fr auto;align-items:end;gap:4mm;padding-bottom:3.4mm;border-bottom:2px solid var(--ink)}
+.name{font-size:24pt;line-height:1;font-weight:650;letter-spacing:-.035em}
+.role{margin-top:2mm;font-size:9.4pt;font-weight:600;line-height:1.3}
+.contact{font-size:8.2pt;line-height:1.5;text-align:right}
+.contact a,.results-note a{text-decoration:underline;text-decoration-thickness:.5pt;text-underline-offset:1.5pt}
+.intro{display:grid;grid-template-columns:5fr 7fr;gap:7mm;align-items:start;padding:3.6mm 0 3.4mm}
+.line{font-size:12.5pt;line-height:1.25;font-weight:600;letter-spacing:-.015em}
+.summary{font-size:8.4pt;line-height:1.45}
+
+/* The results: one orange surface, as on the home page, with ink only on it */
+.results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--orange)}
+.result{display:flex;flex-direction:column;gap:1mm;padding:3.4mm 4mm 3.6mm}
+.result+.result{border-left:1px solid rgba(25,25,25,.28)}
+.result-value{font-size:14pt;line-height:1.05;font-weight:700;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
+.result-label{font-size:7.4pt;line-height:1.35}
+.result-where{margin-top:auto;padding-top:.8mm;font-size:7pt;line-height:1.3;font-weight:600}
+.results-note{margin-top:1.4mm;font-size:7.4pt;color:var(--muted)}
+.results-note a{color:var(--ink)}
+
+/* Experience: one row per role, the same facts in the same places; dates and bullets in the mark red */
+h2{margin-top:3.8mm;padding-bottom:1.2mm;border-bottom:2px solid var(--ink);font-size:10.5pt;line-height:1.2;font-weight:650;letter-spacing:-.01em}
+.job{padding:1.9mm 0 2.1mm;border-bottom:1px solid var(--rule)}
+.job:last-child{border-bottom:0}
+.job-head{display:flex;justify-content:space-between;align-items:baseline;gap:4mm}
+.job-title{font-size:9.4pt;line-height:1.25;font-weight:650;letter-spacing:-.005em}
+.job-org{font-weight:400;font-size:8.4pt;color:var(--muted);letter-spacing:0}
+.job-when{flex:none;font-size:7.8pt;line-height:1.3;font-weight:600;color:var(--mark);font-variant-numeric:tabular-nums}
+.job ul{list-style:none;margin-top:1mm;padding:0;display:flex;flex-direction:column;gap:.5mm}
+.job li{position:relative;padding-left:3.4mm}
+.job li::before{content:"";position:absolute;left:0;top:.6em;width:1.2mm;height:1.2mm;background:var(--mark)}
+
+/* Education, certifications, languages and toolkit */
+.more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6mm}
+.more h2{margin-top:3.8mm}
+.more section>p{margin-top:1.6mm;font-size:8.2pt;line-height:1.4}
+.more strong{font-weight:650}
+</style>
+</head>
+<body>
+  <header class="head">
+    <div>
+      <h1 class="name">Felipe Alves</h1>
+      <p class="role">Finance Data Analytics Specialist · Emirates Group Finance · Dubai</p>
+    </div>
+    <p class="contact">Dubai, UAE<br /><a href="mailto:hello@felipealveslab.com">hello@felipealveslab.com</a><br /><a href="https://felipealveslab.com">felipealveslab.com</a> · <a href="https://www.linkedin.com/in/felipealves7">linkedin.com/in/felipealves7</a></p>
+  </header>
+
+  <section class="intro">
+    <p class="line">I take the rules a business runs on and turn them into data people can check and act on.</p>
+    <p class="summary">Ten years: SQL and ETL inside Brazil’s regulated electricity market, technical product ownership for an airport baggage system rebuild in Dubai, and now Group Finance data products at Emirates. Strongest where ownership is split and the definitions need to be made explicit before anything is built.</p>
+  </section>
+
+  <section class="results" aria-label="Results">
+    <div class="result"><p class="result-value">40+ applications</p><p class="result-label">covered by my e-invoicing integration and test readiness reporting to Finance leadership</p><p class="result-where">Emirates Group Finance</p></div>
+    <div class="result"><p class="result-value">First release live</p><p class="result-label">five-year roadmap · airport baggage system rebuild, in an operation of 82M+ bags (DXB, 2022)</p><p class="result-where">Emirates / dnata</p></div>
+    <div class="result"><p class="result-value">−32%</p><p class="result-label">trading-agent leverage against the previous 12-month average</p><p class="result-where">CCEE, Brazil’s power market</p></div>
+  </section>
+  <p class="results-note">Case studies at <a href="https://felipealveslab.com/work">felipealveslab.com/work</a>.</p>
+
+  <h2>Experience</h2>
+  <div class="jobs">
+    <article class="job">
+      <div class="job-head"><h3 class="job-title">Finance Data Analytics Specialist <span class="job-org">· Emirates Group Finance · Dubai</span></h3><p class="job-when">Mar 2026 – present</p></div>
+      <ul>
+        <li>Co-own the Group’s cash-flow forecasting product with Data Science and improve its business rules, supporting multi-country liquidity, FX and repatriation decisions across Finance and Treasury.</li>
+        <li>Define adoption and performance KPIs for inbound and outbound e-invoicing, and report integration and test readiness across 40+ applications for Finance leadership.</li>
+        <li>Trace forecast and reporting issues to source data, integration and calculation logic; resolved opening and closing-balance mismatches and book-versus-bank differences.</li>
+      </ul>
+    </article>
+    <article class="job">
+      <div class="job-head"><h3 class="job-title">Technical Product Owner <span class="job-org">· Emirates / dnata · Dubai</span></h3><p class="job-when">Sep 2022 – Mar 2026</p></div>
+      <ul>
+        <li>Ran discovery, set the five-year roadmap and led the product work with engineers, designers and architects to the first release of dnata’s in-house Baggage Reconciliation System at DXB, in an operation where 99.9% of bags reach their owner on time.</li>
+        <li>Owned backlog, acceptance criteria and priorities for two SAFe engineering teams, balancing operational needs, dependencies and capacity.</li>
+        <li>Ran UAT and release readiness with airport operations; supported the RFI/RFP vendor selection and mentored Product Owners.</li>
+      </ul>
+    </article>
+    <article class="job">
+      <div class="job-head"><h3 class="job-title">Business Analyst <span class="job-org">· CCEE, operator of Brazil’s wholesale electricity market</span></h3><p class="job-when">Nov 2020 – Sep 2022</p></div>
+      <ul>
+        <li>Led delivery of the Integrated Risk Analysis with Internal Audit and Market Security; trading-agent leverage fell 32% against the previous 12-month average, reducing the market’s exposure to trader defaults.</li>
+        <li>Shaped the data models, ETL and SAS analytics behind the framework, and took findings and recommendations to executives.</li>
+      </ul>
+    </article>
+    <article class="job">
+      <div class="job-head"><h3 class="job-title">Energy Market Analyst <span class="job-org">· CCEE</span></h3><p class="job-when">Sep 2019 – Nov 2020</p></div>
+      <ul>
+        <li>Turned regulatory changes into calculation logic for contracts, auctions and settlement, with indicators and impact analyses on trading and pricing data.</li>
+      </ul>
+    </article>
+    <article class="job">
+      <div class="job-head"><h3 class="job-title">SQL Developer / Systems Analyst <span class="job-org">· CCEE</span></h3><p class="job-when">Apr 2016 – Sep 2019</p></div>
+      <ul>
+        <li>Designed Oracle OLTP, ODS and data-warehouse structures, ETL and complex SQL/PL-SQL behind regulated market calculations and reporting.</li>
+      </ul>
+    </article>
+  </div>
+
+  <div class="more">
+    <section>
+      <h2>Education</h2>
+      <p><strong>MBA, Technology for Business</strong><br />AI, Data Science &amp; Big Data · PUCRS, Brazil · 2019–2020</p>
+      <p><strong>Technology in Systems Analysis &amp; Development</strong><br />IFSP, Brazil · 2014–2017</p>
+    </section>
+    <section>
+      <h2>Certifications</h2>
+      <p>SAFe® 6 Product Owner / Product Manager (POPM)<br />PSPO I, Professional Scrum Product Owner</p>
+      <h2>Languages</h2>
+      <p>Portuguese (native) · English (professional) · Spanish</p>
+    </section>
+    <section>
+      <h2>Toolkit</h2>
+      <p><strong>Data:</strong> advanced SQL, PL/SQL, Oracle, ETL and data modelling</p>
+      <p><strong>Analytics:</strong> Python, Power BI, Tableau, Dataiku, SAS</p>
+      <p><strong>Product:</strong> discovery, roadmaps, backlogs, KPI design, UAT and release readiness</p>
+    </section>
+  </div>
+</body>
+</html>

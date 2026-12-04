@@ -30,7 +30,7 @@ def chart() -> alt.Chart:
                 scale=alt.Scale(domain=STATUS, range=[theme.PASS, theme.TOLERATED, theme.FAIL]),
                 legend=alt.Legend(title=None, orient="bottom", direction="horizontal", symbolType="square", symbolSize=144, labelExpr=WORDS, columnPadding=16, offset=12),
             ),
-            stroke=alt.condition("datum.id === active", alt.value(theme.INK), alt.value(theme.DATA)),
+            stroke=alt.condition("datum.id === active", alt.value(theme.FOCUS), alt.value(theme.INK)),
             strokeWidth=alt.condition("datum.id === active || datum.status === 'tolerated'", alt.value(2), alt.value(0)),
         )
         .add_params(active)

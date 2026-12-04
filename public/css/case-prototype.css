@@ -1,15 +1,18 @@
-/* The loader-scan prototype on /case-studies/aviation-platform. Built on the site's design tokens. */
-.loader-proto h3{font-family:var(--serif);font-weight:400;font-size:28px;letter-spacing:-.03em;margin:44px 0 10px}
-.lp-screens{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:28px 0 24px}
+/* The loader-scan prototype on /work/aviation-platform, in a grey Work frame (work.css). Built on tokens.css.
+   The verdict pills keep the prototype's own screen colours. */
+.loader-proto > h2{font-size:var(--fs-section);line-height:1.15;font-weight:650;letter-spacing:-.025em}
+.lp-frame{display:flex;flex-direction:column;gap:12px}
+.lp-screens{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:0}
 .lp-screens figure{margin:0}
-.lp-screens img{display:block;width:100%;height:auto;border:6px solid var(--ink);border-radius:16px;background:var(--ink);box-shadow:0 14px 40px rgba(30,29,25,.12)}
-.lp-screens figcaption{margin-top:10px;font-size:12px;line-height:1.4;color:var(--soft)}
-.lp-live{margin:26px 0 0;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#a8a59b}
+.lp-screens img{display:block;width:100%;height:auto;border:6px solid var(--color-ink);border-radius:16px;background:var(--color-ink)}
+.lp-screens figcaption{margin-top:8px;font-size:var(--fs-label);line-height:1.4;color:var(--color-frame-text)}
+.lp-live{margin:0;border:1px solid var(--frame-rule);overflow:hidden;background:var(--frame-rule)}
 .lp-live iframe{display:block;width:100%;height:760px;border:0}
-.lp-note{font-size:12px;color:rgba(26,26,23,.62);margin:12px 0 0}
-.lp-pill{display:inline-block;margin-right:6px;padding:3px 9px;border-radius:999px;font-size:10px;font-weight:700;letter-spacing:.06em;color:#fff;white-space:nowrap}
+.lp-note{margin:0;font-size:var(--fs-small);line-height:1.5;color:var(--color-frame-text)}
+.lp-note a{color:var(--color-ink);font-weight:600}
+.lp-pill{display:inline-block;margin-right:6px;padding:2px 8px;font-size:var(--fs-label);font-weight:700;letter-spacing:.04em;line-height:1.5;color:var(--color-paper);white-space:nowrap}
 .lp-go{background:#00662c}
 .lp-stop{background:#b0101a}
-.lp-criterion{font-size:14px;margin:0 0 14px}
-.lp-file{font-size:13px}
+.lp-criterion{margin:0 0 12px;font-size:var(--fs-small)}
+.lp-file{margin:12px 0 0;font-size:var(--fs-small)}
 @media(max-width:680px){.lp-screens{grid-template-columns:repeat(2,minmax(0,1fr))}.lp-live iframe{height:700px}}

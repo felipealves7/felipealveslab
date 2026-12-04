@@ -1,0 +1,59 @@
+/* Design tokens for both worlds, Work and the Lab: colour, type and layout. Every page loads this
+   file first, then base.css. scripts/contrast.test.mjs reads the colours below and checks every
+   pair the site uses: 4.5:1 or more for text, 3:1 or more for controls. */
+
+:root {
+  /* Colour */
+  --color-paper: #FFFFFF;      /* ground of both worlds */
+  --color-ink: #191919;        /* text, strong rules, footer */
+  --color-muted: #5A5F5C;      /* secondary text */
+  --color-rule: #D5D8D6;       /* row lines (decorative) */
+  --color-work-grey: #E7E9E7;  /* frames around Work artifacts */
+  --color-frame-text: #3F4441; /* text inside grey frames */
+  --color-mark: #A62C16;       /* LAB, Lab labels, answer numbers on paper or tint */
+  --color-lab-orange: #E64D2E; /* the Lab's lead surface: ink text only, never a text colour */
+  --color-lab-tint: #F6EBE6;   /* Lab notes and small Lab panels */
+  --color-lab-on-ink: #FF7A5C; /* LAB in the footer, and the focus ring on ink */
+
+  /* Type: Inter for all text in both worlds; IBM Plex Mono (500 and 600) only for Lab metadata,
+     data and the LAB tag. Both are served from /fonts (font faces in base.css). */
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+
+  /* One type scale of seven sizes. Phone and tablet values here; desktop values from 981 px. */
+  --fs-label: 12px;   /* labels and metadata */
+  --fs-small: 14px;   /* captions, sources, notes, tables, menus */
+  --fs-body: 16px;    /* running text */
+  --fs-title: 20px;   /* ledes, card and step titles, pull quotes */
+  --fs-section: 26px; /* section headings */
+  --fs-number: 30px;  /* key figures */
+  --fs-display: 34px; /* page titles */
+
+  /* The wordmark: the name, then LAB at 0.78 of the name's size */
+  --wordmark-header: 20px;
+  --wordmark-header-tag: 16px;
+  --wordmark-footer: 30px;
+  --wordmark-footer-tag: 23px;
+
+  /* Layout: content up to 1200 px wide, with the side padding outside it */
+  --page-max: 1200px;
+  --page-pad: 20px;
+  --header-height: 56px;
+}
+
+@media (min-width: 981px) {
+  :root {
+    --fs-small: 15px;
+    --fs-body: 17px;
+    --fs-title: 24px;
+    --fs-section: 34px;
+    --fs-number: 40px;
+    --fs-display: 56px;
+    --wordmark-header: 24px;
+    --wordmark-header-tag: 19px;
+    --wordmark-footer: 40px;
+    --wordmark-footer-tag: 31px;
+    --page-pad: 40px;
+    --header-height: 72px;
+  }
+}

@@ -1,0 +1,99 @@
+---
+// One piece on the Lab's bench (/lab), in one of three sizes: the lead, on the Lab orange with its
+// chart; small, on the Lab tint beside the lead; and standard, under an ink rule. Every piece shows
+// the same things in the same order: the line of facts in the Lab's mono, the question as its
+// headline, the answer's number and what it measures, then its artifact. The card comes from
+// src/lib/records.mjs and the artifact from src/lib/lab/bench.mjs, so a new piece needs no new markup.
+import { metaParts, splitTitle } from '../lib/lab/bench.mjs';
+
+interface Figure { value: string; label?: string }
+interface Artifact {
+  type: 'squares' | 'bars' | 'links' | 'lines' | 'note';
+  cells?: { id: string; status: 'pass' | 'fail' }[];
+  caption?: string;
+  text?: string;
+  total?: number;
+  rows?: { key: string; label: string; right: number }[];
+  link?: { href: string; text: string };
+  links?: { href: string; text: string }[];
+  lines?: string[];
+}
+interface Props {
+  /** A Lab card from src/lib/records.mjs. */
+  card: {
+    slug: string;
+    href: string;
+    kind: string;
+    field: string;
+    title: string;
+    date: string | null;
+    status: string;
+    series: string | null;
+    synthetic: boolean;
+    answer: Figure | null;
+  };
+  size: 'lead' | 'small' | 'standard';
+  /** Columns of the desktop grid of twelve. */
+  span?: number;
+  artifact?: Artifact | null;
+  /** The lead's chart, drawn at build time, and the line under it. */
+  chart?: string;
+  legend?: string;
+  /** A sentence after the answer's label, on the lead. */
+  note?: string;
+}
+
+const { card, size, span = 12, artifact = null, chart, legend, note } = Astro.props;
+const lead = size === 'lead';
+const parts = metaParts(card, { lead });
+const { headline } = splitTitle(card.title);
+const id = `piece-${card.slug}`;
+const sentence = (text: string) => (/[.!?]$/.test(text) ? text : `${text}.`);
+const label = card.answer?.label && note ? `${sentence(card.answer.label)} ${note}` : card.answer?.label;
+const width = (right: number, total: number) => `${Math.round((right / total) * 1000) / 10}%`;
+---
+<article class:list={['piece', `piece--${size}`]} data-kind={card.kind} style={`--span:${span}`} aria-labelledby={id}>
+  <p class="piece-meta">{parts.map((p, i) => <Fragment>{i > 0 && ' '}<span class:list={[p.wide && 'piece-meta-wide']}>{p.text}</span></Fragment>)}</p>
+  <h2 class="piece-title" id={id}><a href={card.href}>{headline}</a></h2>
+  {card.answer && (
+    <p class="piece-answer"><span class="piece-value">{card.answer.value}</span> {label && <span class="piece-label">{label}</span>}</p>
+  )}
+  {chart && (
+    <figure class="piece-chart">
+      <Fragment set:html={chart} />
+      {legend && <figcaption>{legend}</figcaption>}
+    </figure>
+  )}
+  {artifact?.type === 'squares' && artifact.cells && (
+    <div class="piece-art">
+      <div class="piece-squares" style={`--count:${artifact.cells.length}`} role="img" aria-label={artifact.text}>
+        {artifact.cells.map((c) => <span class:list={['piece-square', c.status === 'fail' && 'piece-square--fail']}></span>)}
+      </div>
+      {artifact.caption && <p class="piece-art-line">{artifact.caption}</p>}
+    </div>
+  )}
+  {artifact?.type === 'bars' && artifact.rows && artifact.total && (
+    <div class="piece-art">
+      <div class="piece-bars" role="img" aria-label={`Questions right, of ${artifact.total}: ${artifact.rows.map((r) => `${r.label}, ${r.right}`).join('; ')}`}>
+        {artifact.rows.map((r) => (
+          <Fragment>
+            <span class="piece-bar-label">{r.label} {r.right}/{artifact.total}</span>
+            <span class="piece-bar" style={`--share:${width(r.right, artifact.total!)}`}></span>
+          </Fragment>
+        ))}
+      </div>
+      {artifact.link && <p class="piece-link"><a href={artifact.link.href}>{artifact.link.text} <span aria-hidden="true">→</span></a></p>}
+    </div>
+  )}
+  {artifact?.type === 'links' && artifact.links && (
+    <ul class="piece-art piece-lines">
+      {artifact.links.map((l) => <li><a href={l.href} target="_blank" rel="noreferrer">{l.text}<span aria-hidden="true"> ↗</span></a></li>)}
+    </ul>
+  )}
+  {artifact?.type === 'lines' && artifact.lines && (
+    <ul class="piece-art piece-lines">
+      {artifact.lines.map((line) => <li>{line}</li>)}
+    </ul>
+  )}
+  {artifact?.type === 'note' && <p class="piece-note">{artifact.text}</p>}
+</article>

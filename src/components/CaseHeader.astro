@@ -1,0 +1,30 @@
+---
+// The shared header of a Work case: the line above the title (organisation, place, years), the title,
+// the lede and the facts. Role and Result come from the case's record in src/data/records.ts, so the Work
+// page, the home page and the case state them the same way; the facts between them are the page's own.
+import { caseMetaParts, figureText } from '../lib/records.mjs';
+
+interface Props {
+  /** The case's card, from src/lib/records.mjs. */
+  card: { title: string; organisation: string; years: string; role: string; result: { value: string; label?: string } };
+  /** The page's own title, where it differs from the record's. */
+  heading?: string;
+  /** The page's facts, shown between Role and Result, as [label, value]. */
+  facts?: [string, string][];
+}
+
+const { card, heading = card.title, facts = [] } = Astro.props;
+const { place, years } = caseMetaParts(card);
+---
+<header class="case-head">
+  <div class="case-head-text">
+    <p class="case-meta">{place} · <span class="case-years">{years}</span></p>
+    <h1 class="case-title">{heading}</h1>
+    <div class="case-lede"><slot /></div>
+  </div>
+  <dl class="case-facts">
+    <div><dt>Role</dt><dd>{card.role}</dd></div>
+    {facts.map(([label, value]) => <div><dt>{label}</dt><dd>{value}</dd></div>)}
+    <div class="case-result"><dt>Result</dt><dd>{figureText(card.result)}</dd></div>
+  </dl>
+</header>

@@ -1,6 +1,12 @@
 ---
+// A Lab page: the Lab header (the line of facts, the title, the answer's number with the finding, and
+// Lab notes), the page's own result pieces and its Markdown, then the Work cases in the same field and
+// the next piece. The card behind the header comes from src/lib/records.mjs, so the Lab, the home page
+// and the page state the same facts.
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
+import LabHeader from '../../components/LabHeader.astro';
+import NextPiece from '../../components/NextPiece.astro';
 import AirportHero from '../../components/AirportHero.astro';
 import AirportReplay from '../../components/AirportReplay.astro';
 import LabEvidenceChart from '../../components/LabEvidenceChart.astro';
@@ -14,6 +20,7 @@ import AltairCharts from '../../components/AltairCharts.astro';
 import pldResults from '../../../data/ccee-pld/results.json';
 import airportResults from '../../../data/airport-contract/results.json';
 import ledgerEvalResults from '../../../data/ledger-eval/results.json';
+import aviationMonths from '../../../data/aviation-reliability/mart_month.csv?raw';
 import { fillLabCharts } from '../../lib/lab/charts.mjs';
 import { ledgerFigure, airportFigure } from '../../lib/charts/lab.mjs';
 import { pldFigure } from '../../lib/charts/pld.mjs';
@@ -22,6 +29,9 @@ import dstResults from '../../../data/dst-crashes/results.json';
 import { powerFigure } from '../../lib/charts/power.mjs';
 import powerResults from '../../../data/power-lockdown/results.json';
 import { wrapTables } from '../../lib/lab/prose.mjs';
+import { siteCards, labCards, casesFor, nextPiece } from '../../lib/records.mjs';
+import { dayLabel, firstSentence, pullNumber } from '../../lib/lab/bench.mjs';
+import { parseMonths, overview, fmtInt } from '../../lib/aviation/metrics.mjs';
 
 export async function getStaticPaths() {
   const entries = await getCollection('lab');
@@ -45,50 +55,63 @@ const body = wrapTables(fillLabCharts(entry.rendered?.html ?? '', {
   ledger: () => ledgerHtml,
 }));
 const d = entry.data;
-const fmt = (date: Date) => date.toISOString().slice(0, 10);
 const DEMOS: Record<string, string> = { 'ask-the-ledger': '/js/ledger-demo.js', 'brazil-power-price-contract': '/js/pld-explorer.js' };
 const demoScript = DEMOS[entry.id];
 const extraScript = entry.id === 'ask-the-ledger' ? '/js/ledger-live.js' : undefined;
 const isAirport = entry.id === 'airport-data-contract';
 const isLedger = entry.id === 'ask-the-ledger';
 const isAviation = entry.id === 'aviation-reliability';
-const isPld = entry.id === 'brazil-power-price-contract';
-const isDst = entry.id === 'spring-clock-change-road-deaths';
-const isPower = entry.id === 'brazil-lockdown-power-load';
-const label = d.series === 'human-variable' ? 'The Human Variable' : d.lane;
-const css = ['styles', 'responsive', 'enhancements', 'site-fixes', 'illustrations', 'lab', ...(isAirport ? ['lab-airport'] : []), 'lab-proof', 'altair-charts', ...(isAviation ? ['lab-aviation'] : []), ...(isPld ? ['lab-pld'] : []), ...(isDst ? ['lab-dst'] : []), ...(isPower ? ['lab-power'] : [])];
+// Every Lab page loads lab.css; the two pages with result pieces of their own add one stylesheet.
+const PAGE_CSS: Record<string, string> = { 'airport-data-contract': 'lab-airport', 'aviation-reliability': 'lab-aviation' };
+const css = ['lab', ...(PAGE_CSS[entry.id] ? [PAGE_CSS[entry.id]] : [])];
+
+// The piece's card, the Work cases in its field and the piece after it on the Lab.
+const cards = siteCards(await getCollection('lab'));
+const card = labCards(cards).find((c: { slug: string }) => c.slug === entry.id);
+const cases: { title: string; href: string }[] = casesFor(entry.id);
+const next = nextPiece(entry.id, cards);
+
+// Lab notes. The airport and flight pages keep the facts their result pieces listed; every other page
+// gives its type, its data and its licence. Then the running cost's first sentence (the whole of it is
+// in "How it was built") and the pull request that built the page.
+const flights = isAviation ? overview(parseMonths(aviationMonths)) : null;
+const OWN_FACTS: Record<string, [string, string][]> = {
+  'airport-data-contract': [
+    ['Type', d.type],
+    ['Data', 'Real: OurAirports, Public Domain'],
+    ['Runs', 'Mondays, and after each change to the pipeline'],
+    ['Limit', 'It checks shape, ranges and links, not whether a name or a coordinate is right'],
+  ],
+  'aviation-reliability': [
+    ['Type', d.type],
+    ['Data', 'Real: US Bureau of Transportation Statistics, reported on-time records'],
+    ['Flights', flights ? `${fmtInt(flights.flights)} scheduled, ${flights.from} to ${flights.to}` : ''],
+    ['Limit', 'It shows what changed, not why. No airport or airline is blamed'],
+  ],
+};
+const facts = OWN_FACTS[entry.id] ?? [
+  ['Type', d.type],
+  ['Data', `${d.synthetic ? 'Synthetic' : 'Public'}, as recorded ${dayLabel(d.dataFreshness)}`],
+  ['Licence', d.dataLicence],
+];
+const notes = [
+  ...facts.map(([label, value]) => ({ label, value })),
+  { label: 'Cost', value: firstSentence(d.runningCost) },
+  { label: 'Built in', value: `Pull request #${pullNumber(d.builtBy)}`, href: d.builtBy },
+];
 ---
 <Base
   title={`${d.title} — Felipe Alves Lab`}
   description={d.finding ?? d.question}
   ogType="article"
   css={css}
-  bodyClass="case-page"
-  script="script"
-  current="lab"
+  bodyClass="lab-page lab-piece"
+  world="lab"
 >
-  <main>
-    <nav class="section-shell lab-breadcrumb" aria-label="Breadcrumb"><a href="/">Felipe Alves</a><span aria-hidden="true">/</span><a href="/lab">Lab</a><span aria-hidden="true">/</span><span aria-current="page">{d.title}</span></nav>
-    {isAirport ? (
-      <AirportHero type={d.type} />
-    ) : isAviation ? (
-      <AviationHero type={d.type} />
-    ) : (
-      <section class="case-hero section-shell reveal">
-        <div>
-          <span class="eyebrow">Lab exhibit · {label}</span>
-          <h1>{d.title}</h1>
-          <p>{d.finding ?? d.question}</p>
-          <span class="lab-provenance">In source · recorded evidence</span>
-        </div>
-        <div class="case-facts">
-          <div><span>Type</span><strong>{d.type}</strong></div>
-          <div><span>Dataset</span><strong>{d.synthetic ? 'Synthetic' : 'Public'} · as recorded {fmt(d.dataFreshness)}</strong></div>
-          <div><span>Licence</span><strong>{d.dataLicence}</strong></div>
-          <div><span>Running cost</span><strong>{d.runningCost}</strong></div>
-        </div>
-      </section>
-    )}
+  <main class="lab-shell lab-study">
+    <LabHeader card={card} answer={d.answer} finding={d.finding ?? d.question} notes={notes} />
+    {isAirport && <AirportHero />}
+    {isAviation && <AviationHero />}
     {(isAirport || isLedger) && (
       <section class="section-shell lab-evidence-detail" aria-label="Recorded evidence chart">
         <div class="lab-evidence-intro"><span class="eyebrow">Evidence / chart</span><h2>Read the result before the explanation.</h2></div>
@@ -103,6 +126,19 @@ const css = ['styles', 'responsive', 'enhancements', 'site-fixes', 'illustration
     <section class="section-shell lab-body">
       <div class="lab-prose"><Fragment set:html={body} /></div>
     </section>
+    {(cases.length > 0 || next) && (
+      <div class="lab-end">
+        {cases.length > 0 && (
+          <section class="lab-related" aria-labelledby="lab-related-title">
+            <h2 id="lab-related-title">From my work in the same field</h2>
+            <ul>
+              {cases.map((c) => <li><a href={c.href}>{c.title}</a></li>)}
+            </ul>
+          </section>
+        )}
+        {next && <NextPiece card={next} />}
+      </div>
+    )}
   </main>
   {isAirport && <AirportReplay />}
   <AltairCharts />

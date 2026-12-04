@@ -1,0 +1,57 @@
+/* About, loaded after tokens.css and base.css. Who I am, with a small portrait beside the name; then the
+   timeline at seven columns and, at five, the skills with the work that shows each one, where I help most
+   and a few lines from outside the CV. Inter only, like Work. Phones first; 981 px brings the desktop type
+   sizes and the two columns. */
+
+/* ---------- Page ---------- */
+.about-shell{box-sizing:content-box;max-width:var(--page-max);margin:0 auto;padding:0 var(--page-pad) 44px}
+.about-shell h1,.about-shell h2{color:var(--color-ink)}
+@media (min-width:981px){.about-shell{padding-bottom:80px}}
+
+/* ---------- Who I am, with the portrait beside the name ---------- */
+.about-hero{display:grid;grid-template-columns:minmax(0,1fr) 76px;grid-template-areas:"id portrait" "line line" "years years" "actions actions";gap:10px 16px;padding:28px 0 32px}
+.about-id{grid-area:id;align-self:center;display:flex;flex-direction:column;gap:10px}
+.about-hero h1{margin:0;font-size:var(--fs-display);line-height:1;font-weight:650;letter-spacing:-.035em}
+.about-role{margin:0;font-size:var(--fs-small);font-weight:600;line-height:1.45}
+.about-line{grid-area:line;margin:0;max-width:760px;font-size:var(--fs-title);line-height:1.3;letter-spacing:-.01em}
+.about-years{grid-area:years;margin:0;font-size:var(--fs-small);line-height:1.45;color:var(--color-muted)}
+.about-actions{grid-area:actions;padding-top:4px}
+.about-portrait{grid-area:portrait;align-self:start;display:block;width:76px;height:91px;object-fit:cover;object-position:50% 30%;background:var(--color-work-grey)}
+@media (min-width:981px){
+  .about-hero{grid-template-columns:minmax(0,1fr) 200px;grid-template-rows:auto auto auto auto 1fr;grid-template-areas:"id portrait" "line portrait" "years portrait" "actions portrait" ". portrait";gap:14px 56px;padding:64px 0 48px}
+  .about-id{align-self:start;gap:14px}
+  .about-role{font-size:var(--fs-body)}
+  .about-line{line-height:1.35;letter-spacing:-.015em}
+  .about-actions{padding-top:6px}
+  .about-portrait{align-self:end;width:200px;height:240px}
+}
+
+/* ---------- The timeline, and beside it the skills, where I help most and outside the CV ---------- */
+.about-columns{display:grid;grid-template-columns:minmax(0,1fr);gap:32px}
+.about-timeline h2{margin:0;padding-bottom:10px;border-bottom:2px solid var(--color-ink);font-size:var(--fs-section);line-height:1.15;font-weight:650;letter-spacing:-.025em}
+.about-timeline ol{list-style:none;margin:0;padding:0;font-size:var(--fs-small);line-height:1.5}
+.about-timeline li{display:flex;flex-direction:column;gap:2px;padding:12px 0;border-bottom:1px solid var(--color-rule)}
+.about-when{font-size:var(--fs-label);font-weight:600;line-height:1.5;color:var(--color-muted)}
+.about-timeline p{margin:0}
+.about-timeline p strong{display:block;font-size:var(--fs-body);line-height:1.4}
+.about-side{display:flex;flex-direction:column;gap:32px}
+.about-side h2{margin:0 0 8px;font-size:var(--fs-title);line-height:1.25;font-weight:600;letter-spacing:-.015em}
+.about-side #skills-title{margin:0;padding-bottom:10px;border-bottom:2px solid var(--color-ink)}
+.about-skills{width:100%;border-collapse:collapse;font-size:var(--fs-small);line-height:1.4}
+.about-skills tr{border-bottom:1px solid var(--color-rule)}
+.about-skills th{padding:10px 12px 10px 0;text-align:left;font-weight:600;vertical-align:top}
+.about-skills td{padding:10px 0;vertical-align:top}
+.about-skills a{display:inline-block;padding:2px 0}
+.about-help{margin:0;font-size:var(--fs-body);line-height:1.55}
+.about-outside{margin:0;font-size:var(--fs-small);line-height:1.6}
+.about-more{margin:10px 0 0;font-size:var(--fs-small);font-weight:600;line-height:1.4}
+.about-more a{display:inline-block;padding:2px 0}
+@media (min-width:981px){
+  .about-columns{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:start;gap:48px}
+  .about-timeline h2{padding-bottom:12px}
+  .about-timeline li{display:grid;grid-template-columns:96px minmax(0,1fr);gap:20px;padding:16px 0}
+  .about-when{font-size:var(--fs-small);color:var(--color-ink)}
+  .about-timeline p strong{display:inline}
+  .about-side{gap:40px}
+  .about-side #skills-title{padding-bottom:12px}
+}

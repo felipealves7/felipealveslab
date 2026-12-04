@@ -1,105 +1,80 @@
 ---
+// The home page. Who I am first: my title, the one line, what came before, and the CV, email and
+// LinkedIn. Then the two worlds side by side at 7 to 5, stacked on phones and tablets with Work first:
+// the newest Work cases as rows, and the Lab's lead on the orange, the page's one orange surface, with
+// three more pieces under it. A grey band on what I do now closes the page. The cases and pieces come
+// from src/lib/records.mjs, the Lab's choice from src/lib/lab/bench.mjs and the lead's chart from its
+// saved results, so a new case or lab needs no change here. The Work section keeps id="work", so old
+// links to /#work still land on it.
+import { getCollection } from 'astro:content';
+import type { ComponentProps } from 'astro/types';
 import Base from '../layouts/Base.astro';
+import HomeCase from '../components/HomeCase.astro';
+import HomePiece from '../components/HomePiece.astro';
+import { siteCards, labCards, homeCases, kindCounts, labCountLine } from '../lib/records.mjs';
+import { homePieces } from '../lib/lab/bench.mjs';
+import { dstLeadFigure } from '../lib/charts/dst.mjs';
+// The lead piece's results, for its chart (LEAD in bench.mjs), as on /lab.
+import dst from '../../data/dst-crashes/results.json';
+
+const cards = siteCards(await getCollection('lab'));
+const cases: ComponentProps<typeof HomeCase>['card'][] = homeCases(cards);
+const [lead, ...pieces]: ComponentProps<typeof HomePiece>['card'][] = homePieces(labCards(cards));
+const chart = await dstLeadFigure(dst);
+const count = labCountLine(kindCounts(cards));
 ---
 <Base
   title={'Felipe Alves — Product · Data · Transformation'}
   description={'Felipe Alves turns the rules a business runs on into data people can check and act on: Emirates Group Finance now, and before that airport baggage and Brazil’s power market.'}
-  ogDescription={'I turn the rules a business runs on into data people can check and act on.'}
+  ogDescription={'I take the rules a business runs on and turn them into data people can check and act on.'}
   ogType="website"
-  css={['styles', 'responsive', 'enhancements', 'home', 'site-fixes']}
-  bodyClass=""
-  script="script"
+  css={['front']}
+  bodyClass="home-page"
 >
-<main id="top">
-    <section class="hero section-shell">
-      <div class="hero-copy reveal">
-        <div class="eyebrow">Dubai · working globally</div>
-        <div class="hero-role">Data and products for finance, aviation and energy</div>
-        <h1>Product.<br><span>Data.</span><br>Transformation.</h1>
-        <p class="hero-lede">I take the rules a business runs on and turn them into data people can check and act on. In Brazil’s power market, I led the delivery of a risk framework, and leverage across the traders it watched fell 32%. At Dubai International Airport, I led the product planning for a baggage-system rebuild: 75 features and a five-year roadmap. Now I do the same for Emirates Group Finance.</p>
-        <div class="hero-actions">
-          <a class="button primary" href="#work">See selected work</a>
-          <a class="button ghost" href="mailto:hello@felipealveslab.com">Email</a>
-          <a class="button ghost" href="/cv/felipe-alves-cv.pdf" download>Download CV</a>
-          <a class="button ghost" href="https://www.linkedin.com/in/felipealves7" target="_blank" rel="noreferrer">LinkedIn</a>
+  <main class="home-shell">
+    <section class="home-hero" aria-labelledby="home-title">
+      <div class="home-intro">
+        <p class="home-role">Finance Data Analytics Specialist · Emirates Group Finance · Dubai</p>
+        <h1 id="home-title">I take the rules a business runs on and turn them into data people can check and act on.</h1>
+        <p class="home-before">Before: Technical Product Owner at Emirates / dnata from 2022, and data, analytics and risk at CCEE in Brazil’s power market, 2016–22.</p>
+      </div>
+      <div class="actions home-actions">
+        <a class="btn btn--ink" href="/cv/felipe-alves-cv.pdf" download>CV (PDF)</a>
+        <a class="btn" href="mailto:hello@felipealveslab.com">Email</a>
+        <a class="btn" href="https://www.linkedin.com/in/felipealves7" target="_blank" rel="noreferrer">LinkedIn<span aria-hidden="true"> ↗</span></a>
+      </div>
+    </section>
+
+    <div class="home-worlds">
+      <section class="home-work" id="work" aria-labelledby="work-title">
+        <div class="home-head">
+          <h2 id="work-title">Work <span class="home-head-note">inside organisations</span></h2>
+          <a href="/work">All work <span aria-hidden="true">→</span></a>
         </div>
-        <p class="microcopy">Finance Data Analytics Specialist at Emirates · 10 years: SQL and systems first, then products, now finance data.</p>
-      </div>
-      <div class="hero-visual reveal delay-1" aria-label="Portrait of Felipe Alves">
-        <div class="portrait-panel">
-          <div class="portrait-overlay"></div>
-          <div class="portrait-copy"><span class="portrait-kicker">Now</span><strong>Emirates Group Finance.</strong><span>Cash-flow forecasting · Finance transformation reporting · shared metric definitions.</span></div>
-          <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="orbit-dot dot-a"></div><div class="orbit-dot dot-b"></div>
+        {cases.map((c) => <HomeCase card={c} />)}
+        <p class="home-more">Earlier: SQL, systems and market rules at CCEE, 2016–20. <a href="/about">The full timeline is on About</a>.</p>
+      </section>
+
+      <section class="home-lab" aria-labelledby="lab-title">
+        <div class="home-head">
+          <h2 id="lab-title"><span class="home-lab-tag" aria-hidden="true">LAB</span><span class="visually-hidden">Lab</span> <span class="home-head-note">questions I chose</span></h2>
+          <a href="/lab">All labs <span aria-hidden="true">→</span></a>
         </div>
-      </div>
-    </section>
+        <HomePiece card={lead} lead chart={chart} legend="Line: an ordinary day · White: the work week after the change" />
+        {pieces.map((c) => <HomePiece card={c} />)}
+        <p class="home-more">{count}. <a href="/lab/how-its-built">How the Lab is built</a>.</p>
+      </section>
+    </div>
 
-    <section class="metrics metrics--three section-shell" aria-label="Career scale, scope and outcomes">
-      <div class="metric reveal"><span class="metric-type">Experience</span><span class="metric-value">10</span><span class="metric-label">years: SQL and systems first, then products, now finance data</span></div>
-      <div class="metric reveal delay-1"><span class="metric-type">Product scope</span><span class="metric-value">75</span><span class="metric-label">features I wrote during discovery for a baggage-system rebuild at Dubai International Airport, with a five-year roadmap</span></div>
-      <div class="metric reveal delay-2"><span class="metric-type">Outcome</span><span class="metric-value">−32%</span><span class="metric-label">leverage across the power traders watched by a risk framework I led in Brazil · <a href="/case-studies/risk-analysis#outcome">how it is defined</a></span></div>
-    </section>
-
-    <section class="lens section-shell" id="work">
-      <div class="section-heading reveal"><span class="eyebrow">Selected work</span><h2>Four projects, and what came of each.</h2><p>Pick what you are hiring for, and the cards below put that side of the work first.</p></div>
-      <div class="lens-controls reveal delay-1" role="tablist" aria-label="Choose portfolio lens">
-        <button class="lens-button active" data-lens="all" role="tab" aria-selected="true" aria-controls="case-grid">All</button>
-        <button class="lens-button" data-lens="data" role="tab" aria-selected="false" aria-controls="case-grid">Data & analytics</button>
-        <button class="lens-button" data-lens="product" role="tab" aria-selected="false" aria-controls="case-grid">Product</button>
-        <button class="lens-button" data-lens="transformation" role="tab" aria-selected="false" aria-controls="case-grid">Transformation</button>
+    <section class="home-now" aria-labelledby="now-title">
+      <div class="home-now-text">
+        <h2 id="now-title">At Emirates Group Finance, and open to the next hard problem.</h2>
+        <p>Data products, analytics leadership or technical product work, where the business is complex and the technical detail matters.</p>
       </div>
-      <div class="lens-summary reveal delay-2" id="lens-summary" aria-live="polite"><span class="summary-label">Currently showing</span><strong>Four pieces of work. Same person.</strong></div>
-      <div class="case-grid" id="case-grid">
-        <a class="case-card reveal" data-tags="product transformation" href="/case-studies/aviation-platform"><div class="case-topline"><span>01</span><span>Aviation · Product</span></div><div class="case-visual aviation-visual" aria-hidden="true"><div class="belt-line line-1"></div><div class="belt-line line-2"></div><div class="belt-line line-3"></div><div class="bag bag-1"></div><div class="bag bag-2"></div><div class="bag bag-3"></div></div><h3>Planning the rebuild of an airport baggage system</h3><p>At Dubai International Airport, I worked out what the first release needed, wrote 75 features and set a five-year roadmap, while running delivery for two Scrum teams.</p><div class="case-proof"><strong>MVP scoped</strong><span>·</span><strong>5-year roadmap</strong><span>·</span><strong>2 Scrum teams</strong></div><span class="case-link">Read case study →</span></a>
-        <a class="case-card reveal delay-1" data-tags="data product" href="/case-studies/finance-forecasting"><div class="case-topline"><span>02</span><span>Finance · Data Product</span></div><div class="case-visual finance-visual" aria-hidden="true"><div class="spark spark-1"></div><div class="spark spark-2"></div><div class="spark spark-3"></div><div class="spark spark-4"></div><div class="spark spark-5"></div><div class="baseline"></div></div><h3>Fixing a rule inside a cash-flow forecast</h3><p>The payroll forecast used the earliest payment date it had seen, so one early payment could pull it forward. I changed it to the date that recurs most often, and the product adopted it.</p><div class="case-proof"><strong>Forecast rule improved</strong><span>·</span><strong>Dataiku</strong><span>·</span><strong>Treasury</strong></div><span class="case-link">Read case study →</span></a>
-        <a class="case-card reveal delay-2" data-tags="data transformation" href="/case-studies/risk-analysis"><div class="case-topline"><span>03</span><span>Energy · Risk Analytics</span></div><div class="case-visual risk-visual" aria-hidden="true"><div class="risk-ring ring-1"></div><div class="risk-ring ring-2"></div><div class="risk-ring ring-3"></div><div class="risk-core">−32%</div></div><h3>Spotting risky traders in Brazil’s power market</h3><p>I led the delivery of a framework that watches each trader’s exposure, equity and leverage, from the rules to the data and the reports.</p><div class="case-proof"><strong>−32% trading-agent leverage</strong><span>·</span><strong>SQL + SAS</strong></div><span class="case-link">Read case study →</span></a>
-        <a class="case-card reveal delay-3" data-tags="data product" href="/case-studies/sinalvo"><div class="case-topline"><span>04</span><span>Public data · Product discovery</span></div><div class="case-visual sinalvo-visual" aria-hidden="true"><div class="sv-row"><span class="sv-num">24,847</span><span class="sv-cap">notices · one week</span><span class="sv-bar" style="--w:0.7%"><i></i></span></div><div class="sv-link" style="--from:99.3%"></div><div class="sv-row"><span class="sv-num">173</span><span class="sv-cap">energy</span><span class="sv-bar" style="--w:50.3%"><i></i></span></div><div class="sv-link" style="--from:49.7%"></div><div class="sv-row"><span class="sv-num">87</span><span class="sv-cap">open tenders</span><span class="sv-bar" style="--w:100%"><i></i></span></div></div><h3>Testing a data product in a week, and deciding not to build it</h3><p>sinalvo was to be a daily alert of Brazil's public energy tenders. A week of tests found a small market and a rival already selling the edge, so I stopped before spending money.</p><div class="case-proof"><strong>1 week</strong><span>·</span><strong>8 checks</strong><span>·</span><strong>Stopped before build</strong></div><span class="case-link">Read case study →</span></a>
+      <div class="actions home-now-actions">
+        <a class="btn btn--ink" href="mailto:hello@felipealveslab.com">Email</a>
+        <a class="btn" href="https://www.linkedin.com/in/felipealves7" target="_blank" rel="noreferrer">LinkedIn<span aria-hidden="true"> ↗</span></a>
       </div>
-    </section>
-
-    <section class="experience home-milestones section-shell" id="experience">
-      <div class="milestone-section-head reveal">
-        <div><span class="eyebrow">Selected milestones</span><h2>How the work moved from the data to the decisions.</h2></div>
-        <a class="text-link" href="/milestones">Full timeline →</a>
-      </div>
-      <div class="home-milestone-controls reveal" role="tablist" aria-label="Filter selected milestones">
-        <button class="home-milestone-filter active" data-home-lens="all" role="tab" aria-selected="true">All</button>
-        <button class="home-milestone-filter" data-home-lens="data" role="tab" aria-selected="false">Data & analytics</button>
-        <button class="home-milestone-filter" data-home-lens="product" role="tab" aria-selected="false">Product</button>
-        <button class="home-milestone-filter" data-home-lens="transformation" role="tab" aria-selected="false">Transformation</button>
-      </div>
-      <div class="milestone-card-grid">
-        <button class="milestone-card reveal" type="button" data-home-tags="data" aria-expanded="false"><span class="milestone-card-year">2016</span><span class="milestone-card-tag">Data foundation</span><strong>Learned how business rules become data.</strong><span class="milestone-card-detail">Oracle, SQL/PLSQL, ETL and production systems inside Brazil's regulated electricity market.</span><span class="milestone-card-cue">Explore +</span></button>
-        <button class="milestone-card reveal delay-1" type="button" data-home-tags="data transformation" aria-expanded="false"><span class="milestone-card-year">2020</span><span class="milestone-card-tag">Analytics & risk</span><strong>Moved from the systems to the decisions they feed.</strong><span class="milestone-card-detail">Turned risk questions into definitions, rules, SQL, data loads and reports for executives.</span><span class="milestone-card-cue">Explore +</span></button>
-        <button class="milestone-card reveal delay-2" type="button" data-home-tags="product transformation" aria-expanded="false"><span class="milestone-card-year">2022</span><span class="milestone-card-tag">Product</span><strong>Brazil → Dubai. Data → product ownership.</strong><span class="milestone-card-detail">Joined Emirates / dnata, and the job became coordinating operations, engineering and two Scrum teams.</span><span class="milestone-card-cue">Explore +</span></button>
-        <button class="milestone-card reveal delay-3" type="button" data-home-tags="product transformation" aria-expanded="false"><span class="milestone-card-year">2024–25</span><span class="milestone-card-tag">Product transformation</span><strong>Turned a legacy rewrite into product choices.</strong><span class="milestone-card-detail">Discovery for a baggage-system rebuild: 75 features, the first-release scope and a five-year roadmap.</span><span class="milestone-card-cue">Explore +</span></button>
-        <button class="milestone-card reveal" type="button" data-home-tags="product transformation" aria-expanded="false"><span class="milestone-card-year">2025</span><span class="milestone-card-tag">Leadership</span><strong>Started leading through other people.</strong><span class="milestone-card-detail">Mentoring junior Product Owners, running the team’s Scrum meetings and coordinating engineering and QA.</span><span class="milestone-card-cue">Explore +</span></button>
-        <button class="milestone-card reveal delay-1" type="button" data-home-tags="data product transformation" aria-expanded="false"><span class="milestone-card-year">2026</span><span class="milestone-card-tag">Finance data</span><strong>Moved into Group Finance data products.</strong><span class="milestone-card-detail">Cash-flow forecasting, Finance transformation reporting and analysis of finance data from many countries.</span><span class="milestone-card-cue">Explore +</span></button>
-      </div>
-    </section>
-
-    <section class="principles operating-black" id="thinking">
-      <div class="operating-inner">
-        <div class="section-heading reveal"><span class="eyebrow">How I operate</span><h2>Where I help most.</h2><p>When a problem is messy, ownership is split and “done” means three different things to three teams. I write the rule down so everyone can check it, then build something that changes a real decision.</p></div>
-        <div class="operating-map reveal" aria-label="Business to technical continuum">
-          <div class="operating-node"><span>Business</span><small>Finance · operations · risk</small></div><div class="operating-arrow">→</div>
-          <div class="operating-node accent"><span>Translation</span><small>Requirements · KPIs · logic</small></div><div class="operating-arrow">→</div>
-          <div class="operating-node accent"><span>Product / Analytics</span><small>Roadmaps · models · BI</small></div><div class="operating-arrow">→</div>
-          <div class="operating-node"><span>Technical</span><small>SQL · ETL · data models</small></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="credentials credentials-compact section-shell reveal">
-      <div><span class="eyebrow">Foundation</span><h2>Enough technical depth to check the work myself.</h2></div>
-      <div class="foundation-chips"><span>Advanced SQL</span><span>Power BI</span><span>Tableau</span><span>Dataiku</span><span>Oracle</span><span>Python</span><span>SAFe POPM</span><span>PSPO I</span><span>MBA · AI, Data Science & Big Data</span></div>
-    </section>
-
-    <section class="closing closing-compact section-shell reveal">
-      <span class="eyebrow">Currently</span>
-      <h2>At Emirates Group Finance, and open to the next hard problem.</h2>
-      <p>Data products, analytics leadership or technical product work, where the business is complex and the technical detail matters.</p>
-      <div class="closing-actions"><a class="button primary" href="mailto:hello@felipealveslab.com">Email Felipe</a><a class="button ghost" href="https://www.linkedin.com/in/felipealves7" target="_blank" rel="noreferrer">LinkedIn ↗</a></div>
     </section>
   </main>
 </Base>

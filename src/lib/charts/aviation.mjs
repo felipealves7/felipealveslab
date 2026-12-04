@@ -49,7 +49,7 @@ export async function monthsFigure(rows) {
     vlSpec: loadSpec('aviation-months'),
     rows: { rows: data },
     title: `One measure by month, ${y1} against ${y0}`,
-    subtitle: `${y0} in gray, as context; ${y1} in olive, to the latest month published · month level · rates are monthly sums divided, never averaged`,
+    subtitle: `${y0} in gray, as context; ${y1} in black, to the latest month published · month level · rates are monthly sums divided, never averaged`,
     label: `One measure by month, ${y1} against ${y0}, from the saved monthly totals. Without JavaScript it shows the ${METRICS[METRIC_ORDER[0]].label.toLowerCase()}; the table under the chart lists every measure.`,
     controls: [{ param: 'measure', label: 'Measure', options: METRIC_ORDER.map((k) => ({ value: k, label: METRICS[k].short })) }],
     hint: 'Pick a measure. Hover or tap the chart for both years in a month; on a keyboard, tab to the chart and use the arrow keys.',

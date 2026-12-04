@@ -48,7 +48,7 @@ def chart() -> alt.LayerChart:
     # The work week after the change, and the change itself, on the night into Sunday. Each of these
     # has one row of its own, so it is drawn once.
     one = alt.Data(values=[{}])
-    week = alt.Chart(one).mark_rect(color=theme.OLIVE, opacity=0.12, aria=False).encode(x=alt.datum(0.5), x2=alt.datum(5.5))
+    week = alt.Chart(one).mark_rect(color=theme.MARK, opacity=0.1, aria=False).encode(x=alt.datum(0.5), x2=alt.datum(5.5))
     week_label = (
         alt.Chart(one)
         .mark_text(text="Work week after", baseline="bottom", dy=-4, fontWeight=600, color=theme.MUTED, aria=False)

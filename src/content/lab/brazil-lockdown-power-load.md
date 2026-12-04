@@ -2,9 +2,13 @@
 title: "Which demands bend? Brazil's power load in the 2020 lockdowns"
 type: "research study"
 lane: "data engineering"
+field: "Energy"
 status: "building"
 question: "When Brazil's states locked down in March 2020, how much did power use fall, did the states that locked down harder cut more, and how does the answer change between hours, days, months and quarters?"
 finding: "When Brazil locked down in 2020, power use fell less than the economy: 11.63% below normal in April against 13.93% for economic activity. Stricter states are not shown to have cut more."
+answer:
+  value: "−11.63%"
+  label: "power use against normal in April 2020, while economic activity fell 13.93%"
 payer: "Grid operators and energy traders who plan for demand shocks, distribution companies and the regulator weighing tariff relief after one, and economists and investors who read power load as a real-time measure of activity."
 dataSource: "ONS hourly load by subsystem (Curva de Carga Horária, 2018 to 2021) and ONS substation and transformer tables, https://dados.ons.org.br/dataset/curva-carga; Oxford COVID-19 Government Response Tracker, Brazil's 27 states, https://github.com/OxCGRT/covid-policy-dataset; Banco Central do Brasil IBC-Br, series 24363 and 24364. Downloaded 28 Nov 2026."
 dataLicence: "ONS: Creative Commons Attribution, as stated on each dataset page. OxCGRT: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). IBC-Br: Open Data Commons Open Database License (ODbL), as stated on the BCB open data page."

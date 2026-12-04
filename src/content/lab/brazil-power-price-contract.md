@@ -2,9 +2,13 @@
 title: "Brazil hourly power price with a data contract"
 type: "production-like demo"
 lane: "data engineering"
+field: "Energy"
 status: "live"
 question: "Can a small pipeline load Brazil's hourly power spot price (PLD), enforce a written data contract, and show which published values were later revised or went missing?"
 finding: "A small pipeline loaded 205,824 hourly power prices for Brazil, 2021 to November 2026, and passed all 13 checks. With one download so far, it can't yet show which prices were changed after publication."
+answer:
+  value: "13/13"
+  label: "checks passed on 205,824 hourly prices, 2021 to November 2026"
 payer: "A finance, risk or trading-support team that prices energy exposure from a public price series and needs to know when the series has gaps, changes shape or is restated before a report goes out."
 dataSource: "CCEE open data, PLD_HORARIO (hourly PLD by submarket), https://dadosabertos.ccee.org.br/dataset/pld_horario. Files for 2021 to 2026, downloaded 14 Nov 2026."
 dataLicence: "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), as named on the dataset page, and CCEE's site terms of use. Attribution: Câmara de Comercialização de Energia Elétrica (CCEE)."

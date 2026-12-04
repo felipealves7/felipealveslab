@@ -2,9 +2,13 @@
 title: "Airport data with a written contract"
 type: "production-like demo"
 lane: "data engineering"
+field: "Aviation"
 status: "live"
 question: "Can a small weekly pipeline load a public dataset it does not control, reject bad rows through a written data contract, and say plainly when the data went stale or changed shape?"
 finding: "A small weekly pipeline can watch public airport data it doesn't control: on its first run 6 of 48,382 runways broke a rule, under the 0.1% allowed, and a renamed column failed the run with one plain cause."
+answer:
+  value: "6"
+  label: "of 48,382 runways broke a rule on the first run, under the 0.1% allowed"
 payer: "A finance or operations team that depends on a public reference table, such as airport codes and countries, and needs to know before a report breaks when the table changes shape or goes stale."
 dataSource: "OurAirports open data (airports, runways, countries), https://ourairports.com/data/"
 dataLicence: "Public Domain, per https://ourairports.com/data/ (no guarantee of accuracy). Repository licence: Unlicense."

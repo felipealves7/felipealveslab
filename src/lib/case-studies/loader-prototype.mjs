@@ -1,4 +1,4 @@
-// The loader-scan prototype on /case-studies/aviation-platform reads data/aviation-platform/prototype.json.
+// The loader-scan prototype on /work/aviation-platform reads data/aviation-platform/prototype.json.
 // These helpers check that record and compute the contrast figures the page quotes, so no figure is typed by hand.
 
 /** Relative luminance of a #RRGGBB colour, by the WCAG 2 formula. */
