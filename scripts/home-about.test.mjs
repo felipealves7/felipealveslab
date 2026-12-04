@@ -66,9 +66,8 @@ test('the home page leads with who I am: title, the one line, what came before, 
     '<h2 id="now-title">',
   ]);
   assert.doesNotMatch(home, /<img\b|felipe\.(webp|jpg)/, 'no portrait on the home page');
-  assert.match(home, /css=\{\['front', 'altair-charts'\]\}/, 'tokens, base, the home page’s own stylesheet and the chart styles');
+  assert.match(home, /css=\{\['front'\]\}/, 'tokens, base (with the chart frame) and the home page’s own stylesheet');
   assert.doesNotMatch(home, /\bscript="/, 'and no script');
-  assert.match(home, /noise=\{false\}/);
 });
 
 test('Work on the home page: the newest cases from the records, in the Work page’s order, none typed by hand', () => {

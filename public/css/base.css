@@ -1,5 +1,6 @@
 /* Base for every page, loaded after tokens.css and before the page's own stylesheets: the site's
-   typefaces, body type, links, the focus ring, the wordmark, and the header and footer. */
+   typefaces, body type, links, the focus ring, buttons, the wordmark, the header and footer, and the
+   frame of every chart. */
 
 /* ---------- Typefaces ----------
    Inter (variable) and IBM Plex Mono 500 and 600, served from /fonts with their SIL Open Font
@@ -82,4 +83,30 @@ a:hover{text-decoration-thickness:2px}
   .colophon-inner{flex-direction:row;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px;padding:48px var(--page-pad) 56px}
   .colophon-text{align-items:flex-end;text-align:right}
   .colophon-text p{justify-content:flex-end;gap:0 24px}
+}
+
+/* ---------- A page of its own, in no world (404): a label, the title, one line and the buttons ---------- */
+.plain-shell{box-sizing:content-box;max-width:var(--page-max);margin:0 auto;padding:48px var(--page-pad) 64px}
+.plain-label{margin:0 0 10px;font-size:var(--fs-label);font-weight:600;line-height:1.5;letter-spacing:.08em;text-transform:uppercase;color:var(--color-muted)}
+.plain-shell h1{margin:0;max-width:860px;font-size:var(--fs-display);line-height:1.04;font-weight:650;letter-spacing:-.035em}
+.plain-lede{margin:14px 0 24px;max-width:640px;font-size:var(--fs-title);line-height:1.35;letter-spacing:-.01em}
+@media (min-width:981px){.plain-shell{padding:96px var(--page-pad) 120px}.plain-lede{margin:18px 0 32px}}
+
+/* ---------- Charts: the frame of every Altair chart (charts/*.py, drawn by src/lib/charts/). The
+   chart's colours, type and lines come from charts/theme.py. With no JavaScript the drawing made for
+   the frame's width shows (container queries pick it); the Lab's live charts, controls and tables
+   are in lab.css. ---------- */
+.altair-figure{margin:22px 0 26px;max-width:720px}
+.altair-figure--compact{margin:0;max-width:none}
+.altair-frame{position:relative;container-type:inline-size;border:1px solid var(--color-rule);overflow:hidden;background:var(--color-paper)}
+.altair-frame svg{display:block;width:100%;height:auto}
+.altair-static--narrow{display:none}
+.altair-figure--fixed .altair-frame svg{width:auto;max-width:100%}
+@container (max-width:560px){
+  .altair-figure:not(.altair-figure--compact) .altair-static--wide{display:none}
+  .altair-figure:not(.altair-figure--compact) .altair-static--narrow{display:block}
+}
+@container (max-width:420px){
+  .altair-figure--compact .altair-static--wide{display:none}
+  .altair-figure--compact .altair-static--narrow{display:block}
 }

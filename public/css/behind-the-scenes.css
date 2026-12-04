@@ -1,0 +1,113 @@
+/* Behind the Scenes (/behind-the-scenes), loaded after tokens.css and base.css. The About world: Inter
+   only, ink and the muted grey on paper, rules between the parts, one ink band for the Brazilian
+   operating principle and a grey band to close. Phones first; 720 px puts the video and the photo
+   beside their text, 981 px brings the desktop type sizes and the columns. */
+
+/* ---------- Page ---------- */
+.bts-page .section-shell{box-sizing:content-box;max-width:var(--page-max);margin-inline:auto;padding-inline:var(--page-pad)}
+.bts-page h1,.bts-page h2,.bts-page h3{margin:0;color:var(--color-ink)}
+.bts-page h2{font-size:var(--fs-section);line-height:1.15;font-weight:650;letter-spacing:-.025em;text-wrap:balance}
+.bts-page h3{font-size:var(--fs-title);line-height:1.25;font-weight:600;letter-spacing:-.015em}
+/* Labels: Inter capitals in the muted grey, as on About */
+.bts-page .eyebrow,.bts-index,.bts-kicker{display:block;font-size:var(--fs-label);font-weight:600;line-height:1.5;letter-spacing:.08em;text-transform:uppercase;color:var(--color-muted)}
+
+/* ---------- The opening ---------- */
+.bts-hero{padding:28px 0 32px;border-bottom:1px solid var(--color-rule)}
+.bts-page .bts-hero h1{margin:10px 0 16px;max-width:960px;font-size:var(--fs-display);line-height:1.04;font-weight:650;letter-spacing:-.035em}
+.bts-hero-copy{margin:0;max-width:760px;font-size:var(--fs-title);line-height:1.35;letter-spacing:-.01em}
+@media (min-width:981px){
+  .bts-hero{padding:64px 0 56px}
+  .bts-page .bts-hero h1{margin:14px 0 24px}
+}
+
+/* ---------- 01 Outside the frame: the video beside its text ---------- */
+.bts-video-section{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;padding:32px 0 40px}
+.bts-video-copy h2{margin-top:10px}
+.bts-video-copy>p{margin:14px 0 0;max-width:520px;font-size:var(--fs-body);line-height:1.55;color:var(--color-muted)}
+.bts-video-copy>.bts-pull{margin-top:20px;font-size:var(--fs-title);line-height:1.35;font-style:italic;letter-spacing:-.01em;color:var(--color-ink)}
+.bts-video-figure{margin:0;width:min(100%,420px)}
+.bts-video-frame{position:relative;aspect-ratio:512/910;overflow:hidden;background:var(--color-ink)}
+.bts-video{display:block;width:100%;height:100%;object-fit:cover;background:var(--color-ink)}
+.bts-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:inline-flex;align-items:center;justify-content:center;min-width:88px;min-height:44px;padding:0 20px;border:1px solid var(--color-ink);background:var(--color-paper);color:var(--color-ink);font:600 var(--fs-small)/1 var(--font-sans);cursor:pointer}
+.bts-play:hover{background:var(--color-work-grey)}
+.bts-play:focus-visible{outline-color:var(--color-paper)}
+.bts-video-figure figcaption{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:10px;font-size:var(--fs-small);line-height:1.45;color:var(--color-muted)}
+.bts-sound{flex:none;min-height:24px;padding:0;border:0;border-bottom:1px solid var(--color-ink);background:none;color:var(--color-ink);font:600 var(--fs-small)/1.2 var(--font-sans);cursor:pointer}
+@media (min-width:720px){
+  .bts-video-section{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:48px}
+  .bts-video-figure{justify-self:end}
+}
+@media (min-width:981px){
+  .bts-video-section{padding:64px 0 72px;gap:80px}
+  .bts-video-figure{width:min(100%,460px)}
+}
+
+/* ---------- 02 The work ---------- */
+.bts-work{padding:32px 0 40px;border-top:1px solid var(--color-rule)}
+.bts-section-head{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.bts-kicker{margin-bottom:8px}
+.bts-story-list{display:grid;grid-template-columns:minmax(0,1fr);margin-top:24px;border-top:2px solid var(--color-ink)}
+.bts-story-list article{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;padding:16px 0;border-bottom:1px solid var(--color-rule)}
+.bts-story-list article>span{font-size:var(--fs-label);font-weight:600;line-height:2;letter-spacing:.08em;color:var(--color-muted)}
+.bts-story-list h3{margin-bottom:6px}
+.bts-story-list p{margin:0;font-size:var(--fs-small);line-height:1.55;color:var(--color-muted)}
+.bts-work blockquote{margin:28px 0 0;padding:0 0 0 16px;max-width:900px;border-left:2px solid var(--color-ink);font-size:var(--fs-title);line-height:1.35;font-style:italic;letter-spacing:-.01em}
+@media (min-width:981px){
+  .bts-work{padding:64px 0 72px}
+  .bts-section-head{grid-template-columns:200px minmax(0,1fr);gap:24px;align-items:baseline}
+  .bts-story-list{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:40px}
+  .bts-story-list article{display:block;padding:20px 24px 24px 0;border-bottom:0;border-right:1px solid var(--color-rule)}
+  .bts-story-list article+article{padding-left:24px}
+  .bts-story-list article:last-child{border-right:0}
+  .bts-story-list article>span{display:block;margin-bottom:12px;line-height:1.5}
+  .bts-work blockquote{margin-top:48px}
+}
+
+/* ---------- A Brazilian operating principle, on ink ---------- */
+.bts-jeitinho{background:var(--color-ink);color:var(--color-paper)}
+.bts-jeitinho-inner{box-sizing:content-box;max-width:var(--page-max);margin:0 auto;padding:40px var(--page-pad) 48px;display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+.bts-page .bts-jeitinho .eyebrow{color:rgba(255,255,255,.72)}
+.bts-page .bts-jeitinho h2{margin-top:10px;color:var(--color-paper)}
+.bts-jeitinho-copy{padding-top:16px;border-top:1px solid rgba(255,255,255,.22)}
+.bts-jeitinho-copy p{margin:0 0 14px;font-size:var(--fs-body);line-height:1.6;color:rgba(255,255,255,.78)}
+.bts-jeitinho-copy .bts-jeitinho-punch{margin:20px 0 0;font-size:var(--fs-title);line-height:1.35;font-weight:600;color:var(--color-paper)}
+@media (min-width:981px){
+  .bts-jeitinho-inner{grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);gap:80px;padding-top:72px;padding-bottom:80px}
+  .bts-jeitinho-copy{padding-top:24px}
+}
+
+/* ---------- 03 How I work ---------- */
+.bts-principles{padding:32px 0 40px}
+.bts-principle-list{margin-top:24px;border-top:2px solid var(--color-ink)}
+.bts-principle-list article{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;padding:16px 0;border-bottom:1px solid var(--color-rule)}
+.bts-principle-list article>span{font-size:var(--fs-label);font-weight:600;line-height:1.5;letter-spacing:.08em;text-transform:uppercase;color:var(--color-muted)}
+.bts-principle-list p{margin:0;font-size:var(--fs-small);line-height:1.55;color:var(--color-muted)}
+@media (min-width:981px){
+  .bts-principles{padding:64px 0 72px}
+  .bts-principle-list{margin-top:40px}
+  .bts-principle-list article{grid-template-columns:120px minmax(0,1fr) minmax(0,.9fr);gap:32px;align-items:baseline;padding:22px 0}
+}
+
+/* ---------- 04 After hours, with the photo ---------- */
+.bts-after{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;padding:32px 0 40px;border-top:1px solid var(--color-rule)}
+.bts-page .bts-after h2{margin:10px 0 18px}
+.bts-after-notes{border-top:2px solid var(--color-ink)}
+.bts-after-notes p{margin:0;padding:12px 0;border-bottom:1px solid var(--color-rule);font-size:var(--fs-small);line-height:1.55;color:var(--color-muted)}
+.bts-after-notes strong{margin-right:4px;font-size:var(--fs-body);font-weight:600;color:var(--color-ink)}
+.bts-after-photo{margin:0;width:min(100%,420px)}
+.bts-after-photo img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;object-position:center 42%;background:var(--color-work-grey)}
+.bts-after-photo figcaption{display:flex;flex-direction:column;gap:2px;padding-top:10px}
+.bts-after-photo figcaption strong{font-size:var(--fs-body);line-height:1.35;font-weight:600}
+.bts-after-photo figcaption span{font-size:var(--fs-small);line-height:1.45;color:var(--color-muted)}
+@media (min-width:720px){
+  .bts-after{grid-template-columns:minmax(0,1.1fr) minmax(0,.8fr);align-items:center;gap:48px}
+  .bts-after-photo{justify-self:end}
+}
+@media (min-width:981px){.bts-after{padding:64px 0 72px;gap:80px}}
+
+/* ---------- Back to the evidence: the grey band, as wide as the page's text ---------- */
+.bts-coda{box-sizing:border-box;width:calc(100% - 2 * var(--page-pad));max-width:var(--page-max);margin:8px auto 44px;padding:24px 20px;background:var(--color-work-grey)}
+.bts-page .bts-coda .eyebrow{color:var(--color-frame-text)}
+.bts-page .bts-coda h2{margin:10px 0}
+.bts-coda>p{margin:0 0 20px;max-width:620px;font-size:var(--fs-body);line-height:1.55}
+@media (min-width:981px){.bts-coda{margin:24px auto 80px;padding:48px}}

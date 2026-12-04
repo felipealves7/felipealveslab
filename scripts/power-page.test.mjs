@@ -73,7 +73,7 @@ test('the page embeds the dbt docs served with the site, with the still as its f
   assert.doesNotMatch(docs, /\/(home|Users|root)\/[\w.-]+\//, 'no local paths in the docs');
   assert.match(page, /<div data-lab-chart="power"><\/div>/);
   // Phones get the still: the frame shows only from 900 px.
-  const css = read('public/css/lab-power.css');
-  assert.match(css, /\.power-docs-live \{ display: none;/);
-  assert.match(css, /@media \(min-width: 900px\) \{\n {2}\.power-docs-live \{ display: block; \}/);
+  const css = read('public/css/lab.css');
+  assert.match(css, /\.power-docs-live\{display:none;/);
+  assert.match(css, /@media \(min-width:900px\)\{\n {2}\.power-docs-live\{display:block\}/);
 });

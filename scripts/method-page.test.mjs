@@ -110,13 +110,15 @@ test('the merge approval is shown as the owner\'s review, not as something GitHu
 
 test('the stylesheet adds no fonts, imports or remote assets and respects the existing tokens', () => {
   assert.doesNotMatch(css, /@import|@font-face|url\(/);
-  assert.match(css, /var\(--olive2\)/);
+  assert.match(css, /var\(--color-mark\)/);
+  assert.match(page, /css=\{\['lab', 'lab-methodology'\]\}/, 'tokens, base, lab.css and its own stylesheet');
+  assert.match(page, /bodyClass="lab-page method-page"/);
   assert.match(css, /clip-path:inset\(50%\)/, 'the table header stays available to screen readers on narrow screens');
 });
 
 test('the page adds no script of its own', () => {
   assert.doesNotMatch(body, /<script/);
-  assert.match(body, /script="script"/);
+  assert.doesNotMatch(body, /\bscript="/);
 });
 
 test('section 03 says how many exhibits the Lab has, counted from the content collection', () => {

@@ -200,21 +200,24 @@ test('in the browser: Vega runs with its interpreter, so the site needs no unsaf
   assert.doesNotMatch(live, /innerHTML/);
 });
 
-test('every page with a chart loads the chart styles, and the runtime when a chart is live', () => {
+test('every page with a chart gets the chart styles, and the runtime when a chart is live', () => {
+  // base.css, on every page, frames each chart and shows the drawing made for the frame's width;
+  // lab.css adds what only the Lab's pages use: the live charts' controls and readout, and the tables.
   const lab = read('src/pages/lab/[slug].astro');
-  assert.match(lab, /'lab-proof', 'altair-charts'/);
+  assert.match(lab, /const css = \['lab', /);
   assert.match(lab, /\n {2}<AltairCharts \/>\n/);
   const hub = read('src/pages/lab/index.astro');
-  assert.match(hub, /'altair-charts'/);
+  assert.match(hub, /css=\{\['lab'\]\}/);
   assert.doesNotMatch(hub, /AltairCharts/, 'the Lab hub: its card charts are drawn at build time only');
+  assert.match(read('src/pages/index.astro'), /css=\{\['front'\]\}/, 'the home page: its lead chart is framed by base.css');
   const sinalvo = read('src/pages/case-studies/sinalvo.astro');
-  assert.match(sinalvo, /'altair-charts', 'case-charts'/);
+  assert.match(sinalvo, /css=\{\['lab', 'case-charts'\]\}/);
   assert.match(sinalvo, /<AltairCharts \/>/);
   assert.match(read('src/components/AltairCharts.astro'), /import \{ mountCharts \} from '\.\.\/lib\/charts\/live\.mjs';/);
-  const css = read('public/css/altair-charts.css');
-  assert.match(css, /\.altair-frame \{[^}]*container-type: inline-size/);
-  assert.match(css, /@container \(max-width: 560px\) \{\n {2}\.altair-figure:not\(\.altair-figure--compact\) \.altair-static--wide \{ display: none; \}/);
-  assert.match(css, /\.altair-controls button \{[^}]*min-height: 36px/);
+  const base = read('public/css/base.css');
+  assert.match(base, /\.altair-frame\{[^}]*container-type:inline-size/);
+  assert.match(base, /@container \(max-width:560px\)\{\n {2}\.altair-figure:not\(\.altair-figure--compact\) \.altair-static--wide\{display:none\}/);
+  assert.match(read('public/css/lab.css'), /\.altair-controls button\{[^}]*min-height:36px/);
 });
 
 // ---------------------------------------------------------------------------------------------
