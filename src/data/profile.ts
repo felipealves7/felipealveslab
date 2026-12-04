@@ -42,7 +42,7 @@ export const TIMELINE: readonly Milestone[] = [
     title: 'Finance Data Analytics Specialist, Emirates Group Finance.',
     detail: 'I co-own a cash-flow forecasting product with Data Science and improve its business rules.',
     case: 'finance-forecasting',
-    caseLink: 'The payroll rule case',
+    caseLink: 'The forecasting case',
   },
   {
     years: '2025',

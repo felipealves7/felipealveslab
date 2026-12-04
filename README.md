@@ -44,6 +44,7 @@ Tests and build checks run in GitHub Actions.
 - `pipelines/`: each exhibit's pipeline, with its tests next to it.
 - `data/`: saved outputs and small datasets, each with a `README` stating source, licence and date.
 - `public/`: stylesheets (`public/css/tokens.css` and `public/css/base.css` on every page, then at most two of the page's own: its world's, such as `public/css/lab.css`, and one for a page with pieces of its own; later files override earlier ones), the site's typefaces with their licences (`public/fonts/`), page scripts, images, video, the CV and `_headers` (security headers and caching).
+- `cv/`: the CV's source, `cv/felipe-alves-cv.html`, in the site's type and colours. `node scripts/cv-pdf.mjs` prints it with Chrome to `public/cv/felipe-alves-cv.pdf`, the file every CV link opens, and records both files' checksums; `scripts/cv.test.mjs` checks that the CV states the site's facts in the site's words and that the PDF was printed from the current source.
 - `scripts/`: repository checks and page tests run by CI. `scripts/check-links.mjs` fails if any internal link, asset or stylesheet reference does not exist; `scripts/contrast.test.mjs` fails if a colour pair in `public/css/tokens.css` is under 4.5:1 for text or 3:1 for controls; `scripts/stylesheets.test.mjs` fails if a page loads more than four stylesheets, if no page loads one of them, or if one brings back the olive, beige or older variable names of the design before Two Worlds.
 
 ```sh
