@@ -95,7 +95,7 @@ questions:
      answer: {value: 33633.313667, unit: MWmed, tolerance: 1.0},
      source: "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/carga_energia_di/CARGA_ENERGIA_2020.csv"}
   - {id: P06, kind: public_fact, family: load-15-april, reference: true, as_of: 2026-12-01,
-     text: "What was the average electricity demand in the Southern grid on 15 April 2020?",
+     text: "What was the average electricity demand in Brazil's Southern grid on 15 April 2020?",
      answer: {value: 10397.277042, unit: MWmed, tolerance: 1.0},
      source: "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/carga_energia_di/CARGA_ENERGIA_2020.csv"}
   - {id: P07, kind: public_fact, family: stringency-15-april, reference: true, as_of: 2026-12-01,
@@ -212,7 +212,7 @@ questions:
   - id: R09   # Pearson's r over the 12 months of 2020: South subsystem load against IBCR South
     kind: relationship
     reference: true
-    text: "How strongly were Southern grid electricity demand and Southern economic activity correlated across months in 2020?"
+    text: "How strongly were electricity demand in Brazil's Southern grid and economic activity in Southern Brazil correlated across months in 2020?"
     answer: {value: 0.816142, unit: Pearson r, tolerance: 0.02}
     source: [https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/carga_energia_di/CARGA_ENERGIA_2020.csv,
              "https://api.bcb.gov.br/dados/serie/bcdata.sgs.25400/dados?formato=json&dataInicial=01/01/2000&dataFinal=01/12/2026"]
@@ -220,7 +220,7 @@ questions:
   - id: R10   # IBC-Br, March to April 2020: seasonally adjusted change minus unadjusted change
     kind: relationship
     reference: true
-    text: "By how many percentage points does seasonal adjustment change the measured economic growth rate between March and April 2020?"
+    text: "By how many percentage points does seasonal adjustment change Brazil's measured economic growth rate between March and April 2020?"
     answer: {value: 3.034773, unit: percentage points, tolerance: 0.1, either_sign: true}
     source: ["https://api.bcb.gov.br/dados/serie/bcdata.sgs.24363/dados?formato=json&dataInicial=01/01/2000&dataFinal=01/12/2026",
              "https://api.bcb.gov.br/dados/serie/bcdata.sgs.24364/dados?formato=json&dataInicial=01/01/2000&dataFinal=01/12/2026"]
