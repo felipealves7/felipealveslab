@@ -23,6 +23,10 @@ from semantic_query import FILTER_DIMENSIONS, FILTER_OPS, GROUP_BYS, MAX_ROWS, S
 # Coverage of the synthetic ledger and the month in which its questions are asked
 # (AS_OF and REPORT_MONTH in pipelines/ask-the-ledger/semantic.mjs).
 LEDGER_FROM, LEDGER_TO, REPORT_MONTH = "2025-01", "2026-09", "2026-10"
+# The ledger's six metrics (pipelines/semantic-layer/models/ledger). The dbt project also holds other
+# labs' models; list_metrics and query_metrics serve the ledger's metrics only, so the months and units
+# that list_metrics states hold for every metric it lists.
+LEDGER_METRICS = ("revenue", "cost_of_sales", "opex", "gross_profit", "operating_profit", "gross_margin")
 RESULT_CHARS = 12_000  # what one tool result may send back to the model
 
 
@@ -203,7 +207,7 @@ class Toolbox:
     # Semantic layer --------------------------------------------------------------------------
     def list_metrics(self, _args: dict) -> dict:
         return {
-            "metrics": self.layer.describe_metrics(),
+            "metrics": [m for m in self.layer.describe_metrics() if m["name"] in LEDGER_METRICS],
             "group_by": list(GROUP_BYS),
             "filters": {d: self.layer.dimension_values(d) for d in FILTER_DIMENSIONS},
             "months_covered": f"{LEDGER_FROM} to {LEDGER_TO}",
@@ -213,6 +217,9 @@ class Toolbox:
         }
 
     def query_metrics(self, args: dict) -> dict:
+        for name in args.get("metrics") or []:
+            if name not in LEDGER_METRICS:
+                raise ToolError(f"Unknown metric {name!r}. Defined metrics: {', '.join(LEDGER_METRICS)}.")
         result = self.layer.query(
             args.get("metrics") or [],
             group_by=args.get("group_by"),

@@ -1,7 +1,7 @@
 """The four setups. The same model and the same questions; only the tools change.
 
 A  the model alone
-B  plus web search, web fetch and code execution: the web as the database
+B  plus web search and web fetch, called directly, and code execution: the web as the database
 C  plus the ledger's semantic layer
 D  plus the semantic layer and approved calculations, and the official public series in catalogue.yaml
    that catalogue.py can fetch
@@ -67,9 +67,13 @@ class Setup:
 
 def make_setups(max_searches: int = 5, max_fetches: int = 5, catalogue: list[dict] | None = None) -> dict[str, Setup]:
     """The four setups. With `catalogue` (the series catalogue.py can fetch), D also gets list_series and get_series."""
+    # Web search and fetch are called directly by the model, never from inside code execution, so
+    # every search and fetch it spends reaches the web. Code execution stays for the arithmetic.
     web = [
-        {"type": WEB_SEARCH, "name": "web_search", "max_uses": max_searches, "blocked_domains": BLOCKED_DOMAINS},
-        {"type": WEB_FETCH, "name": "web_fetch", "max_uses": max_fetches, "blocked_domains": BLOCKED_DOMAINS},
+        {"type": WEB_SEARCH, "name": "web_search", "max_uses": max_searches, "blocked_domains": BLOCKED_DOMAINS,
+         "allowed_callers": ["direct"]},
+        {"type": WEB_FETCH, "name": "web_fetch", "max_uses": max_fetches, "blocked_domains": BLOCKED_DOMAINS,
+         "allowed_callers": ["direct"]},
         {"type": CODE_EXECUTION, "name": "code_execution"},
     ]
     return {
@@ -84,6 +88,6 @@ def make_setups(max_searches: int = 5, max_fetches: int = 5, catalogue: list[dic
 
 
 def with_direct_web(setup: Setup) -> Setup:
-    """B with web search and fetch called directly, for a model that cannot call them from code."""
+    """B with web search and fetch called directly. make_setups already sets this; run.py applies it again if the API asks."""
     tools = [{**t, "allowed_callers": ["direct"]} if t.get("name") in ("web_search", "web_fetch") else t for t in setup.tools]
     return Setup(setup.name, setup.label, tools, setup.uses_semantic_layer, setup.uses_catalogue, setup.rules)

@@ -262,7 +262,8 @@ def main(argv=None, client=None) -> int:
               "started": started, "prices": PRICES, "max_calls": a.max_calls, "budget_usd": a.budget_usd,
               "max_searches": a.max_searches, "max_fetches": a.max_fetches, "dry_run": a.dry_run,
               "catalogue": [e["id"] for e in catalogue] if any(setups[s].uses_catalogue for s in chosen) else [],
-              "heldout": [q["id"] for q in questions if q.get("split") == "heldout"], "keys": "questions.yaml"}
+              "heldout": [q["id"] for q in questions if q.get("split") == "heldout"], "keys": "questions.yaml",
+              "web_callers": "direct"}
     a.out.parent.mkdir(parents=True, exist_ok=True)
     if not a.dry_run:
         refused = preflight(client)

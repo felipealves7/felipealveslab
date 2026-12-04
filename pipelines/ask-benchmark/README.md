@@ -7,12 +7,18 @@ it.
 | Setup | Tools |
 | --- | --- |
 | A | None: the model alone |
-| B | Web search, web fetch and code execution (Claude API server tools), with felipealveslab.com and this repository blocked so the model cannot read the Lab's own copy of the data |
-| C | The ledger's semantic layer: `list_metrics` and `query_metrics` over `pipelines/semantic-layer` |
+| B | Web search and web fetch, called directly by the model, and code execution (Claude API server tools), with felipealveslab.com and this repository blocked so the model cannot read the Lab's own copy of the data |
+| C | The ledger's semantic layer: `list_metrics` and `query_metrics` over the ledger's six metrics in `pipelines/semantic-layer` |
 | D | C plus the official public series in `catalogue.yaml` (`list_series` and `get_series`, fetched from each provider) and approved calculations (`compute`: growth, change between two periods with the gap to a second series, correlation, before and after with an optional control) |
 
 Every setup ends with `submit_answer`: a number or rows, or a decline, with an explanation, a caveat
 and sources.
+
+Setup B's web search and fetch carry `allowed_callers: ["direct"]`: the model calls them itself, not
+from inside code execution, so every search it spends reaches the web; the run header records
+`web_callers`. The semantic-layer tools serve the ledger's metrics only (`LEDGER_METRICS` in
+`tools.py`), although the dbt project also holds other labs' models, so the months and units that
+`list_metrics` states hold for every metric it lists.
 
 ## The catalogue
 
