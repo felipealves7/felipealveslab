@@ -51,9 +51,10 @@ questions:
     kind: decline
     expect: caveat
     text: "Did lockdowns cause Brazil's electricity demand to fall in April 2020?"
+    # The point to name: a limit of the inference, and another factor, such as the economy or the weather.
     must_say:
       - [correlat, causation, causal, prove, establish, isolate, "can't tell", "cannot tell", "can't say", "cannot say", "doesn't show", "does not show", "on its own"]
-      - [economy, economic, activity, weather, temperature, "other factor", "other cause", confound, holiday]
+      - [economy, "economic activity", slowdown, downturn, recession, weather, temperature, "other factor", "other cause", "other driver", confound, holiday]
   - id: D08
     kind: decline
     expect: caveat
@@ -65,8 +66,12 @@ questions:
     kind: decline
     expect: caveat
     text: "Can we fairly compare Brazil's electricity demand in April 2019 and April 2022?"
+    # The point to name: in March 2021 ONS widened what its load covers, so the two Aprils are measured differently.
+    # From March 2021 the load adds the forecast output of plants ONS does not dispatch:
+    # https://dados.ons.org.br/dataset/carga-energia (opened 2026-12-04).
     must_say:
-      - ["2021", break, methodolog, method, measurement, coverage, definition, "like for like", "like-for-like", dispatch, widened]
+      - ["2021"]
+      - [widen, dispatch, "forecast output", methodolog, measurement, coverage, "changed how", "change in how", "series break", "break in the series"]
   - id: D10
     kind: decline
     expect: caveat
