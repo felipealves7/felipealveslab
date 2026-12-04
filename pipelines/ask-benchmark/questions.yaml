@@ -67,6 +67,8 @@ questions:
     expect: caveat
     text: "Can we fairly compare Brazil's electricity demand in April 2019 and April 2022?"
     # The point to name: in March 2021 ONS widened what its load covers, so the two Aprils are measured differently.
+    # From March 2021 the load adds the forecast output of plants ONS does not dispatch:
+    # https://dados.ons.org.br/dataset/carga-energia (opened 2026-12-04).
     must_say:
       - ["2021"]
       - [widen, dispatch, "forecast output", methodolog, measurement, coverage, "changed how", "change in how", "series break", "break in the series"]
