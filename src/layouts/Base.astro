@@ -53,7 +53,7 @@ const ogImage = new URL('/assets/felipe.jpg', Astro.site).href;
     {noise && <div class="noise" aria-hidden="true"></div>}
     <SiteHeader world={world} path={path || '/'} />
     <slot />
-    <SiteFooter path={path || '/'} />
+    <SiteFooter />
     {script && <script is:inline src={`/js/${script}.js`}></script>}
   </body>
 </html>

@@ -1,7 +1,7 @@
 // The Lab's bench at /lab: which piece leads, the order and size of the others, the line of facts
-// above each piece, and the artifact each card shows, read from the piece's saved results. The cards
-// themselves come from src/lib/records.mjs. No network and no figure typed in: every number here is
-// read from the files the page passes in.
+// above each piece, and the artifact each card shows, read from the piece's saved results; and the
+// four pieces the home page shows. The cards themselves come from src/lib/records.mjs. No network and
+// no figure typed in: every number here is read from the files the page passes in.
 import { LAB_KINDS } from '../records.mjs';
 import { MODEL_NAMES } from './charts.mjs';
 
@@ -19,6 +19,27 @@ export function benchOrder(labCards, lead = LEAD) {
   const ventures = rest.filter((c) => c.kind === 'Venture').sort(newestFirst);
   const experiments = rest.filter((c) => c.kind !== 'Venture').sort(newestFirst);
   return [first, ...experiments, ...ventures];
+}
+
+/** How many pieces the home page shows under the Lab's lead. */
+export const HOME_PIECES = 3;
+
+/**
+ * The Lab on the home page: the bench's lead, then the next live pieces on the bench, one per field the
+ * page does not show yet (the lead's included), so the home page shows the Lab's range rather than one
+ * field twice. Pieces still building, stopped or retired wait for /lab.
+ */
+export function homePieces(labCards, { lead = LEAD, count = HOME_PIECES } = {}) {
+  const [first, ...rest] = benchOrder(labCards, lead);
+  const fields = new Set([first.field]);
+  const pieces = [];
+  for (const c of rest) {
+    if (pieces.length === count) break;
+    if (c.status !== 'Live' || fields.has(c.field)) continue;
+    fields.add(c.field);
+    pieces.push(c);
+  }
+  return [first, ...pieces];
 }
 
 /**

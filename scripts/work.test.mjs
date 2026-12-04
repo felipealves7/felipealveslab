@@ -27,7 +27,7 @@ test('/work is a page, in the sitemap list, and the header’s Work link goes to
   }
   const nav = read('src/components/SiteHeader.astro');
   assert.match(nav, /<a href="\/work" aria-current=\{current\('work', '\/work'\)\}>Work<\/a>/);
-  assert.match(nav, /<a href="\/milestones" aria-current=\{current\('about', '\/milestones'\)\}>About<\/a>/, 'About stays on Milestones until /about is built');
+  assert.match(nav, /<a href="\/about" aria-current=\{current\('about', '\/about'\)\}>About<\/a>/, 'About goes to /about');
   // Old links to the home page's work section still land: the section keeps its id.
   assert.match(read('src/pages/index.astro'), /id="work"/);
 });
@@ -40,7 +40,7 @@ test('the cases’ old addresses under /case-studies move permanently to /work',
     assert.ok(!existsSync(new URL(`../src/pages${old}.astro`, import.meta.url)), `no page is built at ${old}, so the redirect applies`);
   }
   // Nothing on the site still links to an old address.
-  for (const file of ['src/pages/index.astro', 'src/pages/milestones.astro', 'src/pages/behind-the-scenes.astro', 'src/pages/lab/index.astro', 'src/pages/lab/[slug].astro']) {
+  for (const file of ['src/pages/index.astro', 'src/pages/about.astro', 'src/pages/behind-the-scenes.astro', 'src/pages/lab/index.astro', 'src/pages/lab/[slug].astro']) {
     for (const r of works) assert.ok(!read(file).includes(`/case-studies/${r.slug}`), `${file} links ${r.href}`);
   }
 });
@@ -52,7 +52,7 @@ test('the Work index is built from the records: one row per case, the count in w
   for (const r of works) assert.ok(!index.includes(r.title), `${r.slug}: the title comes from the record, not the page`);
   assert.match(index, /css=\{\['work'\]\}/, 'Work loads tokens, base and work.css only');
   assert.doesNotMatch(index, /\bscript="/, 'and no script');
-  assert.match(index, /<a href="\/milestones">The full timeline is on About<\/a>/);
+  assert.match(index, /<a href="\/about">The full timeline is on About<\/a>/);
   assert.match(index, /<a href="\/cv\/felipe-alves-cv\.pdf" download>CV \(PDF\)<\/a>/);
 });
 

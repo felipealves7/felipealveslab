@@ -1,5 +1,5 @@
 // The sinalvo case study quotes data/sinalvo/figures.json: the figures agree with each other, the page
-// text and the home card quote them as recorded, and each chart draws every recorded value.
+// text and its card on the Lab bench quote them as recorded, and each chart draws every recorded value.
 // They read the sources; they do not build the site.
 // Run: node --test scripts/sinalvo-page.test.mjs
 import { test } from 'node:test';
@@ -11,12 +11,14 @@ import {
 } from '../src/lib/case-studies/sinalvo.mjs';
 import { sectorFigure, zoomFigure, zoomRows, paymentFigure } from '../src/lib/charts/sinalvo.mjs';
 import { SITE_PAGES } from '../src/lib/site-pages.mjs';
+import { RECORDS } from '../src/data/records.ts';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const figures = JSON.parse(read('data/sinalvo/figures.json'));
 const source = read('src/pages/case-studies/sinalvo.astro');
 const page = source.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
-const home = read('src/pages/index.astro');
+// The record behind sinalvo's card on the Lab bench.
+const card = RECORDS.find((r) => r.slug === 'sinalvo');
 const copy = () => JSON.parse(JSON.stringify(figures));
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 const longDate = (iso) => { const [, m, d] = iso.split('-').map(Number); return `${d} ${MONTHS[m - 1]}`; };
@@ -105,14 +107,14 @@ test('the page text quotes the figures as recorded', () => {
   assert.match(page, /No buyer was asked at any point\./);
 });
 
-test('eight checks ran and one did not, as the heading and the home card say', () => {
+test('eight checks ran and one did not, as the heading and the Lab card say', () => {
   const checks = source.match(/<li class="cs-check[ "]/g) ?? [];
   const gaps = source.match(/<li class="cs-check cs-check--gap"/g) ?? [];
   assert.equal(checks.length, 9);
   assert.equal(gaps.length, 1);
   const ran = checks.length - gaps.length;
   assert.match(page, new RegExp(`${WORDS[ran][0].toUpperCase()}${WORDS[ran].slice(1)} checks ran\\.`));
-  assert.match(home, new RegExp(`<strong>${ran} checks</strong>`));
+  assert.match(card.artifact.label, new RegExp(`\\b${ran} checks\\b`));
   const numbers = [...source.matchAll(/<span class="cs-check-n">(\d+)<\/span>/g)].map((m) => Number(m[1]));
   assert.deepEqual(numbers, [1, 2, 3, 4, 5, 6, 7, 8, 9]);
 });
@@ -132,20 +134,10 @@ test('date spans read naturally within and across months', () => {
   assert.equal(span('2026-08-05', '2026-11-02'), '5 Aug to 2 Nov');
 });
 
-test('the home card shows the same week, drawn to the same proportions', () => {
+test('the Lab card quotes the probe as recorded', () => {
   const f = funnelChartData(figures);
-  const card = home.slice(home.indexOf('href="/case-studies/sinalvo"'), home.indexOf('Read case study →</span></a>', home.indexOf('href="/case-studies/sinalvo"')));
-  assert.ok(card.length > 0, 'home links the case study');
-  const nums = [...card.matchAll(/<span class="sv-num">([^<]+)<\/span>/g)].map((m) => m[1]);
-  assert.deepEqual(nums, [int(f.notices), int(f.energy), int(f.open)]);
-  const w = (x) => `${(Math.round(x * 1000) / 10).toFixed(1)}%`;
-  const bars = [...card.matchAll(/--w:([\d.]+%)/g)].map((m) => m[1]);
-  assert.deepEqual(bars, [w(f.energyShare), w(f.open / f.energy), '100%']);
-  const links = [...card.matchAll(/--from:([\d.]+%)/g)].map((m) => m[1]);
-  assert.deepEqual(links, [w(1 - f.energyShare), w(1 - f.open / f.energy)]);
-  assert.match(home, /<strong>Four pieces of work\. Same person\.<\/strong>/);
-  assert.match(read('public/js/script.js'), /all:'Four pieces of work\. Same person\.'/);
-  assert.equal((home.match(/class="case-card[ "]/g) ?? []).length, 4);
+  assert.equal(card.result.value, int(f.notices), 'the card’s number is the probe’s count of tender notices');
+  assert.match(page, new RegExp(int(f.notices)));
 });
 
 test('the sector chart draws every sector, longest bar first, energy in the mark colour', async () => {
@@ -211,7 +203,9 @@ test('every chart is drawn at build time, with a table view and its source', asy
   assert.match(source, /<AltairCharts \/>/);
 });
 
-test('the case study is in the sitemap list and linked from the home page', () => {
+test('the case study is in the sitemap list and on the Lab bench, which lists every Lab record', () => {
   assert.ok(SITE_PAGES.includes('/case-studies/sinalvo'));
-  assert.match(home, /class="case-card reveal delay-3" data-tags="data product" href="\/case-studies\/sinalvo"/);
+  assert.equal(card.world, 'lab');
+  assert.equal(card.kind, 'Venture');
+  assert.equal(card.href, '/case-studies/sinalvo');
 });

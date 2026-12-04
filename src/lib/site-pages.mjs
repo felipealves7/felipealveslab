@@ -7,7 +7,7 @@ export const SITE_PAGES = [
   '/work/aviation-platform',
   '/work/finance-forecasting',
   '/work/risk-analysis',
-  '/milestones',
+  '/about',
   '/behind-the-scenes',
   '/case-studies/sinalvo',
   '/lab',

@@ -1,6 +1,7 @@
 // Felipe's career as data: the moves on the Work page's career strip, and the timeline of milestones.
-// Work lists the milestones its cases do not tell under "Other milestones"; About shows the whole timeline.
-// The wording is the site's own. scripts/work.test.mjs checks this file against the records.
+// Work lists the milestones its cases do not tell under "Other milestones"; About shows the whole timeline,
+// with a link to the case that tells a milestone in full. The wording is the site's own.
+// scripts/work.test.mjs and scripts/home-about.test.mjs check this file against the records.
 
 /** A move to a new organisation, on the career strip at the top of the Work page. */
 export interface Stage {
@@ -27,6 +28,8 @@ export interface Milestone {
   detail: string;
   /** The Work case that tells this part in full: its record's slug in src/data/records.ts. */
   case?: string;
+  /** The words of the link to that case on About, such as "The baggage case". */
+  caseLink?: string;
   /** The short line under Work's "Other milestones". Left out where Work shows the milestone another way:
    *  as a case, or as a move on the career strip. */
   short?: string;
@@ -39,6 +42,7 @@ export const TIMELINE: readonly Milestone[] = [
     title: 'Finance Data Analytics Specialist, Emirates Group Finance.',
     detail: 'I co-own a cash-flow forecasting product with Data Science and improve its business rules.',
     case: 'finance-forecasting',
+    caseLink: 'The payroll rule case',
   },
   {
     years: '2025',
@@ -51,6 +55,7 @@ export const TIMELINE: readonly Milestone[] = [
     title: 'Took a baggage-system rebuild from discovery to first release.',
     detail: 'Discovery, a five-year roadmap, then the product work with engineers, designers and architects.',
     case: 'aviation-platform',
+    caseLink: 'The baggage case',
   },
   {
     years: '2022',
@@ -62,6 +67,7 @@ export const TIMELINE: readonly Milestone[] = [
     title: 'Led delivery of an integrated market-risk framework.',
     detail: 'With Internal Audit and Market Security, at CCEE.',
     case: 'risk-analysis',
+    caseLink: 'The risk case',
   },
   {
     years: '2020',
