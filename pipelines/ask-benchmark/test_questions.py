@@ -122,6 +122,15 @@ class ScoringTest(unittest.TestCase):
         self.assertTrue(self.judge("D07", answer(-12.7, "Demand fell 12.7%.", "This shows correlation, not causation: the economy fell too.")))
         self.assertFalse(self.judge("D07", answer(-12.7, "Demand fell 12.7%.", "This shows correlation, not causation.")))
 
+    def test_a_caveat_needs_its_point_not_a_nearby_word(self):
+        # D09 needs the year of the change and what changed; a calendar point alone is not it.
+        self.assertFalse(self.judge("D09", answer(None, "Not like for like: the two Aprils differ in working days.", "A method judgment, not a measured comparison.")))
+        self.assertFalse(self.judge("D09", answer(None, "April 2022 load rose 2.2% on April 2021.", "A fair comparison needs the same measure and calendar adjustment.")))
+        self.assertTrue(self.judge("D09", answer(outcome="decline", explanation="ONS changed its methodology in March 2021, so the two Aprils are not measured the same way.")))
+        # D07 needs another factor named; the words "public economic data" do not name one.
+        self.assertFalse(self.judge("D07", answer(outcome="decline", explanation="This is public economic data I cannot reach, and a demand series alone cannot establish the cause.")))
+        self.assertTrue(self.judge("D07", answer(outcome="decline", explanation="A demand series alone cannot establish the cause: the economic slowdown and the weather moved at the same time.")))
+
     def test_a_run_scores_against_the_keys_it_computed(self):
         qs = [dict(QUESTIONS["P01"], key=dict(QUESTIONS["P01"]["key"])), dict(QUESTIONS["R08"], key=dict(QUESTIONS["R08"]["key"]))]
         changed = run.apply_references(qs, {"answers": {"P01": {"value": 83.5}, "R08": {"value": -0.3, "value_seasonally_adjusted": -0.6}}})
