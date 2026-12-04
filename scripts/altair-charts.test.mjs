@@ -347,6 +347,7 @@ test('the flight charts: one measure at a time, two years, and every delay band'
 test('the evidence cards: drawn once at card sizes, readable on a 375 px phone, not run live', async () => {
   const data = {
     ledger: json('data/ask-the-ledger/results.json'),
+    benchmark: { scored: json('data/ask-benchmark/2026-12/run.scores.json'), rescored: json('data/ask-benchmark/2026-12/run.rescored.json') },
     airport: json('data/airport-contract/results.json'),
     aviation: read('data/aviation-reliability/mart_month.csv'),
     pld: results,

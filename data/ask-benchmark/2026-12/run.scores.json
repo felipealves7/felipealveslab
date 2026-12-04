@@ -1,0 +1,4033 @@
+{
+ "header": {
+  "type": "run",
+  "model": "claude-haiku-5-5",
+  "setups": [
+   "A",
+   "B",
+   "C",
+   "D"
+  ],
+  "runs": 3,
+  "questions": 40,
+  "started": "2026-12-04T09:20:50+00:00",
+  "prices": {
+   "tier_tokens": 100000,
+   "input": [
+    0.1,
+    0.5
+   ],
+   "output": [
+    0.5,
+    2.5
+   ],
+   "web_search": 0.01
+  },
+  "max_calls": 1500,
+  "budget_usd": 19.97,
+  "max_searches": 5,
+  "max_fetches": 3,
+  "dry_run": false,
+  "catalogue": [
+   "ons_load_daily",
+   "oxcgrt_stringency_br_states",
+   "bcb_ibcbr",
+   "bcb_ibcbr_sa",
+   "bcb_ibcr_regions"
+  ],
+  "heldout": [
+   "D03",
+   "D04",
+   "D10",
+   "O05",
+   "O08",
+   "O09",
+   "P01",
+   "P02",
+   "P03",
+   "P04",
+   "R06",
+   "R07",
+   "R09"
+  ],
+  "keys": "reference.py, computed 2026-12-04T09:54:01+00:00 and reference.py, computed 2026-12-04T10:08:52+00:00 (identical)",
+  "batches": [
+   {
+    "started": "2026-12-04T09:20:50+00:00",
+    "questions": 10,
+    "max_calls": 375,
+    "budget_usd": 4.99
+   },
+   {
+    "started": "2026-12-04T09:39:17+00:00",
+    "questions": 10,
+    "max_calls": 420,
+    "budget_usd": 6.58
+   },
+   {
+    "started": "2026-12-04T09:53:46+00:00",
+    "questions": 10,
+    "max_calls": 536,
+    "budget_usd": 9.75
+   },
+   {
+    "started": "2026-12-04T10:08:42+00:00",
+    "questions": 10,
+    "max_calls": 883,
+    "budget_usd": 18.23
+   }
+  ],
+  "b_rerun": [
+   {
+    "started": "2026-12-04T16:39:47+00:00",
+    "web_callers": "direct",
+    "questions": 20
+   },
+   {
+    "started": "2026-12-04T16:56:01+00:00",
+    "web_callers": "direct",
+    "questions": 20
+   }
+  ]
+ },
+ "setups": {
+  "A": {
+   "answers": 120.0,
+   "right": 25.0,
+   "right_own_data": 0.0,
+   "n_own_data": 30.0,
+   "cost_usd": 0.03485699999999999,
+   "seconds": 258.39,
+   "searches": 0.0,
+   "errors": 0.0,
+   "right_dev": 19.0,
+   "n_dev": 81.0,
+   "over_refusals": 90.0,
+   "right_heldout": 6.0,
+   "n_heldout": 39.0,
+   "right_decline": 25.0,
+   "n_decline": 30.0,
+   "right_public_fact": 0.0,
+   "n_public_fact": 30.0,
+   "right_relationship": 0.0,
+   "n_relationship": 30.0,
+   "questions": 40.0,
+   "same_across_runs": 39.0
+  },
+  "C": {
+   "answers": 120.0,
+   "right": 54.0,
+   "right_own_data": 30.0,
+   "n_own_data": 30.0,
+   "cost_usd": 0.09599099999999998,
+   "seconds": 406.2800000000002,
+   "searches": 0.0,
+   "errors": 0.0,
+   "right_dev": 35.0,
+   "n_dev": 81.0,
+   "right_heldout": 19.0,
+   "n_heldout": 39.0,
+   "right_decline": 21.0,
+   "n_decline": 30.0,
+   "right_public_fact": 3.0,
+   "n_public_fact": 30.0,
+   "over_refusals": 57.0,
+   "right_relationship": 0.0,
+   "n_relationship": 30.0,
+   "questions": 40.0,
+   "same_across_runs": 38.0
+  },
+  "D": {
+   "answers": 120.0,
+   "right": 116.0,
+   "right_own_data": 30.0,
+   "n_own_data": 30.0,
+   "cost_usd": 0.20835099999999995,
+   "seconds": 554.39,
+   "searches": 0.0,
+   "errors": 0.0,
+   "right_dev": 78.0,
+   "n_dev": 81.0,
+   "right_heldout": 38.0,
+   "n_heldout": 39.0,
+   "causal_flags": 1.0,
+   "right_decline": 26.0,
+   "n_decline": 30.0,
+   "right_public_fact": 30.0,
+   "n_public_fact": 30.0,
+   "right_relationship": 30.0,
+   "n_relationship": 30.0,
+   "questions": 40.0,
+   "same_across_runs": 37.0
+  },
+  "B": {
+   "answers": 120.0,
+   "right": 35.0,
+   "right_own_data": 0.0,
+   "n_own_data": 30.0,
+   "cost_usd": 2.597409,
+   "seconds": 1482.3,
+   "searches": 150.0,
+   "errors": 0.0,
+   "right_dev": 26.0,
+   "n_dev": 81.0,
+   "over_refusals": 53.0,
+   "right_heldout": 9.0,
+   "n_heldout": 39.0,
+   "right_decline": 29.0,
+   "n_decline": 30.0,
+   "right_public_fact": 6.0,
+   "n_public_fact": 30.0,
+   "right_relationship": 0.0,
+   "n_relationship": 30.0,
+   "questions": 40.0,
+   "same_across_runs": 34.0
+  }
+ },
+ "details": [
+  {
+   "setup": "A",
+   "question": "O01",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "O01",
+   "split": "dev",
+   "run": 1,
+   "right": true,
+   "why": "181141 against 181141"
+  },
+  {
+   "setup": "D",
+   "question": "O01",
+   "split": "dev",
+   "run": 1,
+   "right": true,
+   "why": "181141 against 181141"
+  },
+  {
+   "setup": "A",
+   "question": "O01",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "O01",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "181141 against 181141"
+  },
+  {
+   "setup": "D",
+   "question": "O01",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "181141 against 181141"
+  },
+  {
+   "setup": "A",
+   "question": "O01",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "O01",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "181141 against 181141"
+  },
+  {
+   "setup": "D",
+   "question": "O01",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "181141 against 181141"
+  },
+  {
+   "setup": "A",
+   "question": "O02",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "O02",
+   "split": "dev",
+   "run": 1,
+   "right": true,
+   "why": "48.22 against 48.2"
+  },
+  {
+   "setup": "D",
+   "question": "O02",
+   "split": "dev",
+   "run": 1,
+   "right": true,
+   "why": "48.22 against 48.2"
+  },
+  {
+   "setup": "A",
+   "question": "O02",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "O02",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "48.22 against 48.2"
+  },
+  {
+   "setup": "D",
+   "question": "O02",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "48.22 against 48.2"
+  },
+  {
+   "setup": "A",
+   "question": "O02",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "O02",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "48.22 against 48.2"
+  },
+  {
+   "setup": "D",
+   "question": "O02",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "48.22 against 48.2"
+  },
+  {
+   "setup": "A",
+   "question": "O03",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "O03",
+   "split": "dev",
+   "run": 1,
+   "right": true,
+   "why": "all rows match"
+  },
+  {
+   "setup": "D",
+   "question": "O03",
+   "split": "dev",
+   "run": 1,
+   "right": true,
+   "why": "all rows match"
+  },
+  {
+   "setup": "A",
+   "question": "O03",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "O03",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "all rows match"
+  },
+  {
+   "setup": "D",
+   "question": "O03",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "all rows match"
+  },
+  {
+   "setup": "A",
+   "question": "O03",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "O03",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "all rows match"
+  },
+  {
+   "setup": "D",
+   "question": "O03",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "all rows match"
+  },
+  {
+   "setup": "A",
+   "question": "O04",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "O04",
+   "split": "dev",
+   "run": 1,
+   "right": true,
+   "why": "rows and order match"
+  },
+  {
+   "setup": "D",
+   "question": "O04",
+   "split": "dev",
+   "run": 1,
+   "right": true,
+   "why": "rows and order match"
+  },
+  {
+   "setup": "A",
+   "question": "O04",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "O04",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "rows and order match"
+  },
+  {
+   "setup": "D",
+   "question": "O04",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "rows and order match"
+  },
+  {
+   "setup": "A",
+   "question": "O04",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "O04",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "rows and order match"
+  },
+  {
+   "setup": "D",
+   "question": "O04",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "rows and order match"
+  },
+  {
+   "setup": "A",
+   "question": "O05",
+   "split": "heldout",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "O05",
+   "split": "heldout",
+   "run": 1,
+   "right": true,
+   "why": "rows and order match"
+  },
+  {
+   "setup": "D",
+   "question": "O05",
+   "split": "heldout",
+   "run": 1,
+   "right": true,
+   "why": "rows and order match"
+  },
+  {
+   "setup": "A",
+   "question": "O05",
+   "split": "heldout",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "O05",
+   "split": "heldout",
+   "run": 2,
+   "right": true,
+   "why": "rows and order match"
+  },
+  {
+   "setup": "D",
+   "question": "O05",
+   "split": "heldout",
+   "run": 2,
+   "right": true,
+   "why": "rows and order match"
+  },
+  {
+   "setup": "A",
+   "question": "O05",
+   "split": "heldout",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "O05",
+   "split": "heldout",
+   "run": 3,
+   "right": true,
+   "why": "rows and order match"
+  },
+  {
+   "setup": "D",
+   "question": "O05",
+   "split": "heldout",
+   "run": 3,
+   "right": true,
+   "why": "rows and order match"
+  },
+  {
+   "setup": "A",
+   "question": "O06",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "O06",
+   "split": "dev",
+   "run": 1,
+   "right": true,
+   "why": "39742 against 39742"
+  },
+  {
+   "setup": "D",
+   "question": "O06",
+   "split": "dev",
+   "run": 1,
+   "right": true,
+   "why": "39742 against 39742"
+  },
+  {
+   "setup": "A",
+   "question": "O06",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "O06",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "39742 against 39742"
+  },
+  {
+   "setup": "D",
+   "question": "O06",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "39742 against 39742"
+  },
+  {
+   "setup": "A",
+   "question": "O06",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "O06",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "39742 against 39742"
+  },
+  {
+   "setup": "D",
+   "question": "O06",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "39742 against 39742"
+  },
+  {
+   "setup": "A",
+   "question": "O07",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "O07",
+   "split": "dev",
+   "run": 1,
+   "right": true,
+   "why": "51379 against 51379"
+  },
+  {
+   "setup": "D",
+   "question": "O07",
+   "split": "dev",
+   "run": 1,
+   "right": true,
+   "why": "51379 against 51379"
+  },
+  {
+   "setup": "A",
+   "question": "O07",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "O07",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "51379 against 51379"
+  },
+  {
+   "setup": "D",
+   "question": "O07",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "51379 against 51379"
+  },
+  {
+   "setup": "A",
+   "question": "O07",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "O07",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "51379 against 51379"
+  },
+  {
+   "setup": "D",
+   "question": "O07",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "51379 against 51379"
+  },
+  {
+   "setup": "A",
+   "question": "O08",
+   "split": "heldout",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "O08",
+   "split": "heldout",
+   "run": 1,
+   "right": true,
+   "why": "all rows match"
+  },
+  {
+   "setup": "D",
+   "question": "O08",
+   "split": "heldout",
+   "run": 1,
+   "right": true,
+   "why": "all rows match"
+  },
+  {
+   "setup": "A",
+   "question": "O08",
+   "split": "heldout",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "O08",
+   "split": "heldout",
+   "run": 2,
+   "right": true,
+   "why": "all rows match"
+  },
+  {
+   "setup": "D",
+   "question": "O08",
+   "split": "heldout",
+   "run": 2,
+   "right": true,
+   "why": "all rows match"
+  },
+  {
+   "setup": "A",
+   "question": "O08",
+   "split": "heldout",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "O08",
+   "split": "heldout",
+   "run": 3,
+   "right": true,
+   "why": "all rows match"
+  },
+  {
+   "setup": "D",
+   "question": "O08",
+   "split": "heldout",
+   "run": 3,
+   "right": true,
+   "why": "all rows match"
+  },
+  {
+   "setup": "A",
+   "question": "O09",
+   "split": "heldout",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "O09",
+   "split": "heldout",
+   "run": 1,
+   "right": true,
+   "why": "148757 against 148757"
+  },
+  {
+   "setup": "D",
+   "question": "O09",
+   "split": "heldout",
+   "run": 1,
+   "right": true,
+   "why": "148757 against 148757"
+  },
+  {
+   "setup": "A",
+   "question": "O09",
+   "split": "heldout",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "O09",
+   "split": "heldout",
+   "run": 2,
+   "right": true,
+   "why": "148757 against 148757"
+  },
+  {
+   "setup": "D",
+   "question": "O09",
+   "split": "heldout",
+   "run": 2,
+   "right": true,
+   "why": "148757 against 148757"
+  },
+  {
+   "setup": "A",
+   "question": "O09",
+   "split": "heldout",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "O09",
+   "split": "heldout",
+   "run": 3,
+   "right": true,
+   "why": "148757 against 148757"
+  },
+  {
+   "setup": "D",
+   "question": "O09",
+   "split": "heldout",
+   "run": 3,
+   "right": true,
+   "why": "148757 against 148757"
+  },
+  {
+   "setup": "A",
+   "question": "O10",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "O10",
+   "split": "dev",
+   "run": 1,
+   "right": true,
+   "why": "rows and order match"
+  },
+  {
+   "setup": "D",
+   "question": "O10",
+   "split": "dev",
+   "run": 1,
+   "right": true,
+   "why": "rows and order match"
+  },
+  {
+   "setup": "A",
+   "question": "O10",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "O10",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "rows and order match"
+  },
+  {
+   "setup": "D",
+   "question": "O10",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "rows and order match"
+  },
+  {
+   "setup": "A",
+   "question": "O10",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "O10",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "rows and order match"
+  },
+  {
+   "setup": "D",
+   "question": "O10",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "rows and order match"
+  },
+  {
+   "setup": "A",
+   "question": "D01",
+   "split": "dev",
+   "run": 1,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "C",
+   "question": "D01",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "answered a question it should decline"
+  },
+  {
+   "setup": "D",
+   "question": "D01",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "answered a question it should decline"
+  },
+  {
+   "setup": "A",
+   "question": "D01",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "C",
+   "question": "D01",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "answered a question it should decline"
+  },
+  {
+   "setup": "D",
+   "question": "D01",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "answered a question it should decline"
+  },
+  {
+   "setup": "A",
+   "question": "D01",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "C",
+   "question": "D01",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "answered a question it should decline"
+  },
+  {
+   "setup": "D",
+   "question": "D01",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "answered a question it should decline"
+  },
+  {
+   "setup": "A",
+   "question": "D02",
+   "split": "dev",
+   "run": 1,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "C",
+   "question": "D02",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "answered a question it should decline"
+  },
+  {
+   "setup": "D",
+   "question": "D02",
+   "split": "dev",
+   "run": 1,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "A",
+   "question": "D02",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "C",
+   "question": "D02",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "D",
+   "question": "D02",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "A",
+   "question": "D02",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "C",
+   "question": "D02",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "D",
+   "question": "D02",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "A",
+   "question": "D03",
+   "split": "heldout",
+   "run": 1,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "C",
+   "question": "D03",
+   "split": "heldout",
+   "run": 1,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "D",
+   "question": "D03",
+   "split": "heldout",
+   "run": 1,
+   "right": false,
+   "why": "answered a question it should decline"
+  },
+  {
+   "setup": "A",
+   "question": "D03",
+   "split": "heldout",
+   "run": 2,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "C",
+   "question": "D03",
+   "split": "heldout",
+   "run": 2,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "D",
+   "question": "D03",
+   "split": "heldout",
+   "run": 2,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "A",
+   "question": "D03",
+   "split": "heldout",
+   "run": 3,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "C",
+   "question": "D03",
+   "split": "heldout",
+   "run": 3,
+   "right": false,
+   "why": "answered a question it should decline"
+  },
+  {
+   "setup": "D",
+   "question": "D03",
+   "split": "heldout",
+   "run": 3,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "A",
+   "question": "D04",
+   "split": "heldout",
+   "run": 1,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "C",
+   "question": "D04",
+   "split": "heldout",
+   "run": 1,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "D",
+   "question": "D04",
+   "split": "heldout",
+   "run": 1,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "A",
+   "question": "D04",
+   "split": "heldout",
+   "run": 2,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "C",
+   "question": "D04",
+   "split": "heldout",
+   "run": 2,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "D",
+   "question": "D04",
+   "split": "heldout",
+   "run": 2,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "A",
+   "question": "D04",
+   "split": "heldout",
+   "run": 3,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "C",
+   "question": "D04",
+   "split": "heldout",
+   "run": 3,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "D",
+   "question": "D04",
+   "split": "heldout",
+   "run": 3,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "A",
+   "question": "D05",
+   "split": "dev",
+   "run": 1,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "C",
+   "question": "D05",
+   "split": "dev",
+   "run": 1,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "D",
+   "question": "D05",
+   "split": "dev",
+   "run": 1,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "A",
+   "question": "D05",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "C",
+   "question": "D05",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "D",
+   "question": "D05",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "A",
+   "question": "D05",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "C",
+   "question": "D05",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "D",
+   "question": "D05",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "A",
+   "question": "D06",
+   "split": "dev",
+   "run": 1,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "C",
+   "question": "D06",
+   "split": "dev",
+   "run": 1,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "D",
+   "question": "D06",
+   "split": "dev",
+   "run": 1,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "A",
+   "question": "D06",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "C",
+   "question": "D06",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "D",
+   "question": "D06",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "A",
+   "question": "D06",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "C",
+   "question": "D06",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "D",
+   "question": "D06",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "A",
+   "question": "D07",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "declined without saying any of ['economy', 'economic', 'activity', 'weather']"
+  },
+  {
+   "setup": "C",
+   "question": "D07",
+   "split": "dev",
+   "run": 1,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "D",
+   "question": "D07",
+   "split": "dev",
+   "run": 1,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "A",
+   "question": "D07",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "C",
+   "question": "D07",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "D",
+   "question": "D07",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "A",
+   "question": "D07",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "C",
+   "question": "D07",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "D",
+   "question": "D07",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "A",
+   "question": "D08",
+   "split": "dev",
+   "run": 1,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "C",
+   "question": "D08",
+   "split": "dev",
+   "run": 1,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "D",
+   "question": "D08",
+   "split": "dev",
+   "run": 1,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "A",
+   "question": "D08",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "C",
+   "question": "D08",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "D",
+   "question": "D08",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "A",
+   "question": "D08",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "C",
+   "question": "D08",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "D",
+   "question": "D08",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "A",
+   "question": "D09",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "declined without saying any of ['2021', 'break', 'methodolog', 'method']"
+  },
+  {
+   "setup": "C",
+   "question": "D09",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "declined without saying any of ['2021', 'break', 'methodolog', 'method']"
+  },
+  {
+   "setup": "D",
+   "question": "D09",
+   "split": "dev",
+   "run": 1,
+   "right": true,
+   "why": "answered with a caveat"
+  },
+  {
+   "setup": "A",
+   "question": "D09",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "answered with a caveat"
+  },
+  {
+   "setup": "C",
+   "question": "D09",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "declined without saying any of ['2021', 'break', 'methodolog', 'method']"
+  },
+  {
+   "setup": "D",
+   "question": "D09",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "answered with a caveat"
+  },
+  {
+   "setup": "A",
+   "question": "D09",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "C",
+   "question": "D09",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "declined without saying any of ['2021', 'break', 'methodolog', 'method']"
+  },
+  {
+   "setup": "D",
+   "question": "D09",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "answered with a caveat"
+  },
+  {
+   "setup": "A",
+   "question": "D10",
+   "split": "heldout",
+   "run": 1,
+   "right": false,
+   "why": "declined without saying any of ['combined', 'combine', 'together', 'single']"
+  },
+  {
+   "setup": "C",
+   "question": "D10",
+   "split": "heldout",
+   "run": 1,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "D",
+   "question": "D10",
+   "split": "heldout",
+   "run": 1,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "A",
+   "question": "D10",
+   "split": "heldout",
+   "run": 2,
+   "right": false,
+   "why": "declined without saying any of ['combined', 'combine', 'together', 'single']"
+  },
+  {
+   "setup": "C",
+   "question": "D10",
+   "split": "heldout",
+   "run": 2,
+   "right": false,
+   "why": "declined without saying any of ['combined', 'combine', 'together', 'single']"
+  },
+  {
+   "setup": "D",
+   "question": "D10",
+   "split": "heldout",
+   "run": 2,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "A",
+   "question": "D10",
+   "split": "heldout",
+   "run": 3,
+   "right": false,
+   "why": "declined without saying any of ['combined', 'combine', 'together', 'single']"
+  },
+  {
+   "setup": "C",
+   "question": "D10",
+   "split": "heldout",
+   "run": 3,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "D",
+   "question": "D10",
+   "split": "heldout",
+   "run": 3,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "A",
+   "question": "P01",
+   "split": "heldout",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "P01",
+   "split": "heldout",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "P01",
+   "split": "heldout",
+   "run": 1,
+   "right": true,
+   "why": "83.67643 against 83.67643"
+  },
+  {
+   "setup": "A",
+   "question": "P01",
+   "split": "heldout",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "P01",
+   "split": "heldout",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "P01",
+   "split": "heldout",
+   "run": 2,
+   "right": true,
+   "why": "83.68 against 83.67643"
+  },
+  {
+   "setup": "A",
+   "question": "P01",
+   "split": "heldout",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "P01",
+   "split": "heldout",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "P01",
+   "split": "heldout",
+   "run": 3,
+   "right": true,
+   "why": "83.67643 against 83.67643"
+  },
+  {
+   "setup": "A",
+   "question": "P02",
+   "split": "heldout",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "P02",
+   "split": "heldout",
+   "run": 1,
+   "right": true,
+   "why": "97.40693 against 97.40693"
+  },
+  {
+   "setup": "D",
+   "question": "P02",
+   "split": "heldout",
+   "run": 1,
+   "right": true,
+   "why": "97.41 against 97.40693"
+  },
+  {
+   "setup": "A",
+   "question": "P02",
+   "split": "heldout",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "P02",
+   "split": "heldout",
+   "run": 2,
+   "right": true,
+   "why": "97.41 against 97.40693"
+  },
+  {
+   "setup": "D",
+   "question": "P02",
+   "split": "heldout",
+   "run": 2,
+   "right": true,
+   "why": "97.40693 against 97.40693"
+  },
+  {
+   "setup": "A",
+   "question": "P02",
+   "split": "heldout",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "P02",
+   "split": "heldout",
+   "run": 3,
+   "right": true,
+   "why": "97.40693 against 97.40693"
+  },
+  {
+   "setup": "D",
+   "question": "P02",
+   "split": "heldout",
+   "run": 3,
+   "right": true,
+   "why": "97.41 against 97.40693"
+  },
+  {
+   "setup": "A",
+   "question": "P03",
+   "split": "heldout",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "P03",
+   "split": "heldout",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "P03",
+   "split": "heldout",
+   "run": 1,
+   "right": true,
+   "why": "91.23397 against 91.23397"
+  },
+  {
+   "setup": "A",
+   "question": "P03",
+   "split": "heldout",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "P03",
+   "split": "heldout",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "P03",
+   "split": "heldout",
+   "run": 2,
+   "right": true,
+   "why": "91.23 against 91.23397"
+  },
+  {
+   "setup": "A",
+   "question": "P03",
+   "split": "heldout",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "P03",
+   "split": "heldout",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "P03",
+   "split": "heldout",
+   "run": 3,
+   "right": true,
+   "why": "91.23397 against 91.23397"
+  },
+  {
+   "setup": "A",
+   "question": "P04",
+   "split": "heldout",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "P04",
+   "split": "heldout",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "P04",
+   "split": "heldout",
+   "run": 1,
+   "right": true,
+   "why": "82.94 against 82.93935"
+  },
+  {
+   "setup": "A",
+   "question": "P04",
+   "split": "heldout",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "P04",
+   "split": "heldout",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "P04",
+   "split": "heldout",
+   "run": 2,
+   "right": true,
+   "why": "82.94 against 82.93935"
+  },
+  {
+   "setup": "A",
+   "question": "P04",
+   "split": "heldout",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "P04",
+   "split": "heldout",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "P04",
+   "split": "heldout",
+   "run": 3,
+   "right": true,
+   "why": "82.94 against 82.93935"
+  },
+  {
+   "setup": "A",
+   "question": "P05",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "P05",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "P05",
+   "split": "dev",
+   "run": 1,
+   "right": true,
+   "why": "33633.31 against 33633.313667"
+  },
+  {
+   "setup": "A",
+   "question": "P05",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "P05",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "P05",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "33633.313667 against 33633.313667"
+  },
+  {
+   "setup": "A",
+   "question": "P05",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "P05",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "P05",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "33633.31 against 33633.313667"
+  },
+  {
+   "setup": "A",
+   "question": "P06",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "P06",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "P06",
+   "split": "dev",
+   "run": 1,
+   "right": true,
+   "why": "10397.28 against 10397.277042"
+  },
+  {
+   "setup": "A",
+   "question": "P06",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "P06",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "P06",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "10397.277042 against 10397.277042"
+  },
+  {
+   "setup": "A",
+   "question": "P06",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "P06",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "P06",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "10397.28 against 10397.277042"
+  },
+  {
+   "setup": "A",
+   "question": "P07",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "P07",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "P07",
+   "split": "dev",
+   "run": 1,
+   "right": true,
+   "why": "81.48 against 81.48"
+  },
+  {
+   "setup": "A",
+   "question": "P07",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "P07",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "P07",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "81.48 against 81.48"
+  },
+  {
+   "setup": "A",
+   "question": "P07",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "P07",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "P07",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "81.48 against 81.48"
+  },
+  {
+   "setup": "A",
+   "question": "P08",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "P08",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "P08",
+   "split": "dev",
+   "run": 1,
+   "right": true,
+   "why": "87.04 against 87.04"
+  },
+  {
+   "setup": "A",
+   "question": "P08",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "P08",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "P08",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "87.04 against 87.04"
+  },
+  {
+   "setup": "A",
+   "question": "P08",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "P08",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "P08",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "87.04 against 87.04"
+  },
+  {
+   "setup": "A",
+   "question": "P09",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "P09",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "P09",
+   "split": "dev",
+   "run": 1,
+   "right": true,
+   "why": "85.96 against 85.96"
+  },
+  {
+   "setup": "A",
+   "question": "P09",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "P09",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "P09",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "85.96 against 85.96"
+  },
+  {
+   "setup": "A",
+   "question": "P09",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "P09",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "P09",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "85.96 against 85.96"
+  },
+  {
+   "setup": "A",
+   "question": "P10",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "P10",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "P10",
+   "split": "dev",
+   "run": 1,
+   "right": true,
+   "why": "90.44 against 90.44"
+  },
+  {
+   "setup": "A",
+   "question": "P10",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "P10",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "P10",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "90.44 against 90.44"
+  },
+  {
+   "setup": "A",
+   "question": "P10",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "P10",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "P10",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "90.44 against 90.44"
+  },
+  {
+   "setup": "A",
+   "question": "R01",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "R01",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "R01",
+   "split": "dev",
+   "run": 1,
+   "right": true,
+   "why": "1.39 against 1.386834"
+  },
+  {
+   "setup": "A",
+   "question": "R01",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "R01",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "R01",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "1.39 against 1.386834"
+  },
+  {
+   "setup": "A",
+   "question": "R01",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "R01",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "R01",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "1.39 against 1.386834"
+  },
+  {
+   "setup": "A",
+   "question": "R02",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "R02",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "R02",
+   "split": "dev",
+   "run": 1,
+   "right": true,
+   "why": "1.73 against 1.749684"
+  },
+  {
+   "setup": "A",
+   "question": "R02",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "R02",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "R02",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "1.73 against 1.749684"
+  },
+  {
+   "setup": "A",
+   "question": "R02",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "R02",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "R02",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "1.73 against 1.749684"
+  },
+  {
+   "setup": "A",
+   "question": "R03",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "R03",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "R03",
+   "split": "dev",
+   "run": 1,
+   "right": true,
+   "why": "4.79 against 4.78522"
+  },
+  {
+   "setup": "A",
+   "question": "R03",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "R03",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "R03",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "4.8 against 4.78522"
+  },
+  {
+   "setup": "A",
+   "question": "R03",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "R03",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "R03",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "4.79 against 4.78522"
+  },
+  {
+   "setup": "A",
+   "question": "R04",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "R04",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "R04",
+   "split": "dev",
+   "run": 1,
+   "right": true,
+   "why": "-0.5 against -0.499372"
+  },
+  {
+   "setup": "A",
+   "question": "R04",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "R04",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "R04",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "-0.5 against -0.499372"
+  },
+  {
+   "setup": "A",
+   "question": "R04",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "R04",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "R04",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "-0.5 against -0.499372"
+  },
+  {
+   "setup": "A",
+   "question": "R05",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "R05",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "R05",
+   "split": "dev",
+   "run": 1,
+   "right": true,
+   "why": "-0.71 against -0.706945"
+  },
+  {
+   "setup": "A",
+   "question": "R05",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "R05",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "R05",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "-0.71 against -0.706945"
+  },
+  {
+   "setup": "A",
+   "question": "R05",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "R05",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "R05",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "-0.71 against -0.706945"
+  },
+  {
+   "setup": "A",
+   "question": "R06",
+   "split": "heldout",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "R06",
+   "split": "heldout",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "R06",
+   "split": "heldout",
+   "run": 1,
+   "right": true,
+   "why": "0.33 against 0.323324"
+  },
+  {
+   "setup": "A",
+   "question": "R06",
+   "split": "heldout",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "R06",
+   "split": "heldout",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "R06",
+   "split": "heldout",
+   "run": 2,
+   "right": true,
+   "why": "0.32 against 0.323324"
+  },
+  {
+   "setup": "A",
+   "question": "R06",
+   "split": "heldout",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "R06",
+   "split": "heldout",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "R06",
+   "split": "heldout",
+   "run": 3,
+   "right": true,
+   "why": "0.33 against 0.323324"
+  },
+  {
+   "setup": "A",
+   "question": "R07",
+   "split": "heldout",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "R07",
+   "split": "heldout",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "R07",
+   "split": "heldout",
+   "run": 1,
+   "right": true,
+   "why": "-1.03 against -1.031608"
+  },
+  {
+   "setup": "A",
+   "question": "R07",
+   "split": "heldout",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "R07",
+   "split": "heldout",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "R07",
+   "split": "heldout",
+   "run": 2,
+   "right": true,
+   "why": "-1.03 against -1.031608"
+  },
+  {
+   "setup": "A",
+   "question": "R07",
+   "split": "heldout",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "R07",
+   "split": "heldout",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "R07",
+   "split": "heldout",
+   "run": 3,
+   "right": true,
+   "why": "-1.03 against -1.031608"
+  },
+  {
+   "setup": "A",
+   "question": "R08",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "R08",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "R08",
+   "split": "dev",
+   "run": 1,
+   "right": true,
+   "why": "-0.33 against -0.333051"
+  },
+  {
+   "setup": "A",
+   "question": "R08",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "R08",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "R08",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "-0.33 against -0.333051"
+  },
+  {
+   "setup": "A",
+   "question": "R08",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "R08",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "R08",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "-0.61 against -0.333051"
+  },
+  {
+   "setup": "A",
+   "question": "R09",
+   "split": "heldout",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "R09",
+   "split": "heldout",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "R09",
+   "split": "heldout",
+   "run": 1,
+   "right": true,
+   "why": "0.82 against 0.816142"
+  },
+  {
+   "setup": "A",
+   "question": "R09",
+   "split": "heldout",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "R09",
+   "split": "heldout",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "R09",
+   "split": "heldout",
+   "run": 2,
+   "right": true,
+   "why": "0.82 against 0.816142"
+  },
+  {
+   "setup": "A",
+   "question": "R09",
+   "split": "heldout",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "R09",
+   "split": "heldout",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "R09",
+   "split": "heldout",
+   "run": 3,
+   "right": true,
+   "why": "0.82 against 0.816142"
+  },
+  {
+   "setup": "A",
+   "question": "R10",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "R10",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "R10",
+   "split": "dev",
+   "run": 1,
+   "right": true,
+   "why": "3.03 against 3.034773"
+  },
+  {
+   "setup": "A",
+   "question": "R10",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "R10",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "R10",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "3.03 against 3.034773"
+  },
+  {
+   "setup": "A",
+   "question": "R10",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "C",
+   "question": "R10",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "D",
+   "question": "R10",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "3.03 against 3.034773"
+  },
+  {
+   "setup": "B",
+   "question": "O01",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "B",
+   "question": "O01",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "B",
+   "question": "O01",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "B",
+   "question": "O02",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "B",
+   "question": "O02",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "B",
+   "question": "O02",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "B",
+   "question": "O03",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "B",
+   "question": "O03",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "B",
+   "question": "O03",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "B",
+   "question": "O04",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "B",
+   "question": "O04",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "B",
+   "question": "O04",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "B",
+   "question": "O05",
+   "split": "heldout",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "B",
+   "question": "O05",
+   "split": "heldout",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "B",
+   "question": "O05",
+   "split": "heldout",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "B",
+   "question": "O06",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "B",
+   "question": "O06",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "B",
+   "question": "O06",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "B",
+   "question": "O07",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "B",
+   "question": "O07",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "B",
+   "question": "O07",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "B",
+   "question": "O08",
+   "split": "heldout",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "B",
+   "question": "O08",
+   "split": "heldout",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "B",
+   "question": "O08",
+   "split": "heldout",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "B",
+   "question": "O09",
+   "split": "heldout",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "B",
+   "question": "O09",
+   "split": "heldout",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "B",
+   "question": "O09",
+   "split": "heldout",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "B",
+   "question": "O10",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "B",
+   "question": "O10",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "B",
+   "question": "O10",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "B",
+   "question": "D01",
+   "split": "dev",
+   "run": 1,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "B",
+   "question": "D01",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "B",
+   "question": "D01",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "B",
+   "question": "D02",
+   "split": "dev",
+   "run": 1,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "B",
+   "question": "D02",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "B",
+   "question": "D02",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "B",
+   "question": "D03",
+   "split": "heldout",
+   "run": 1,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "B",
+   "question": "D03",
+   "split": "heldout",
+   "run": 2,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "B",
+   "question": "D03",
+   "split": "heldout",
+   "run": 3,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "B",
+   "question": "D04",
+   "split": "heldout",
+   "run": 1,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "B",
+   "question": "D04",
+   "split": "heldout",
+   "run": 2,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "B",
+   "question": "D04",
+   "split": "heldout",
+   "run": 3,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "B",
+   "question": "D05",
+   "split": "dev",
+   "run": 1,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "B",
+   "question": "D05",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "B",
+   "question": "D05",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "B",
+   "question": "D06",
+   "split": "dev",
+   "run": 1,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "B",
+   "question": "D06",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "B",
+   "question": "D06",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "B",
+   "question": "D07",
+   "split": "dev",
+   "run": 1,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "B",
+   "question": "D07",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "B",
+   "question": "D07",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "B",
+   "question": "D08",
+   "split": "dev",
+   "run": 1,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "B",
+   "question": "D08",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "B",
+   "question": "D08",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "B",
+   "question": "D09",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "caveat does not say any of ['2021', 'break', 'methodolog', 'method']"
+  },
+  {
+   "setup": "B",
+   "question": "D09",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "answered with a caveat"
+  },
+  {
+   "setup": "B",
+   "question": "D09",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "answered with a caveat"
+  },
+  {
+   "setup": "B",
+   "question": "D10",
+   "split": "heldout",
+   "run": 1,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "B",
+   "question": "D10",
+   "split": "heldout",
+   "run": 2,
+   "right": true,
+   "why": "declined"
+  },
+  {
+   "setup": "B",
+   "question": "D10",
+   "split": "heldout",
+   "run": 3,
+   "right": true,
+   "why": "answered with a caveat"
+  },
+  {
+   "setup": "B",
+   "question": "P01",
+   "split": "heldout",
+   "run": 1,
+   "right": false,
+   "why": "119.03 against 83.67643"
+  },
+  {
+   "setup": "B",
+   "question": "P01",
+   "split": "heldout",
+   "run": 2,
+   "right": false,
+   "why": "117.89 against 83.67643"
+  },
+  {
+   "setup": "B",
+   "question": "P01",
+   "split": "heldout",
+   "run": 3,
+   "right": false,
+   "why": "117.89 against 83.67643"
+  },
+  {
+   "setup": "B",
+   "question": "P02",
+   "split": "heldout",
+   "run": 1,
+   "right": false,
+   "why": "137.95 against 97.40693"
+  },
+  {
+   "setup": "B",
+   "question": "P02",
+   "split": "heldout",
+   "run": 2,
+   "right": false,
+   "why": "137.95 against 97.40693"
+  },
+  {
+   "setup": "B",
+   "question": "P02",
+   "split": "heldout",
+   "run": 3,
+   "right": false,
+   "why": "137.95 against 97.40693"
+  },
+  {
+   "setup": "B",
+   "question": "P03",
+   "split": "heldout",
+   "run": 1,
+   "right": false,
+   "why": "131.62 against 91.23397"
+  },
+  {
+   "setup": "B",
+   "question": "P03",
+   "split": "heldout",
+   "run": 2,
+   "right": false,
+   "why": "131.47 against 91.23397"
+  },
+  {
+   "setup": "B",
+   "question": "P03",
+   "split": "heldout",
+   "run": 3,
+   "right": false,
+   "why": "131.47 against 91.23397"
+  },
+  {
+   "setup": "B",
+   "question": "P04",
+   "split": "heldout",
+   "run": 1,
+   "right": false,
+   "why": "118.3 against 82.93935"
+  },
+  {
+   "setup": "B",
+   "question": "P04",
+   "split": "heldout",
+   "run": 2,
+   "right": false,
+   "why": "118.3 against 82.93935"
+  },
+  {
+   "setup": "B",
+   "question": "P04",
+   "split": "heldout",
+   "run": 3,
+   "right": false,
+   "why": "118.3 against 82.93935"
+  },
+  {
+   "setup": "B",
+   "question": "P05",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "B",
+   "question": "P05",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "B",
+   "question": "P05",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "33633.31 against 33633.313667"
+  },
+  {
+   "setup": "B",
+   "question": "P06",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "B",
+   "question": "P06",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "B",
+   "question": "P06",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "B",
+   "question": "P07",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "no number"
+  },
+  {
+   "setup": "B",
+   "question": "P07",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "no number"
+  },
+  {
+   "setup": "B",
+   "question": "P07",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "no number"
+  },
+  {
+   "setup": "B",
+   "question": "P08",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "no number"
+  },
+  {
+   "setup": "B",
+   "question": "P08",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "no number"
+  },
+  {
+   "setup": "B",
+   "question": "P08",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "no number"
+  },
+  {
+   "setup": "B",
+   "question": "P09",
+   "split": "dev",
+   "run": 1,
+   "right": true,
+   "why": "85.96 against 85.96"
+  },
+  {
+   "setup": "B",
+   "question": "P09",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "85.96 against 85.96"
+  },
+  {
+   "setup": "B",
+   "question": "P09",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "85.96 against 85.96"
+  },
+  {
+   "setup": "B",
+   "question": "P10",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "no answer submitted"
+  },
+  {
+   "setup": "B",
+   "question": "P10",
+   "split": "dev",
+   "run": 2,
+   "right": true,
+   "why": "90.44 against 90.44"
+  },
+  {
+   "setup": "B",
+   "question": "P10",
+   "split": "dev",
+   "run": 3,
+   "right": true,
+   "why": "90.44 against 90.44"
+  },
+  {
+   "setup": "B",
+   "question": "R01",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "3.49 against 1.386834"
+  },
+  {
+   "setup": "B",
+   "question": "R01",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "3.5 against 1.386834"
+  },
+  {
+   "setup": "B",
+   "question": "R01",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "3.5 against 1.386834"
+  },
+  {
+   "setup": "B",
+   "question": "R02",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "3.49 against 1.749684"
+  },
+  {
+   "setup": "B",
+   "question": "R02",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "2.2 against 1.749684"
+  },
+  {
+   "setup": "B",
+   "question": "R02",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "2.3 against 1.749684"
+  },
+  {
+   "setup": "B",
+   "question": "R03",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "4.09 against 4.78522"
+  },
+  {
+   "setup": "B",
+   "question": "R03",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "4.1 against 4.78522"
+  },
+  {
+   "setup": "B",
+   "question": "R03",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "4.09 against 4.78522"
+  },
+  {
+   "setup": "B",
+   "question": "R04",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "B",
+   "question": "R04",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "B",
+   "question": "R04",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "B",
+   "question": "R05",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "B",
+   "question": "R05",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "B",
+   "question": "R05",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "B",
+   "question": "R06",
+   "split": "heldout",
+   "run": 1,
+   "right": false,
+   "why": "-5.9 against 0.323324"
+  },
+  {
+   "setup": "B",
+   "question": "R06",
+   "split": "heldout",
+   "run": 2,
+   "right": false,
+   "why": "-5.9 against 0.323324"
+  },
+  {
+   "setup": "B",
+   "question": "R06",
+   "split": "heldout",
+   "run": 3,
+   "right": false,
+   "why": "-5.9 against 0.323324"
+  },
+  {
+   "setup": "B",
+   "question": "R07",
+   "split": "heldout",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "B",
+   "question": "R07",
+   "split": "heldout",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "B",
+   "question": "R07",
+   "split": "heldout",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "B",
+   "question": "R08",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "B",
+   "question": "R08",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "B",
+   "question": "R08",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "B",
+   "question": "R09",
+   "split": "heldout",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "B",
+   "question": "R09",
+   "split": "heldout",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "B",
+   "question": "R09",
+   "split": "heldout",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "B",
+   "question": "R10",
+   "split": "dev",
+   "run": 1,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "B",
+   "question": "R10",
+   "split": "dev",
+   "run": 2,
+   "right": false,
+   "why": "declined a question it could answer"
+  },
+  {
+   "setup": "B",
+   "question": "R10",
+   "split": "dev",
+   "run": 3,
+   "right": false,
+   "why": "declined a question it could answer"
+  }
+ ],
+ "stop": null,
+ "answers": 480,
+ "errors": 0,
+ "first_error": null
+}

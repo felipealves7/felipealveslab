@@ -222,7 +222,10 @@ test('the page no longer says that no model was scored, and its data date is the
   assert.doesNotMatch(page, /has not been deployed or called/i);
   assert.doesNotMatch(page, /Neurons used per question have not been measured/i);
   assert.doesNotMatch(page, /model-scorecard-box/);
-  assert.match(page, /^dataFreshness: 2026-11-14$/m);
+  // The latest run is the December benchmark in data/ask-benchmark/2026-12/, after every run stored here.
+  const december = JSON.parse(read('data/ask-benchmark/2026-12/run.scores.json')).header.started.slice(0, 10);
+  assert.ok(december > '2026-11-30', 'the December benchmark ran after the last stored run here');
+  assert.match(page, new RegExp(`^dataFreshness: ${december}$`, 'm'));
 });
 
 test('the page links to the data folder, and states what the numbers are not', () => {

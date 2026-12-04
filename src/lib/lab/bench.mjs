@@ -4,6 +4,7 @@
 // no figure typed in: every number here is read from the files the page passes in.
 import { LAB_KINDS } from '../records.mjs';
 import { MODEL_NAMES } from './charts.mjs';
+import { benchmarkScores } from './evidence.mjs';
 
 /** The piece that leads the bench, on the Lab orange with its chart. */
 export const LEAD = 'spring-clock-change-road-deaths';
@@ -162,13 +163,14 @@ export function ledgerScores(evalResults, keywordResults, suite = 'legacy47') {
  * - note: the piece's main artifact, in one line at the foot of a small card
  */
 /**
- * @param {{ pld: any, airport: any, ledgerEval: any, ledgerKeyword: any, aviationExternal: any, records?: readonly any[] }} saved
+ * @param {{ pld: any, airport: any, benchmark: { scored: any, rescored: any }, aviationExternal: any, records?: readonly any[] }} saved
  * @returns {Record<string, any>}
  */
-export function benchArtifacts({ pld, airport, ledgerEval, ledgerKeyword, aviationExternal, records = [] }) {
+export function benchArtifacts({ pld, airport, benchmark, aviationExternal, records = [] }) {
   const checks = pldChecks(pld);
   const runs = airportRuns(airport);
-  const scores = ledgerScores(ledgerEval, ledgerKeyword);
+  const bench = benchmarkScores(benchmark);
+  const toolkit = (key) => bench.rows.find((r) => r.key === key);
   const ext = aviationExternal;
   if (!ext?.tableau?.url || !ext?.kaggle?.notebook?.url) throw new Error('The flight-reliability check record has no platform addresses');
   /** @type {Record<string, any>} */
@@ -195,10 +197,10 @@ export function benchArtifacts({ pld, airport, ledgerEval, ledgerKeyword, aviati
     },
     'ask-the-ledger': {
       type: 'bars',
-      total: scores.total,
+      total: bench.total,
       rows: [
-        { key: 'model', label: 'AI model', right: scores.model.right },
-        { key: 'keyword', label: 'Keyword', right: scores.keyword.right },
+        { key: 'governed', label: toolkit('D').short, right: toolkit('D').right },
+        { key: 'web', label: toolkit('B').short, right: toolkit('B').right },
       ],
       link: { href: '/lab/ask-the-ledger#ask-your-own-question-live-box', text: 'Try the live box' },
     },

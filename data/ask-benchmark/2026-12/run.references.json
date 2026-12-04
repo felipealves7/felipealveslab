@@ -1,0 +1,119 @@
+{
+  "computed_at": "2026-12-04T10:08:52+00:00",
+  "downloads": [
+    {
+      "url": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.24363/dados?formato=json&dataInicial=01/01/2000&dataFinal=04/12/2026",
+      "bytes": 11767,
+      "sha256": "895b54fd3e7804547bf1f1a7b9a73ad592e07bf312829429e76c7fb28b043459"
+    },
+    {
+      "url": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.24364/dados?formato=json&dataInicial=01/01/2000&dataFinal=04/12/2026",
+      "bytes": 11771,
+      "sha256": "0babf34c41f9465854b8e988116f1f0d768dde49ce23b9d2eced4a6839abb17c"
+    },
+    {
+      "url": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.25388/dados?formato=json&dataInicial=01/01/2000&dataFinal=04/12/2026",
+      "bytes": 10914,
+      "sha256": "d789bccc23b79906189aa94fd3d9131bcfb331743994fec48c842a85968e675c"
+    },
+    {
+      "url": "https://api.bcb.gov.br/dados/serie/bcdata.sgs.25400/dados?formato=json&dataInicial=01/01/2000&dataFinal=04/12/2026",
+      "bytes": 10897,
+      "sha256": "1942ca4430add7234e3e76b54663d1298124c7ea11e04bda4ff91d36cc4f94d2"
+    },
+    {
+      "url": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/carga_energia_di/CARGA_ENERGIA_2019.csv",
+      "bytes": 55749,
+      "sha256": "a97ace0cfc3fb0c8f4d28038001e286a8f8333acbffb3d292c6545cbd15d0e97"
+    },
+    {
+      "url": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/carga_energia_di/CARGA_ENERGIA_2020.csv",
+      "bytes": 55822,
+      "sha256": "74298743536e7f3e7216fabfa4b5115d819a5d7c1a91f5e3d0c880b7d70de48f"
+    },
+    {
+      "url": "https://raw.githubusercontent.com/OxCGRT/covid-policy-dataset/main/data/OxCGRT_compact_subnational_v1.csv",
+      "bytes": 43108990,
+      "sha256": "d242cf3b2332bf021c877012d720931536979f46610898648ba35f96f5615dff"
+    }
+  ],
+  "answers": {
+    "P01": {
+      "value": 83.67643
+    },
+    "P02": {
+      "value": 97.40693
+    },
+    "P03": {
+      "value": 91.23397
+    },
+    "P04": {
+      "value": 82.93935
+    },
+    "P05": {
+      "value": 33633.313667
+    },
+    "P06": {
+      "value": 10397.277042
+    },
+    "P07": {
+      "value": 81.48
+    },
+    "P08": {
+      "value": 87.04
+    },
+    "P09": {
+      "value": 85.96
+    },
+    "P10": {
+      "value": 90.44
+    },
+    "R01": {
+      "value": 1.386834,
+      "load_change_pct": -12.709185,
+      "activity_change_pct": -14.09602
+    },
+    "R02": {
+      "value": 1.749684,
+      "load_change_pct": -7.12629,
+      "activity_change_pct": -8.875974
+    },
+    "R03": {
+      "value": 4.78522,
+      "south_load_change_pct": -9.3108,
+      "activity_change_pct": -14.09602
+    },
+    "R04": {
+      "value": -0.499372,
+      "days": 366
+    },
+    "R05": {
+      "value": -0.706945,
+      "months": 12
+    },
+    "R06": {
+      "value": 0.323324,
+      "northeast_change_pct": -13.772695,
+      "brazil_change_pct": -14.09602
+    },
+    "R07": {
+      "value": -1.031608,
+      "south_change_pct": -15.127628,
+      "brazil_change_pct": -14.09602
+    },
+    "R08": {
+      "value": -0.333051,
+      "value_seasonally_adjusted": -0.607459,
+      "months": 12
+    },
+    "R09": {
+      "value": 0.816142,
+      "months": 12
+    },
+    "R10": {
+      "value": 3.034773,
+      "seasonally_adjusted_change_pct": -9.091592,
+      "unadjusted_change_pct": -12.126365
+    }
+  }
+}

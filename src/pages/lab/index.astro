@@ -15,15 +15,15 @@ import { dstLeadFigure } from '../../lib/charts/dst.mjs';
 import dst from '../../../data/dst-crashes/results.json';
 import pld from '../../../data/ccee-pld/results.json';
 import airport from '../../../data/airport-contract/results.json';
-import ledgerEval from '../../../data/ledger-eval/results.json';
-import ledgerKeyword from '../../../data/ask-the-ledger/results.json';
+import benchmarkScored from '../../../data/ask-benchmark/2026-12/run.scores.json';
+import benchmarkRescored from '../../../data/ask-benchmark/2026-12/run.rescored.json';
 import ext from '../../../data/aviation-reliability/external.json';
 
 const cards = siteCards(await getCollection('lab'));
 const lab = labCards(cards);
 const [lead, ...pieces] = benchOrder(lab);
 const sizes = benchSizes(pieces.length);
-const artifacts = benchArtifacts({ pld, airport, ledgerEval, ledgerKeyword, aviationExternal: ext, records: RECORDS });
+const artifacts = benchArtifacts({ pld, airport, benchmark: { scored: benchmarkScored, rescored: benchmarkRescored }, aviationExternal: ext, records: RECORDS });
 const kinds = kindCounts(cards);
 const chart = await dstLeadFigure(dst);
 const lives = `About ${Math.round(dst.main.excessDeathsPerYear)} extra deaths a year.`;

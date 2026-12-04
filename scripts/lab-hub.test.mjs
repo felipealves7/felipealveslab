@@ -18,8 +18,7 @@ test('every Lab exhibit shows its answer on /lab, with its artifact or, for the 
   const artifacts = benchArtifacts({
     pld: json('data/ccee-pld/results.json'),
     airport: json('data/airport-contract/results.json'),
-    ledgerEval: json('data/ledger-eval/results.json'),
-    ledgerKeyword: json('data/ask-the-ledger/results.json'),
+    benchmark: { scored: json('data/ask-benchmark/2026-12/run.scores.json'), rescored: json('data/ask-benchmark/2026-12/run.rescored.json') },
     aviationExternal: json('data/aviation-reliability/external.json'),
     records: RECORDS,
   });

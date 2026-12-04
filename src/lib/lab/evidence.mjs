@@ -10,6 +10,50 @@ function whole(value, label) {
   return value;
 }
 
+// Ask the Ledger's December 2026 benchmark: answers right out of 120 for each set of tools, as scored
+// on the day (run.scores.json), with the count under the tightened caveat word lists beside it
+// (run.rescored.json). Both files are in data/ask-benchmark/2026-12/.
+// D: approved definitions, official data and approved calculations; C: approved definitions only.
+export const BENCHMARK_TOOLKITS = [
+  { key: 'D', label: 'Governed data (D)', short: 'Governed data' },
+  { key: 'C', label: 'Definitions only (C)', short: 'Definitions only' },
+  { key: 'B', label: 'Open web (B)', short: 'Open web' },
+  { key: 'A', label: 'Model alone (A)', short: 'Model alone' },
+];
+
+export function benchmarkScores({ scored, rescored }) {
+  for (const [name, s] of [['scores', scored], ['rescored', rescored]]) {
+    if (s?.header?.model !== 'claude-haiku-5-5' || typeof s?.setups !== 'object') throw new Error(`Unexpected benchmark ${name} file`);
+  }
+  const rows = BENCHMARK_TOOLKITS.map(({ key, label, short }) => {
+    const a = scored.setups[key];
+    const b = rescored.setups[key];
+    if (!a || !b) throw new Error(`Setup ${key} is missing from the benchmark scores`);
+    const total = whole(a.answers, `${key} answers`);
+    if (whole(b.answers, `${key} answers`) !== total || whole(a.errors, `${key} errors`) !== 0) throw new Error(`Setup ${key} was not scored on the same answers`);
+    return { key, label, short, right: whole(a.right, `${key} right`), rescored: whole(b.right, `${key} rescored right`), total };
+  });
+  const total = rows[0].total;
+  if (rows.some((r) => r.total !== total || r.right > total || r.rescored > total)) throw new Error('The benchmark scores do not share one total');
+  const day = new Date(scored.header.started).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  return { total, day, questions: whole(scored.header.questions, 'questions'), runs: whole(scored.header.runs, 'runs'), rows };
+}
+
+export function benchmarkEvidence(data) {
+  const d = benchmarkScores(data);
+  const by = Object.fromEntries(d.rows.map((r) => [r.key, r]));
+  return {
+    title: 'Is the web enough? Answers right, out of 120',
+    subtitle: `${d.questions} questions, ${d.runs} runs each · Claude Haiku 5.5 · ${d.day} · invented ledger and official Brazilian series`,
+    source: 'data/ask-benchmark/2026-12/run.scores.json',
+    provenance: 'In source',
+    unit: 'answers right',
+    scaleMax: d.total,
+    bars: d.rows.map((r) => ({ key: r.key, label: r.label, value: r.right, text: `${fmt(r.right)} of ${fmt(d.total)}`, tone: 'positive', percent: (r.right / d.total) * 100 })),
+    summary: `With approved definitions, official data and approved calculations, the model got ${fmt(by.D.right)} of ${fmt(d.total)} right; with the open web, ${fmt(by.B.right)}. Counted with the tightened caveat word lists: ${d.rows.map((r) => `${r.key} ${fmt(r.rescored)}`).join(', ')}.`,
+  };
+}
+
 export function ledgerEvidence(data) {
   if (data?.synthetic !== true || data?.translator?.includes('keyword rules') !== true) {
     throw new Error('Unexpected Ledger evidence provenance or translator');
