@@ -25,6 +25,17 @@ export interface Panel {
   figure?: string;
 }
 
+/** The small frame beside a case on the home page, 140 px wide: the same artifact in fewer words.
+ *  It shows the first still where there is one, or else the panel's rows or its figure. */
+export interface Thumb {
+  /** The panel's rows with shorter labels. The values are the panel's own, in its order. */
+  rows?: { label: string; value: string }[];
+  /** The panel's figure in its numbers alone, such as "3 → 1". */
+  figure?: string;
+  /** The line under it, which still says the artifact is illustrative. */
+  label: string;
+}
+
 /** The record's main artifact, shown in a frame on its card. */
 export interface Artifact {
   /** A still exported from the artifact, served from public/. Left out where the page draws the artifact itself. */
@@ -37,6 +48,8 @@ export interface Artifact {
   panel?: Panel;
   /** The line under the frame: what it shows, and that it is illustrative where it is. */
   label: string;
+  /** The home page's small frame. Every Work case has one. */
+  thumb?: Thumb;
 }
 
 /** Where the Work page's row words a case differently from its card on the home page. */
@@ -118,6 +131,13 @@ export const RECORDS: readonly SiteRecord[] = [
           { label: 'New rule: most frequent', value: '25th' },
         ],
       },
+      thumb: {
+        rows: [
+          { label: 'Earliest seen', value: '22nd' },
+          { label: 'Most frequent', value: '25th' },
+        ],
+        label: 'Made-up payroll, from the case',
+      },
     },
   },
   {
@@ -148,6 +168,7 @@ export const RECORDS: readonly SiteRecord[] = [
         },
       ],
       label: 'Figma prototype of a loader’s check. Illustrative screens: flights, tags and units are invented.',
+      thumb: { label: 'Figma prototype. Illustrative screens' },
     },
   },
   {
@@ -171,6 +192,7 @@ export const RECORDS: readonly SiteRecord[] = [
     artifact: {
       label: 'The case’s illustration: three warning lists combined into one score, on invented market participants.',
       panel: { figure: '3 lists → 1 ranking' },
+      thumb: { figure: '3 → 1', label: 'Three warning lists become one ranking. Invented data' },
     },
   },
   {

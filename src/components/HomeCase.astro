@@ -1,0 +1,59 @@
+---
+// One Work case on the home page: where and when, the title, what I did and what came of it, beside a
+// small grey frame with the case's artifact in fewer words (its record's thumb). Everything comes from the
+// case's record in src/data/records.ts, so a new case needs no new markup. Phones put the frame beside the
+// result line and show each part after the result up to its first comma; from 720 px the frame stands to
+// the right of the text.
+import { caseMetaParts, figureText } from '../lib/records.mjs';
+
+interface Figure { value: string; label?: string }
+interface Thumb { rows?: { label: string; value: string }[]; figure?: string; label: string }
+interface Props {
+  /** A Work card from src/lib/records.mjs. */
+  card: {
+    href: string;
+    title: string;
+    summary: string;
+    organisation: string;
+    years: string;
+    result: Figure;
+    tools: string | null;
+    context: string | null;
+    artifact: { still?: string; alt?: string; label: string; thumb?: Thumb };
+  };
+}
+
+const { card } = Astro.props;
+const { artifact } = card;
+const { place, years } = caseMetaParts(card);
+// A no-break space before each "·", so a wrapped line never starts with one.
+const dot = '\u00a0· ';
+// recordProblems() in src/lib/records.mjs makes every Work case carry a thumb.
+const thumb = artifact.thumb as Thumb;
+const shows = artifact.still ? 'still' : thumb.rows?.length ? 'rows' : 'figure';
+// "DXB: 99.9% of bags on time, 82M+ bags in 2022" → ["DXB: 99.9% of bags on time", ", 82M+ bags in 2022"].
+const cut = (text: string) => {
+  const i = text.indexOf(', ');
+  return i === -1 ? [text, ''] : [text.slice(0, i), text.slice(i)];
+};
+const after = card.tools ?? card.context;
+const parts = after ? after.split(' · ').map(cut) : [];
+---
+<article class="home-case">
+  <p class="home-case-meta">{place.replaceAll(' · ', dot)}{dot}<span class="home-nowrap">{years}</span></p>
+  <h3><a href={card.href}>{card.title}</a></h3>
+  <p class="home-case-summary">{card.summary}</p>
+  <p class="home-case-result">{figureText(card.result).replaceAll(' · ', dot)}{parts.map(([head, tail]) => (
+    <Fragment>{dot}{head}{tail && <span class="home-tail">{tail}</span>}</Fragment>
+  ))}</p>
+  <figure class:list={['home-frame', `home-frame--${shows}`]}>
+    {shows === 'still' && <img src={artifact.still} alt={artifact.alt} width="360" height="640" loading="lazy" decoding="async" />}
+    {shows === 'rows' && (
+      <dl class="home-frame-rows">
+        {thumb.rows!.map((r) => <div><dt>{r.label}</dt><dd>{r.value}</dd></div>)}
+      </dl>
+    )}
+    {shows === 'figure' && <p class="home-frame-figure">{thumb.figure}</p>}
+    <figcaption>{thumb.label}</figcaption>
+  </figure>
+</article>

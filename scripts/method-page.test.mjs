@@ -24,11 +24,12 @@ test('the Lab hub and the footer link to it, and every internal reference resolv
   assert.deepEqual(checkLinks(root).filter((p) => p.includes('how-its-built') || p.includes('lab-methodology')), []);
 });
 
-test('the footer keeps its existing links', () => {
+test('the footer keeps its contact links, and Behind the Scenes is linked from About', () => {
   const footer = read('src/components/SiteFooter.astro');
   assert.match(footer, /mailto:hello@felipealveslab\.com/);
-  assert.match(footer, /href="\/behind-the-scenes"/);
   assert.match(footer, /linkedin\.com\/in\/felipealves7/);
+  assert.match(footer, /href="\/cv\/felipe-alves-cv\.pdf" download/);
+  assert.match(read('src/pages/about.astro'), /href="\/behind-the-scenes"/);
 });
 
 test('the numbers it quotes come from the saved results, and those still say what the page says', () => {

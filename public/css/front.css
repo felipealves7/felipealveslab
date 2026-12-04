@@ -1,0 +1,110 @@
+/* The home page, loaded after tokens.css and base.css. Who I am first; then Work and the Lab side by side
+   at 7 to 5, stacked on phones and tablets with Work first; then the grey band on what I do now. Work keeps
+   to Inter and grey frames; the Lab column sets its labels in the mono, and its lead piece is the page's one
+   orange surface, with ink only on it. Phones first; 720 px puts each case's frame to the right of its text,
+   981 px brings the desktop type sizes and the two columns. */
+
+.home-page{--frame-rule:#C9CCCA} /* rules inside grey frames: decorative */
+
+/* ---------- Page ---------- */
+.home-shell{box-sizing:content-box;max-width:var(--page-max);margin:0 auto;padding:0 var(--page-pad) 44px}
+.home-shell h1,.home-shell h2,.home-shell h3{color:var(--color-ink)}
+@media (min-width:981px){.home-shell{padding-bottom:80px}}
+
+/* The part of a fact after its first comma, left out on phones: "DXB: 99.9% of bags on time, 82M+ bags in 2022". */
+@media (max-width:719px){.home-tail{display:none}}
+
+/* ---------- Who I am: title, the one line, what came before, then the CV and contacts ---------- */
+.home-hero{display:flex;flex-direction:column;gap:16px;padding:28px 0 40px}
+.home-intro{display:flex;flex-direction:column;gap:14px}
+.home-role{margin:0;font-size:var(--fs-small);line-height:1.45;color:var(--color-muted)}
+.home-hero h1{margin:0;max-width:860px;font-size:var(--fs-number);line-height:1.12;font-weight:650;letter-spacing:-.03em}
+.home-before{margin:0;max-width:760px;font-size:var(--fs-small);line-height:1.5;color:var(--color-muted)}
+@media (min-width:981px){
+  .home-hero{flex-direction:row;flex-wrap:wrap;align-items:flex-end;gap:32px 48px;padding:72px 0 64px}
+  .home-intro{flex:999 1 560px;min-width:0;gap:18px}
+  .home-hero h1{font-size:var(--fs-display);line-height:1.04;letter-spacing:-.035em}
+  .home-before{font-size:var(--fs-body);line-height:1.55}
+  .home-actions{flex:1 1 240px}
+}
+
+/* ---------- The two worlds, and the head of each ---------- */
+.home-worlds{display:grid;grid-template-columns:minmax(0,1fr);gap:44px}
+.home-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px;padding-bottom:10px;border-bottom:2px solid var(--color-ink)}
+.home-head h2{margin:0;font-size:var(--fs-section);line-height:1.15;font-weight:650;letter-spacing:-.03em}
+.home-head-note{font-size:var(--fs-small);font-weight:400;letter-spacing:0;color:var(--color-muted)}
+.home-head a{display:inline-block;padding:2px 0;font-size:var(--fs-small);font-weight:600;line-height:1.4}
+.home-lab-tag{font-family:var(--font-mono);font-weight:600;letter-spacing:.12em;color:var(--color-mark)}
+.home-more{margin:14px 0 0;font-size:var(--fs-small);line-height:1.5;color:var(--color-muted)}
+.home-more a{color:var(--color-ink)}
+@media (min-width:981px){
+  .home-worlds{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:start;gap:48px}
+  .home-head{padding-bottom:14px}
+  .home-more{margin-top:16px}
+}
+
+/* ---------- Work: one row per case, with the case's artifact in a small grey frame ---------- */
+.home-case{display:grid;grid-template-columns:136px minmax(0,1fr);grid-template-areas:"meta meta" "title title" "summary summary" "frame result";align-items:center;gap:6px 12px;padding:18px 0;border-bottom:1px solid var(--color-rule)}
+.home-case-meta{grid-area:meta;margin:0;font-size:var(--fs-small);line-height:1.45;color:var(--color-muted)}
+.home-nowrap{white-space:nowrap}
+.home-case h3{grid-area:title;margin:0;font-size:var(--fs-title);line-height:1.25;font-weight:600;letter-spacing:-.01em}
+.home-case h3 a{text-decoration:none}
+.home-case h3 a:hover{text-decoration:underline;text-decoration-thickness:2px}
+.home-case-summary{grid-area:summary;margin:0;font-size:var(--fs-small);line-height:1.5}
+.home-case-result{grid-area:result;margin:0;font-size:var(--fs-small);font-weight:600;line-height:1.4}
+.home-frame{grid-area:frame;display:flex;flex-direction:column;gap:6px;margin:4px 0 0;padding:8px 10px;background:var(--color-work-grey);color:var(--color-ink);font-size:var(--fs-label);line-height:1.35}
+.home-frame figcaption{color:var(--color-frame-text)}
+.home-frame-rows{margin:0}
+.home-frame-rows div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:3px 0}
+.home-frame-rows div+div{border-top:1px solid var(--frame-rule)}
+.home-frame-rows dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+.home-frame-figure{margin:0;font-size:var(--fs-title);line-height:1;font-weight:700;letter-spacing:-.02em}
+.home-frame--still{flex-direction:row;align-items:center;gap:8px}
+.home-frame img{display:block;flex:none;width:30px;height:auto;border:2px solid var(--color-ink);border-radius:5px;background:var(--color-ink)}
+@media (min-width:720px){
+  .home-case{grid-template-columns:minmax(0,1fr) 140px;grid-template-rows:auto auto auto auto 1fr;grid-template-areas:"meta frame" "title frame" "summary frame" "result frame" ". frame";align-items:start;gap:8px 20px;padding:22px 0}
+  .home-frame{align-self:stretch;gap:8px;margin:0;padding:12px}
+  .home-frame figcaption{margin-top:auto}
+  .home-frame--still{gap:10px}
+  .home-frame--still figcaption{margin-top:0}
+  .home-frame img{width:52px;border-width:3px;border-radius:8px}
+}
+
+/* ---------- The Lab: the lead on the orange, then the pieces under it ---------- */
+.home-meta{margin:0;font-family:var(--font-mono);font-size:var(--fs-label);font-weight:500;line-height:1.5;letter-spacing:.08em;text-transform:uppercase;color:var(--color-muted)}
+.home-meta>span+span::before{content:"· ";content:"· " / ""}
+@media (max-width:719px){.home-meta-wide{display:none}}
+.home-lead{container-type:inline-size;display:flex;flex-direction:column;gap:10px;margin-top:16px;padding:20px;background:var(--color-lab-orange);color:var(--color-ink)}
+.home-lead .home-meta{color:var(--color-ink)}
+.home-lead h3{margin:0;font-size:var(--fs-title);line-height:1.25;font-weight:650;letter-spacing:-.015em}
+.home-lead-answer{display:flex;flex-direction:column;gap:6px;margin:0}
+.home-lead-value{font-size:var(--fs-display);line-height:1;font-weight:750;letter-spacing:-.04em}
+.home-lead-label{font-size:var(--fs-small);line-height:1.45}
+@container (min-width:360px){.home-lead-answer{flex-direction:row;align-items:baseline;gap:14px}}
+.home-lead-chart{margin:0}
+.home-lead-chart .altair-figure{margin:0;max-width:none}
+.home-lead-chart .altair-frame{border:0;border-radius:0;background:transparent}
+.home-lead-chart figcaption{margin-top:6px;font-family:var(--font-mono);font-size:var(--fs-label);font-weight:500;line-height:1.5}
+.home-lead-link{margin:0;font-size:var(--fs-small);font-weight:600;line-height:1.4}
+.home-lead-link a{display:inline-block;padding:2px 0}
+.home-lead :focus-visible{outline-color:var(--color-ink)}
+.home-piece{display:flex;flex-direction:column;gap:4px;padding:16px 0;border-bottom:1px solid var(--color-rule)}
+.home-piece h3{margin:0;font-size:var(--fs-body);line-height:1.5;font-weight:600}
+.home-piece h3 a{display:inline-block;text-decoration:none}
+.home-piece h3 a:hover{text-decoration:underline;text-decoration-thickness:2px}
+.home-piece-answer{margin:0;font-size:var(--fs-small);line-height:1.45}
+@media (min-width:981px){
+  .home-lead{gap:12px;margin-top:20px;padding:24px}
+  .home-piece{gap:6px;padding:18px 0}
+}
+
+/* ---------- What I do now: the grey band ---------- */
+.home-now{display:flex;flex-direction:column;gap:16px;margin-top:44px;padding:24px 20px;background:var(--color-work-grey)}
+.home-now-text{display:flex;flex-direction:column;gap:10px}
+.home-now h2{margin:0;font-size:var(--fs-section);line-height:1.18;font-weight:650;letter-spacing:-.025em}
+.home-now p{margin:0;font-size:var(--fs-body);line-height:1.55}
+@media (min-width:981px){
+  .home-now{flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:24px 48px;margin-top:80px;padding:48px}
+  .home-now-text{flex:999 1 520px}
+  .home-now-actions{flex:1 1 220px}
+}

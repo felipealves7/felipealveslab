@@ -1,43 +1,55 @@
-// Career figures read the same on every page that shows them: the home page, the case studies and
-// the milestones. They read the page sources; they do not build the site.
+// Career figures read the same everywhere they appear: the case studies, the records behind the cards on
+// the home page and /work (src/data/records.ts), and the timeline that Work and About show
+// (src/data/profile.ts). They read the sources; they do not build the site.
 // Run: node --test scripts/career-figures.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { RECORDS } from '../src/data/records.ts';
+import { TIMELINE } from '../src/data/profile.ts';
 
 const text = (p) => readFileSync(new URL(`../src/pages/${p}`, import.meta.url), 'utf8')
   .replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
 const home = text('index.astro');
-const milestones = text('milestones.astro');
+const about = text('about.astro');
 const aviation = text('work/aviation-platform.astro');
 const risk = text('work/risk-analysis.astro');
 // Hidden for now (the underscore keeps Astro from building it); its figures must still agree.
 const einvoicing = text('case-studies/_einvoicing.astro');
+const record = (slug) => RECORDS.find((r) => r.slug === slug);
+// Every word a record puts on a card.
+const words = (r) => JSON.stringify(r);
+const milestone = (years) => TIMELINE.find((m) => m.years === years);
 
 test('BRS: a five-year roadmap and two Scrum teams wherever they appear, and the case counts no features', () => {
-  for (const [name, page] of [['home', home], ['aviation case study', aviation], ['milestones', milestones]]) {
-    assert.match(page, /5-year roadmap|five-year roadmap/, `${name}: five-year roadmap`);
-    assert.match(page, /2 Scrum teams|two Scrum teams/i, `${name}: two Scrum teams`);
+  const card = words(record('aviation-platform'));
+  const said = `${milestone('2024–25').title} ${milestone('2024–25').detail}`;
+  for (const [name, source] of [['aviation case study', aviation], ['its record', card], ['the 2024–25 milestone', said]]) {
+    assert.match(source, /5-year roadmap|five-year roadmap/, `${name}: five-year roadmap`);
+  }
+  assert.match(aviation, /2 Scrum teams|two Scrum teams/i, 'the case study counts two Scrum teams');
+  for (const [name, source] of [['aviation case study', aviation], ['its record', card], ['the timeline', words(TIMELINE)], ['home', home], ['about', about]]) {
+    for (const [, count] of source.matchAll(/(\w+) Scrum teams/gi)) assert.match(count, /^(2|two)$/i, `${name}: two Scrum teams, never another count`);
   }
   // The case states the first release and the roadmap; it gives no count of features.
-  assert.doesNotMatch(aviation, /\b\d+\s+(?:product\s+)?features\b/);
+  for (const source of [aviation, card]) assert.doesNotMatch(source, /\b\d+\s+(?:product\s+)?features\b/);
   assert.match(aviation, /82M\+/);
-  assert.match(milestones, /82M\+/);
+  assert.match(card, /82M\+/);
 });
 
-test('eInvoicing: 40+ applications wherever it appears, and the home page does not show it', () => {
-  for (const [name, page] of [['hidden eInvoicing case study', einvoicing], ['milestones', milestones]]) {
-    assert.match(page, /40\+ (applications|apps)\b/, `${name}: 40+ applications`);
-    assert.doesNotMatch(page, /\b(30|35|45|50)\+ applications/, `${name}: one figure only`);
+test('eInvoicing: 40+ applications in the hidden case, and no page or card that is built shows it', () => {
+  assert.match(einvoicing, /40\+ (applications|apps)\b/);
+  assert.doesNotMatch(einvoicing, /\b(30|35|45|50)\+ applications/, 'one figure only');
+  for (const [name, source] of [['home', home], ['about', about], ['the timeline', words(TIMELINE)], ['the records', words(RECORDS)]]) {
+    assert.doesNotMatch(source, /eInvoicing|e-invoicing|\/case-studies\/einvoicing/i, `${name}: no eInvoicing card, metric or milestone`);
   }
-  assert.doesNotMatch(home, /eInvoicing|\/case-studies\/einvoicing/, 'the home page has no eInvoicing card or metric');
 });
 
 test('Integrated Risk Analysis: a 32% fall in leverage, and Felipe led its delivery', () => {
-  assert.match(home, /−32%/);
+  const card = record('risk-analysis');
+  assert.equal(card.result.value, '−32%');
+  assert.match(card.result.label, /^trading-agent leverage/);
   assert.match(risk, /32% lower leverage|fell 32%/);
-  assert.match(milestones, /−32% trading-agent leverage/);
   assert.match(risk, /I led its delivery end to end/);
-  const year = milestones.slice(milestones.indexOf('2021–22'), milestones.indexOf('2021–22') + 400);
-  assert.match(year, /Led delivery of an integrated market-risk framework/, 'the milestone says what the case study and CV say');
+  assert.match(milestone('2021–22').title, /^Led delivery of an integrated market-risk framework/, 'the milestone says what the case study and CV say');
 });

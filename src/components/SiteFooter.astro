@@ -1,14 +1,7 @@
 ---
-// The footer on every page, on ink: the wordmark, the contact links, the CV and Behind the Scenes,
-// then the site's two lines.
+// The footer on every page, on ink: the wordmark, the contact links and the CV, then the site's two
+// lines. Behind the Scenes is linked from About.
 import Wordmark from './Wordmark.astro';
-
-interface Props {
-  /** The page's own path, such as "/behind-the-scenes". */
-  path: string;
-}
-
-const { path } = Astro.props;
 ---
 <footer class="colophon">
   <div class="colophon-inner">
@@ -18,7 +11,6 @@ const { path } = Astro.props;
         <a href="mailto:hello@felipealveslab.com">Email</a>
         <a href="https://www.linkedin.com/in/felipealves7" target="_blank" rel="noreferrer">LinkedIn<span aria-hidden="true"> ↗</span></a>
         <a href="/cv/felipe-alves-cv.pdf" download>CV (PDF)</a>
-        <a href="/behind-the-scenes" aria-current={path === '/behind-the-scenes' ? 'page' : undefined}>Behind the Scenes</a>
       </p>
       <p>
         <span>Felipe Alves · Dubai</span>

@@ -85,6 +85,23 @@ export function recordCard(r) {
   };
 }
 
+const numbers = (text) => text.match(/\d+(?:[.,]\d+)*/g) ?? [];
+
+/** What would put a wrong small frame beside a case on the home page: none, nothing in it, or numbers that
+ *  differ from the Work page's frame. The thumb shows the first still, or the panel's rows or figure in fewer words. */
+export function thumbProblems(artifact) {
+  const t = artifact.thumb;
+  if (!t) return ['the home page’s small frame needs a thumb: a short line, and the panel’s rows or figure in fewer words'];
+  const problems = [];
+  if (!t.label?.trim()) problems.push('the thumb needs its short line');
+  const shows = [artifact.still, t.rows?.length, t.figure].filter(Boolean).length;
+  if (shows !== 1) problems.push('the thumb shows one thing: the first still, rows or a figure');
+  const values = (rows) => (rows ?? []).map((r) => r.value).join(' | ');
+  if (t.rows && values(t.rows) !== values(artifact.panel?.rows)) problems.push('the thumb’s rows keep the panel’s values, in its order');
+  if (t.figure && numbers(t.figure).join() !== numbers(artifact.panel?.figure ?? '').join()) problems.push('the thumb’s figure keeps the numbers of the panel’s figure');
+  return problems;
+}
+
 /** What would put a wrong or broken card on a page. An empty list when the records hold together. */
 export function recordProblems(labEntries, records = RECORDS) {
   const problems = [];
@@ -104,6 +121,7 @@ export function recordProblems(labEntries, records = RECORDS) {
       if (a.more?.length && !a.still) problems.push(`${at} more stills follow a first still`);
       if (a.panel && !a.panel.rows?.length && !a.panel.figure) problems.push(`${at} a panel shows rows or a figure`);
       if (r.tools && r.context) problems.push(`${at} the row has one place after the result: tools or context, not both`);
+      for (const p of thumbProblems(a)) problems.push(`${at} ${p}`);
       for (const [key, text] of Object.entries(r.row ?? {})) {
         if (typeof text !== 'string' || !text.trim()) problems.push(`${at} row.${key} is empty`);
       }
@@ -134,10 +152,35 @@ export function siteCards(labEntries, records = RECORDS) {
 export const workCards = (cards) => cards.filter((c) => c.world === 'work');
 export const labCards = (cards) => cards.filter((c) => c.world === 'lab');
 
+/** How many Work cases the home page shows: the newest, in the Work page's order. */
+export const HOME_CASES = 3;
+
+/** The Work cases on the home page: the first HOME_CASES in the Work page's order, newest first. */
+export const homeCases = (cards, count = HOME_CASES) => workCards(cards).slice(0, count);
+
 /** How many Lab pieces there are of each kind, in LAB_KINDS order, leaving out kinds with none. */
 export function kindCounts(cards) {
   const lab = labCards(cards);
   return LAB_KINDS.map((kind) => ({ kind, count: lab.filter((c) => c.kind === kind).length })).filter((k) => k.count > 0);
+}
+
+/** Each Lab kind as a noun, one and many. */
+export const KIND_NOUNS = Object.freeze({
+  Research: ['research study', 'research studies'],
+  Build: ['build', 'builds'],
+  Experiment: ['experiment', 'experiments'],
+  Venture: ['venture', 'ventures'],
+});
+
+/** The Lab's pieces in words, from kindCounts(): "7 pieces: 3 research studies, 2 builds, 1 experiment, 1 venture". */
+export function labCountLine(counts) {
+  const total = counts.reduce((n, k) => n + k.count, 0);
+  const kinds = counts.map(({ kind, count }) => {
+    const nouns = KIND_NOUNS[kind];
+    if (!nouns) throw new Error(`${kind} is not a Lab kind`);
+    return `${count} ${nouns[count === 1 ? 0 : 1]}`;
+  });
+  return `${total} ${total === 1 ? 'piece' : 'pieces'}: ${kinds.join(', ')}`;
 }
 
 /** The Work cases that list a Lab page as related, for "From my work in the same field": title and address only. */

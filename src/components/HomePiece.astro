@@ -1,0 +1,55 @@
+---
+// One Lab piece on the home page: the lead, on the Lab orange with its chart, or one of the pieces under
+// it. Each shows its line of facts in the Lab's mono, its question as the headline and its answer's number
+// with what it measures, from its card in src/lib/records.mjs and the bench's helpers. The home page leaves
+// the series out of the line of facts, so the lead's line fits the narrow column; /lab and the piece's own
+// page show it.
+import { metaParts, splitTitle } from '../lib/lab/bench.mjs';
+
+interface Figure { value: string; label?: string }
+interface Part { key: string; text: string; wide: boolean }
+interface Props {
+  /** A Lab card from src/lib/records.mjs. */
+  card: {
+    slug: string;
+    href: string;
+    kind: string;
+    field: string;
+    title: string;
+    date: string | null;
+    status: string;
+    series: string | null;
+    synthetic: boolean;
+    answer: Figure | null;
+  };
+  /** The lead, on the Lab orange: the page's one orange surface. */
+  lead?: boolean;
+  /** The lead's chart, drawn at build time, and the line under it. */
+  chart?: string;
+  legend?: string;
+}
+
+const { card, lead = false, chart, legend } = Astro.props;
+const parts: Part[] = metaParts(card, { lead }).filter((p: Part) => p.key !== 'series');
+const { headline } = splitTitle(card.title);
+const sentence = (text: string) => (/[.!?]$/.test(text) ? text : `${text}.`);
+// The lead's way in, by what kind of piece it is.
+const OPEN: Record<string, string> = { Research: 'Read the study', Build: 'See the build', Experiment: 'Try the experiment', Venture: 'Read the case study' };
+const id = `home-${card.slug}`;
+---
+<article class={lead ? 'home-lead' : 'home-piece'} aria-labelledby={id}>
+  <p class="home-meta">{parts.map((p, i) => <Fragment>{i > 0 && ' '}<span class:list={[p.wide && 'home-meta-wide']}>{p.text}</span></Fragment>)}</p>
+  {lead ? <h3 id={id}>{headline}</h3> : <h3 id={id}><a href={card.href}>{headline}</a></h3>}
+  {card.answer && (lead ? (
+    <p class="home-lead-answer"><span class="home-lead-value">{card.answer.value}</span> {card.answer.label && <span class="home-lead-label">{card.answer.label}</span>}</p>
+  ) : (
+    <p class="home-piece-answer"><strong>{card.answer.value}</strong> {card.answer.label && sentence(card.answer.label)}</p>
+  ))}
+  {lead && chart && (
+    <figure class="home-lead-chart">
+      <Fragment set:html={chart} />
+      {legend && <figcaption>{legend}</figcaption>}
+    </figure>
+  )}
+  {lead && <p class="home-lead-link"><a href={card.href}>{OPEN[card.kind] ?? 'Read it'}<span class="visually-hidden">: {headline}</span> <span aria-hidden="true">→</span></a></p>}
+</article>

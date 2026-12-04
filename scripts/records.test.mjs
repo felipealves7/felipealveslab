@@ -220,7 +220,10 @@ test('every number in a Work row’s own wording is on its case page', () => {
     const own = pageText(r.href, { own: true });
     const panel = r.artifact.panel ?? {};
     // A panel's figure restates the illustration's title in numerals ("3 lists → 1 ranking"), so it is not counted here.
-    const lines = [r.context, r.row?.summary, r.row?.result, r.row?.part, panel.heading, ...(panel.rows ?? []).flatMap((x) => [x.label, x.value])];
+    const thumb = r.artifact.thumb ?? {};
+    // The same goes for the home page's small frame: its figure restates the panel's, and recordProblems() checks it.
+    const lines = [r.context, r.row?.summary, r.row?.result, r.row?.part, panel.heading, ...(panel.rows ?? []).flatMap((x) => [x.label, x.value]),
+      thumb.label, ...(thumb.rows ?? []).flatMap((x) => [x.label, x.value])];
     for (const line of lines.filter(Boolean)) {
       for (const n of numbersIn(line)) assert.ok(standalone(n).test(own), `${r.slug}: ${n}, in "${line}", is not on ${r.href}`);
     }
@@ -264,7 +267,10 @@ test('every artifact has its line, stills exist with alt text, and case artifact
   // Every Work row's frame shows something: stills, or a panel of rows or one figure.
   for (const r of works) assert.ok(r.artifact.still || r.artifact.panel?.rows?.length || r.artifact.panel?.figure, `${r.slug}: the frame is empty`);
   // Case artifacts are illustrations on invented data, never the employer's, so each one says so.
-  for (const r of works) assert.match(r.artifact.label, /\b(invented|made-up|illustrative|synthetic)\b/i, `${r.slug}: say the artifact is illustrative`);
+  for (const r of works) {
+    assert.match(r.artifact.label, /\b(invented|made-up|illustrative|synthetic)\b/i, `${r.slug}: say the artifact is illustrative`);
+    assert.match(r.artifact.thumb.label, /\b(invented|made-up|illustrative|synthetic)\b/i, `${r.slug}: the home page's small frame says so too`);
+  }
 });
 
 test('the cards: Work cases in their listed order, then the Lab newest first', () => {
@@ -338,6 +344,17 @@ test('a broken record is reported, and the cards are not built from it', () => {
   assert.match(frame({ label: 'Invented data.', panel: { figure: '3 → 1' }, more: [{ still: '/x.webp', alt: 'A screen.' }] }), /more stills follow a first still/);
   assert.match(recordProblems(labEntries, [{ ...first, tools: 'SQL', context: 'A line.' }]).join('\n'), /tools or context, not both/);
   assert.match(recordProblems(labEntries, [{ ...first, row: { summary: ' ' } }]).join('\n'), /row\.summary is empty/);
+  // The home page's small frame: there, one thing in it, and the same numbers as the Work page's frame.
+  const thumb = (r, t) => recordProblems(labEntries, [{ ...r, artifact: { ...r.artifact, thumb: t } }]).join('\n');
+  const rows = works.find((r) => r.artifact.panel?.rows);
+  const figure = works.find((r) => r.artifact.panel?.figure);
+  assert.deepEqual(recordProblems(labEntries, [rows, figure]), [], 'the records as they stand pass');
+  assert.match(thumb(rows, undefined), /needs a thumb/);
+  assert.match(thumb(rows, { label: ' ', rows: rows.artifact.thumb.rows }), /needs its short line/);
+  assert.match(thumb(rows, { label: 'Made-up.' }), /shows one thing/);
+  assert.match(thumb(rows, { label: 'Made-up.', rows: rows.artifact.thumb.rows, figure: '1 → 2' }), /shows one thing/);
+  assert.match(thumb(rows, { label: 'Made-up.', rows: [{ label: 'Earliest', value: '21st' }, { label: 'Most', value: '25th' }] }), /keep the panel’s values/);
+  assert.match(thumb(figure, { label: 'Invented.', figure: '4 → 1' }), /keeps the numbers of the panel’s figure/);
 });
 
 test('the Work page’s helpers: the next case, the header line, a figure in words and a count in words', () => {

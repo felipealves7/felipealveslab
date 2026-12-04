@@ -1,0 +1,104 @@
+---
+// About: who I am, the whole timeline from src/data/profile.ts with a link to the case that tells a part
+// in full, the skills with the work that shows each one, where I help most, and a few lines from outside
+// the CV. Behind the Scenes keeps the longer version and is linked at the end. The portrait is on this
+// page only, small, beside the name. /milestones redirects here (public/_redirects).
+import Base from '../layouts/Base.astro';
+import { TIMELINE } from '../data/profile.ts';
+import { RECORDS } from '../data/records.ts';
+import ext from '../../data/aviation-reliability/external.json';
+
+const caseHref = (slug: string) => {
+  const record = RECORDS.find((r) => r.world === 'work' && r.slug === slug);
+  if (!record) throw new Error(`src/data/profile.ts names the case "${slug}", which has no record in src/data/records.ts`);
+  return record.href;
+};
+
+interface Skill {
+  skill: string;
+  /** The work that shows it: a link, with words after it, or words alone. */
+  link?: { href: string; text: string; external?: boolean };
+  text?: string;
+}
+
+/** Each skill with the work that shows it. */
+const SKILLS: Skill[] = [
+  { skill: 'Advanced SQL', link: { href: caseHref('risk-analysis'), text: 'Risk framework' }, text: ', with SAS' },
+  { skill: 'Tableau', link: { href: ext.tableau.url, text: 'Flight reliability dashboard', external: true } },
+  { skill: 'Dataiku', link: { href: caseHref('finance-forecasting'), text: 'Payroll rule case' } },
+  { skill: 'Python', text: 'The Lab’s charts, in Altair' },
+  { skill: 'Oracle', text: 'CCEE, 2016–19' },
+  { skill: 'Power BI', link: { href: caseHref('risk-analysis'), text: 'Risk case' }, text: ': early versions' },
+  { skill: 'SAFe POPM · PSPO I', text: 'Certifications' },
+  { skill: 'MBA', text: 'AI, Data Science and Big Data' },
+];
+---
+<Base
+  title="About — Felipe Alves"
+  description="Felipe Alves, Finance Data Analytics Specialist at Emirates Group Finance in Dubai: ten years from SQL and systems to products and finance data, the skills with the work that shows each one, and a few lines from outside the CV."
+  ogType="website"
+  css={['about']}
+  bodyClass="about-page"
+  world="about"
+  noise={false}
+>
+  <main class="about-shell">
+    <section class="about-hero" aria-labelledby="about-title">
+      <div class="about-id">
+        <h1 id="about-title">Felipe Alves</h1>
+        <p class="about-role">Finance Data Analytics Specialist · Emirates Group Finance · Dubai</p>
+      </div>
+      <p class="about-line">I take the rules a business runs on and turn them into data people can check and act on.</p>
+      <p class="about-years">10 years: SQL and systems first, then products, now finance data.</p>
+      <div class="actions about-actions">
+        <a class="btn btn--ink" href="/cv/felipe-alves-cv.pdf" download>CV (PDF)</a>
+        <a class="btn" href="mailto:hello@felipealveslab.com">hello@felipealveslab.com</a>
+        <a class="btn" href="https://www.linkedin.com/in/felipealves7" target="_blank" rel="noreferrer">LinkedIn<span aria-hidden="true"> ↗</span></a>
+      </div>
+      <img class="about-portrait" src="/assets/felipe.webp" width="1000" height="1000" alt="Portrait of Felipe Alves" decoding="async" />
+    </section>
+
+    <div class="about-columns">
+      <section class="about-timeline" aria-labelledby="timeline-title">
+        <h2 id="timeline-title">Timeline</h2>
+        <ol>
+          {TIMELINE.map((m) => (
+            <li>
+              <span class="about-when">{m.years}</span>
+              <p><strong>{m.title}</strong> {m.detail}{m.case && <Fragment> <a href={caseHref(m.case)}>{m.caseLink}</a></Fragment>}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <div class="about-side">
+        <section aria-labelledby="skills-title">
+          <h2 id="skills-title">Skills, with the evidence</h2>
+          <table class="about-skills" aria-labelledby="skills-title">
+            <tbody>
+              {SKILLS.map((s) => (
+                <tr>
+                  <th scope="row">{s.skill}</th>
+                  <td>{s.link && (s.link.external
+                    ? <a href={s.link.href} target="_blank" rel="noreferrer">{s.link.text}<span aria-hidden="true"> ↗</span></a>
+                    : <a href={s.link.href}>{s.link.text}</a>)}{s.text}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </section>
+
+        <section aria-labelledby="help-title">
+          <h2 id="help-title">Where I help most</h2>
+          <p class="about-help">When a problem is messy, ownership is split and “done” means three different things to three teams. I write the rule down so everyone can check it, then build something that changes a real decision.</p>
+        </section>
+
+        <section aria-labelledby="outside-title">
+          <h2 id="outside-title">Outside the CV</h2>
+          <p class="about-outside"><strong>Piano:</strong> Chopin, Bach and Satie. <strong>Old stories:</strong> Homer, the Eddas, mythology and history. <strong>Objects and places:</strong> cities, airports, infrastructure, furniture, design.</p>
+          <p class="about-more"><a href="/behind-the-scenes">The longer version: Behind the Scenes <span aria-hidden="true">→</span></a></p>
+        </section>
+      </div>
+    </div>
+  </main>
+</Base>
