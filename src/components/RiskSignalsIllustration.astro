@@ -6,7 +6,7 @@ const r = riskIllustration();
 ---
 <IllustrationFrame
   title="What changes when three warning lists become one ranking."
-  purpose="I combine three warning lists into one score for each market participant."
+  purpose="It combines three warning lists into one score for each market participant."
 >
   <table class="decision-table">
     <thead>
@@ -44,7 +44,7 @@ const r = riskIllustration();
     <p>
       {r.participants} synthetic participants. Counts per list are random and independent. Within each list a participant
       is ranked, ranks are scaled to 0 to 1 (ties share a rank), and the three scaled ranks are added with weights
-      {SIGNALS.map((s) => ` ${s.label.toLowerCase()} ${s.weight}`).join(',')}. I set the weights for this illustration. Code:
+      {SIGNALS.map((s) => ` ${s.label.toLowerCase()} ${s.weight}`).join(',')}. The weights are set for this illustration. Code:
       <code>src/lib/artifacts/risk-signals.mjs</code>.
     </p>
   </Fragment>

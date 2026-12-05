@@ -221,7 +221,7 @@ test('About’s skills: each one with the work that shows it, linked where that 
   const finance = page('finance-forecasting');
   assert.match(risk, /\bSQL\b/);
   assert.match(risk, /\bSAS\b/);
-  assert.match(risk, /early versions in Python, Power BI and Tableau/, 'Power BI: the risk case’s early versions');
+  assert.match(risk, /proofs of concept in Python, Power BI and Tableau/, 'Power BI: the risk case’s proofs of concept');
   assert.match(finance, /Dataiku/);
   assert.ok(TIMELINE.some((m) => /Oracle/.test(m.detail)), 'Oracle: the timeline’s first years at CCEE');
   assert.ok(readdirSync(join(root, 'charts')).some((f) => f.endsWith('.py') && /import altair/.test(read(`charts/${f}`))), 'Python: the Lab’s charts are written in Altair');

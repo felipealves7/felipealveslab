@@ -32,7 +32,7 @@ export interface Thumb {
   rows?: { label: string; value: string }[];
   /** The panel's figure in its numbers alone, such as "3 → 1". */
   figure?: string;
-  /** The line under it, in Felipe's first person, which still names the data as synthetic. */
+  /** The line under it, which still names the data as synthetic. */
   label: string;
 }
 
@@ -46,7 +46,7 @@ export interface Artifact {
   more?: { still: string; alt: string }[];
   /** What the frame shows where there is no still. */
   panel?: Panel;
-  /** The line under the frame, in Felipe's first person: what it shows, and that its data is synthetic where it is. */
+  /** The line under the frame: what it shows, and that its data is synthetic where it is. */
   label: string;
   /** The home page's small frame. Every Work case has one. */
   thumb?: Thumb;
@@ -123,7 +123,7 @@ export const RECORDS: readonly SiteRecord[] = [
       result: '4 gaps closed: opening against closing balances, book against bank, an outstation’s late invoices, payroll timing',
     },
     artifact: {
-      label: 'From my illustration on the case: the two payroll-date rules, on synthetic payroll',
+      label: 'The two payroll-date rules, compared on synthetic payroll',
       panel: {
         heading: 'A salary paid on the 25th, once early on the 22nd',
         rows: [
@@ -136,7 +136,7 @@ export const RECORDS: readonly SiteRecord[] = [
           { label: 'Earliest seen', value: '22nd' },
           { label: 'Most frequent', value: '25th' },
         ],
-        label: 'Payroll timing as I model it · synthetic figures',
+        label: 'Payroll date rule · synthetic data',
       },
     },
   },
@@ -167,8 +167,8 @@ export const RECORDS: readonly SiteRecord[] = [
           alt: 'Red screen with a cross: DO NOT LOAD. Baggage offloaded. Tag ZZ 214851. An offloaded bag cannot be loaded into a unit.',
         },
       ],
-      label: 'My Figma prototype of a loader’s check, on synthetic flights, tags and units.',
-      thumb: { label: 'My Figma prototype · synthetic data' },
+      label: 'Figma prototype of a loader’s check, with synthetic flights, tags and units.',
+      thumb: { label: 'Figma prototype · synthetic data' },
     },
   },
   {
@@ -190,7 +190,7 @@ export const RECORDS: readonly SiteRecord[] = [
       part: 'Led the delivery, from the rules to the data and the reports',
     },
     artifact: {
-      label: 'From my illustration on the case: three warning lists combined into one score, for synthetic market participants.',
+      label: 'Three warning lists combined into one score, for synthetic market participants.',
       panel: { figure: '3 lists → 1 ranking' },
       thumb: { figure: '3 → 1', label: 'Three warning lists become one ranking · synthetic data' },
     },

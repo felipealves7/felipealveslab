@@ -188,9 +188,9 @@ with what it found or what came of the work.
 - **Voice:** Felipe's first person: direct, curious, sceptical, with dry humour now and then. State
   conclusions; tell readers what to do only when the result has earned it. No hype words, nothing
   inspirational, no claims of "production-ready" or "enterprise-grade".
-- **Every line is Felipe's.** Captions, the lines under frames and illustrations, table headers and
-  notes speak in his first person like the rest of the page ("My illustration, on synthetic data").
-  No line reads as someone else's disclaimer.
+- **Nothing that undersells the work.** Captions, the lines under frames and illustrations, table
+  headers and notes are plain and confident. They need not say "I"; none reads as a disclaimer or
+  cheapens what it shows.
 - **Synthetic data is called synthetic.** Never "made-up", "invented" or "fake": data built for an
   illustration or a test is built on purpose, and the label says so plainly. `scripts/check-content.mjs`
   fails on those words anywhere in `src/` or `cv/`.
