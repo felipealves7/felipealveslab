@@ -1,0 +1,6 @@
+region,region_name,region_name_pt,ibge_code
+N,North,Norte,1
+NE,Northeast,Nordeste,2
+SE,Southeast,Sudeste,3
+S,South,Sul,4
+CO,Centre-West,Centro-Oeste,5

@@ -1,0 +1,119 @@
+# The Lab's shared dimensions: one calendar, Brazil's geography at three levels (state, IBGE region,
+# ONS subsystem) and the currencies. Every lab's facts join to these by the same keys, so a question
+# can cross labs and the benchmark's catalogue speaks the same codes. The reference tables are built
+# by reference.py from IBGE, ISO 3166-2, ISO 4217 List One and the ONS load files; see
+# data/reference/README.md.
+models:
+  - name: dim_date
+    description: >
+      One row per day, 2000-01-01 to 2030-12-31: the time spine for every metric. Weeks are ISO
+      weeks from Monday; the codes month_code (2020-04), quarter_code (2020-Q2) and iso_week_code
+      (2020-W15) are the period formats statistics APIs take.
+    time_spine:
+      standard_granularity_column: date_day
+    columns:
+      - name: date_day
+        granularity: day
+        data_tests:
+          - unique
+          - not_null
+      - name: iso_weekday
+        description: 1 for Monday to 7 for Sunday.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5, 6, 7]
+                quote: false
+      - name: week_start
+        description: The Monday of the ISO week.
+      - name: iso_year
+        description: The year the ISO week belongs to, which differs from the calendar year for a few days around 1 January.
+      - name: iso_week_code
+        description: The ISO week as YYYY-Www, for example 2020-W15.
+        data_tests:
+          - not_null
+      - name: month_code
+        description: The month as YYYY-MM.
+        data_tests:
+          - not_null
+      - name: quarter_code
+        description: The quarter as YYYY-Qn.
+        data_tests:
+          - not_null
+
+  - name: dim_state
+    description: >
+      Brazil's 27 federative units, 26 states and the Federal District, with IBGE's codes and
+      region and the ISO 3166-2 code. The two-letter state code is the key every lab uses.
+    columns:
+      - name: state
+        description: Two-letter code, for example SP. SE here is Sergipe, a state, not a region or a subsystem.
+        data_tests:
+          - unique
+          - not_null
+      - name: ibge_code
+        description: IBGE's numeric code, for example 35 for São Paulo.
+        data_tests:
+          - unique
+          - not_null
+      - name: iso_3166_2
+        description: ISO 3166-2 code, for example BR-SP.
+        data_tests:
+          - unique
+          - not_null
+      - name: region
+        description: The IBGE region the state belongs to.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_region')
+                field: region
+
+  - name: dim_region
+    description: IBGE's five regions, the level BCB publishes its regional activity index at.
+    columns:
+      - name: region
+        description: N, NE, SE, S or CO. SE here is the Southeast region, without the Centre-West.
+        data_tests:
+          - unique
+          - not_null
+      - name: region_name
+        description: North, Northeast, Southeast, South or Centre-West.
+
+  - name: dim_subsystem
+    description: >
+      The four ONS subsystems of the national grid. Brazil's interconnected grid (SIN) is the four
+      summed, never a fifth row, so a sum across subsystems counts each hour of load once.
+    semantic_model:
+      enabled: true
+      name: subsystems
+    columns:
+      - name: subsystem_id
+        description: ONS subsystem code. SE here is the Southeast/Centre-West subsystem.
+        entity:
+          type: primary
+          name: subsystem
+        data_tests:
+          - unique
+          - not_null
+      - name: subsystem_name
+        description: North, Northeast, South or Southeast/Centre-West.
+        dimension:
+          type: categorical
+      - name: name_pt
+        description: The name in ONS's load files and CCEE's price files, for example SUDESTE.
+        data_tests:
+          - unique
+          - not_null
+
+  - name: dim_currency
+    description: The currencies the Lab's data and costs come in, from ISO 4217 List One.
+    columns:
+      - name: currency_code
+        description: ISO 4217 code, for example AED.
+        data_tests:
+          - unique
+          - not_null
+      - name: minor_units
+        description: Digits after the decimal point, 2 for all three.

@@ -1,0 +1,28 @@
+state,state_name,ibge_code,iso_3166_2,region
+RO,Rondônia,11,BR-RO,N
+AC,Acre,12,BR-AC,N
+AM,Amazonas,13,BR-AM,N
+RR,Roraima,14,BR-RR,N
+PA,Pará,15,BR-PA,N
+AP,Amapá,16,BR-AP,N
+TO,Tocantins,17,BR-TO,N
+MA,Maranhão,21,BR-MA,NE
+PI,Piauí,22,BR-PI,NE
+CE,Ceará,23,BR-CE,NE
+RN,Rio Grande do Norte,24,BR-RN,NE
+PB,Paraíba,25,BR-PB,NE
+PE,Pernambuco,26,BR-PE,NE
+AL,Alagoas,27,BR-AL,NE
+SE,Sergipe,28,BR-SE,NE
+BA,Bahia,29,BR-BA,NE
+MG,Minas Gerais,31,BR-MG,SE
+ES,Espírito Santo,32,BR-ES,SE
+RJ,Rio de Janeiro,33,BR-RJ,SE
+SP,São Paulo,35,BR-SP,SE
+PR,Paraná,41,BR-PR,S
+SC,Santa Catarina,42,BR-SC,S
+RS,Rio Grande do Sul,43,BR-RS,S
+MS,Mato Grosso do Sul,50,BR-MS,CO
+MT,Mato Grosso,51,BR-MT,CO
+GO,Goiás,52,BR-GO,CO
+DF,Distrito Federal,53,BR-DF,CO
