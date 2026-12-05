@@ -4,13 +4,16 @@ A series is switched on for setup D when its entry in catalogue.yaml names a `re
 knows. Each reader turns one provider's format into dated values, without changing them:
 
 - bcb_sgs: Banco Central do Brasil's SGS API (JSON); the whole series in one request, or one per area.
-- ons_daily_csv: ONS's open-data files, one semicolon-separated CSV per year with every subsystem.
-  The one value a reader derives is SIN, Brazil's interconnected grid: the four subsystems summed,
-  for each day all four have.
-- oxcgrt_compact: OxCGRT's compact subnational CSV (43 MB), read once per run.
+- ons_daily_csv and ons_hourly_csv: ONS's open-data files, one semicolon-separated CSV per year with
+  every subsystem, by day or by hour. The one value a reader derives is SIN, Brazil's interconnected
+  grid: the four subsystems summed, for each day or hour all four have.
+- epe_monthly_xlsx: EPE's consumption workbook, one sheet per series, a column per month and a row
+  per area, matched by the row labels the entry lists.
+- oxcgrt_compact: OxCGRT's compact subnational CSV (43 MB), one column per series.
 
-get_series returns a series as published, or the mean of the published values in each month or year,
-and says when a period holds fewer values than it should. Each file is downloaded once per run, so
+get_series returns a series as published, or the published values combined over each day, month or
+year (the mean, or for a flow such as a month's consumption the sum), and says when a period holds
+fewer values than it should. Each file is downloaded once per run, however many series read it, so
 every question and every setup reads the same data, and each download is recorded with its URL, size,
 SHA-256 and time.
 
@@ -30,6 +33,7 @@ import re
 import sys
 import urllib.error
 import urllib.request
+import zipfile
 from pathlib import Path
 from typing import Callable
 
@@ -37,11 +41,13 @@ import yaml
 
 HERE = Path(__file__).resolve().parent
 CATALOGUE = HERE / "catalogue.yaml"
-READERS = ("bcb_sgs", "ons_daily_csv", "oxcgrt_compact")
-PER_AREA = {"ons_daily_csv", "oxcgrt_compact"}  # bcb_sgs is per area when the entry has codes
-PERIODS = {"daily": ("day", "month", "year"), "monthly": ("month", "year")}
-OWN_PERIOD = {"daily": "day", "monthly": "month"}
-MAX_AREAS = 6
+READERS = ("bcb_sgs", "ons_daily_csv", "ons_hourly_csv", "epe_monthly_xlsx", "oxcgrt_compact")
+PER_AREA = {"ons_daily_csv", "ons_hourly_csv", "epe_monthly_xlsx", "oxcgrt_compact"}  # bcb_sgs is per area when the entry has codes
+PERIODS = {"hourly": ("hour", "day", "month", "year"), "daily": ("day", "month", "year"), "monthly": ("month", "year")}
+OWN_PERIOD = {"hourly": "hour", "daily": "day", "monthly": "month"}
+AGGREGATES = {"mean", "sum"}
+MAX_AREAS = 28  # every state and Brazil, so one call can compare them all
+MONTHS_PT = ("JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ")
 BCB_FROM = dt.date(2000, 1, 1)  # SGS returns a series from its first value when asked from earlier
 MONTH = re.compile(r"^(19|20)\d\d-(0[1-9]|1[0-2])$")
 USER_AGENT = "felipealveslab-ask-benchmark"
@@ -72,18 +78,20 @@ def http_get(url: str) -> bytes:
 
 
 class Sources:
-    """Downloads each URL at most once per run, reads it once, and records every download."""
+    """Downloads each URL at most once per run and records every download. Each reading of a file (a
+    sheet, a column) is parsed once too, so several series can share one file."""
 
     def __init__(self, fetch: Callable[[str], bytes] = http_get, today: dt.date | None = None,
                  now: Callable[[], str] | None = None) -> None:
         self.fetch = fetch
         self.today = today or dt.date.today()
         self.now = now or (lambda: dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"))
-        self.tables: dict[str, dict] = {}
+        self.bodies: dict[str, bytes] = {}
+        self.tables: dict[tuple[str, str], dict] = {}
         self.record: list[dict] = []
 
-    def table(self, url: str, parse: Callable[[bytes], dict]) -> dict:
-        if url not in self.tables:
+    def body(self, url: str) -> bytes:
+        if url not in self.bodies:
             try:
                 body = self.fetch(url)
             except urllib.error.HTTPError as e:
@@ -92,11 +100,18 @@ class Sources:
                 raise CatalogueError(f"The provider could not be reached for {url}: {e}.") from e
             self.record.append({"url": url, "bytes": len(body), "sha256": hashlib.sha256(body).hexdigest(),
                                 "retrieved_at": self.now()})
+            self.bodies[url] = body
+        return self.bodies[url]
+
+    def table(self, url: str, parse: Callable[[bytes], dict], part: str = "") -> dict:
+        """The file at url, read by parse; part names what parse reads when series share a file."""
+        if (url, part) not in self.tables:
+            body = self.body(url)
             try:
-                self.tables[url] = parse(body)
-            except (ValueError, KeyError, TypeError, csv.Error) as e:
+                self.tables[(url, part)] = parse(body)
+            except (ValueError, KeyError, TypeError, csv.Error, zipfile.BadZipFile) as e:
                 raise CatalogueError(f"The file from {url} could not be read: {e}.") from e
-        return self.tables[url]
+        return self.tables[(url, part)]
 
 
 # Readers: each returns {area or None: {"YYYY-MM-DD": value}} --------------------------------------
@@ -113,27 +128,66 @@ def parse_bcb(body: bytes) -> dict:
     return {None: out}
 
 
-def parse_ons(body: bytes) -> dict:
+def _ons(body: bytes, column: str, key: Callable[[str], str]) -> dict:
     out: dict = {}
     for r in csv.DictReader(io.StringIO(body.decode("utf-8-sig", errors="replace")), delimiter=";"):
-        if r["val_cargaenergiamwmed"] in (None, ""):
+        if r[column] in (None, ""):
             continue
-        out.setdefault(r["id_subsistema"], {})[r["din_instante"][:10]] = float(r["val_cargaenergiamwmed"])
+        out.setdefault(r["id_subsistema"].strip(), {})[key(r["din_instante"])] = float(r[column])
     subsystems = [out[k] for k in ("N", "NE", "S", "SE") if k in out]
-    if len(subsystems) == 4:  # SIN: the four summed, on the days all four have
-        days = set.intersection(*(set(s) for s in subsystems))
-        if days:
-            out["SIN"] = {d: sum(s[d] for s in subsystems) for d in sorted(days)}
+    if len(subsystems) == 4:  # SIN: the four summed, on the days (or hours) all four have
+        when = set.intersection(*(set(s) for s in subsystems))
+        if when:
+            out["SIN"] = {d: sum(s[d] for s in subsystems) for d in sorted(when)}
     return out
 
 
-def parse_oxcgrt(body: bytes) -> dict:
+def parse_ons(body: bytes) -> dict:
+    """ONS daily load: {subsystem: {"YYYY-MM-DD": MWmed}}."""
+    return _ons(body, "val_cargaenergiamwmed", lambda t: t[:10])
+
+
+def parse_ons_hourly(body: bytes) -> dict:
+    """ONS hourly load: {subsystem: {"YYYY-MM-DD HH:00": MWmed}}."""
+    return _ons(body, "val_cargaenergiahomwmed", lambda t: t[:13] + ":00")
+
+
+def parse_epe(body: bytes, sheet: str) -> dict:
+    """One sheet of EPE's consumption workbook: {row label: {"YYYY-MM-01": value}}. The years row
+    ("2026*" while preliminary) sits right above the months row (JAN to DEZ); each area is a row."""
+    from openpyxl import load_workbook  # noqa: PLC0415 (only the EPE series need it)
+
+    book = load_workbook(io.BytesIO(body), read_only=True, data_only=True)
+    if sheet not in book.sheetnames:
+        raise ValueError(f"no sheet {sheet!r}")
+    rows = [list(r) for r in book[sheet].iter_rows(values_only=True)]
+    book.close()
+    header = next((i for i, r in enumerate(rows) if i and [str(c).strip() for c in r[1:13]] == list(MONTHS_PT)), None)
+    if header is None:
+        raise ValueError(f"no row of months JAN to DEZ in {sheet!r}")
+    years, months = rows[header - 1], rows[header]
+    columns = {}
+    for c in range(1, len(months)):
+        month, year = str(months[c] or "").strip(), str(years[c] or "").strip().rstrip("*")
+        if month in MONTHS_PT and re.fullmatch(r"(19|20)\d\d", year):
+            columns[c] = f"{year}-{MONTHS_PT.index(month) + 1:02d}-01"
+    out: dict = {}
+    for r in rows[header + 1:]:
+        label = str(r[0] or "").strip()
+        values = {d: float(r[c]) for c, d in columns.items() if c < len(r) and isinstance(r[c], (int, float))}
+        if label and values:
+            out[label] = values
+    return out
+
+
+def parse_oxcgrt(body: bytes, column: str = "StringencyIndex_Average") -> dict:
+    """One column of OxCGRT's compact file for Brazil's state totals: {state: {"YYYY-MM-DD": value}}."""
     out: dict = {}
     for r in csv.DictReader(io.StringIO(body.decode("utf-8-sig", errors="replace"))):
-        if r["CountryCode"] != "BRA" or r["Jurisdiction"] != "STATE_TOTAL" or r["StringencyIndex_Average"] in (None, ""):
+        if r["CountryCode"] != "BRA" or r["Jurisdiction"] != "STATE_TOTAL" or r[column] in (None, ""):
             continue
         d = r["Date"]
-        out.setdefault(r["RegionCode"].removeprefix("BR_"), {})[f"{d[:4]}-{d[4:6]}-{d[6:]}"] = float(r["StringencyIndex_Average"])
+        out.setdefault(r["RegionCode"].removeprefix("BR_"), {})[f"{d[:4]}-{d[4:6]}-{d[6:]}"] = float(r[column])
     return out
 
 
@@ -154,51 +208,83 @@ def fetch(entry: dict, areas: list[str], start: dt.date, end: dt.date, sources: 
             url = bcb_url(entry["api"], entry["codes"][area] if area else None, BCB_FROM, sources.today)
             out[area] = sources.table(url, parse_bcb)[None]
             urls.append(url)
-    elif reader == "ons_daily_csv":
+    elif reader in ("ons_daily_csv", "ons_hourly_csv"):
+        parse = parse_ons if reader == "ons_daily_csv" else parse_ons_hourly
         out = {area: {} for area in areas}
         for year in range(start.year, min(end.year, sources.today.year) + 1):  # one file per year, none ahead
             url = entry["api"].replace("{year}", str(year))
-            table = sources.table(url, parse_ons)
+            table = sources.table(url, parse)
             for area in areas:
                 out[area].update(table.get(area, {}))
             urls.append(url)
+    elif reader == "epe_monthly_xlsx":
+        sheet = entry["sheet"]
+        table = sources.table(entry["api"], lambda body: parse_epe(body, sheet), part=sheet)
+        out = {area: table.get(entry["labels"][area], {}) for area in areas}
+        urls.append(entry["api"])
     elif reader == "oxcgrt_compact":
-        table = sources.table(entry["api"], parse_oxcgrt)
+        column = entry["column"]
+        table = sources.table(entry["api"], lambda body: parse_oxcgrt(body, column), part=column)
         out = {area: table.get(area, {}) for area in areas}
         urls.append(entry["api"])
     else:
         raise CatalogueError(f"No reader for {entry['id']}.")
     held = sorted(d for values in out.values() for d in values)
     lo, hi = start.isoformat(), end.isoformat()
-    return {area: {d: v for d, v in values.items() if lo <= d <= hi} for area, values in out.items()}, urls, held[:1] + held[-1:]
+    return {area: {d: v for d, v in values.items() if lo <= d[:10] <= hi} for area, values in out.items()}, urls, held[:1] + held[-1:]
 
 
 # The two tools -------------------------------------------------------------------------------
+def aggregate(entry: dict) -> str:
+    return entry.get("aggregate", "mean")
+
+
+SHARED = ("provider", "unit", "areas", "release_lag", "revisions", "licence", "docs")  # often the same across series
+
+
 def describe(entries: list[dict]) -> dict:
-    """What list_series returns."""
+    """What list_series returns. A long field that repeats an earlier series' value word for word (the
+    same provider, areas or licence) says so by that series' id instead, to keep the list short."""
+    first: dict[tuple[str, str], str] = {}
+    series = []
+    for e in entries:
+        full = {"id": e["id"], "name": e["name"], "provider": e["provider"], "unit": e["unit"],
+                "frequency": e["frequency"], "periods": list(PERIODS[e["frequency"]]),
+                "longer_periods": f"{aggregate(e)} of the published values",
+                **({"areas": e["areas"]} if has_areas(e) else {}),
+                "release_lag": e["release_lag"], "revisions": e["revisions"], "licence": e["licence"], "docs": e["docs"]}
+        out = {}
+        for k, v in full.items():
+            key = (k, json.dumps(v, ensure_ascii=False))
+            out[k] = f"the same as {first[key]}" if k in SHARED and key in first else v
+            first.setdefault(key, e["id"])
+        series.append(out)
     return {
-        "series": [{
-            "id": e["id"], "name": e["name"], "provider": e["provider"], "unit": e["unit"],
-            "frequency": e["frequency"], "periods": list(PERIODS[e["frequency"]]),
-            **({"areas": e["areas"]} if has_areas(e) else {}),
-            "release_lag": e["release_lag"], "revisions": e["revisions"], "licence": e["licence"], "docs": e["docs"],
-        } for e in entries],
-        "note": ("get_series fetches a series from its provider. Values are as published, or with period "
-                 "'month' or 'year' the mean of the published values in that period."),
+        "series": series,
+        "note": ("get_series fetches a series from its provider. Values are as published, or with a longer period "
+                 "the published values combined as longer_periods says: the mean for levels and indices, the sum "
+                 "for a flow such as a month's consumption. A field that reads 'the same as' another series "
+                 "repeats that series' value."),
     }
 
 
-def _label(day: str, period: str) -> str:
-    return day if period == "day" else day[:7] if period == "month" else day[:4]
+def _label(key: str, period: str) -> str:
+    """The period a dated value belongs to: keys are YYYY-MM-DD, or YYYY-MM-DD HH:00 for an hour."""
+    return {"hour": key, "day": key[:10], "month": key[:7], "year": key[:4]}[period]
 
 
 def _expected(label: str, frequency: str, period: str) -> int:
+    """How many published values a complete period holds."""
     if period == OWN_PERIOD[frequency]:
         return 1
     if frequency == "monthly":
         return 12
+    per_day = 24 if frequency == "hourly" else 1
+    if period == "day":
+        return per_day
     year = int(label[:4])
-    return calendar.monthrange(year, int(label[5:7]))[1] if period == "month" else 366 if calendar.isleap(year) else 365
+    days = calendar.monthrange(year, int(label[5:7]))[1] if period == "month" else 366 if calendar.isleap(year) else 365
+    return days * per_day
 
 
 def query(entries: dict[str, dict], sources: Sources, args: dict) -> tuple[dict, dict]:
@@ -235,6 +321,7 @@ def query(entries: dict[str, dict], sources: Sources, args: dict) -> tuple[dict,
     for area, series in values.items():
         for day, v in series.items():
             by_period.setdefault(_label(day, period), {}).setdefault(area, []).append(v)
+    combine = (lambda xs: sum(xs)) if aggregate(e) == "sum" else (lambda xs: sum(xs) / len(xs))
     rows, notes = [], []
     for label in sorted(by_period):
         cells = by_period[label]
@@ -242,22 +329,22 @@ def query(entries: dict[str, dict], sources: Sources, args: dict) -> tuple[dict,
         if missing:
             notes.append(f"{label}: no value for {', '.join(missing)}, so the period is left out.")
             continue
-        rows.append([label, *(round(sum(cells[a]) / len(cells[a]), 6) for a in (areas or [None]))])
+        rows.append([label, *(round(combine(cells[a]), 6) for a in (areas or [None]))])
         want = _expected(label, e["frequency"], period)
         short = sorted({len(cells[a]) for a in (areas or [None]) if len(cells[a]) < want})
         if short:
             notes.append(f"{label} holds {short[0]} of {want} published values.")
     if not rows:
         raise CatalogueError(f"{sid} has no published values from {first} to {last}.")
-    own = OWN_PERIOD[e["frequency"]]
-    if _label(held[0], own) > _label(start.isoformat(), own):
+    edge = "day" if e["frequency"] == "hourly" else OWN_PERIOD[e["frequency"]]  # the range is asked in whole days
+    if _label(held[0], edge) > _label(start.isoformat(), edge):
         notes.insert(0, f"The values start on {held[0]}: nothing is published before it.")
-    if _label(held[-1], own) < _label(end.isoformat(), own):
+    if _label(held[-1], edge) < _label(end.isoformat(), edge):
         notes.append(f"The provider publishes to {held[-1]}: nothing later yet.")
     stored = {"columns": ["period", *columns], "rows": rows}
     sent = {
         "series": sid, "provider": e["provider"], "unit": e["unit"], "period": period,
-        "values": "as published" if period == OWN_PERIOD[e["frequency"]] else f"mean of the published {e['frequency']} values in each {period}",
+        "values": "as published" if period == OWN_PERIOD[e["frequency"]] else f"{aggregate(e)} of the published {e['frequency']} values in each {period}",
         "published_to": held[-1],
         "columns": stored["columns"], "rows": rows, "rows_stored": len(rows),
         **({"notes": notes} if notes else {}),

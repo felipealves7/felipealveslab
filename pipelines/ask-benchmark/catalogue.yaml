@@ -1,26 +1,34 @@
 # The indicator catalogue: the public series that setup D may fetch, and what each one means.
-# Five series, each checked against its provider's page and API on 30 November 2026. Setup D's
-# catalogue tools (catalogue.py) fetch a series once its entry names a reader. Every entry needs every
-# field, apart from codes and areas:
+# Fifteen series, each checked against its provider's page and API: the first five on 30 November 2026,
+# the other ten on 5 December 2026. Grouped by subject: power load, power consumption by class,
+# lockdown rules, then economic activity. Setup D's catalogue tools (catalogue.py) fetch a series once
+# its entry names a reader. Every entry needs every field apart from the optional ones marked below:
 #
 # - id: short_snake_case
 #   name: what the series measures, in plain words
 #   provider: the agency that publishes it
 #   api: the request that returns it (SDMX key or URL template; {placeholders} are filled per call)
-#   codes: (only for a series published per area) the code that fills {code} for each area
+#   codes: (optional: a series published per area, one request each) the code that fills {code} for each area
+#   sheet: (optional: epe_monthly_xlsx) the workbook sheet that holds the series
+#   column: (optional: oxcgrt_compact) the column of OxCGRT's file that holds the series
 #   unit: unit of the values, with currency and base year where relevant
-#   frequency: daily | monthly | quarterly | annual
+#   frequency: hourly | daily | monthly | quarterly | annual
+#   aggregate: (optional) how longer periods combine the published values: mean (the default, for
+#              levels, rates and indices) or sum (for a flow, such as a month's consumption)
 #   release_lag: how long after the period the first value appears
 #   revisions: whether and how often published values change
 #   licence: the licence name, with a link to its text
 #   docs: the provider's page describing the series
 #   checked: the date the fields above were read from the provider
-#   reader: the reader in catalogue.py for the provider's format (bcb_sgs, ons_daily_csv or
-#           oxcgrt_compact); a series without one is listed but not offered to setup D
-#   areas: (only for a series published per area) each area's code and name; the codes are the
-#          provider's own, read from its files on 1 December 2026, apart from SIN, the four ONS
-#          subsystems summed by catalogue.py
+#   reader: the reader in catalogue.py for the provider's format (bcb_sgs, ons_daily_csv,
+#           ons_hourly_csv, epe_monthly_xlsx or oxcgrt_compact); a series without one is listed but not
+#           offered to setup D
+#   areas: (optional: a series published per area) each area's code and name. States use the shared
+#          dimension's two-letter codes (data/reference/states.csv); the other codes are the provider's
+#          own, apart from SIN, the four ONS subsystems summed by catalogue.py
+#   labels: (optional: epe_monthly_xlsx) the provider's row label for each area
 series:
+  # Power load: what the grid carried, from ONS ------------------------------------------------------
   - id: ons_load_daily
     name: Electricity load in each of the grid's four subsystems, averaged over each day
     provider: ONS (Operador Nacional do Sistema Elétrico), Brazil's grid operator
@@ -42,30 +50,194 @@ series:
     areas: {N: North, NE: Northeast, S: South, SE: Southeast and Centre-West,
             SIN: "Brazil's interconnected grid: the four subsystems summed"}
 
+  - id: ons_load_hourly
+    name: Electricity load in each of the grid's four subsystems, hour by hour
+    provider: ONS (Operador Nacional do Sistema Elétrico), Brazil's grid operator
+    # One semicolon-separated file per year, 2000 to the current year (also .parquet and .xlsx).
+    # Columns: id_subsistema (N, NE, S, SE), nom_subsistema, din_instante (the hour, local time),
+    # val_cargaenergiahomwmed. The lockdown lab keeps 2018 to 2021 as Parquet in data/power-lockdown/parquet/.
+    api: https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/curva-carga-ho/CURVA_CARGA_{year}.csv
+    unit: MWmed over the hour, which is also the hour's energy in MWh; a day's hours average to the day's MWmed
+    frequency: hourly
+    release_lag: about 2 days; on 5 December 2026 the file ran to 3 December, 23:00
+    revisions: >-
+      As ons_load_daily: ONS can change published values, and the measure widened in March 2021 and on
+      29 April 2023. The hours average exactly to ons_load_daily's days (checked for 2019, 2021 and
+      2024). Hours are local time: on 4 November 2018 the hour clocks skipped is empty, or zero in the South.
+    licence: Creative Commons Attribution (cc-by on the ONS portal record), https://creativecommons.org/licenses/by/4.0/
+    docs: https://dados.ons.org.br/dataset/curva-carga
+    checked: 2026-12-05
+    reader: ons_hourly_csv
+    areas: {N: North, NE: Northeast, S: South, SE: Southeast and Centre-West,
+            SIN: "Brazil's interconnected grid: the four subsystems summed"}
+
+  # Power consumption by class and state, from EPE ----------------------------------------------------
+  # One workbook holds every series, refreshed monthly. Each "POR UF" sheet: row 5 the years ("2026*"
+  # while preliminary), row 6 the months (JAN to DEZ), then TOTAL POR UF and one row per state.
+  - id: epe_consumption_states
+    name: Electricity consumption in each of Brazil's 27 states, month by month, all classes
+    provider: &epe EPE (Empresa de Pesquisa Energética), from the consumption figures market agents report to it each month
+    api: &epe_file https://www.epe.gov.br/sites-pt/publicacoes-dados-abertos/publicacoes/Documents/CONSUMO%20MENSAL%20DE%20ENERGIA%20EL%c3%89TRICA%20POR%20CLASSE.xlsx
+    sheet: CONSUMO POR UF
+    unit: &epe_unit MWh consumed from the grid in the month ("consumo de energia elétrica na rede")
+    frequency: monthly
+    aggregate: sum
+    release_lag: &epe_lag >-
+      about 7 weeks; on 5 December 2026 the state sheets ran to September 2026, a month behind the
+      national ones: EPE holds state figures back so as not to publish distributors' results before the
+      securities regulator's (CVM) rules allow
+    revisions: &epe_revisions yes; the current year's months are preliminary (all of 2026 on 5 December 2026), and EPE reissues the workbook each month
+    licence: &epe_licence CC BY 4.0, as stated in the footer of EPE's site for all its content, https://creativecommons.org/licenses/by/4.0/
+    docs: &epe_docs https://www.epe.gov.br/pt/publicacoes-dados-abertos/publicacoes/consumo-de-energia-eletrica
+    checked: 2026-12-05
+    reader: epe_monthly_xlsx
+    areas: &states_and_brazil
+      {BR: "Brazil: the 27 states summed", RO: Rondônia, AC: Acre, AM: Amazonas, RR: Roraima, PA: Pará,
+       AP: Amapá, TO: Tocantins, MA: Maranhão, PI: Piauí, CE: Ceará, RN: Rio Grande do Norte, PB: Paraíba,
+       PE: Pernambuco, AL: Alagoas, SE: Sergipe, BA: Bahia, MG: Minas Gerais, ES: Espírito Santo,
+       RJ: Rio de Janeiro, SP: São Paulo, PR: Paraná, SC: Santa Catarina, RS: Rio Grande do Sul,
+       MS: Mato Grosso do Sul, MT: Mato Grosso, GO: Goiás, DF: Distrito Federal}
+    labels: &epe_state_rows
+      {BR: TOTAL POR UF, RO: Rondonia, AC: Acre, AM: Amazonas, RR: Roraima, PA: Para, AP: Amapa,
+       TO: Tocantins, MA: Maranhao, PI: Piaui, CE: Ceara, RN: Rio Grande do Norte, PB: Paraiba,
+       PE: Pernambuco, AL: Alagoas, SE: Sergipe, BA: Bahia, MG: Minas Gerais, ES: Espirito Santo,
+       RJ: Rio de Janeiro, SP: Sao Paulo, PR: Parana, SC: Santa Catarina, RS: Rio Grande do Sul,
+       MS: Mato Grosso do Sul, MT: Mato Grosso, GO: Goias, DF: Distrito Federal}
+
+  - id: epe_residential_consumption_states
+    name: Electricity consumption by homes in each of Brazil's 27 states, month by month
+    provider: *epe
+    api: *epe_file
+    sheet: CONSUMO RESIDENCIAL POR UF
+    unit: *epe_unit
+    frequency: monthly
+    aggregate: sum
+    release_lag: *epe_lag
+    revisions: *epe_revisions
+    licence: *epe_licence
+    docs: *epe_docs
+    checked: 2026-12-05
+    reader: epe_monthly_xlsx
+    areas: *states_and_brazil
+    labels: *epe_state_rows
+
+  - id: epe_commercial_consumption_states
+    name: Electricity consumption by shops, offices and other businesses (the commercial class) in each of Brazil's 27 states, month by month
+    provider: *epe
+    api: *epe_file
+    sheet: CONSUMO COMERCIAL POR UF
+    unit: *epe_unit
+    frequency: monthly
+    aggregate: sum
+    release_lag: *epe_lag
+    revisions: *epe_revisions
+    licence: *epe_licence
+    docs: *epe_docs
+    checked: 2026-12-05
+    reader: epe_monthly_xlsx
+    areas: *states_and_brazil
+    labels: *epe_state_rows
+
+  - id: epe_industrial_consumption_states
+    name: Electricity consumption by industry in each of Brazil's 27 states, month by month
+    provider: *epe
+    api: *epe_file
+    sheet: CONSUMO INDUSTRIAL POR UF
+    unit: *epe_unit
+    frequency: monthly
+    aggregate: sum
+    release_lag: *epe_lag
+    revisions: *epe_revisions
+    licence: *epe_licence
+    docs: *epe_docs
+    checked: 2026-12-05
+    reader: epe_monthly_xlsx
+    areas: *states_and_brazil
+    labels: *epe_state_rows
+
+  # Lockdown rules, from OxCGRT -------------------------------------------------------------------------
+  # One 43 MB file with every country. Each series keeps CountryCode BRA and Jurisdiction STATE_TOTAL
+  # (RegionCode BR_AC to BR_TO) and reads Date (YYYYMMDD) and its own column. STATE_TOTAL counts every
+  # rule that applies to a state's residents, federal ones included.
   - id: oxcgrt_stringency_br_states
     name: How strict COVID-19 rules were in each of Brazil's 27 states, day by day
-    provider: Oxford COVID-19 Government Response Tracker (OxCGRT), Blavatnik School of Government, University of Oxford
-    # 43 MB with every country. Keep CountryCode BRA and Jurisdiction STATE_TOTAL (RegionCode BR_AC
-    # to BR_TO); read Date (YYYYMMDD) and StringencyIndex_Average. STATE_TOTAL counts every rule that
-    # applies to a state's residents, federal ones included.
-    api: https://raw.githubusercontent.com/OxCGRT/covid-policy-dataset/main/data/OxCGRT_compact_subnational_v1.csv
+    provider: &oxcgrt Oxford COVID-19 Government Response Tracker (OxCGRT), Blavatnik School of Government, University of Oxford
+    api: &oxcgrt_file https://raw.githubusercontent.com/OxCGRT/covid-policy-dataset/main/data/OxCGRT_compact_subnational_v1.csv
+    column: StringencyIndex_Average
     unit: >-
       index from 0 to 100: the average of nine indicators (school, workplace and public-event
       closures, limits on gatherings, public transport, stay-at-home rules, internal movement,
       international travel and public information campaigns), each scored 0 to 100
     frequency: daily
-    release_lag: none; complete from 1 January 2020 to 31 December 2022, published in full as v1 in June 2023 and no longer updated
-    revisions: none since v1
-    licence: "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Credit: Oxford COVID-19 Government Response Tracker, Blavatnik School of Government, University of Oxford"
-    docs: https://github.com/OxCGRT/covid-policy-dataset/blob/main/documentation_and_codebook.md
+    release_lag: &oxcgrt_lag none; complete from 1 January 2020 to 31 December 2022, published in full as v1 in June 2023 and no longer updated
+    revisions: &oxcgrt_revisions none since v1
+    licence: &oxcgrt_licence "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Credit: Oxford COVID-19 Government Response Tracker, Blavatnik School of Government, University of Oxford"
+    docs: &oxcgrt_docs https://github.com/OxCGRT/covid-policy-dataset/blob/main/documentation_and_codebook.md
     checked: 2026-11-30
     reader: oxcgrt_compact
-    areas: {AC: Acre, AL: Alagoas, AP: Amapá, AM: Amazonas, BA: Bahia, CE: Ceará, DF: Distrito Federal,
-            ES: Espírito Santo, GO: Goiás, MA: Maranhão, MT: Mato Grosso, MS: Mato Grosso do Sul,
-            MG: Minas Gerais, PA: Pará, PB: Paraíba, PR: Paraná, PE: Pernambuco, PI: Piauí,
-            RJ: Rio de Janeiro, RN: Rio Grande do Norte, RS: Rio Grande do Sul, RO: Rondônia,
-            RR: Roraima, SC: Santa Catarina, SP: São Paulo, SE: Sergipe, TO: Tocantins}
+    areas: &states
+      {AC: Acre, AL: Alagoas, AP: Amapá, AM: Amazonas, BA: Bahia, CE: Ceará, DF: Distrito Federal,
+       ES: Espírito Santo, GO: Goiás, MA: Maranhão, MT: Mato Grosso, MS: Mato Grosso do Sul,
+       MG: Minas Gerais, PA: Pará, PB: Paraíba, PR: Paraná, PE: Pernambuco, PI: Piauí,
+       RJ: Rio de Janeiro, RN: Rio Grande do Norte, RS: Rio Grande do Sul, RO: Rondônia,
+       RR: Roraima, SC: Santa Catarina, SP: São Paulo, SE: Sergipe, TO: Tocantins}
 
+  - id: oxcgrt_containment_health_br_states
+    name: How strict COVID-19 containment and health rules were in each of Brazil's 27 states, day by day
+    provider: *oxcgrt
+    api: *oxcgrt_file
+    column: ContainmentHealthIndex_Average
+    unit: >-
+      index from 0 to 100: the average of fourteen indicators, the stringency index's nine plus testing,
+      contact tracing, face coverings, vaccination policy and protection of elderly people
+    frequency: daily
+    release_lag: *oxcgrt_lag
+    revisions: *oxcgrt_revisions
+    licence: *oxcgrt_licence
+    docs: *oxcgrt_docs
+    checked: 2026-12-05
+    reader: oxcgrt_compact
+    areas: *states
+
+  - id: oxcgrt_workplace_closing_br_states
+    name: Whether workplaces had to close in each of Brazil's 27 states, day by day
+    provider: *oxcgrt
+    api: *oxcgrt_file
+    column: C2M_Workplace.closing
+    unit: >-
+      level from 0 to 3: 0 no measures; 1 closing or working from home recommended, or businesses open
+      with significant changes; 2 closing or working from home required for some sectors or workers;
+      3 required for all but essential workplaces. The strictest rule in force anywhere in the state
+      counts, even if it covers only part of it; a month or year is the mean of its daily levels
+    frequency: daily
+    release_lag: *oxcgrt_lag
+    revisions: *oxcgrt_revisions
+    licence: *oxcgrt_licence
+    docs: *oxcgrt_docs
+    checked: 2026-12-05
+    reader: oxcgrt_compact
+    areas: *states
+
+  - id: oxcgrt_stay_at_home_br_states
+    name: Whether people had to stay at home in each of Brazil's 27 states, day by day
+    provider: *oxcgrt
+    api: *oxcgrt_file
+    column: C6M_Stay.at.home.requirements
+    unit: >-
+      level from 0 to 3: 0 no measures; 1 staying at home recommended; 2 required, with exceptions for
+      exercise, grocery shopping and essential trips; 3 required with minimal exceptions (such as leaving
+      once a week). The strictest rule in force anywhere in the state counts, even if it covers only part
+      of it; a month or year is the mean of its daily levels
+    frequency: daily
+    release_lag: *oxcgrt_lag
+    revisions: *oxcgrt_revisions
+    licence: *oxcgrt_licence
+    docs: *oxcgrt_docs
+    checked: 2026-12-05
+    reader: oxcgrt_compact
+    areas: *states
+
+  # Economic activity, from Banco Central do Brasil ----------------------------------------------------
   - id: bcb_ibcbr
     name: Brazil's economic activity index (IBC-Br), month by month, not seasonally adjusted
     provider: Banco Central do Brasil (BCB), Departamento Econômico
@@ -109,3 +281,38 @@ series:
     checked: 2026-11-30
     reader: bcb_sgs
     areas: {N: North, NE: Northeast, CO: Centre-West, SE: Southeast, S: South}
+
+  - id: bcb_ibcr_states
+    name: Economic activity index for the 13 states BCB covers (IBCR), month by month, not seasonally adjusted
+    provider: Banco Central do Brasil (BCB), Departamento Econômico
+    # BCB publishes the IBCR for these 13 states only; the other 14 have no state index.
+    api: https://api.bcb.gov.br/dados/serie/bcdata.sgs.{code}/dados?formato=json&dataInicial={dd/MM/yyyy}&dataFinal={dd/MM/yyyy}
+    codes: {AM: 25411, PA: 25409, CE: 25390, PE: 25417, BA: 25415, MG: 25379, ES: 25398, RJ: 25396,
+            SP: 25392, GO: 25383, PR: 25408, SC: 25402, RS: 25401}
+    unit: index, 2022 = 100 (each state's series averages 100.0 over 2022)
+    frequency: monthly
+    release_lag: about 45 days, as BCB's page for each series says; on 5 December 2026 all thirteen ran to September 2026
+    revisions: not verified
+    licence: ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/ (as named on BCB's open data page for each state)
+    docs: https://dadosabertos.bcb.gov.br/dataset/25392-sgs (São Paulo; the others are listed at https://dadosabertos.bcb.gov.br/dataset?q=IBCR)
+    checked: 2026-12-05
+    reader: bcb_sgs
+    areas: &ibcr_states
+      {AM: Amazonas, PA: Pará, CE: Ceará, PE: Pernambuco, BA: Bahia, MG: Minas Gerais, ES: Espírito Santo,
+       RJ: Rio de Janeiro, SP: São Paulo, GO: Goiás, PR: Paraná, SC: Santa Catarina, RS: Rio Grande do Sul}
+
+  - id: bcb_ibcr_states_sa
+    name: Economic activity index for the 13 states BCB covers (IBCR), month by month, seasonally adjusted
+    provider: Banco Central do Brasil (BCB), Departamento Econômico
+    api: https://api.bcb.gov.br/dados/serie/bcdata.sgs.{code}/dados?formato=json&dataInicial={dd/MM/yyyy}&dataFinal={dd/MM/yyyy}
+    codes: {AM: 25412, PA: 25410, CE: 25391, PE: 25418, BA: 25416, MG: 25380, ES: 25399, RJ: 25397,
+            SP: 25394, GO: 25384, PR: 25413, SC: 25405, RS: 25404}
+    unit: index, 2022 = 100, seasonally adjusted
+    frequency: monthly
+    release_lag: about 45 days, published with bcb_ibcr_states
+    revisions: not measured for these; BCB's seasonally adjusted IBC-Br changes past months with each release (see bcb_ibcbr_sa)
+    licence: ODbL 1.0, https://opendatacommons.org/licenses/odbl/1-0/ (as named on BCB's open data page for each state)
+    docs: https://dadosabertos.bcb.gov.br/dataset/25394-sgs (São Paulo; the others are listed at https://dadosabertos.bcb.gov.br/dataset?q=IBCR)
+    checked: 2026-12-05
+    reader: bcb_sgs
+    areas: *ibcr_states
