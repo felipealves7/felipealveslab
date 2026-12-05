@@ -58,8 +58,8 @@ export function figmaLinks(data) {
 /** Throws if the record breaks a rule the page relies on; returns true otherwise. */
 export function checkPrototype(data) {
   if (data.synthetic !== true) throw new Error('the prototype runs on synthetic data: synthetic must be true');
-  if (!/not the real system/i.test(data.label) || !/simplified/i.test(data.label)) {
-    throw new Error('the label must say these are not the real system and that the process and checks are simplified');
+  if (!/not the live system/i.test(data.label) || !/simplified/i.test(data.label)) {
+    throw new Error('the label must say these are not the live system and that the process and checks are simplified');
   }
   if (!/\bsynthetic\b/i.test(data.label)) throw new Error('the label must name the flights, tags and units as synthetic');
   figmaLinks(data);

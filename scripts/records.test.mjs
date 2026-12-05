@@ -266,11 +266,10 @@ test('every artifact has its line, stills exist with alt text, and case artifact
   }
   // Every Work row's frame shows something: stills, or a panel of rows or one figure.
   for (const r of works) assert.ok(r.artifact.still || r.artifact.panel?.rows?.length || r.artifact.panel?.figure, `${r.slug}: the frame is empty`);
-  // Case artifacts are illustrations on synthetic data, never the employer's, so each one says so, in the first person.
+  // Case artifacts are illustrations on synthetic data, never the employer's, so each one says so.
   for (const r of works) {
     assert.match(r.artifact.label, /\bsynthetic\b/i, `${r.slug}: name the artifact's data as synthetic`);
     assert.match(r.artifact.thumb.label, /\bsynthetic\b/i, `${r.slug}: the home page's small frame says so too`);
-    assert.match(r.artifact.label, /\b(?:[Mm]y|I)\b/, `${r.slug}: the line speaks in the first person`);
   }
 });
 

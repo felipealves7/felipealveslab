@@ -35,8 +35,8 @@ test('the record passes its own checks, and breaking a rule the page relies on f
   assert.equal(checkPrototype(data), true);
   const breakers = {
     'synthetic must be true': (d) => { d.synthetic = false; },
-    'not the real system': (d) => { d.label = 'Screens from the project.'; },
-    'name the flights, tags and units as synthetic': (d) => { d.label = 'My prototype, not the real system. The process and the checks are simplified.'; },
+    'not the live system': (d) => { d.label = 'Screens from the project.'; },
+    'name the flights, tags and units as synthetic': (d) => { d.label = 'Prototype, not the live system. The process and the checks are simplified.'; },
     'rules are not numbered': (d) => { d.rules[0].finds = `1. ${d.rules[0].finds}`; },
     'one LOAD row, last': (d) => { d.rules.reverse(); },
     'embed.figma.com': (d) => { d.figma.embedUrl = d.figma.embedUrl.replace('embed.figma.com', 'example.com'); },
@@ -111,7 +111,7 @@ test('the page embeds the prototype to load as the visitor reaches it, with the 
   assert.match(css, /@media\(max-width:680px\)\{[^}]*\}\.lp-live iframe\{height:700px\}\}/, 'phones get the embed too');
 });
 
-test('the words never count the checks, and say the screens are simplified and not the real system', () => {
+test('the words never count the checks, and say the screens are simplified and not the live system', () => {
   const text = [
     component.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' '),
     data.label, ...data.rules.flatMap((r) => [r.finds, r.sees]),
@@ -119,7 +119,7 @@ test('the words never count the checks, and say the screens are simplified and n
     ...data.screens.flatMap((s) => [s.caption, s.alt]),
   ].join(' ');
   assert.doesNotMatch(text, /\b(?:one|two|three|four|five|six|seven|\d+)\s+(?:\w+\s+)?checks?\b/i);
-  assert.match(data.label, /not the real system/i);
+  assert.match(data.label, /not the live system/i);
   assert.match(data.label, /process and the checks are simplified/i);
   assert.match(data.label, /\bsynthetic\b/i);
   assert.match(text, /indoors at the carousels and outdoors on the ramp/);
