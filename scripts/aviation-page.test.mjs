@@ -253,6 +253,8 @@ test('the dashboard figures recorded in the check match what this repository com
   assert.ok(later && typeof later.shown === 'object', 'one check reads a month from the flight-runs file');
   assert.equal(rows.filter((r) => r.year === later.year && later.months.includes(r.month)).length, 0, 'that month is after the saved snapshot');
   assert.match(later.note, /flight-runs/);
+  const newer = parseMonths(readFileSync(fileURLToPath(new URL('../data/aviation-reliability-refresh/mart_month-2026-09.csv', import.meta.url)), 'utf8'));
+  assert.deepEqual(later.shown, shown(sum(newer.filter((r) => r.year === later.year && later.months.includes(r.month)))), later.state);
   assert.match(ext.tableau.checked, /^\d{4}-\d{2}-\d{2}$/);
   assert.ok(ext.tableau.checked >= ext.checked, 'the Tableau check is not older than the first check');
   assert.ok(Date.parse(ext.tableau.lastPublished) <= Date.parse(`${ext.tableau.checked}T23:59:59Z`), 'checked after it was republished');
