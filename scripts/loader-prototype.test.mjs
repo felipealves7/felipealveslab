@@ -36,6 +36,7 @@ test('the record passes its own checks, and breaking a rule the page relies on f
   const breakers = {
     'synthetic must be true': (d) => { d.synthetic = false; },
     'not the real system': (d) => { d.label = 'Screens from the project.'; },
+    'name the flights, tags and units as synthetic': (d) => { d.label = 'My prototype, not the real system. The process and the checks are simplified.'; },
     'rules are not numbered': (d) => { d.rules[0].finds = `1. ${d.rules[0].finds}`; },
     'one LOAD row, last': (d) => { d.rules.reverse(); },
     'embed.figma.com': (d) => { d.figma.embedUrl = d.figma.embedUrl.replace('embed.figma.com', 'example.com'); },
@@ -120,6 +121,7 @@ test('the words never count the checks, and say the screens are simplified and n
   assert.doesNotMatch(text, /\b(?:one|two|three|four|five|six|seven|\d+)\s+(?:\w+\s+)?checks?\b/i);
   assert.match(data.label, /not the real system/i);
   assert.match(data.label, /process and the checks are simplified/i);
+  assert.match(data.label, /\bsynthetic\b/i);
   assert.match(text, /indoors at the carousels and outdoors on the ramp/);
   assert.match(text, /Baggage offloaded/);
   assert.match(text, /An offloaded bag cannot be loaded into a unit\./);

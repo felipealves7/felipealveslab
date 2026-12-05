@@ -151,7 +151,7 @@ headings instead, in this order:
 2. `## What We Know`: what the research found, where studies disagree, and their limits
 3. `## The Experiment`: the live piece, the method and the results with full scores
 4. `## What Surprised Me`: misses, failed hypotheses and the limits of the method
-5. `## The Return`: what the result changes, in Felipe's voice
+5. `## The Return`: what the result changes for the people it touches
 6. `## How it was built`: the link to the pull request and the running cost (rule 8 applies)
 
 Pages speak in Felipe's first-person voice (see Style). Nothing in his voice ships without his
@@ -188,6 +188,12 @@ with what it found or what came of the work.
 - **Voice:** Felipe's first person: direct, curious, sceptical, with dry humour now and then. State
   conclusions; tell readers what to do only when the result has earned it. No hype words, nothing
   inspirational, no claims of "production-ready" or "enterprise-grade".
+- **Every line is Felipe's.** Captions, the lines under frames and illustrations, table headers and
+  notes speak in his first person like the rest of the page ("My illustration, on synthetic data").
+  No line reads as someone else's disclaimer.
+- **Synthetic data is called synthetic.** Never "made-up", "invented" or "fake": data built for an
+  illustration or a test is built on purpose, and the label says so plainly. `scripts/check-content.mjs`
+  fails on those words anywhere in `src/` or `cv/`.
 - **Rhythm:** short sentences in openings; developed paragraphs where the thinking happens; no walls
   of one-line paragraphs. Avoid stock patterns: "Not X. Y.", "The problem isn't X, it's Y", a
   question answered "Yes." again and again, a quotable line in every paragraph.

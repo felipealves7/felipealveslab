@@ -61,7 +61,7 @@ export function custodyIllustration(options) {
 }
 
 // A second, deliberately small illustration: how a scoping rule can separate "MVP" from "horizon".
-// Scores are invented for this page. They are not the real feature list or the real scores.
+// Scores are set for this page. They are not the project's feature list or its scores.
 export const CANDIDATE_CAPABILITIES = [
   { name: 'Match each bag to its flight', criticality: 5, dependants: 4, reversible: false },
   { name: 'Flag a bag with no match', criticality: 5, dependants: 3, reversible: false },

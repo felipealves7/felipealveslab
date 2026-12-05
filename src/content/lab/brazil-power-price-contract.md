@@ -48,7 +48,7 @@ I wrote the 13 checks down before the first run, then ran them on the real files
 
 - **First real run, 15 Nov 2026, on the files downloaded 14 Nov 2026: passed 13 of 13 checks.** 205,824 hourly prices in six yearly files, 1 Jan 2021 to 14 Nov 2026: 2,144 days, each with 24 hours for each of the four submarkets. No bad row, no duplicate, no missing day.
 - **Rehearsed break, same day: failed, with one cause.** Renaming `PLD_HORA` to `PLD` in the 2026 file, in memory only, failed `file.columns`. The two price checks that read that column were marked "not run" and reported under the same cause, "Column PLD_HORA is missing from pld_horario_2026.csv". The other 10 checks passed.
-- **Restatements: none looked for yet.** One snapshot is saved, and one snapshot cannot be compared with anything. The comparison code is tested on made-up files; the first real comparison comes with the next download.
+- **Restatements: none looked for yet.** One snapshot is saved, and one snapshot cannot be compared with anything. The comparison code is tested on small synthetic files; the first real comparison comes with the next download.
 
 ### Data
 
@@ -88,7 +88,7 @@ The chart and the yearly table use the plain mean of each day's 24 hourly prices
 
 ### Tests
 
-14 tests in `pipelines/ccee-pld/pld.test.mjs`: one for the line reader, one showing both file shapes give the same rows and fingerprints, one clean file, six fault tests on small made-up files (renamed column, 23-hour day, 25-hour day, missing submarket or day or unknown code, wrong hour count or day or year or price, stale files), three for snapshots and comparisons, one for the daily mean, and one that runs the contract on the real files. `scripts/pld-page.test.mjs` pins the figures on this page to the saved results. The chart has its own checks: `scripts/altair-charts.test.mjs` draws it from the saved results, and `python3 charts/build.py --check` confirms its saved spec is the one `charts/pld_daily.py` makes.
+14 tests in `pipelines/ccee-pld/pld.test.mjs`: one for the line reader, one showing both file shapes give the same rows and fingerprints, one clean file, six fault tests on small synthetic files (renamed column, 23-hour day, 25-hour day, missing submarket or day or unknown code, wrong hour count or day or year or price, stale files), three for snapshots and comparisons, one for the daily mean, and one that runs the contract on the real files. `scripts/pld-page.test.mjs` pins the figures on this page to the saved results. The chart has its own checks: `scripts/altair-charts.test.mjs` draws it from the saved results, and `python3 charts/build.py --check` confirms its saved spec is the one `charts/pld_daily.py` makes.
 
 ### How to rerun
 

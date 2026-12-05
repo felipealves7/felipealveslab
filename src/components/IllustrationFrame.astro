@@ -1,9 +1,9 @@
 ---
-// An illustration on a Work case page, in a grey frame: invented data that shows how an idea works.
-// The label inside the frame says it is not project data. Styles: public/css/work.css.
+// An illustration on a Work case page, in a grey frame: synthetic data that shows how an idea works.
+// The label inside the frame, in Felipe's first person, names the data as synthetic. Styles: public/css/work.css.
 interface Props {
   title: string;
-  /** One sentence on what the illustration is for. */
+  /** One sentence, in the first person, on what the illustration does. */
   purpose: string;
 }
 const { title, purpose } = Astro.props;
@@ -13,8 +13,8 @@ const { title, purpose } = Astro.props;
   <h2>{title}</h2>
   <div class="work-frame">
     <p class="illustration-label">
-      <strong>Not project data.</strong> {purpose} The numbers below are computed at build time from invented
-      data made with a fixed random seed. They show how the idea works, not what happened on the project.
+      <strong>An illustration I built on synthetic data.</strong> {purpose} The numbers below are computed at build
+      time from a fixed random seed. They show how the idea works, not the project’s own figures.
     </p>
     <slot />
     <details class="illustration-method">

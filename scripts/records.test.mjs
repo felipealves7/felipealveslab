@@ -246,7 +246,7 @@ test('case titles name no employer, because Lab pages show them', () => {
   }
 });
 
-test('every artifact has its line, stills exist with alt text, and case artifacts say they are illustrative', () => {
+test('every artifact has its line, stills exist with alt text, and case artifacts name their data as synthetic', () => {
   const screens = JSON.parse(read('data/aviation-platform/prototype.json')).screens;
   for (const r of RECORDS) {
     assert.ok(r.artifact.label.length > 0, `${r.slug}: the artifact's line`);
@@ -266,10 +266,11 @@ test('every artifact has its line, stills exist with alt text, and case artifact
   }
   // Every Work row's frame shows something: stills, or a panel of rows or one figure.
   for (const r of works) assert.ok(r.artifact.still || r.artifact.panel?.rows?.length || r.artifact.panel?.figure, `${r.slug}: the frame is empty`);
-  // Case artifacts are illustrations on invented data, never the employer's, so each one says so.
+  // Case artifacts are illustrations on synthetic data, never the employer's, so each one says so, in the first person.
   for (const r of works) {
-    assert.match(r.artifact.label, /\b(invented|made-up|illustrative|synthetic)\b/i, `${r.slug}: say the artifact is illustrative`);
-    assert.match(r.artifact.thumb.label, /\b(invented|made-up|illustrative|synthetic)\b/i, `${r.slug}: the home page's small frame says so too`);
+    assert.match(r.artifact.label, /\bsynthetic\b/i, `${r.slug}: name the artifact's data as synthetic`);
+    assert.match(r.artifact.thumb.label, /\bsynthetic\b/i, `${r.slug}: the home page's small frame says so too`);
+    assert.match(r.artifact.label, /\b(?:[Mm]y|I)\b/, `${r.slug}: the line speaks in the first person`);
   }
 });
 
@@ -339,9 +340,9 @@ test('a broken record is reported, and the cards are not built from it', () => {
   assert.throws(() => siteCards(labEntries, missing), /src\/data\/records\.ts/);
   // The Work row: something in the frame, one line after the result, no empty wording.
   const frame = (artifact) => recordProblems(labEntries, [{ ...first, artifact }]).join('\n');
-  assert.match(frame({ label: 'Invented data.' }), /needs a still or a panel/);
-  assert.match(frame({ label: 'Invented data.', panel: {} }), /a panel shows rows or a figure/);
-  assert.match(frame({ label: 'Invented data.', panel: { figure: '3 → 1' }, more: [{ still: '/x.webp', alt: 'A screen.' }] }), /more stills follow a first still/);
+  assert.match(frame({ label: 'Synthetic data.' }), /needs a still or a panel/);
+  assert.match(frame({ label: 'Synthetic data.', panel: {} }), /a panel shows rows or a figure/);
+  assert.match(frame({ label: 'Synthetic data.', panel: { figure: '3 → 1' }, more: [{ still: '/x.webp', alt: 'A screen.' }] }), /more stills follow a first still/);
   assert.match(recordProblems(labEntries, [{ ...first, tools: 'SQL', context: 'A line.' }]).join('\n'), /tools or context, not both/);
   assert.match(recordProblems(labEntries, [{ ...first, row: { summary: ' ' } }]).join('\n'), /row\.summary is empty/);
   // The home page's small frame: there, one thing in it, and the same numbers as the Work page's frame.
@@ -351,10 +352,10 @@ test('a broken record is reported, and the cards are not built from it', () => {
   assert.deepEqual(recordProblems(labEntries, [rows, figure]), [], 'the records as they stand pass');
   assert.match(thumb(rows, undefined), /needs a thumb/);
   assert.match(thumb(rows, { label: ' ', rows: rows.artifact.thumb.rows }), /needs its short line/);
-  assert.match(thumb(rows, { label: 'Made-up.' }), /shows one thing/);
-  assert.match(thumb(rows, { label: 'Made-up.', rows: rows.artifact.thumb.rows, figure: '1 → 2' }), /shows one thing/);
-  assert.match(thumb(rows, { label: 'Made-up.', rows: [{ label: 'Earliest', value: '21st' }, { label: 'Most', value: '25th' }] }), /keep the panel’s values/);
-  assert.match(thumb(figure, { label: 'Invented.', figure: '4 → 1' }), /keeps the numbers of the panel’s figure/);
+  assert.match(thumb(rows, { label: 'Synthetic.' }), /shows one thing/);
+  assert.match(thumb(rows, { label: 'Synthetic.', rows: rows.artifact.thumb.rows, figure: '1 → 2' }), /shows one thing/);
+  assert.match(thumb(rows, { label: 'Synthetic.', rows: [{ label: 'Earliest', value: '21st' }, { label: 'Most', value: '25th' }] }), /keep the panel’s values/);
+  assert.match(thumb(figure, { label: 'Synthetic.', figure: '4 → 1' }), /keeps the numbers of the panel’s figure/);
 });
 
 test('the Work page’s helpers: the next case, the header line, a figure in words and a count in words', () => {
