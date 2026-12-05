@@ -8,6 +8,7 @@ import datetime as dt
 import hashlib
 import io
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -512,6 +513,59 @@ class AnswerWithTheCatalogueTest(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(header["catalogue"], [e["id"] for e in ENTRIES])
         self.assertEqual([d["url"] for d in downloads], [url_bcb(24363)])
+
+
+@unittest.skipUnless(os.environ.get("ASK_LIVE"), "set ASK_LIVE=1 to check the new series against the providers' real files")
+class ProvidersLiveTest(unittest.TestCase):
+    """What catalogue.yaml says of the series added on 5 December 2026, checked on the providers' own
+    files (network): the figures the pull request quotes come from here."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.box = Toolbox(catalogue=ENTRIES, sources=catalogue.Sources())
+
+    def get(self, **args) -> dict:
+        text, is_error = self.box.call("get_series", args)
+        self.assertFalse(is_error, text)
+        return json.loads(text)
+
+    def test_april_2020_by_class_against_april_2018_and_2019(self):
+        # Homes used more electricity in the first lockdown month; commerce and industry used less.
+        want = {"epe_consumption_states": -7.75, "epe_residential_consumption_states": 4.48,
+                "epe_commercial_consumption_states": -18.56, "epe_industrial_consumption_states": -13.99}
+        for sid, pct in want.items():
+            rows = {r[0]: r[1] for r in self.get(series_id=sid, areas=["BR"], start_month="2018-04", end_month="2020-04")["rows"]}
+            base = (rows["2018-04"] + rows["2019-04"]) / 2
+            self.assertEqual(round(100 * (rows["2020-04"] / base - 1), 2), pct, sid)
+
+    def test_epes_brazil_row_is_its_27_states_summed_every_month(self):
+        body = self.box.sources.body(BY_ID["epe_consumption_states"]["api"])
+        labels = BY_ID["epe_consumption_states"]["labels"]
+        for sid in ("epe_consumption_states", "epe_residential_consumption_states",
+                    "epe_commercial_consumption_states", "epe_industrial_consumption_states"):
+            table = catalogue.parse_epe(body, BY_ID[sid]["sheet"])
+            states = [table[labels[a]] for a in labels if a != "BR"]
+            self.assertEqual(len(states), 27)
+            for month, total in table[labels["BR"]].items():
+                self.assertAlmostEqual(total, sum(s[month] for s in states), delta=1e-6, msg=(sid, month))
+
+    def test_ons_hours_average_to_ons_days(self):
+        for year in ("2019", "2021", "2024"):
+            hours = catalogue.parse_ons_hourly(self.box.sources.body(BY_ID["ons_load_hourly"]["api"].replace("{year}", year)))
+            days = catalogue.parse_ons(self.box.sources.body(BY_ID["ons_load_daily"]["api"].replace("{year}", year)))
+            for area in ("N", "NE", "S", "SE"):
+                by_day: dict = {}
+                for t, v in hours[area].items():
+                    by_day.setdefault(t[:10], []).append(v)
+                self.assertEqual(set(by_day), set(days[area]), (year, area))
+                for day, values in by_day.items():
+                    self.assertAlmostEqual(sum(values) / len(values), days[area][day], delta=1e-6, msg=(year, area, day))
+
+    def test_each_states_ibcr_averages_100_over_2022(self):
+        out = self.get(series_id="bcb_ibcr_states", areas=list(BY_ID["bcb_ibcr_states"]["areas"]),
+                       start_month="2022-01", end_month="2022-12", period="year")
+        [row] = out["rows"]
+        self.assertEqual([round(v, 1) for v in row[1:]], [100.0] * 13)
 
 
 if __name__ == "__main__":
