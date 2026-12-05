@@ -7,9 +7,23 @@
     "url": "https://public.tableau.com/app/profile/felipealves7/viz/BTSFlightReliability/Flightreliability",
     "view": "BTSFlightReliability/Flightreliability",
     "firstPublished": "2026-10-30T10:05:12Z",
-    "lastPublished": "2026-11-01T15:28:24Z",
-    "revision": "1.4",
+    "lastPublished": "2026-12-05T10:25:28Z",
+    "revision": "1.6",
     "defaultView": "Flight reliability",
+    "checked": "2026-12-05",
+    "how": "Opened signed out in a browser. Dates and revision from Tableau Public's workbook metadata; figures read from the rendered public views, with filters applied through Tableau's URL parameters, not by clicking the dashboard's own controls.",
+    "refresh": "Keep my data in sync, set when the workbook was saved on 2026-12-05. Its data is a Google Sheet that an Apps Script in the owner's Google account refills once a day from two files in this repository: the route-month file on the flight-runs branch and data/aviation-shutdown/tableau-daily.csv.",
+    "shutdownView": {
+      "name": "Shutdown cuts",
+      "url": "https://public.tableau.com/app/profile/felipealves7/viz/BTSFlightReliability/Shutdowncuts",
+      "view": "BTSFlightReliability/Shutdowncuts",
+      "shown": {
+        "before": { "both": "0.55%", "one": "0.51%", "none": "0.14%" },
+        "shutdown": { "both": "0.62%", "one": "0.45%", "none": "0.26%" },
+        "order": { "both": "5.62%", "one": "4.99%", "none": "0.37%" },
+        "after": { "both": "1.25%", "one": "1.77%", "none": "0.75%" }
+      }
+    },
     "embed": {
       "source": "Tableau Public Share dialog, Embed Code, copied 2026-11-01",
       "script": "https://public.tableau.com/javascripts/api/viz_v1.js",
@@ -23,13 +37,13 @@
       { "state": "2025, all twelve months", "year": 2025, "months": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], "shown": { "arrival_otp": "77.69%", "cancellation_rate": "1.47%", "mean_positive_delay": "17.27", "mean_signed_delay": "8.50 min", "scheduled": "7,001,619", "scheduled_on_time_success": "76.34%" } },
       { "state": "2026, January to July", "year": 2026, "months": [1, 2, 3, 4, 5, 6, 7], "shown": { "arrival_otp": "76.93%", "cancellation_rate": "2.25%", "mean_positive_delay": "17.94", "mean_signed_delay": "8.67 min", "scheduled": "4,120,343", "scheduled_on_time_success": "74.96%" } },
       { "state": "Origin ORD, 2026, January to August", "origin": "ORD", "note": "Checked against the package's route-month file; that file is not in this repository.", "shown": { "arrival_otp": "70.06%", "cancellation_rate": "3.11%", "mean_positive_delay": "24.84", "mean_signed_delay": "16.47 min", "scheduled": "246,552", "scheduled_on_time_success": "67.65%" } },
-      { "state": "2026, September (after the last month of data)", "year": 2026, "months": [9], "shown": "empty in all four views, no figures" }
+      { "state": "2026, September (after this page's snapshot)", "year": 2026, "months": [9], "source": "flight-runs", "note": "Recomputed from the flight-runs route-month file of 5 December 2026, the file the Google Sheet copies; it is not on the main branch.", "shown": { "arrival_otp": "77.14%", "cancellation_rate": "0.85%", "mean_positive_delay": "17.06", "mean_signed_delay": "8.37 min", "scheduled": "570,266", "scheduled_on_time_success": "76.24%" } }
     ],
     "notRetested": [
       "Clicking an origin on the dashboard and clicking again to clear it",
       "The dashboard's own year and month controls"
     ],
-    "phoneLayout": "Tableau serves a separate phone layout at 500 px wide or less. At 375 px in a phone-sized browser test its sections overlapped and the summary figures did not show; requested with :device=phone at about 800 px wide it rendered correctly. Not confirmed on a real phone."
+    "phoneLayout": "Tableau serves a separate phone layout at 500 px wide or less. Requested with :device=phone in a 375 px browser test, both views rendered in full, the summary figures included; in the shutdown view's period table, the four column headings and two of the route-group names are shortened. Not confirmed on a real phone."
   },
   "kaggle": {
     "notebook": {
