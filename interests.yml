@@ -25,7 +25,7 @@ cadence:
 human_variable:          # the psychology series, in even months
   name: The Human Variable
   about: questions about human behaviour, tested on public data about many people, with stated limits
-  felipe_writes: [The Provocation, The Return]
+  voice: Felipe's first person, in every section
   themes:
     - attention, sleep and time
     - perception and belief

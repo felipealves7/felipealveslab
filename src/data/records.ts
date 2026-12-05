@@ -2,7 +2,7 @@
 // cases and sinalvo. Lab experiments come from the content collection (src/content/lab/), and
 // src/lib/records.mjs merges both into one list of cards. A new case is one more record here.
 //
-// Nothing here is invented. scripts/records.test.mjs checks every record against its page.
+// Every value here comes from its page, and scripts/records.test.mjs checks each record against it.
 
 /** The fields the site files its work under: the label on every card. The Lab schema uses the same list. */
 export const FIELDS = ['Finance', 'Aviation', 'Energy', 'Roads', 'Tenders'] as const;
@@ -32,7 +32,7 @@ export interface Thumb {
   rows?: { label: string; value: string }[];
   /** The panel's figure in its numbers alone, such as "3 → 1". */
   figure?: string;
-  /** The line under it, which still says the artifact is illustrative. */
+  /** The line under it, in Felipe's first person, which still names the data as synthetic. */
   label: string;
 }
 
@@ -46,7 +46,7 @@ export interface Artifact {
   more?: { still: string; alt: string }[];
   /** What the frame shows where there is no still. */
   panel?: Panel;
-  /** The line under the frame: what it shows, and that it is illustrative where it is. */
+  /** The line under the frame, in Felipe's first person: what it shows, and that its data is synthetic where it is. */
   label: string;
   /** The home page's small frame. Every Work case has one. */
   thumb?: Thumb;
@@ -123,7 +123,7 @@ export const RECORDS: readonly SiteRecord[] = [
       result: '4 gaps closed: opening against closing balances, book against bank, an outstation’s late invoices, payroll timing',
     },
     artifact: {
-      label: 'Made-up payroll, from the case’s illustration',
+      label: 'From my illustration on the case: the two payroll-date rules, on synthetic payroll',
       panel: {
         heading: 'A salary paid on the 25th, once early on the 22nd',
         rows: [
@@ -136,7 +136,7 @@ export const RECORDS: readonly SiteRecord[] = [
           { label: 'Earliest seen', value: '22nd' },
           { label: 'Most frequent', value: '25th' },
         ],
-        label: 'Made-up payroll, from the case',
+        label: 'Payroll timing as I model it · synthetic figures',
       },
     },
   },
@@ -167,8 +167,8 @@ export const RECORDS: readonly SiteRecord[] = [
           alt: 'Red screen with a cross: DO NOT LOAD. Baggage offloaded. Tag ZZ 214851. An offloaded bag cannot be loaded into a unit.',
         },
       ],
-      label: 'Figma prototype of a loader’s check. Illustrative screens: flights, tags and units are invented.',
-      thumb: { label: 'Figma prototype. Illustrative screens' },
+      label: 'My Figma prototype of a loader’s check, on synthetic flights, tags and units.',
+      thumb: { label: 'My Figma prototype · synthetic data' },
     },
   },
   {
@@ -190,9 +190,9 @@ export const RECORDS: readonly SiteRecord[] = [
       part: 'Led the delivery, from the rules to the data and the reports',
     },
     artifact: {
-      label: 'The case’s illustration: three warning lists combined into one score, on invented market participants.',
+      label: 'From my illustration on the case: three warning lists combined into one score, for synthetic market participants.',
       panel: { figure: '3 lists → 1 ranking' },
-      thumb: { figure: '3 → 1', label: 'Three warning lists become one ranking. Invented data' },
+      thumb: { figure: '3 → 1', label: 'Three warning lists become one ranking · synthetic data' },
     },
   },
   {

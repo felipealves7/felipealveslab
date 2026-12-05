@@ -8,8 +8,8 @@ const pct = (n: number) => `${Math.round(n * 100)}%`;
 const { earliest, frequent } = r.evaluation;
 ---
 <IllustrationFrame
-  title="Why the date rule matters, shown on made-up payroll."
-  purpose="It compares the two payroll-date rules from the table above on invented payments."
+  title="Why the date rule matters."
+  purpose="I compare the two payroll-date rules from the table above, month by month."
 >
   <table class="decision-table">
     <thead>
@@ -41,7 +41,7 @@ const { earliest, frequent } = r.evaluation;
   </p>
   <Fragment slot="method">
     <p>
-      {r.history.length} invented entities, {r.months} months each. Every entity has a contract payday between the 14th
+      {r.history.length} synthetic entities, {r.months} months each. Every entity has a contract payday between the 14th
       and 28th. If it falls on a weekend, payment moves to the Friday before. In {pct(r.oneOffEarlyProbability)} of
       months a one-off run pays 3 to 6 days early. Code: <code>src/lib/artifacts/payroll-rule.mjs</code>, tests in
       <code>scripts/artifacts.test.mjs</code>.

@@ -118,7 +118,7 @@ The metrics are defined once in dbt and read by MetricFlow on DuckDB (`pipelines
 
 ### Tests
 
-- 14 tests in `pipelines/power-lockdown/power.test.mjs`: the calendar (Easter, Carnival, bridge days, aligned reference days, ISO weeks), every load, policy and activity check on small made-up files, the clock-change hour, the OxCGRT extract, the bridge and its weights, renormalised stringency, the estimator on a panel with a known slope, and the real files: all 41 checks pass, the saved results and tables are exactly what the code makes, and every raw file matches its recorded hash.
+- 14 tests in `pipelines/power-lockdown/power.test.mjs`: the calendar (Easter, Carnival, bridge days, aligned reference days, ISO weeks), every load, policy and activity check on small synthetic files, the clock-change hour, the OxCGRT extract, the bridge and its weights, renormalised stringency, the estimator on a panel with a known slope, and the real files: all 41 checks pass, the saved results and tables are exactly what the code makes, and every raw file matches its recorded hash.
 - dbt: 33 data tests in the semantic layer's build, 22 of them on this lab's models, among them that the bridge weights sum to one for every subsystem and day, that every subsystem has a stringency value every day, and that no hour of load is counted twice between the hourly and daily tables.
 - 4 tests in `pipelines/semantic-layer/test_power_lockdown.py` compare MetricFlow's answers with the Node results and check that the week, month and whole-period answers differ.
 - `scripts/power-page.test.mjs` pins every figure on this page to the saved results.

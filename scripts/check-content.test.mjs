@@ -125,3 +125,13 @@ test('a plain opening passes, and each kind of problem is named', async () => {
   assert.equal(findingOf('---\ntitle: "x"\nfinding: "The answer, plainly."\n---\n'), 'The answer, plainly.');
   assert.equal(findingOf('---\ntitle: "x"\n---\n'), null);
 });
+
+test('synthetic data is called synthetic: dismissive words are found, ordinary ones are not', async () => {
+  const { findDismissiveTerms, run } = await import('./check-content.mjs');
+  assert.deepEqual(findDismissiveTerms('Made-up payroll, from the case'), ['made-up']);
+  assert.deepEqual(findDismissiveTerms('six invented companies and a fake ledger'), ['invented', 'fake']);
+  assert.deepEqual(findDismissiveTerms('My illustration, on synthetic payroll'), []);
+  assert.deepEqual(findDismissiveTerms('Lighting and LED made up 40% of notices; the inventory was checked'), []);
+  const problems = run(new URL('..', import.meta.url).pathname).filter((p) => p.includes('call synthetic data synthetic'));
+  assert.deepEqual(problems, [], 'the site as it stands passes');
+});

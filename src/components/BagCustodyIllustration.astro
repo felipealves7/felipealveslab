@@ -8,8 +8,8 @@ const n = (x: number) => x.toLocaleString('en-GB');
 const pct = (x: number) => `${((x / c.bags) * 100).toFixed(1)}%`;
 ---
 <IllustrationFrame
-  title="From “a bag is missing” to “the chain broke here”, on invented bags."
-  purpose="It checks a made-up custody chain and shows how a simple scoring rule can separate MVP from horizon."
+  title="From “a bag is missing” to “the chain broke here”."
+  purpose="I check each bag’s chain of custody, then show how a simple scoring rule separates the MVP from the horizon."
 >
   <table class="decision-table">
     <thead>
@@ -23,7 +23,7 @@ const pct = (x: number) => `${((x / c.bags) * 100).toFixed(1)}%`;
     </tbody>
   </table>
   <p>
-    Of {n(c.bags)} invented bags, {n(c.needReview)} need a person to look. For the {n(c.status.gap)} with a gap, the
+    Of {n(c.bags)} synthetic bags, {n(c.needReview)} need a person to look. For the {n(c.status.gap)} with a gap, the
     check says where the chain broke:
   </p>
   <table class="decision-table">
@@ -42,13 +42,13 @@ const pct = (x: number) => `${((x / c.bags) * 100).toFixed(1)}%`;
   </p>
   <h3>A scoring rule for the MVP cut</h3>
   <p>
-    The scores below are invented for this page. They are not the real feature list. The point is that the cut can be
+    I set the scores below for this page, so they are not the project’s feature list. The point is that the cut can be
     argued from stated criteria instead of preference: score is criticality plus dependants, plus 2 when the
     capability is hard to add later. At 7 or more it goes in the MVP.
   </p>
   <table class="decision-table">
     <thead>
-      <tr><th>Capability (invented)</th><th>Score</th><th>Scope</th></tr>
+      <tr><th>Capability (example)</th><th>Score</th><th>Scope</th></tr>
     </thead>
     <tbody>
       {cut.map((k) => (

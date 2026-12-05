@@ -6,11 +6,16 @@
 // 4. No element id on a Lab page may repeat or equal a heading's anchor.
 // 5. A page that leads with its finding states it in the front matter (finding) and opens in plain
 //    words: a short opening, short sentences, at least one number and no jargon (openingProblems).
+// 6. The site's sources (src/ and cv/) call synthetic data synthetic: never "made-up", "invented" or
+//    "fake" (findDismissiveTerms).
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const EMPLOYER_TERMS = [/emirates/i, /dnata/i];
+
+// Words that belittle work built on purpose. Synthetic data is named as synthetic, in Felipe's first person.
+export const DISMISSIVE_TERMS = [/\bmade-up\b/i, /\binvent(?:ed|ing|s)?\b/i, /\bfake[ds]?\b/i];
 
 export const SECRET_PATTERNS = [
   { name: 'Anthropic key', re: /sk-ant-[A-Za-z0-9_-]{10,}/ },
@@ -127,6 +132,16 @@ export function findEmployerTerms(text) {
   return EMPLOYER_TERMS.filter((re) => re.test(text)).map((re) => re.source);
 }
 
+/** The dismissive words a text uses, as written, each once. */
+export function findDismissiveTerms(text) {
+  const found = new Set();
+  for (const re of DISMISSIVE_TERMS) {
+    const m = new RegExp(re.source, 'gi');
+    for (const hit of text.matchAll(m)) found.add(hit[0].toLowerCase());
+  }
+  return [...found];
+}
+
 export function findSecrets(text) {
   return SECRET_PATTERNS.filter((p) => p.re.test(text)).map((p) => p.name);
 }
@@ -227,6 +242,9 @@ export function run(root) {
     }
     if (guarded.some((g) => rel.startsWith(g)) && !rel.endsWith('_template.md')) {
       for (const t of findEmployerTerms(text)) problems.push(`${rel}: mentions an employer term (${t})`);
+    }
+    if (rel.startsWith('src/') || rel.startsWith('cv/')) {
+      for (const t of findDismissiveTerms(text)) problems.push(`${rel}: says "${t}"; call synthetic data synthetic, in the first person`);
     }
     if (rel.startsWith('src/content/lab/') && rel.endsWith('.md') && !rel.split('/').pop().startsWith('_')) {
       const headings = headingsFor(text);

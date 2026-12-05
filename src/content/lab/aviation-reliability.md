@@ -96,7 +96,7 @@ A shock is a fairer test than a trend. Here a rule hit 40 airports and left the 
 - **The level of detail decides what you see.** Taken as a month, November 2025 cancelled 2.49% of flights (14,195 of 570,550). Taken by day, 9 November cancelled 12.13% (2,480 of 20,442).
 - **The size of the cut did not set the size of the damage.** On flights touching a listed airport, 8.76% were cancelled on the 4% days, 3.87% on the 6% days and 0.84% on the 3% days. The three worst days, 8 to 10 November, all fell in the 4% step.
 
-**Code and tests.** `pipelines/aviation-shutdown/` downloads the three archives, totals each day by exposure group and by origin airport, and computes these results. Its tests check the counting rules, the analysis on made-up days, that both daily files count every flight once, and that `data/aviation-shutdown/results.json` is what the code computes. `scripts/aviation-shutdown-page.test.mjs` pins every figure in this section to that file.
+**Code and tests.** `pipelines/aviation-shutdown/` downloads the three archives, totals each day by exposure group and by origin airport, and computes these results. Its tests check the counting rules, the analysis on synthetic days, that both daily files count every flight once, and that `data/aviation-shutdown/results.json` is what the code computes. `scripts/aviation-shutdown-page.test.mjs` pins every figure in this section to that file.
 
 ## What could make this wrong
 

@@ -1,7 +1,7 @@
 models:
   - name: fct_ledger
     description: >
-      Synthetic ledger behind Ask the Ledger: six invented companies, eight invented accounts,
+      Synthetic ledger behind Ask the Ledger: six companies and eight accounts, all synthetic,
       January 2025 to September 2026, amounts in thousands of AED.
     semantic_model:
       enabled: true
@@ -17,7 +17,7 @@ models:
           - unique
           - not_null
       - name: company
-        description: An invented company.
+        description: A synthetic company.
         dimension:
           type: categorical
         data_tests:

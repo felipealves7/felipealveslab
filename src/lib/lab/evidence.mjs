@@ -44,7 +44,7 @@ export function benchmarkEvidence(data) {
   const by = Object.fromEntries(d.rows.map((r) => [r.key, r]));
   return {
     title: 'Is the web enough? Answers right, out of 120',
-    subtitle: `${d.questions} questions, ${d.runs} runs each · Claude Haiku 5.5 · ${d.day} · invented ledger and official Brazilian series`,
+    subtitle: `${d.questions} questions, ${d.runs} runs each · Claude Haiku 5.5 · ${d.day} · synthetic ledger and official Brazilian series`,
     source: 'data/ask-benchmark/2026-12/run.scores.json',
     provenance: 'In source',
     unit: 'answers right',

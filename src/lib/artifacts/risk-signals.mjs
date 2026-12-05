@@ -1,7 +1,7 @@
 // Illustration for the risk-analytics case study.
 // Question: what changes when three separate warning lists are combined into one ranking?
 //
-// All data is synthetic. "Participants" are invented market participants. The three signal types
+// All data is synthetic. "Participants" are synthetic market participants. The three signal types
 // are generic (audit findings, security alerts, data-check failures). This does not reproduce the
 // framework, its metrics, or the 32% figure on the case-study page.
 

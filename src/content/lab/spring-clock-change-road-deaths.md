@@ -118,7 +118,7 @@ The designs differ: Fritz et al. left out Arizona, Smith's design is known here 
 
 - **Sun join against NHTSA's recorded light: 106,261 of 107,982 agree** on crashes where both call it clearly day or dark (98.4%). The 1,721 misses were not broken down further.
 - **Layouts.** The loader read every year's layout: 47 to 91 columns, upper- and lower-case names, file names that change case, two-digit years before 1998, and a UTF-8 byte-order mark in 2021 and 2022 that hid the `STATE` column until handled. The weekday NHTSA records matched the computed weekday on every one of the 1,029,989 kept records.
-- **13 of 13 tests pass** in `pipelines/dst-crashes/dst.test.mjs`: clock rules and offsets, sun position, the loader on old and new layouts, the joins, the estimators on made-up numbers, and a rerun that reproduces `results.json` exactly. `scripts/dst-page.test.mjs` pins the figures on this page to the saved results.
+- **13 of 13 tests pass** in `pipelines/dst-crashes/dst.test.mjs`: clock rules and offsets, sun position, the loader on old and new layouts, the joins, the estimators on synthetic numbers, and a rerun that reproduces `results.json` exactly. `scripts/dst-page.test.mjs` pins the figures on this page to the saved results.
 
 ### Rerun
 
