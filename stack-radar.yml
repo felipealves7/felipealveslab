@@ -37,8 +37,9 @@ trial:
   - name: IANA Time Zone Database rules and computed sun position as join keys
     area: joining timestamped events to clock law and daylight
     evidence: /lab/spring-clock-change-road-deaths, https://github.com/felipealves7/felipealveslab/pull/57
-  - name: Parquet files on Cloudflare R2
+  - name: Parquet files, in the repository while a lab's data is small and on Cloudflare R2 once it is not
     area: storage for joined datasets
+    evidence: the January lab's 13 tables (1 MB) in data/power-lockdown/parquet/ and data/reference/parquet/, read by the semantic layer's dbt sources
   - name: DuckDB-WASM
     area: in-browser SQL explorer over a lab's joined data, loaded on demand
   - name: Altair (Vega-Lite)

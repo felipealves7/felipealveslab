@@ -1,0 +1,421 @@
+{
+ "built_by": "pipelines/semantic-layer/build_parquet.py",
+ "tables": [
+  {
+   "table": "ons_load_hourly",
+   "file": "ons_load_hourly.parquet",
+   "description": "ONS hourly load by subsystem, 2018 to 2021: MWmed, the mean power over the hour, so also the hour's energy in MWh. The hour clocks skipped on 4 November 2018 is empty, or zero in the South.",
+   "from": [
+    {
+     "file": "raw/ons/CURVA_CARGA_2018.csv",
+     "sha256": "6d71d7783c0e559da601c76223b7fb2b11819a6e2ee2648e8c999b85e9e7f316"
+    },
+    {
+     "file": "raw/ons/CURVA_CARGA_2019.csv",
+     "sha256": "23cc26534ef22c1da59496ef2064b90a3481ef41973256e5fdf69d7780fc9817"
+    },
+    {
+     "file": "raw/ons/CURVA_CARGA_2020.csv",
+     "sha256": "838121d4ba5d8b0d3497da5b8f8522d6d2597e9ec00c6b3821e18e41ee4cc0c2"
+    },
+    {
+     "file": "raw/ons/CURVA_CARGA_2021.csv",
+     "sha256": "b5d76ab85a6807479e054c1b3ac6462838ae4d8ced7c42f0f43e2c101b958345"
+    }
+   ],
+   "rows": 140256,
+   "columns": [
+    [
+     "id_subsistema",
+     "VARCHAR"
+    ],
+    [
+     "nom_subsistema",
+     "VARCHAR"
+    ],
+    [
+     "din_instante",
+     "TIMESTAMP"
+    ],
+    [
+     "val_cargaenergiahomwmed",
+     "DOUBLE"
+    ]
+   ],
+   "source": "ONS, Curva de Carga Horária, https://dados.ons.org.br/dataset/curva-carga",
+   "licence": "Creative Commons Attribution, as stated on the ONS open data portal's record for the dataset"
+  },
+  {
+   "table": "ons_substations",
+   "file": "ons_substations.parquet",
+   "description": "ONS operating-network substations, with state and subsystem: the state-to-subsystem bridge's input.",
+   "from": [
+    {
+     "file": "raw/ons/SUBESTACAO.csv",
+     "sha256": "0fca5290269d66124d846fa6d63b722fa24b7f38cd8991755e46dc24826838f6"
+    }
+   ],
+   "rows": 1689,
+   "columns": [
+    [
+     "id_subsistema",
+     "VARCHAR"
+    ],
+    [
+     "nom_subsistema",
+     "VARCHAR"
+    ],
+    [
+     "id_estado",
+     "VARCHAR"
+    ],
+    [
+     "nom_estado",
+     "VARCHAR"
+    ],
+    [
+     "nom_agente_principal",
+     "VARCHAR"
+    ],
+    [
+     "id_subestacao",
+     "VARCHAR"
+    ],
+    [
+     "nom_subestacao",
+     "VARCHAR"
+    ],
+    [
+     "val_niveltensao",
+     "DOUBLE"
+    ],
+    [
+     "id_estacao",
+     "VARCHAR"
+    ],
+    [
+     "num_barra",
+     "VARCHAR"
+    ],
+    [
+     "val_latitude",
+     "DOUBLE"
+    ],
+    [
+     "val_longitude",
+     "DOUBLE"
+    ]
+   ],
+   "source": "ONS, Subestações da Rede de Operação, https://dados.ons.org.br/dataset/subestacao",
+   "licence": "Creative Commons Attribution, as stated on the ONS open data portal's record for the dataset"
+  },
+  {
+   "table": "ons_transformer_capacity",
+   "file": "ons_transformer_capacity.parquet",
+   "description": "ONS basic-grid transformers with their capacity (MVA) and dates in service: the bridge's weights.",
+   "from": [
+    {
+     "file": "raw/ons/CAPACIDADE_TRANSFORMACAO.csv",
+     "sha256": "91052a4c855bdf0b65b7950bf28d532bd7ee792c3593753aad9fd2d76ded0e1e"
+    }
+   ],
+   "rows": 2051,
+   "columns": [
+    [
+     "id_subsistema",
+     "VARCHAR"
+    ],
+    [
+     "nom_subsistema",
+     "VARCHAR"
+    ],
+    [
+     "id_estado",
+     "VARCHAR"
+    ],
+    [
+     "nom_estado",
+     "VARCHAR"
+    ],
+    [
+     "nom_tipotransformador",
+     "VARCHAR"
+    ],
+    [
+     "nom_agenteproprietario",
+     "VARCHAR"
+    ],
+    [
+     "nom_subestacao",
+     "VARCHAR"
+    ],
+    [
+     "nom_transformador",
+     "VARCHAR"
+    ],
+    [
+     "cod_equipamento",
+     "VARCHAR"
+    ],
+    [
+     "dat_entradaoperacao",
+     "DATE"
+    ],
+    [
+     "dat_desativacao",
+     "DATE"
+    ],
+    [
+     "val_tensaoprimario_kv",
+     "DOUBLE"
+    ],
+    [
+     "val_tensaosecundario_kv",
+     "DOUBLE"
+    ],
+    [
+     "val_tensaoterciario_kv",
+     "DOUBLE"
+    ],
+    [
+     "val_potencianominal_mva",
+     "DOUBLE"
+    ],
+    [
+     "nom_tipoderede",
+     "VARCHAR"
+    ],
+    [
+     "num_barra_primario",
+     "VARCHAR"
+    ],
+    [
+     "num_barra_secundario",
+     "VARCHAR"
+    ]
+   ],
+   "source": "ONS, Capacidade de Transformação da Rede Básica, https://dados.ons.org.br/dataset/capacidade-transformacao",
+   "licence": "Creative Commons Attribution, as stated on the ONS open data portal's record for the dataset"
+  },
+  {
+   "table": "oxcgrt_stringency_states",
+   "file": "oxcgrt_stringency_states.parquet",
+   "description": "OxCGRT stringency index (0 to 100) for Brazil's 27 federative units, one row per state and day, 2020 and 2021.",
+   "from": [
+    {
+     "file": "raw/oxcgrt/brazil-states-2020-2021.csv",
+     "sha256": "36c6d2b52d6514b76d0ea4e27677034f75c029d7b4ded3da0f02888f53e71ba1"
+    }
+   ],
+   "rows": 19737,
+   "columns": [
+    [
+     "RegionName",
+     "VARCHAR"
+    ],
+    [
+     "RegionCode",
+     "VARCHAR"
+    ],
+    [
+     "Jurisdiction",
+     "VARCHAR"
+    ],
+    [
+     "Date",
+     "DATE"
+    ],
+    [
+     "StringencyIndex_Average",
+     "DOUBLE"
+    ]
+   ],
+   "source": "Oxford COVID-19 Government Response Tracker, compact subnational file v1, https://github.com/OxCGRT/covid-policy-dataset",
+   "licence": "CC BY 4.0, as stated in the OxCGRT repository README. Credit: Oxford COVID-19 Government Response Tracker, Blavatnik School of Government, University of Oxford"
+  },
+  {
+   "table": "bcb_ibcbr",
+   "file": "bcb_ibcbr.parquet",
+   "description": "IBC-Br as downloaded from the SGS API: series 24363 (not seasonally adjusted) and 24364 (seasonally adjusted), one row per series and month, January 2017 to December 2021. Index, 2022 = 100.",
+   "from": [
+    {
+     "file": "raw/bcb/ibcbr-24363.json",
+     "sha256": "f4bc7da3271bf197d1e5f4026dbc54fd63122303434e58032dac6d65a543ec3f"
+    },
+    {
+     "file": "raw/bcb/ibcbr-24364.json",
+     "sha256": "ad7d5778d0a7c41c35ed87ef6813e906dcc85837137405e2eff7235858c02b92"
+    }
+   ],
+   "rows": 120,
+   "columns": [
+    [
+     "sgs_code",
+     "INTEGER"
+    ],
+    [
+     "data",
+     "DATE"
+    ],
+    [
+     "valor",
+     "DOUBLE"
+    ]
+   ],
+   "source": "Banco Central do Brasil, SGS series 24363 and 24364, https://api.bcb.gov.br",
+   "licence": "Open Data Commons Open Database License (ODbL) 1.0, as listed on BCB's open data pages for series 24363 and 24364; share-alike, so this table carries ODbL too"
+  },
+  {
+   "table": "daily_load",
+   "file": "daily_load.parquet",
+   "description": "Daily energy by subsystem, MWh: the sum of the day's 24 hourly values, written by pipelines/power-lockdown/analyse.mjs. Days with a missing or zero hour are absent.",
+   "from": [
+    {
+     "file": "daily_load.csv",
+     "sha256": "a87c8cb415e3ecb28d6c276877fe85303ea3a76dab086c1249c034dc331ea563"
+    }
+   ],
+   "rows": 5840,
+   "columns": [
+    [
+     "date",
+     "DATE"
+    ],
+    [
+     "subsystem",
+     "VARCHAR"
+    ],
+    [
+     "mwh",
+     "DOUBLE"
+    ]
+   ],
+   "source": "Derived from ONS, Curva de Carga Horária, by pipelines/power-lockdown/analyse.mjs",
+   "licence": "Creative Commons Attribution, as stated on the ONS open data portal's record for the dataset (derived table)"
+  },
+  {
+   "table": "bridge",
+   "file": "bridge.parquet",
+   "description": "The state-to-subsystem bridge from pipelines/power-lockdown/bridge.mjs: each state's subsystem, its substations there and elsewhere, its basic-grid transformer capacity in service on 1 March 2020 (MVA), and its capacity and equal weights, each summing to one within a subsystem.",
+   "from": [
+    {
+     "file": "bridge.csv",
+     "sha256": "a640cb158d52c59809d887b1d01bcc6d4e153cfa2b8c0963a44b865e1422ff4b"
+    }
+   ],
+   "rows": 27,
+   "columns": [
+    [
+     "state",
+     "VARCHAR"
+    ],
+    [
+     "subsystem",
+     "VARCHAR"
+    ],
+    [
+     "substations",
+     "INTEGER"
+    ],
+    [
+     "substations_elsewhere",
+     "INTEGER"
+    ],
+    [
+     "mva",
+     "DOUBLE"
+    ],
+    [
+     "w_capacity",
+     "DOUBLE"
+    ],
+    [
+     "w_equal",
+     "DOUBLE"
+    ]
+   ],
+   "source": "Derived from the two ONS network tables by pipelines/power-lockdown/bridge.mjs",
+   "licence": "Creative Commons Attribution, as stated on the ONS open data portal's record for the dataset (derived table)"
+  },
+  {
+   "table": "calendar",
+   "file": "calendar.parquet",
+   "description": "The lab's calendar from pipelines/power-lockdown/calendar.mjs, 2018 to 2021: weekday (0 = Sunday), ISO week, month, quarter, the holiday, bridge, Carnival or Easter day if any, the reference days 364 and 728 days earlier, and comparable (1 when none of the three days is a holiday-type day).",
+   "from": [
+    {
+     "file": "calendar.csv",
+     "sha256": "78c64513cc04bdee5a5b0e1c617372a90ce6b4542ea95ee6158ef1a8e9c48531"
+    }
+   ],
+   "rows": 1461,
+   "columns": [
+    [
+     "date",
+     "DATE"
+    ],
+    [
+     "weekday",
+     "INTEGER"
+    ],
+    [
+     "week",
+     "VARCHAR"
+    ],
+    [
+     "month",
+     "VARCHAR"
+    ],
+    [
+     "quarter",
+     "VARCHAR"
+    ],
+    [
+     "holiday",
+     "VARCHAR"
+    ],
+    [
+     "ref_a",
+     "DATE"
+    ],
+    [
+     "ref_b",
+     "DATE"
+    ],
+    [
+     "comparable",
+     "INTEGER"
+    ]
+   ],
+   "source": "Computed by pipelines/power-lockdown/calendar.mjs from Brazil's national holiday rules",
+   "licence": "MIT, this repository's licence"
+  },
+  {
+   "table": "ibcbr",
+   "file": "ibcbr.parquet",
+   "description": "IBC-Br by month, written by pipelines/power-lockdown/analyse.mjs: ibcbr (series 24363) and ibcbr_sa (series 24364), January 2017 to December 2021. Index, 2022 = 100.",
+   "from": [
+    {
+     "file": "ibcbr.csv",
+     "sha256": "e0afed2c10e02efb1c4be132d8b8aeddf969dbc790d076808433da2c7f1d8337"
+    }
+   ],
+   "rows": 60,
+   "columns": [
+    [
+     "month",
+     "VARCHAR"
+    ],
+    [
+     "ibcbr",
+     "DOUBLE"
+    ],
+    [
+     "ibcbr_sa",
+     "DOUBLE"
+    ]
+   ],
+   "source": "Derived from Banco Central do Brasil, SGS series 24363 and 24364",
+   "licence": "Open Data Commons Open Database License (ODbL) 1.0, as listed on BCB's open data pages for series 24363 and 24364; share-alike, so this table carries ODbL too"
+  }
+ ]
+}

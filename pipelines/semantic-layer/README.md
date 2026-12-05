@@ -15,16 +15,19 @@ MetricFlow writes the SQL from the definitions and returns it with the rows.
   model. ONS hourly load to daily load by subsystem; each comparable day against its two
   weekday-aligned reference days; OxCGRT stringency carried from 27 states to 4 subsystems through a
   weighted bridge; IBC-Br by month. Metrics: `load_mwh`, `load_change_pct` (summed first, divided
-  after), `stringency`, `stringency_equal_weights`, `ibcbr`. Reads the files in
-  `data/power-lockdown/` that `pipelines/power-lockdown/` writes.
-- `tests/`: four singular dbt tests: the bridge weights sum to one for every subsystem and day,
+  after), `stringency`, `stringency_equal_weights`, `ibcbr`. Reads the January lab's tables as
+  Parquet, declared as dbt sources in `power_lockdown_sources.yml` (below).
+- `tests/`: five singular dbt tests: the bridge weights sum to one for every subsystem and day,
   every subsystem has a stringency value every day, no hour of load is counted twice between the
-  hourly and daily tables, and the bridge leaves no state out.
+  hourly and daily tables, the bridge leaves no state out, and the daily load built here from the
+  hours equals, day by day, the daily load the Node pipeline wrote.
 - `build_docs.py`: runs dbt build and writes the dbt docs as one static page to
   `public/lab-docs/semantic-layer/index.html`, embedded on `/lab/brazil-lockdown-power-load`.
 - `models/shared/`: the shared dimensions every lab joins to (below): the calendar, Brazil's states,
   IBGE regions and ONS subsystems, and the currencies. `reference.py` builds their tables in
-  `data/reference/` from IBGE, ISO 3166-2, ISO 4217 List One and the ONS load files.
+  `data/reference/` from IBGE, ISO 3166-2, ISO 4217 List One and the ONS load files; the models read
+  their Parquet copies (`reference_sources.yml`).
+- `build_parquet.py`: writes the January lab's 13 tables as Parquet (below).
 - `build_ledger.py`: writes the ledger to Parquet from `pipelines/ledger-api/schema.sql` and
   `seed.sql`, the same rows the live D1 table holds.
 - `semantic_query.py`: queries by name in the same process. Unknown metrics, groupings and values
@@ -43,18 +46,53 @@ cd pipelines/semantic-layer && DBT_PROFILES_DIR=. mf query --metrics gross_margi
 
 The tests build everything into `target/` (not committed), then check that:
 
+- every January table is in Parquet, DuckDB reads each one, and each matches its source (below);
 - the Parquet file holds exactly the 1,008 rows the generator makes;
 - all 44 scoped cases (34 from legacy47, 10 from validation20) give the gold answer;
 - a margin is computed from sums, not averaged from smaller margins;
 - unknown names and values are refused, and answers carry their definitions and SQL.
 
-dbt adds 61 data tests of its own: 22 on the shared dimensions, 10 on the ledger, 25 on the
-lockdown and power-load models, and 4 singular tests in `tests/`. The relationship tests tie every
+dbt adds 81 data tests of its own: 22 on the shared dimensions, 10 on the ledger, 25 on the
+lockdown and power-load models, 19 on the January lab's Parquet sources, and 5 singular tests in
+`tests/`. The relationship tests tie every
 fact to the shared dimensions: each fact's dates are in `dim_date`, each state is in `dim_state`, the
 ledger's currency is in `dim_currency`. `test_power_lockdown.py` asks the power metrics through
 MetricFlow and checks them against `data/power-lockdown/results.json`, which plain Node computes
 from the same raw files. `test_shared_dimensions.py` checks the reference tables against their saved
 sources and the benchmark's catalogue, and the calendar against Python's own, day by day.
+
+## The January data as Parquet
+
+Every table the January lab reads is kept in the repository as Parquet: the open, typed, compressed
+format DuckDB, dbt, Python and the browser all read. `build_parquet.py` writes 13 tables, 1 MB in
+all, next to the files they come from:
+
+| Folder | Tables | From |
+| --- | --- | --- |
+| `data/power-lockdown/parquet/` | `ons_load_hourly` (140,256 hours), `ons_substations`, `ons_transformer_capacity`, `oxcgrt_stringency_states`, `bcb_ibcbr` | the downloads in `data/power-lockdown/raw/`, as fetched |
+| `data/power-lockdown/parquet/` | `daily_load`, `bridge`, `calendar`, `ibcbr` | the tables `pipelines/power-lockdown/` writes |
+| `data/reference/parquet/` | `states`, `regions`, `subsystems`, `currencies` | the shared dimensions' reference tables |
+
+- **A copy changes no value.** Each column gets a declared type (a measure is a DOUBLE, a date a
+  DATE or TIMESTAMP, a code stays text), an empty field becomes NULL, and rows are sorted by their
+  key. A rebuild writes the same bytes.
+- **Each table states its source and licence three times**, and a test holds them equal: in the
+  file's own Parquet key-value metadata (so a copy taken alone still says where it came from), in
+  `manifest.json` beside it (with rows, columns and the SHA-256 of each source file), and in the dbt
+  source that reads it, which the embedded dbt docs show.
+- **dbt reads the Parquet.** The models select from `{{ source(...) }}`; dbt-duckdb turns each
+  source into `read_parquet(...)` on the path in `LAB_POWER_DATA` or `LAB_REFERENCE_DATA`. The
+  Node pipeline and the lab page keep reading the CSV and JSON files.
+- **Checked three ways.** `build_parquet.py --check` re-reads every source and compares rows both
+  ways; `test_parquet.py` runs it, reads every table with DuckDB against the manifest, ties each raw
+  copy to the hash in `data/power-lockdown/sources.json` and checks that no hourly value changed;
+  and the singular test `load_daily_matches_the_pipeline` rebuilds daily load from the Parquet hours
+  and finds every one of the Node pipeline's 5,840 days, to its rounding of 0.001 MWh.
+
+```
+python pipelines/semantic-layer/build_parquet.py          # after any source file changes
+python pipelines/semantic-layer/build_parquet.py --check  # exit 1 if a copy is stale
+```
 
 ## Shared dimensions and the star schema
 
