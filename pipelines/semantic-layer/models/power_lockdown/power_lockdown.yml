@@ -74,6 +74,14 @@ models:
         type: simple
         agg: sum
         expr: load_mwh
+      - name: load_days
+        label: Days with load
+        description: >
+          The number of distinct days with a full day of load (24 hours, none zero) in the period
+          asked for. Distinct, so Brazil's four subsystems on one day count as one day.
+        type: simple
+        agg: count_distinct
+        expr: date_day
 
   - name: fct_load_vs_reference
     description: >
@@ -118,6 +126,68 @@ models:
       - name: reference_load_mwh
         label: Reference load (MWh)
         description: The mean load of each comparable day's two weekday-aligned reference days, summed.
+        type: simple
+        agg: sum
+        expr: reference_load_mwh
+
+  - name: fct_load_hours_vs_reference
+    description: >
+      Each hour of 2020 and 2021 by subsystem on a comparable day, with its load and the mean load of
+      the same clock hour on the day's two weekday-aligned reference days. Sums of the two give the
+      change for an hour, or for any set of hours: an hour of the day across a month, for example.
+    semantic_model:
+      enabled: true
+      name: load_hour_comparisons
+    agg_time_dimension: hour_start
+    columns:
+      - name: comparison_hour_id
+        entity:
+          type: primary
+          name: comparison_hour
+        data_tests:
+          - unique
+          - not_null
+      - name: subsystem_id
+        entity:
+          type: foreign
+          name: subsystem
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_subsystem')
+                field: subsystem_id
+      - name: hour_start
+        description: The start of the hour, local time.
+        granularity: hour
+        dimension:
+          type: time
+        data_tests:
+          - not_null
+      - name: date_day
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_day
+      - name: hour_of_day
+        description: 0 for the hour from midnight to 1 a.m., up to 23.
+        dimension:
+          type: categorical
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]
+                quote: false
+    metrics:
+      - name: compared_hour_load_mwh
+        label: Load in comparable hours (MWh)
+        description: Load summed over the hours of comparable days only.
+        type: simple
+        agg: sum
+        expr: compared_load_mwh
+      - name: reference_hour_load_mwh
+        label: Reference load by hour (MWh)
+        description: For each comparable hour, the mean load of the same clock hour on its day's two reference days, summed.
         type: simple
         agg: sum
         expr: reference_load_mwh
@@ -198,6 +268,49 @@ models:
         agg: average
         expr: stringency_equal
 
+  - name: fct_stringency_state_daily
+    description: OxCGRT stringency by state and day, 2020 and 2021, each state's own value.
+    semantic_model:
+      enabled: true
+      name: state_stringency_days
+    agg_time_dimension: date_day
+    columns:
+      - name: state_day_id
+        entity:
+          type: primary
+          name: state_day
+        data_tests:
+          - unique
+          - not_null
+      - name: state
+        entity:
+          type: foreign
+          name: state
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_state')
+                field: state
+      - name: date_day
+        granularity: day
+        dimension:
+          type: time
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_day
+    metrics:
+      - name: state_stringency
+        label: Lockdown stringency (state)
+        description: >
+          Mean of the daily OxCGRT stringency index, 0 to 100, over the days asked for. By state it is
+          the state's own value; across states it is a plain mean of the states, each counting the same.
+        type: simple
+        agg: average
+        expr: stringency
+
   - name: fct_activity_monthly
     description: IBC-Br, the Banco Central do Brasil's monthly economic activity index, national.
     semantic_model:
@@ -226,3 +339,9 @@ models:
         type: simple
         agg: average
         expr: ibcbr
+      - name: ibcbr_sa
+        label: IBC-Br (seasonally adjusted)
+        description: Mean of the seasonally adjusted IBC-Br index (series 24364) over the months asked for; a quarter is the mean of its three months.
+        type: simple
+        agg: average
+        expr: ibcbr_sa

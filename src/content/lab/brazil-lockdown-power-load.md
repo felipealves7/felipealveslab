@@ -40,7 +40,7 @@ Two things to look at: the model behind every number, and one chart.
 
 <figure class="power-docs">
 <iframe class="power-docs-live" src="/lab-docs/semantic-layer/index.html#!/model/model.lab_semantic_layer.fct_load_vs_reference" title="dbt docs for the Lab's semantic layer: models, tests, lineage and metrics" loading="lazy"></iframe>
-<img class="power-docs-still" src="/assets/lab/power-lockdown-lineage.png" alt="Lineage graph from the dbt docs: ONS hourly load and the lab calendar feed fct_load_daily and fct_load_vs_reference, which feed the load metrics; the OxCGRT stringency and the state-to-subsystem bridge feed fct_stringency_subsystem_daily, which feeds the two stringency metrics and the two bridge tests." width="2256" height="360" loading="lazy">
+<img class="power-docs-still" src="/assets/lab/power-lockdown-lineage.png" alt="Lineage graph from the dbt docs: the Parquet sources for ONS hourly load, the lab calendar, the state-to-subsystem bridge and OxCGRT stringency feed the staging models; hourly load and the calendar feed fct_load_daily, fct_load_vs_reference and fct_load_hours_vs_reference, which feed the daily and hourly load metrics; the bridge and the stringency feed fct_stringency_subsystem_daily, which feeds the two stringency metrics and the two bridge tests." width="2256" height="360" loading="lazy">
 <figcaption>The dbt docs load from this site as you reach them: every model, column, test and metric, with the lineage from the raw files to the governed metrics (lineage button, bottom right). Phones and readers without the embed get the still above, taken from the same docs. <a href="/lab-docs/semantic-layer/index.html">Open the dbt docs</a>.</figcaption>
 </figure>
 

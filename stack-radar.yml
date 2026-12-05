@@ -49,7 +49,7 @@ trial:
     area: large public sources, for example GH Archive and NOAA weather
   - name: MetricFlow (the dbt Semantic Layer engine) on DuckDB
     area: governed metric definitions for Ask the Ledger and Ask this lab panels; Apache 2.0 from 0.209.0
-    evidence: pipelines/semantic-layer, where 44 of 44 scoped Ask the Ledger cases match the gold answers; its first joined model, the lockdown and power-load lab's state-to-subsystem bridge (pipelines/semantic-layer/models/power_lockdown), https://github.com/felipealves7/felipealveslab/pull/88
+    evidence: pipelines/semantic-layer, where 44 of 44 scoped Ask the Ledger cases match the gold answers; its first joined model, the lockdown and power-load lab's state-to-subsystem bridge (pipelines/semantic-layer/models/power_lockdown), https://github.com/felipealves7/felipealveslab/pull/88; the January lab's 20 metrics from an hour to a year, each checked against an independent calculation (pipelines/semantic-layer/test_january_metrics.py)
   - name: dbt docs as one static page served with the site
     area: the main artifact of a data-engineering lab, embedded on its page
     evidence: /lab-docs/semantic-layer/, embedded on /lab/brazil-lockdown-power-load, https://github.com/felipealves7/felipealveslab/pull/88
