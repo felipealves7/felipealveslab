@@ -250,7 +250,8 @@ def describe(entries: list[dict]) -> dict:
     for e in entries:
         full = {"id": e["id"], "name": e["name"], "provider": e["provider"], "unit": e["unit"],
                 "frequency": e["frequency"], "periods": list(PERIODS[e["frequency"]]),
-                "longer_periods": f"{aggregate(e)} of the published values",
+                "longer_periods": f"{aggregate(e)} of the published values"
+                                  + (", whole periods only" if aggregate(e) == "sum" else ""),
                 **({"areas": e["areas"]} if has_areas(e) else {}),
                 "release_lag": e["release_lag"], "revisions": e["revisions"], "licence": e["licence"], "docs": e["docs"]}
         out = {}
@@ -322,18 +323,26 @@ def query(entries: dict[str, dict], sources: Sources, args: dict) -> tuple[dict,
         for day, v in series.items():
             by_period.setdefault(_label(day, period), {}).setdefault(area, []).append(v)
     combine = (lambda xs: sum(xs)) if aggregate(e) == "sum" else (lambda xs: sum(xs) / len(xs))
-    rows, notes = [], []
+    rows, notes, partial = [], [], False
     for label in sorted(by_period):
         cells = by_period[label]
         missing = [a or "the series" for a in (areas or [None]) if a not in cells]
         if missing:
             notes.append(f"{label}: no value for {', '.join(missing)}, so the period is left out.")
             continue
-        rows.append([label, *(round(combine(cells[a]), 6) for a in (areas or [None]))])
         want = _expected(label, e["frequency"], period)
         short = sorted({len(cells[a]) for a in (areas or [None]) if len(cells[a]) < want})
+        if short and aggregate(e) == "sum":  # a mean over part of a period still compares; a sum does not
+            notes.append(f"{label} holds {short[0]} of {want} published values, so the period is left out: "
+                         "a sum over part of it would not compare with the others.")
+            partial = True
+            continue
+        rows.append([label, *(round(combine(cells[a]), 6) for a in (areas or [None]))])
         if short:
             notes.append(f"{label} holds {short[0]} of {want} published values.")
+    if not rows and partial:
+        raise CatalogueError(f"{sid} has no whole {period} from {first} to {last}. {' '.join(notes)} "
+                             f"Ask with period '{OWN_PERIOD[e['frequency']]}' for the values published.")
     if not rows:
         raise CatalogueError(f"{sid} has no published values from {first} to {last}.")
     edge = "day" if e["frequency"] == "hourly" else OWN_PERIOD[e["frequency"]]  # the range is asked in whole days

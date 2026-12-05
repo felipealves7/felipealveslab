@@ -98,7 +98,10 @@ sources:
           adjusted) and 24364 (seasonally adjusted), one row per series and month, 2017 to 2021.
         config:
           meta:
-            source: Banco Central do Brasil, SGS series 24363 and 24364, https://api.bcb.gov.br
+            source: >-
+              Banco Central do Brasil, SGS series 24363 and 24364,
+              https://dadosabertos.bcb.gov.br/dataset/24363-indice-de-atividade-economica-do-banco-central---ibc-br and
+              https://dadosabertos.bcb.gov.br/dataset/24364-indice-de-atividade-economica-do-banco-central-ibc-br---com-ajuste-sazonal
             licence: >
               Open Data Commons Open Database License (ODbL) 1.0, as listed on BCB's open data pages for
               series 24363 and 24364; share-alike, so this table carries ODbL too

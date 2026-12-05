@@ -110,7 +110,10 @@ TABLES: tuple[Table, ...] = (
         "sgs_code, data",
         "IBC-Br as downloaded from the SGS API: series 24363 (not seasonally adjusted) and 24364 "
         "(seasonally adjusted), one row per series and month, January 2017 to December 2021. Index, 2022 = 100.",
-        "Banco Central do Brasil, SGS series 24363 and 24364, https://api.bcb.gov.br", BCB,
+        "Banco Central do Brasil, SGS series 24363 and 24364, "
+        "https://dadosabertos.bcb.gov.br/dataset/24363-indice-de-atividade-economica-do-banco-central---ibc-br and "
+        "https://dadosabertos.bcb.gov.br/dataset/24364-indice-de-atividade-economica-do-banco-central-ibc-br---com-ajuste-sazonal",
+        BCB,
     ),
     Table(
         "daily_load", POWER, ("daily_load.csv",),

@@ -50,7 +50,8 @@ EPE's consumption workbook (one sheet per series, rows matched by the labels the
   four subsystems summed: the one value `catalogue.py` derives rather than reads. Values are as
   published, or combined over each hour's day, month or year: the mean for a level or an index, the
   sum for a flow (EPE's monthly MWh, where a year is the sum of its months). The result names any
-  period that holds fewer values than it should, and the dates the provider's data start and end.
+  period that holds fewer values than it should, and the dates the provider's data start and end; a
+  sum is given for whole periods only, so a year with nine months published is named, not summed.
   It is stored for `compute`, like a semantic-layer result.
 - Each file is downloaded once per run, however many series read it (four read EPE's workbook and
   four OxCGRT's file), so every question and every setup reads the same data. `run.sources.json`,

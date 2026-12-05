@@ -75,6 +75,7 @@ class ParquetTest(unittest.TestCase):
                     self.assertTrue(e["licence"].strip() and e["source"].strip())
                     meta = declared[e["table"]]["config"]["meta"]
                     self.assertEqual(one_line(meta["licence"]), one_line(e["licence"]))
+                    self.assertEqual(one_line(meta["source"]), one_line(e["source"]))
                     path = str(folder / "parquet" / e["file"])
                     kv = {k.decode(): v.decode() for k, v in self.con.execute(
                         "select key, value from parquet_kv_metadata(?)", [path]).fetchall()}

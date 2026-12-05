@@ -14,7 +14,7 @@ sources:
         description: Brazil's 27 federative units with IBGE code, ISO 3166-2 code and IBGE region.
         config:
           meta:
-            source: IBGE Localidades API and Debian iso-codes (ISO 3166-2), via reference.py
+            source: IBGE Localidades API (names, codes, regions) and Debian iso-codes (ISO 3166-2), via pipelines/semantic-layer/reference.py
             licence: >
               IBGE: not verified (its terms page sits behind a browser check). ISO 3166-2 codes:
               LGPL-2.1-or-later, as stated in the Debian iso-codes project's REUSE.toml
@@ -22,17 +22,17 @@ sources:
         description: IBGE's five regions, with English and Portuguese names.
         config:
           meta:
-            source: IBGE Localidades API, via reference.py
+            source: IBGE Localidades API, via pipelines/semantic-layer/reference.py
             licence: Not verified (IBGE's terms page sits behind a browser check)
       - name: subsystems
         description: The four ONS subsystems, with the name ONS and CCEE write in their files.
         config:
           meta:
-            source: Read from the ONS hourly load files by reference.py
+            source: Read from the ONS hourly load files by pipelines/semantic-layer/reference.py
             licence: Creative Commons Attribution, as stated on the ONS open data portal's record for the dataset
       - name: currencies
         description: The currencies the Lab's data and costs come in, from ISO 4217 List One.
         config:
           meta:
-            source: ISO 4217 List One, published by SIX, via reference.py
+            source: ISO 4217 List One, published by SIX, via pipelines/semantic-layer/reference.py
             licence: No licence stated by SIX, which publishes the list free of charge

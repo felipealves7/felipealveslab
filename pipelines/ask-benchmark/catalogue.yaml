@@ -64,7 +64,7 @@ series:
       As ons_load_daily: ONS can change published values, and the measure widened in March 2021 and on
       29 April 2023. The hours average exactly to ons_load_daily's days (checked for 2019, 2021 and
       2024). Hours are local time: on 4 November 2018 the hour clocks skipped is empty, or zero in the South.
-    licence: Creative Commons Attribution (cc-by on the ONS portal record), https://creativecommons.org/licenses/by/4.0/
+    licence: Creative Commons Attribution (cc-by on the ONS portal record; CC BY 4.0 in the AWS Open Data registry), https://creativecommons.org/licenses/by/4.0/
     docs: https://dados.ons.org.br/dataset/curva-carga
     checked: 2026-12-05
     reader: ons_hourly_csv
@@ -83,9 +83,11 @@ series:
     frequency: monthly
     aggregate: sum
     release_lag: &epe_lag >-
-      about 7 weeks; on 5 December 2026 the state sheets ran to September 2026, a month behind the
-      national ones: EPE holds state figures back so as not to publish distributors' results before the
-      securities regulator's (CVM) rules allow
+      about 8 to 9 weeks for the state sheets, a month more than for the national ones. EPE updates the
+      workbook once a month (https://www.epe.gov.br/pt/publicacoes-dados-abertos/calendario-de-publicacoes);
+      the November 2026 update, a file created on 23 November and last changed on 30 November, runs to
+      October 2026 nationally and to September 2026 by state. EPE holds state figures back so as not to
+      publish distributors' results before the securities regulator's (CVM) rules allow
     revisions: &epe_revisions yes; the current year's months are preliminary (all of 2026 on 5 December 2026), and EPE reissues the workbook each month
     licence: &epe_licence CC BY 4.0, as stated in the footer of EPE's site for all its content, https://creativecommons.org/licenses/by/4.0/
     docs: &epe_docs https://www.epe.gov.br/pt/publicacoes-dados-abertos/publicacoes/consumo-de-energia-eletrica
@@ -167,13 +169,15 @@ series:
     unit: >-
       index from 0 to 100: the average of nine indicators (school, workplace and public-event
       closures, limits on gatherings, public transport, stay-at-home rules, internal movement,
-      international travel and public information campaigns), each scored 0 to 100
+      international travel and public information campaigns), each scored 0 to 100. Where rules differ
+      by vaccination status, OxCGRT averages the index for the vaccinated and for the unvaccinated,
+      weighted by the share vaccinated where it can (a simple average otherwise)
     frequency: daily
     release_lag: &oxcgrt_lag none; complete from 1 January 2020 to 31 December 2022, published in full as v1 in June 2023 and no longer updated
     revisions: &oxcgrt_revisions none since v1
     licence: &oxcgrt_licence "CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Credit: Oxford COVID-19 Government Response Tracker, Blavatnik School of Government, University of Oxford"
     docs: &oxcgrt_docs https://github.com/OxCGRT/covid-policy-dataset/blob/main/documentation_and_codebook.md
-    checked: 2026-11-30
+    checked: 2026-12-05
     reader: oxcgrt_compact
     areas: &states
       {AC: Acre, AL: Alagoas, AP: Amapá, AM: Amazonas, BA: Bahia, CE: Ceará, DF: Distrito Federal,
@@ -189,7 +193,9 @@ series:
     column: ContainmentHealthIndex_Average
     unit: >-
       index from 0 to 100: the average of fourteen indicators, the stringency index's nine plus testing,
-      contact tracing, face coverings, vaccination policy and protection of elderly people
+      contact tracing, face coverings, vaccination policy and protection of elderly people. Where rules
+      differ by vaccination status, it is averaged across the vaccinated and the unvaccinated as the
+      stringency index is
     frequency: daily
     release_lag: *oxcgrt_lag
     revisions: *oxcgrt_revisions
@@ -208,7 +214,9 @@ series:
       level from 0 to 3: 0 no measures; 1 closing or working from home recommended, or businesses open
       with significant changes; 2 closing or working from home required for some sectors or workers;
       3 required for all but essential workplaces. The strictest rule in force anywhere in the state
-      counts, even if it covers only part of it; a month or year is the mean of its daily levels
+      counts, even if it covers only part of it. Where rules differ by vaccination status, this
+      "majority" version follows the larger group, so it can change when vaccination passes 50% with no
+      change in the rules. A month or year is the mean of its daily levels
     frequency: daily
     release_lag: *oxcgrt_lag
     revisions: *oxcgrt_revisions
@@ -227,7 +235,9 @@ series:
       level from 0 to 3: 0 no measures; 1 staying at home recommended; 2 required, with exceptions for
       exercise, grocery shopping and essential trips; 3 required with minimal exceptions (such as leaving
       once a week). The strictest rule in force anywhere in the state counts, even if it covers only part
-      of it; a month or year is the mean of its daily levels
+      of it. Where rules differ by vaccination status, this "majority" version follows the larger group,
+      so it can change when vaccination passes 50% with no change in the rules. A month or year is the
+      mean of its daily levels
     frequency: daily
     release_lag: *oxcgrt_lag
     revisions: *oxcgrt_revisions

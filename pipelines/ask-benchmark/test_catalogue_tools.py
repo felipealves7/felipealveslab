@@ -223,7 +223,7 @@ class ListSeriesTest(ToolTest):
         self.assertEqual(out["epe_industrial_consumption_states"]["licence"], "the same as epe_consumption_states")
         self.assertEqual(out["oxcgrt_stay_at_home_br_states"]["areas"], "the same as oxcgrt_stringency_br_states")
         self.assertEqual(out["bcb_ibcr_states_sa"]["areas"], "the same as bcb_ibcr_states")
-        self.assertEqual(out["epe_consumption_states"]["longer_periods"], "sum of the published values")
+        self.assertEqual(out["epe_consumption_states"]["longer_periods"], "sum of the published values, whole periods only")
         self.assertEqual(out["bcb_ibcbr"]["longer_periods"], "mean of the published values")
         for s in out.values():
             for k in catalogue.SHARED:
@@ -315,15 +315,23 @@ class GetSeriesTest(ToolTest):
         self.assertIn("2020-04-02 holds 23 of 24 published values.", out["notes"])
         self.assertIn("The provider publishes to 2020-04-02 23:00: nothing later yet.", out["notes"])
 
-    def test_monthly_consumption_by_state_adds_up_over_a_year_and_a_short_year_is_named(self):
+    def test_monthly_consumption_by_state_adds_up_over_a_year_and_a_short_year_is_left_out(self):
         out = self.get(series_id="epe_consumption_states", areas=["BR", "SP"], start_month="2020-11", end_month="2021-02")
         self.assertEqual(out["columns"], ["period", "BR", "SP"])
         self.assertEqual(out["rows"], [["2020-11", 300.0, 200.0], ["2020-12", 300.0, 200.0], ["2021-01", 330.0, 220.0],
                                        ["2021-02", 320.0, 210.0]])
         out = self.get(series_id="epe_consumption_states", areas=["AC"], start_month="2020-01", end_month="2021-12", period="year")
         self.assertEqual(out["values"], "sum of the published monthly values in each year")
-        self.assertEqual(out["rows"], [["2020", 1200.0], ["2021", 330.0]])
-        self.assertIn("2021 holds 3 of 12 published values.", out["notes"])
+        self.assertEqual(out["rows"], [["2020", 1200.0]], "three months of 2021 summed would read as a collapse")
+        self.assertIn("2021 holds 3 of 12 published values, so the period is left out: "
+                      "a sum over part of it would not compare with the others.", out["notes"])
+        refusal = self.refused(series_id="epe_consumption_states", areas=["AC"], start_month="2021-01", end_month="2021-12", period="year")
+        self.assertIn("has no whole year from 2021-01 to 2021-12. 2021 holds 3 of 12 published values", refusal)
+        self.assertIn("Ask with period 'month'", refusal)
+
+    def test_the_workbook_is_parsed_through_defusedxml(self):
+        from openpyxl.xml import DEFUSEDXML
+        self.assertTrue(DEFUSEDXML, "requirements.txt installs defusedxml, and openpyxl uses it when present")
 
     def test_two_series_from_one_workbook_or_one_file_download_it_once(self):
         self.get(series_id="epe_consumption_states", areas=["SP"], start_month="2020-01", end_month="2020-01")
