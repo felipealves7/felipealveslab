@@ -242,18 +242,37 @@ test('the dashboard figures recorded in the check match what this repository com
     scheduled: t.scheduled.toLocaleString('en-GB'),
     scheduled_on_time_success: `${(value(t, 'scheduled_on_time_success') * 100).toFixed(2)}%`,
   });
-  const byMonths = ext.tableau.checks.filter((c) => c.year && typeof c.shown === 'object');
+  const byMonths = ext.tableau.checks.filter((c) => c.year && typeof c.shown === 'object' && !c.source);
   assert.equal(byMonths.length, 3);
   for (const c of byMonths) {
     const t = sum(rows.filter((r) => r.year === c.year && c.months.includes(r.month)));
     assert.deepEqual(c.shown, shown(t), c.state);
   }
-  const empty = ext.tableau.checks.find((c) => typeof c.shown === 'string');
-  assert.equal(rows.filter((r) => r.year === empty.year && empty.months.includes(r.month)).length, 0, 'the empty state is a month with no data');
+  // The dashboard refreshes daily from the flight-runs branch, so it can show months after this page's snapshot.
+  const later = ext.tableau.checks.find((c) => c.source === 'flight-runs');
+  assert.ok(later && typeof later.shown === 'object', 'one check reads a month from the flight-runs file');
+  assert.equal(rows.filter((r) => r.year === later.year && later.months.includes(r.month)).length, 0, 'that month is after the saved snapshot');
+  assert.match(later.note, /flight-runs/);
+  const newer = parseMonths(readFileSync(fileURLToPath(new URL('../data/aviation-reliability-refresh/mart_month-2026-09.csv', import.meta.url)), 'utf8'));
+  assert.deepEqual(later.shown, shown(sum(newer.filter((r) => r.year === later.year && later.months.includes(r.month)))), later.state);
+  assert.match(ext.tableau.checked, /^\d{4}-\d{2}-\d{2}$/);
+  assert.ok(ext.tableau.checked >= ext.checked, 'the Tableau check is not older than the first check');
+  assert.ok(Date.parse(ext.tableau.lastPublished) <= Date.parse(`${ext.tableau.checked}T23:59:59Z`), 'checked after it was republished');
+});
+
+test('the shutdown view recorded in the check shows the rates this repository computes', () => {
+  const view = ext.tableau.shutdownView;
+  assert.match(view.url, /^https:\/\/public\.tableau\.com\/app\/profile\/felipealves7\/viz\/BTSFlightReliability\/Shutdowncuts$/);
+  assert.equal(view.view, 'BTSFlightReliability/Shutdowncuts');
+  const results = JSON.parse(readFileSync(fileURLToPath(new URL('../data/aviation-shutdown/results.json', import.meta.url)), 'utf8'));
+  assert.deepEqual(Object.keys(view.shown), results.periods.map((p) => p.key));
+  for (const p of results.periods) {
+    for (const g of ['both', 'one', 'none']) assert.equal(view.shown[p.key][g], `${(p[g].cancellation_rate * 100).toFixed(2)}%`, `${p.key} ${g}`);
+  }
 });
 
 test('the page text links the checked platforms and drops the stale draft and private wording', () => {
-  for (const url of [ext.tableau.url, ext.kaggle.notebook.url, ext.kaggle.dataset.url]) assert.ok(md.includes(url), url);
+  for (const url of [ext.tableau.url, ext.tableau.shutdownView.url, ext.kaggle.notebook.url, ext.kaggle.dataset.url]) assert.ok(md.includes(url), url);
   assert.ok(!/runs end to end but is private|Dashboard draft|published on 30 October 2026 as a draft/.test(md));
   const index = readFileSync(fileURLToPath(new URL('../src/pages/lab/index.astro', import.meta.url)), 'utf8');
   assert.ok(!/Tableau Public, draft|Kaggle, private/.test(index));

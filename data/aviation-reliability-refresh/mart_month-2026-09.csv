@@ -1,0 +1,2 @@
+source_period,year,month,scheduled,cancelled,diverted,observed_arrivals,on_time,delayed,unclassified,arrival_delay_sum,positive_delay_sum
+2026-09,2026,9,570266,4864,1811,563591,434758,128833,0,4716660.0,9614306.0
