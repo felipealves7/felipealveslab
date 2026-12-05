@@ -181,13 +181,18 @@ models:
     metrics:
       - name: compared_hour_load_mwh
         label: Load in comparable hours (MWh)
-        description: Load summed over the hours of comparable days only.
+        description: >
+          Load summed over the hours of comparable days only. Bound it by whole days, with a filter on
+          TimeDimension('metric_time', 'day'), or ask by hour: a time constraint at a coarser grain
+          ends at 00:00 of its last day.
         type: simple
         agg: sum
         expr: compared_load_mwh
       - name: reference_hour_load_mwh
         label: Reference load by hour (MWh)
-        description: For each comparable hour, the mean load of the same clock hour on its day's two reference days, summed.
+        description: >
+          For each comparable hour, the mean load of the same clock hour on its day's two reference
+          days, summed. Bound it by whole days, as compared_hour_load_mwh.
         type: simple
         agg: sum
         expr: reference_load_mwh

@@ -5,7 +5,8 @@ hourly CSV files, Banco Central do Brasil's JSON and OxCGRT's CSV) and the lab's
 and computes every figure with its own loops. Where a figure was also computed elsewhere, it is held
 to that too: by the Node pipeline (data/power-lockdown/results.json) or by the benchmark's keys
 (pipelines/ask-benchmark/questions.yaml, computed in DuckDB SQL from ONS's daily files, a second
-publication of the same load). Every metric of the January models must appear in CHECKS below.
+publication of the same load). Every metric of the January models must appear in CHECKS below, and
+the test CHECKS names must ask MetricFlow for it.
 
 Run from the repository root: python -m unittest discover -s pipelines/semantic-layer
 """
@@ -131,6 +132,10 @@ class Independent:
     def days(self, period: str, area: str | None) -> int:
         return len({d for (s, d) in self.day if s in self.areas(area) and self.within(d, period)})
 
+    def average(self, period: str, area: str | None) -> float:
+        """MWh per full day over a period: the daily average, which compares across periods of unequal length."""
+        return self.total(period, area) / self.days(period, area)
+
     @staticmethod
     def within(day: str, period: str) -> bool:
         if "-Q" in period:
@@ -195,10 +200,21 @@ class JanuaryMetricsTest(unittest.TestCase):
         cls.engine = SemanticLayer.open(rebuild=True)._engine
         cls.raw = Independent()
 
+    def setUp(self):
+        self.asked: set[str] = set()
+
+    def tearDown(self):
+        # A passing test must have asked MetricFlow for every metric CHECKS gives it.
+        if getattr(getattr(self, "_outcome", None), "success", True):
+            mine = {m for m, test in CHECKS.items() if test == self._testMethodName}
+            self.assertEqual(sorted(mine - self.asked), [], f"{self._testMethodName} never asks for these")
+
     def ask(self, metrics, group_by=(), start=None, end=None, days=None):
         """MetricFlow's answer as rows. days=(first, last) filters by whole days, the way to bound
         hourly metrics at any grain (see test_hourly_metrics_are_bounded_by_whole_days)."""
         from metricflow.engine.metricflow_engine import MetricFlowQueryRequest  # noqa: PLC0415
+
+        self.asked.update(metrics)
 
         request = MetricFlowQueryRequest.create(
             metric_names=list(metrics), group_by_names=list(group_by),
@@ -233,6 +249,7 @@ class JanuaryMetricsTest(unittest.TestCase):
         self.assertEqual(sorted(defined), sorted(CHECKS))
         for test in set(CHECKS.values()):
             self.assertTrue(callable(getattr(self, test, None)), test)
+        # tearDown then holds each of those tests to asking MetricFlow for the metrics listed here.
 
     # Load ------------------------------------------------------------------------------------------
     def test_load_totals_and_days(self):
@@ -322,16 +339,23 @@ class JanuaryMetricsTest(unittest.TestCase):
         self.assertLess(cut, hours[3][1], "a plain time constraint by month cuts the last day short")
 
     def test_change_by_calendar_period(self):
-        # Every month and quarter of 2020 and 2021 against the same period of the two years before.
+        # Every month, quarter and year of 2020 and 2021: the average of full days against the mean of
+        # the same period's averages in the two years before.
         def want(period, area):
-            base = (self.raw.total(self.raw.earlier(period, 1), area) + self.raw.total(self.raw.earlier(period, 2), area)) / 2
-            return 100 * (self.raw.total(period, area) / base - 1)
-        for grain in ("month", "quarter"):
+            base = (self.raw.average(self.raw.earlier(period, 1), area) + self.raw.average(self.raw.earlier(period, 2), area)) / 2
+            return 100 * (self.raw.average(period, area) / base - 1)
+        for grain, count in (("month", 24), ("quarter", 8), ("year", 2)):
             for area in (None, *SUBSYSTEMS):
                 got = self.by_period(["load_change_calendar_pct"], grain, "2020-01-01", "2021-12-31", area)
-                self.assertEqual(len(got), 24 if grain == "month" else 8)
+                self.assertEqual(len(got), count)
                 for period, (pct,) in got.items():
                     self.assertAlmostEqual(pct, want(period, area), places=9, msg=(grain, area, period))
+        brazil = self.by_period(["load_change_calendar_pct"], "month", "2020-01-01", "2021-12-31")
+        # February 2020 has a 29th day: compared as totals, it alone would read as about 3.6 points of growth.
+        totals = 100 * (self.raw.total("2020-02", None) / ((self.raw.total("2019-02", None) + self.raw.total("2018-02", None)) / 2) - 1)
+        self.assertGreater(totals - brazil["2020-02"][0], 3)
+        # The README's example of 2021's base, April 2019 and 2020.
+        self.assertEqual(round(brazil["2021-04"][0], 2), 10.68)
         # The page's figures, from the Node pipeline: the deepest month and the quarter, each area.
         for key, area in (("BR", None), *((s, s) for s in SUBSYSTEMS)):
             node = RESULTS["levels"][key]
@@ -342,23 +366,21 @@ class JanuaryMetricsTest(unittest.TestCase):
             self.assertEqual(round(quarter["2020-Q2"][0], 2), node["quarter"]["fall_pct"])
 
     def test_change_year_on_year(self):
-        # Every month and quarter of 2019 to 2021: the average of full days against a year earlier.
+        # Every month, quarter and year of 2019 to 2021: the average of full days against a year earlier.
         def want(period, area):
-            now = self.raw.total(period, area) / self.raw.days(period, area)
-            before = self.raw.earlier(period, 1)
-            return 100 * (now / (self.raw.total(before, area) / self.raw.days(before, area)) - 1)
-        for grain in ("month", "quarter"):
+            return 100 * (self.raw.average(period, area) / self.raw.average(self.raw.earlier(period, 1), area) - 1)
+        for grain, count in (("month", 36), ("quarter", 12), ("year", 3)):
             for area in (None, *SUBSYSTEMS):
                 got = self.by_period(["load_yoy_pct"], grain, "2019-01-01", "2021-12-31", area)
-                self.assertEqual(len(got), 36 if grain == "month" else 12)
+                self.assertEqual(len(got), count)
                 for period, (pct,) in got.items():
                     self.assertAlmostEqual(pct, want(period, area), places=9, msg=(grain, area, period))
 
     def test_activity(self):
-        # Every month and quarter: the index, seasonally adjusted or not, and its two changes.
-        for grain in ("month", "quarter"):
+        # Every month, quarter and year: the index, seasonally adjusted or not, and its two changes.
+        for grain, count in (("month", 60), ("quarter", 20), ("year", 5)):
             got = self.by_period(["ibcbr", "ibcbr_sa", "activity_change_pct", "activity_yoy_pct"], grain, "2017-01-01", "2021-12-31")
-            self.assertEqual(len(got), 60 if grain == "month" else 20)
+            self.assertEqual(len(got), count)
             for period, (nsa, sa, change, yoy) in got.items():
                 self.assertTrue(close(nsa, self.raw.activity(period)) and close(sa, self.raw.activity(period, 24364)), period)
                 year = int(period[:4])
@@ -384,10 +406,10 @@ class JanuaryMetricsTest(unittest.TestCase):
         self.assertEqual(len(got), 24)
         for month, (gap, gap_yoy) in got.items():
             one, two = self.raw.earlier(month, 1), self.raw.earlier(month, 2)
-            load = 100 * (self.raw.total(month, None) / ((self.raw.total(one, None) + self.raw.total(two, None)) / 2) - 1)
+            load = 100 * (self.raw.average(month, None) / ((self.raw.average(one, None) + self.raw.average(two, None)) / 2) - 1)
             activity = 100 * (self.raw.activity(month) / ((self.raw.activity(one) + self.raw.activity(two)) / 2) - 1)
             self.assertAlmostEqual(gap, load - activity, places=9)
-            load_yoy = 100 * ((self.raw.total(month, None) / self.raw.days(month, None)) / (self.raw.total(one, None) / self.raw.days(one, None)) - 1)
+            load_yoy = 100 * (self.raw.average(month, None) / self.raw.average(one, None) - 1)
             self.assertAlmostEqual(gap_yoy, load_yoy - 100 * (self.raw.activity(month) / self.raw.activity(one) - 1), places=9)
         # The benchmark's R01 key: April 2020 against April 2019, from ONS's daily file and BCB's API.
         self.assertAlmostEqual(got["2020-04"][1], KEYS["R01"]["answer"]["value"], places=5)

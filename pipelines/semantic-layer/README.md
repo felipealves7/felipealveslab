@@ -79,14 +79,14 @@ has its own name:
 | `load_mwh` | Energy drawn from the grid | sum of daily MWh | 41,166,307 MWh |
 | `load_days` | Full days of data (24 hours, none zero) | distinct days | 30 |
 | `average_load_mwmed` | Average power, the unit ONS publishes | `load_mwh` / (24 × `load_days`) | 57,175.43 MWmed |
-| `load_change_pct` | Load on ordinary days against the same weekdays of 2018 and 2019 | summed load / summed reference | −11.27% |
+| `load_change_pct` | Load on ordinary days against the same weekdays of the two years before | summed load / summed reference | −11.27% |
 | `hourly_load_change_pct` | The same, hour by hour | summed load / summed reference, by hour | −11.27% (deepest hour −19.87%, 9 April, 11:00) |
-| `load_change_calendar_pct` | A calendar month, quarter or year against the same period of 2018 and 2019, all days | total / mean of the two earlier totals | −11.63% |
+| `load_change_calendar_pct` | A calendar month, quarter or year against the same period of the two years before, all full days | average / mean of the two earlier averages | −11.63% |
 | `load_yoy_pct` | Average load against the same period a year earlier | average / average a year earlier | −12.71% |
 | `ibcbr`, `ibcbr_sa` | Economic activity, before and after seasonal adjustment | mean of the months | 83.68 and 82.94 |
-| `activity_change_pct` | Activity against the same period of 2018 and 2019 | mean / mean of the two earlier means | −13.93% |
+| `activity_change_pct` | Activity against the same period of the two years before | mean / mean of the two earlier means | −13.93% |
 | `activity_yoy_pct` | Activity against the same period a year earlier | mean / mean a year earlier | −14.10% |
-| `load_vs_activity_gap_pp` | Load's change less activity's, against 2018 and 2019: positive when power fell less | one change less the other | 2.30 points |
+| `load_vs_activity_gap_pp` | Load's change less activity's, against the two years before: positive when power fell less | one change less the other | 2.30 points |
 | `load_vs_activity_gap_yoy_pp` | The same, year on year | one change less the other | 1.39 points |
 | `stringency`, `stringency_equal_weights` | Lockdown strictness by subsystem, its states weighted by transformer capacity or equally | mean of the subsystem-days | 82.89 and 83.94 |
 | `state_stringency` | Lockdown strictness by state | mean of the state-days | 83.36 (São Paulo on 15 April: 81.48) |
@@ -95,13 +95,17 @@ has its own name:
 are the sums the changes are built from. Ask `load_change_pct` for days, weeks and windows such as
 the lockdown; `load_change_calendar_pct` and `load_yoy_pct` for months, quarters and years, by
 month or coarser. The page's month and quarter figures are calendar changes; the benchmark's
-are year on year.
+are year on year. "The two years before" is 2018 and 2019 for 2020, and 2019 and 2020 for 2021,
+so 2021's changes read against the lockdown year: April 2021 is +10.68% on that base. Calendar
+changes compare averages over full days, not totals, so February 2020's extra day does not read
+as growth.
 
 What the checks cover: 240 monthly totals and day counts; every day of April 2020 for each area;
 every ISO week and month of 2020 and 2021 on comparable days; all 2,064 comparable hours of the
 lockdown window for Brazil and each subsystem, with the deepest hour each found; every month and
-quarter of 2020 and 2021 against 2018–19, and of 2019 to 2021 year on year; 60 months and 20
-quarters of activity; 24 months of each gap; 240 months of subsystem stringency and 648 state-months.
+quarter of 2020 and 2021 against the two years before, and of 2019 to 2021 year on year, with their
+years; 60 months, 20 quarters and 5 years of activity; 24 months of each gap; 240 months of
+subsystem stringency and 648 state-months. Each test must ask MetricFlow for every metric it checks.
 The benchmark's keys P05, P06, P07, P08 and R01 come out to their stated precision.
 
 ## The January data as Parquet
@@ -203,7 +207,7 @@ erDiagram
   asked for: asked by month with a constraint ending on 30 April, an hourly metric stops at
   00:00 that day. A filter on `TimeDimension('metric_time', 'day')`, or a query by hour, keeps
   every hour; `test_hourly_metrics_are_bounded_by_whole_days` holds both to the daily figures.
-- The year-on-year and 2018–19 metrics need `metric_time` at month grain or coarser in the query.
+- The year-on-year and two-years-before metrics need `metric_time` at month grain or coarser in the query.
   By day they compare calendar days, which fall on different weekdays.
 - MetricFlow runs in Python. The live Ask the Ledger box keeps its own SQL path; this layer serves
   the benchmark in `pipelines/ask-benchmark` first.
