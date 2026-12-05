@@ -24,6 +24,7 @@ def main() -> int:
         "LAB_DUCKDB_PATH": "target/lab.duckdb",
         "LAB_LEDGER_PARQUET": "target/ledger.parquet",
         "LAB_POWER_DATA": "../../data/power-lockdown",
+        "LAB_REFERENCE_DATA": "../../data/reference",
         "DBT_SEND_ANONYMOUS_USAGE_STATS": "false",
         "DO_NOT_TRACK": "1",
     }

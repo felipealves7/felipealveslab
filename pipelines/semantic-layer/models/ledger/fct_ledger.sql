@@ -6,5 +6,6 @@ select
     account,
     account_group,
     cast(strptime(month || '-01', '%Y-%m-%d') as date) as month_start,
-    amount
+    amount,
+    'AED' as currency_code
 from read_parquet('{{ var("ledger_parquet") }}')
