@@ -1,0 +1,180 @@
+# The lockdown and power-load lab's files, read as Parquet. build_parquet.py writes them to
+# data/power-lockdown/parquet/ from the downloads and the tables pipelines/power-lockdown/ computes;
+# each copy holds the same rows and values as its source, typed. Every table states its source and
+# its licence (config.meta), and data/power-lockdown/parquet/manifest.json lists rows and columns.
+# semantic_query.py and build_docs.py set LAB_POWER_DATA; the default is relative to this project.
+sources:
+  - name: power_lockdown
+    description: >
+      The January lab's tables as typed Parquet copies of the files in data/power-lockdown/: the ONS,
+      OxCGRT and Banco Central do Brasil downloads, unchanged apart from types, and the tables the
+      lab's Node pipeline computes from them.
+    config:
+      external_location: "read_parquet('{{ env_var('LAB_POWER_DATA', '../../data/power-lockdown') }}/parquet/{name}.parquet')"
+    tables:
+      - name: ons_load_hourly
+        description: >
+          ONS hourly load by subsystem, 2018 to 2021, one row per subsystem and hour. MWmed is the mean
+          power over the hour, so it is also the hour's energy in MWh. The hour skipped when clocks went
+          forward on 4 November 2018 is empty, or zero in the South.
+        config:
+          meta:
+            source: ONS, Curva de Carga Horária, https://dados.ons.org.br/dataset/curva-carga
+            licence: Creative Commons Attribution, as stated on the ONS open data portal's record for the dataset
+        columns:
+          - name: id_subsistema
+            description: ONS subsystem code.
+            data_tests:
+              - not_null
+              - accepted_values:
+                  arguments:
+                    values: ["N", "NE", "S", "SE"]
+          - name: din_instante
+            description: The start of the hour, local time.
+            data_tests:
+              - not_null
+          - name: val_cargaenergiahomwmed
+            description: Load over the hour, MWmed.
+
+      - name: ons_substations
+        description: ONS operating-network substations with their state and subsystem, the bridge's input.
+        config:
+          meta:
+            source: ONS, Subestações da Rede de Operação, https://dados.ons.org.br/dataset/subestacao
+            licence: Creative Commons Attribution, as stated on the ONS open data portal's record for the dataset
+        columns:
+          - name: id_estado
+            description: Two-letter code of the state the substation is in.
+            data_tests:
+              - not_null
+          - name: id_subsistema
+            data_tests:
+              - accepted_values:
+                  arguments:
+                    values: ["N", "NE", "S", "SE"]
+
+      - name: ons_transformer_capacity
+        description: >
+          ONS basic-grid transformers with their nominal capacity (MVA) and dates in and out of service:
+          the bridge's capacity weights.
+        config:
+          meta:
+            source: ONS, Capacidade de Transformação da Rede Básica, https://dados.ons.org.br/dataset/capacidade-transformacao
+            licence: Creative Commons Attribution, as stated on the ONS open data portal's record for the dataset
+        columns:
+          - name: val_potencianominal_mva
+            description: Nominal capacity, MVA.
+            data_tests:
+              - not_null
+          - name: dat_entradaoperacao
+            description: The day the transformer entered service.
+            data_tests:
+              - not_null
+
+      - name: oxcgrt_stringency_states
+        description: >
+          OxCGRT stringency index for Brazil's 27 federative units, one row per state and day, 2020 and
+          2021. STATE_TOTAL counts every rule that applies to a state's residents, federal ones included.
+        config:
+          meta:
+            source: Oxford COVID-19 Government Response Tracker, compact subnational file v1, https://github.com/OxCGRT/covid-policy-dataset
+            licence: >
+              CC BY 4.0, as stated in the OxCGRT repository README. Credit: Oxford COVID-19 Government
+              Response Tracker, Blavatnik School of Government, University of Oxford
+        columns:
+          - name: RegionCode
+            description: BR_ followed by the state's two-letter code.
+            data_tests:
+              - not_null
+          - name: Date
+            data_tests:
+              - not_null
+          - name: StringencyIndex_Average
+            description: 0 to 100, the average of nine indicators.
+
+      - name: bcb_ibcbr
+        description: >
+          IBC-Br as downloaded from Banco Central do Brasil's SGS API: series 24363 (not seasonally
+          adjusted) and 24364 (seasonally adjusted), one row per series and month, 2017 to 2021.
+        config:
+          meta:
+            source: >-
+              Banco Central do Brasil, SGS series 24363 and 24364,
+              https://dadosabertos.bcb.gov.br/dataset/24363-indice-de-atividade-economica-do-banco-central---ibc-br and
+              https://dadosabertos.bcb.gov.br/dataset/24364-indice-de-atividade-economica-do-banco-central-ibc-br---com-ajuste-sazonal
+            licence: >
+              Open Data Commons Open Database License (ODbL) 1.0, as listed on BCB's open data pages for
+              series 24363 and 24364; share-alike, so this table carries ODbL too
+        columns:
+          - name: sgs_code
+            data_tests:
+              - accepted_values:
+                  arguments:
+                    values: [24363, 24364]
+                    quote: false
+          - name: data
+            description: The first day of the month.
+            data_tests:
+              - not_null
+
+      - name: daily_load
+        description: >
+          Daily energy by subsystem, MWh, as pipelines/power-lockdown/analyse.mjs writes it: the sum of
+          the day's 24 hourly values, rounded to 0.001. Days with a missing or zero hour are absent. The
+          test load_daily_matches_the_pipeline compares it with fct_load_daily, built here from the hours.
+        config:
+          meta:
+            source: Derived from ONS, Curva de Carga Horária, by pipelines/power-lockdown/analyse.mjs
+            licence: Creative Commons Attribution, as stated on the ONS open data portal's record for the dataset (derived table)
+        columns:
+          - name: date
+            data_tests:
+              - not_null
+          - name: subsystem
+            data_tests:
+              - not_null
+
+      - name: bridge
+        description: >
+          The state-to-subsystem bridge from pipelines/power-lockdown/bridge.mjs: each state's subsystem,
+          its substations there and elsewhere, its basic-grid transformer capacity in service on 1 March
+          2020 (MVA), and its capacity and equal weights.
+        config:
+          meta:
+            source: Derived from the two ONS network tables by pipelines/power-lockdown/bridge.mjs
+            licence: Creative Commons Attribution, as stated on the ONS open data portal's record for the dataset (derived table)
+        columns:
+          - name: state
+            data_tests:
+              - unique
+              - not_null
+
+      - name: calendar
+        description: >
+          The lab's calendar from pipelines/power-lockdown/calendar.mjs, 2018 to 2021: weekday (0 =
+          Sunday), ISO week, the holiday, bridge, Carnival or Easter day if any, the reference days 364
+          and 728 days earlier, and comparable, 1 when none of the three days is a holiday-type day.
+        config:
+          meta:
+            source: Computed by pipelines/power-lockdown/calendar.mjs from Brazil's national holiday rules
+            licence: MIT, this repository's licence
+        columns:
+          - name: date
+            data_tests:
+              - unique
+              - not_null
+
+      - name: ibcbr
+        description: IBC-Br by month as pipelines/power-lockdown/analyse.mjs writes it, 2017 to 2021.
+        config:
+          meta:
+            source: Derived from Banco Central do Brasil, SGS series 24363 and 24364
+            licence: >
+              Open Data Commons Open Database License (ODbL) 1.0, as listed on BCB's open data pages for
+              series 24363 and 24364; share-alike, so this table carries ODbL too
+        columns:
+          - name: month
+            description: The month as YYYY-MM.
+            data_tests:
+              - unique
+              - not_null

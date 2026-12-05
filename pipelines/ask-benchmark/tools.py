@@ -28,6 +28,9 @@ LEDGER_FROM, LEDGER_TO, REPORT_MONTH = "2025-01", "2026-09", "2026-10"
 # that list_metrics states hold for every metric it lists.
 LEDGER_METRICS = ("revenue", "cost_of_sales", "opex", "gross_profit", "operating_profit", "gross_margin")
 RESULT_CHARS = 12_000  # what one tool result may send back to the model
+# list_series answers the same for every question: its size grows with the catalogue, not with what is
+# asked, and nothing narrows it. Its own cap keeps fifteen series (about 15,000 characters) and some room.
+LIST_CHARS = 20_000
 
 
 class ToolError(Exception):
@@ -118,9 +121,10 @@ def get_series_tool(entries: list[dict]) -> dict:
         "name": "get_series",
         "description": (
             "Fetch one public series from its official provider (see list_series) for a range of months, and "
-            "store it for compute. Values are as published, or with period 'month' or 'year' the mean of the "
-            "published values in that period; the result says when a period holds fewer values than it should. "
-            "For a series published per area, name 1 to 6 area codes: each becomes a column. Months are "
+            "store it for compute. Values are as published, or with a longer period ('day', 'month' or 'year') "
+            "the published values combined as the series' longer_periods says: the mean, or the sum for a flow "
+            "such as a month's consumption. The result says when a period holds fewer values than it should. "
+            "For a series published per area, name 1 to 28 area codes: each becomes a column. Months are "
             "'YYYY-MM' and both ends are included."
         ),
         "input_schema": {
@@ -130,7 +134,7 @@ def get_series_tool(entries: list[dict]) -> dict:
                 "start_month": {"type": "string", "description": "First month, 'YYYY-MM'."},
                 "end_month": {"type": "string", "description": "Last month, 'YYYY-MM'."},
                 "areas": {"type": "array", "items": {"type": "string"}, "description": "Area codes from list_series, for a series published per area."},
-                "period": {"type": "string", "enum": ["day", "month", "year"], "description": "Default: the series' own. 'day' only for a daily series."},
+                "period": {"type": "string", "enum": ["hour", "day", "month", "year"], "description": "Default: the series' own. 'hour' only for an hourly series, 'day' for an hourly or daily one."},
             },
             "required": ["series_id", "start_month", "end_month"],
         },
@@ -200,7 +204,7 @@ class Toolbox:
         except (ToolError, SemanticLayerError, CatalogueError) as e:
             return json.dumps({"error": str(e)}), True
         text = json.dumps(out, default=str)
-        if len(text) > RESULT_CHARS:
+        if len(text) > (LIST_CHARS if name == "list_series" else RESULT_CHARS):
             return json.dumps({"error": f"The result is {len(text)} characters; narrow the query or add a limit."}), True
         return text, False
 

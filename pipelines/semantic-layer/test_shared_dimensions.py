@@ -71,11 +71,22 @@ class ReferenceTablesTest(unittest.TestCase):
         states = {s["state"]: s["state_name"] for s in read_csv(DATA / "states.csv")}
         regions = {r["region"]: r["region_name"] for r in read_csv(DATA / "regions.csv")}
         subsystems = {s["subsystem_id"] for s in read_csv(DATA / "subsystems.csv")}
-        self.assertEqual(catalogue["oxcgrt_stringency_br_states"]["areas"], states)
+        for sid in ("oxcgrt_stringency_br_states", "oxcgrt_containment_health_br_states",
+                    "oxcgrt_workplace_closing_br_states", "oxcgrt_stay_at_home_br_states"):
+            self.assertEqual(catalogue[sid]["areas"], states, sid)
+        # EPE's state sheets add Brazil (BR), the 27 states summed, which is not a member of the dimension.
+        for sid in ("epe_consumption_states", "epe_residential_consumption_states",
+                    "epe_commercial_consumption_states", "epe_industrial_consumption_states"):
+            self.assertEqual({k: v for k, v in catalogue[sid]["areas"].items() if k != "BR"}, states, sid)
+        # BCB publishes the IBCR for 13 of the 27 states, under the same codes and names.
+        for sid in ("bcb_ibcr_states", "bcb_ibcr_states_sa"):
+            self.assertEqual(len(catalogue[sid]["areas"]), 13)
+            self.assertEqual(catalogue[sid]["areas"], {k: states[k] for k in catalogue[sid]["areas"]}, sid)
         self.assertEqual(catalogue["bcb_ibcr_regions"]["areas"], regions)
         self.assertEqual(set(catalogue["bcb_ibcr_regions"]["codes"]), set(regions))
         # The grid's total is the four subsystems summed, not a member of the dimension.
-        self.assertEqual(set(catalogue["ons_load_daily"]["areas"]) - {"SIN"}, subsystems)
+        for sid in ("ons_load_daily", "ons_load_hourly"):
+            self.assertEqual(set(catalogue[sid]["areas"]) - {"SIN"}, subsystems, sid)
 
     def test_the_bridge_puts_every_state_in_exactly_one_subsystem(self):
         bridge = read_csv(REPO / "data" / "power-lockdown" / "bridge.csv")

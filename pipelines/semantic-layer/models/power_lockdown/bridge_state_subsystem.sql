@@ -5,7 +5,7 @@
 select
     state,
     subsystem as subsystem_id,
-    cast(mva as double) as transformer_mva,
-    cast(w_capacity as double) as weight_capacity,
-    cast(w_equal as double) as weight_equal
-from read_csv('{{ var("power_data") }}/bridge.csv', header = true, all_varchar = true)
+    mva as transformer_mva,
+    w_capacity as weight_capacity,
+    w_equal as weight_equal
+from {{ source('power_lockdown', 'bridge') }}

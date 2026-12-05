@@ -41,16 +41,45 @@ models:
         data_tests:
           - not_null
 
+  - name: dim_hour
+    description: >
+      One row per hour, 2000-01-01 00:00 to 2030-12-31 23:00: the time spine for metrics read by the
+      hour. Clock hours, as ONS publishes them; its date is the day in dim_date.
+    time_spine:
+      standard_granularity_column: hour_start
+    columns:
+      - name: hour_start
+        granularity: hour
+        data_tests:
+          - unique
+          - not_null
+      - name: date_day
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_day
+
   - name: dim_state
     description: >
       Brazil's 27 federative units, 26 states and the Federal District, with IBGE's codes and
       region and the ISO 3166-2 code. The two-letter state code is the key every lab uses.
+    semantic_model:
+      enabled: true
+      name: states
     columns:
       - name: state
         description: Two-letter code, for example SP. SE here is Sergipe, a state, not a region or a subsystem.
+        entity:
+          type: primary
+          name: state
         data_tests:
           - unique
           - not_null
+      - name: state_name
+        description: The state's name, for example São Paulo.
+        dimension:
+          type: categorical
       - name: ibge_code
         description: IBGE's numeric code, for example 35 for São Paulo.
         data_tests:
@@ -63,6 +92,8 @@ models:
           - not_null
       - name: region
         description: The IBGE region the state belongs to.
+        dimension:
+          type: categorical
         data_tests:
           - not_null
           - relationships:

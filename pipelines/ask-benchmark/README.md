@@ -22,35 +22,50 @@ from inside code execution, so every search it spends reaches the web; the run h
 
 ## The catalogue
 
-`catalogue.yaml` lists the public series setup D may fetch: five so far, from ONS, OxCGRT and Banco
+`catalogue.yaml` lists the public series setup D may fetch: fifteen, from ONS, EPE, OxCGRT and Banco
 Central do Brasil, each with its request, unit, frequency, release lag, revisions and licence, and the
 date those were read from the provider. `test_catalogue.py` checks that every entry has every field
-and that each request's placeholders are filled.
+and that each request's placeholders are filled; `test_shared_dimensions.py` (in the semantic layer)
+checks that every state, region and subsystem code is the shared dimensions' own.
+
+| Subject | Series | Grain |
+| --- | --- | --- |
+| Power load (ONS) | `ons_load_daily`, `ons_load_hourly` | day or hour, four subsystems and SIN |
+| Consumption by class (EPE) | `epe_consumption_states`, and the residential, commercial and industrial classes | month, 27 states and Brazil |
+| Lockdown rules (OxCGRT) | stringency, containment and health, workplace closing, stay at home | day, 27 states, 2020 to 2022 |
+| Economic activity (BCB) | IBC-Br and IBC-Br seasonally adjusted; IBCR for 5 regions, and for 13 states with and without seasonal adjustment | month |
 
 A series is switched on for setup D when its entry names a reader in `catalogue.py`, which turns the
 provider's own format into dated values without changing them: `bcb_sgs` for Banco Central do
-Brasil's SGS API, `ons_daily_csv` for ONS's yearly files and `oxcgrt_compact` for OxCGRT's compact
-file. All five series have one.
+Brasil's SGS API, `ons_daily_csv` and `ons_hourly_csv` for ONS's yearly files, `epe_monthly_xlsx` for
+EPE's consumption workbook (one sheet per series, rows matched by the labels the entry lists) and
+`oxcgrt_compact` for OxCGRT's compact file (one column per series). All fifteen series have one.
 
 - `list_series` shows the model each series' unit, frequency, areas, release lag, revisions and
-  licence.
-- `get_series` fetches one series for a range of months, for one to six areas where the series is
-  published per area. ONS's load also has `SIN`, the four subsystems summed: the one value
-  `catalogue.py` derives rather than reads. Values are as published, or with period `month` or `year` the mean of the
-  published values in that period. The result names any period that holds fewer values than it
-  should, and the dates the provider's data start and end. It is stored for `compute`, like a
-  semantic-layer result.
-- Each file is downloaded once per run, so every question and every setup reads the same data.
-  `run.sources.json`, next to the run file, lists every download with its URL, size, SHA-256 and time.
+  licence. A long field that repeats an earlier series' value word for word (the same 27 states,
+  the same licence) names that series instead, which keeps the list near 15,000 characters; the
+  list has its own cap of 20,000, since it is the same for every question.
+- `get_series` fetches one series for a range of months, for one to 28 areas where the series is
+  published per area, so one call can compare every state and Brazil. ONS's load also has `SIN`, the
+  four subsystems summed: the one value `catalogue.py` derives rather than reads. Values are as
+  published, or combined over each hour's day, month or year: the mean for a level or an index, the
+  sum for a flow (EPE's monthly MWh, where a year is the sum of its months). The result names any
+  period that holds fewer values than it should, and the dates the provider's data start and end; a
+  sum is given for whole periods only, so a year with nine months published is named, not summed.
+  It is stored for `compute`, like a semantic-layer result.
+- Each file is downloaded once per run, however many series read it (four read EPE's workbook and
+  four OxCGRT's file), so every question and every setup reads the same data. `run.sources.json`,
+  next to the run file, lists every download with its URL, size, SHA-256 and time.
 
 `python pipelines/ask-benchmark/catalogue.py --check` fetches the latest values of each series, to
-see that every provider answers. `test_catalogue_tools.py` runs both tools on made-up provider files.
+see that every provider answers (all fifteen did on 5 December 2026). `test_catalogue_tools.py` runs
+both tools on scripted provider files.
 
 ## Questions
 
 `questions.yaml` holds four kinds of ten. Own-data and decline questions reuse Ask the Ledger cases
 by id, so their answers are computed from raw accounts in `pipelines/ledger-eval/cases.mjs`. The
-public questions are about the five catalogue series, in plain words: ten facts (P01 to P10), ten
+public questions are about the catalogue's first five series, in plain words: ten facts (P01 to P10), ten
 relationships (R01 to R10) and four that need a caveat (D07 to D10).
 
 - **No public answer is typed.** `reference.py` computes each one in SQL, with DuckDB, from the

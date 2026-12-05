@@ -14,11 +14,9 @@ flags:
 vars:
   # Built by build_ledger.py from pipelines/ledger-api/seed.sql, the same rows the live D1 table holds.
   ledger_parquet: "{{ env_var('LAB_LEDGER_PARQUET', 'target/ledger.parquet') }}"
-  # The lockdown and power-load lab's files: the raw downloads and the tables
-  # pipelines/power-lockdown/analyse.mjs writes. semantic_query.py sets an absolute path.
-  power_data: "{{ env_var('LAB_POWER_DATA', '../../data/power-lockdown') }}"
-  # The shared dimensions' reference tables, built by reference.py.
-  reference_data: "{{ env_var('LAB_REFERENCE_DATA', '../../data/reference') }}"
+  # The lockdown and power-load lab's files and the shared dimensions' reference tables are dbt
+  # sources read as Parquet (models/power_lockdown/power_lockdown_sources.yml and
+  # models/shared/reference_sources.yml), from LAB_POWER_DATA and LAB_REFERENCE_DATA.
 
 models:
   lab_semantic_layer:

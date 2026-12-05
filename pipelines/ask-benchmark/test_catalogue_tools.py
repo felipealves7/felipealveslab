@@ -6,7 +6,9 @@ python -m unittest discover -s pipelines/ask-benchmark
 
 import datetime as dt
 import hashlib
+import io
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -22,7 +24,7 @@ sys.path.insert(0, str(HERE.parent / "semantic-layer"))
 import catalogue  # noqa: E402
 import run  # noqa: E402
 from setups import CATALOGUE_RULES, TOOL_RULES, make_setups  # noqa: E402
-from tools import RESULT_CHARS, Toolbox  # noqa: E402
+from tools import LIST_CHARS, Toolbox  # noqa: E402
 
 TODAY = dt.date(2026, 12, 1)
 ENTRIES = catalogue.switched_on(catalogue.load())
@@ -39,8 +41,42 @@ def ons(rows: list[tuple]) -> bytes:
     return ("\n".join(lines) + "\n").encode()
 
 
+def ons_hourly(rows: list[tuple]) -> bytes:
+    lines = ["id_subsistema;nom_subsistema;din_instante;val_cargaenergiahomwmed"]
+    lines += [f"{a};name;{t};{v}" for a, t, v in rows]
+    return ("\n".join(lines) + "\n").encode()
+
+
 def days(year: int, month: int, n: int) -> list[str]:
     return [f"{year}-{month:02d}-{d:02d}" for d in range(1, n + 1)]
+
+
+def hours(day: str, skip: tuple = ()) -> list[str]:
+    return [f"{day} {h:02d}:00:00" for h in range(24) if h not in skip]
+
+
+def epe_workbook(sheets: dict[str, dict[str, list]]) -> bytes:
+    """A workbook laid out like EPE's: title rows, then the years row ("2021*" preliminary) above the
+    months row, then one row per area, a note row and empty columns at the right."""
+    from openpyxl import Workbook
+
+    book = Workbook()
+    book.remove(book.active)
+    months = ["JAN", "FEV", "MAR", "ABR", "MAI", "JUN", "JUL", "AGO", "SET", "OUT", "NOV", "DEZ"]
+    for name, rows in sheets.items():
+        ws = book.create_sheet(name)
+        ws.append(["Empresa de Pesquisa Energética - EPE"])
+        ws.append(["Consumo de energia elétrica na rede (MWh)"])
+        ws.append(["Sistema SIMPLES"])
+        ws.append([None])
+        ws.append([None] + ["2020"] * 12 + ["2021*"] * 12 + ["", ""])
+        ws.append([""] + months + months + ["", ""])
+        for label, values in rows.items():
+            ws.append([label] + values + [""] * (24 - len(values)) + ["", ""])
+        ws.append(["Nota: atualização defasada para não antecipar informações de distribuidoras."])
+    out = io.BytesIO()
+    book.save(out)
+    return out.getvalue()
 
 
 IBCBR = {f"2020-{m:02d}": 100 + m for m in range(1, 7)}  # January to June 2020: 101 to 106
@@ -48,14 +84,26 @@ REGIONS = {"NE": {f"2020-{m:02d}": 90 + m for m in range(1, 7)}, "SE": {f"2020-{
 ONS_2020 = ([("NE", d, 10.0) for d in days(2020, 1, 31)] + [("NE", d, 12.0) for d in days(2020, 2, 28)]  # 29 Feb missing
             + [("SE", d, 40.0) for d in days(2020, 1, 31)] + [("SE", d, 44.0) for d in days(2020, 2, 29)])
 ONS_2021 = [("NE", d, 11.0) for d in days(2021, 1, 31)] + [("SE", d, 41.0) for d in days(2021, 1, 31)]
-OXCGRT = (b"CountryName,CountryCode,RegionName,RegionCode,CityName,CityCode,Jurisdiction,Date,StringencyIndex_Average\n"
-          b"Brazil,BRA,Sao Paulo,BR_SP,,,STATE_TOTAL,20200401,80.0\n"
-          b"Brazil,BRA,Sao Paulo,BR_SP,,,STATE_TOTAL,20200402,70.0\n"
-          b"Brazil,BRA,Sao Paulo,BR_SP,Sao Paulo,BR_3550308,CITY_TOTAL,20200401,99.0\n"
-          b"Brazil,BRA,Amazonas,BR_AM,,,STATE_TOTAL,20200401,60.0\n"
-          b"Brazil,BRA,Amazonas,BR_AM,,,STATE_TOTAL,20200402,\n"
-          b"Brazil,BRA,,,,,NAT_TOTAL,20200401,75.0\n"
-          b"Argentina,ARG,,,,,NAT_TOTAL,20200401,90.0\n")
+OXCGRT = (b"CountryName,CountryCode,RegionName,RegionCode,CityName,CityCode,Jurisdiction,Date,"
+          b"C2M_Workplace.closing,C6M_Stay.at.home.requirements,StringencyIndex_Average,ContainmentHealthIndex_Average\n"
+          b"Brazil,BRA,Sao Paulo,BR_SP,,,STATE_TOTAL,20200401,3,1,80.0,70.5\n"
+          b"Brazil,BRA,Sao Paulo,BR_SP,,,STATE_TOTAL,20200402,3,2,70.0,66.5\n"
+          b"Brazil,BRA,Sao Paulo,BR_SP,Sao Paulo,BR_3550308,CITY_TOTAL,20200401,0,3,99.0,99.0\n"
+          b"Brazil,BRA,Amazonas,BR_AM,,,STATE_TOTAL,20200401,2,1,60.0,55.0\n"
+          b"Brazil,BRA,Amazonas,BR_AM,,,STATE_TOTAL,20200402,2,1,,\n"
+          b"Brazil,BRA,,,,,NAT_TOTAL,20200401,3,1,75.0,70.0\n"
+          b"Argentina,ARG,,,,,NAT_TOTAL,20200401,3,3,90.0,85.0\n")
+# Two subsystems over 1 and 2 April 2020; the Northeast misses its 05:00 on the 2nd. Each hour's value is
+# its hour of the day plus 100 (North) or 200 (Northeast), so a day's mean is 111.5 or 211.5.
+ONS_HOURLY_2020 = ([("N", t, 100.0 + int(t[11:13])) for d in ("2020-04-01", "2020-04-02") for t in hours(d)]
+                   + [("NE", t, 200.0 + int(t[11:13])) for t in hours("2020-04-01") + hours("2020-04-02", skip=(5,))])
+# Monthly MWh, January 2020 to March 2021 (the 2021 months preliminary): all classes and homes.
+EPE = {
+    "CONSUMO POR UF": {"TOTAL POR UF": [300.0] * 12 + [330.0, 320.0, 310.0], "Acre": [100.0] * 12 + [110.0] * 3,
+                       "Sao Paulo": [200.0] * 12 + [220.0, 210.0, 200.0]},
+    "CONSUMO RESIDENCIAL POR UF": {**{label: [1.0] * 12 for label in BY_ID["epe_consumption_states"]["labels"].values()},
+                                   "TOTAL POR UF": [30.0] * 12, "Acre": [10.0] * 12, "Sao Paulo": [20.0] * 12},
+}
 
 
 def url_bcb(code: int) -> str:
@@ -74,6 +122,8 @@ class FakeWeb:
             BY_ID["ons_load_daily"]["api"].replace("{year}", "2020"): ons(ONS_2020),
             BY_ID["ons_load_daily"]["api"].replace("{year}", "2021"): ons(ONS_2021),
             BY_ID["oxcgrt_stringency_br_states"]["api"]: OXCGRT,
+            BY_ID["ons_load_hourly"]["api"].replace("{year}", "2020"): ons_hourly(ONS_HOURLY_2020),
+            BY_ID["epe_consumption_states"]["api"]: epe_workbook(EPE),
         }
         self.asked: list[str] = []
 
@@ -125,6 +175,27 @@ class ReadersTest(unittest.TestCase):
     def test_oxcgrt_keeps_brazils_state_totals_only(self):
         self.assertEqual(catalogue.parse_oxcgrt(OXCGRT), {"SP": {"2020-04-01": 80.0, "2020-04-02": 70.0}, "AM": {"2020-04-01": 60.0}})
 
+    def test_oxcgrt_reads_the_column_a_series_names(self):
+        self.assertEqual(catalogue.parse_oxcgrt(OXCGRT, "C6M_Stay.at.home.requirements"),
+                         {"SP": {"2020-04-01": 1.0, "2020-04-02": 2.0}, "AM": {"2020-04-01": 1.0, "2020-04-02": 1.0}})
+        self.assertEqual(catalogue.parse_oxcgrt(OXCGRT, "ContainmentHealthIndex_Average")["SP"], {"2020-04-01": 70.5, "2020-04-02": 66.5})
+
+    def test_ons_hourly_keeps_each_hour_and_sums_sin_over_the_hours_all_four_have(self):
+        body = ons_hourly([("N", "2020-04-01 00:00:00", 1.0), ("NE", "2020-04-01 00:00:00", 2.0), ("S", "2020-04-01 00:00:00", 3.0),
+                           ("SE", "2020-04-01 00:00:00", 4.0), ("N", "2020-04-01 01:00:00", 1.5), ("S", "2020-04-01 01:00:00", "")])
+        table = catalogue.parse_ons_hourly(body)
+        self.assertEqual(table["N"], {"2020-04-01 00:00": 1.0, "2020-04-01 01:00": 1.5})
+        self.assertNotIn("2020-04-01 01:00", table["S"], "an empty hour is not published")
+        self.assertEqual(table["SIN"], {"2020-04-01 00:00": 10.0})
+
+    def test_epe_reads_each_month_of_a_row_and_drops_the_preliminary_star(self):
+        table = catalogue.parse_epe(epe_workbook(EPE), "CONSUMO POR UF")
+        self.assertEqual(sorted(table), ["Acre", "Sao Paulo", "TOTAL POR UF"], "the note row holds no numbers")
+        self.assertEqual(len(table["Sao Paulo"]), 15)
+        self.assertEqual((table["Sao Paulo"]["2020-01-01"], table["Sao Paulo"]["2021-03-01"]), (200.0, 200.0))
+        with self.assertRaises(ValueError):
+            catalogue.parse_epe(epe_workbook(EPE), "CONSUMO LIVRE POR UF")
+
     def test_bcb_requests_fill_the_code_and_both_dates_in_order(self):
         url = catalogue.bcb_url(BY_ID["bcb_ibcr_regions"]["api"], 25388, dt.date(2000, 1, 1), TODAY)
         self.assertEqual(url, url_bcb(25388))
@@ -133,17 +204,36 @@ class ReadersTest(unittest.TestCase):
 
 
 class ListSeriesTest(ToolTest):
-    def test_lists_the_five_series_with_their_areas(self):
+    def test_lists_the_fifteen_series_with_their_areas(self):
         out, is_error = self.call("list_series", {})
         self.assertFalse(is_error)
-        self.assertEqual([s["id"] for s in out["series"]], ["ons_load_daily", "oxcgrt_stringency_br_states", "bcb_ibcbr",
-                                                            "bcb_ibcbr_sa", "bcb_ibcr_regions"])
-        per_area = {s["id"]: len(s["areas"]) for s in out["series"] if "areas" in s}
-        self.assertEqual(per_area, {"ons_load_daily": 5, "oxcgrt_stringency_br_states": 27, "bcb_ibcr_regions": 5})
+        self.assertEqual([s["id"] for s in out["series"]], [
+            "ons_load_daily", "ons_load_hourly", "epe_consumption_states", "epe_residential_consumption_states",
+            "epe_commercial_consumption_states", "epe_industrial_consumption_states", "oxcgrt_stringency_br_states",
+            "oxcgrt_containment_health_br_states", "oxcgrt_workplace_closing_br_states", "oxcgrt_stay_at_home_br_states",
+            "bcb_ibcbr", "bcb_ibcbr_sa", "bcb_ibcr_regions", "bcb_ibcr_states", "bcb_ibcr_states_sa"])
+        listed = {s["id"]: len(s["areas"]) for s in out["series"] if isinstance(s.get("areas"), dict)}
+        self.assertEqual(listed, {"ons_load_daily": 5, "epe_consumption_states": 28, "oxcgrt_stringency_br_states": 27,
+                                  "bcb_ibcr_regions": 5, "bcb_ibcr_states": 13})
         self.assertEqual(self.web.asked, [], "listing downloads nothing")
 
+    def test_a_repeated_field_names_the_series_that_first_gave_it(self):
+        out = {s["id"]: s for s in self.call("list_series", {})[0]["series"]}
+        self.assertEqual(out["ons_load_hourly"]["areas"], "the same as ons_load_daily")
+        self.assertEqual(out["epe_industrial_consumption_states"]["licence"], "the same as epe_consumption_states")
+        self.assertEqual(out["oxcgrt_stay_at_home_br_states"]["areas"], "the same as oxcgrt_stringency_br_states")
+        self.assertEqual(out["bcb_ibcr_states_sa"]["areas"], "the same as bcb_ibcr_states")
+        self.assertEqual(out["epe_consumption_states"]["longer_periods"], "sum of the published values, whole periods only")
+        self.assertEqual(out["bcb_ibcbr"]["longer_periods"], "mean of the published values")
+        for s in out.values():
+            for k in catalogue.SHARED:
+                if isinstance(s.get(k), str) and s[k].startswith("the same as "):
+                    self.assertIn(s[k].removeprefix("the same as "), list(out)[:list(out).index(s["id"])])
+
     def test_the_list_fits_in_one_tool_result(self):
-        self.assertLess(len(self.box.call("list_series", {})[0]), RESULT_CHARS)
+        text, is_error = self.box.call("list_series", {})
+        self.assertFalse(is_error)
+        self.assertLess(len(text), LIST_CHARS)
 
     def test_without_a_catalogue_the_tools_do_not_exist(self):
         out, is_error = self.call("get_series", {"series_id": "bcb_ibcbr"}, Toolbox())
@@ -213,6 +303,52 @@ class GetSeriesTest(ToolTest):
                                           "sha256": hashlib.sha256(OXCGRT).hexdigest(),
                                           "retrieved_at": "2026-12-01T10:00:00+00:00"}])
 
+    def test_an_hourly_series_by_hour_and_by_day_with_a_missing_hour_named(self):
+        out = self.get(series_id="ons_load_hourly", areas=["N", "NE"], start_month="2020-04", end_month="2020-04")
+        self.assertEqual(out["period"], "hour")
+        self.assertEqual(out["rows"][0], ["2020-04-01 00:00", 100.0, 200.0])
+        self.assertEqual(out["rows_stored"], 47, "the Northeast's missing hour leaves that hour out")
+        self.assertIn("2020-04-02 05:00: no value for NE, so the period is left out.", out["notes"])
+        out = self.get(series_id="ons_load_hourly", areas=["N", "NE"], start_month="2020-04", end_month="2020-04", period="day")
+        self.assertEqual(out["values"], "mean of the published hourly values in each day")
+        self.assertEqual(out["rows"][0], ["2020-04-01", 111.5, 211.5])
+        self.assertIn("2020-04-02 holds 23 of 24 published values.", out["notes"])
+        self.assertIn("The provider publishes to 2020-04-02 23:00: nothing later yet.", out["notes"])
+
+    def test_monthly_consumption_by_state_adds_up_over_a_year_and_a_short_year_is_left_out(self):
+        out = self.get(series_id="epe_consumption_states", areas=["BR", "SP"], start_month="2020-11", end_month="2021-02")
+        self.assertEqual(out["columns"], ["period", "BR", "SP"])
+        self.assertEqual(out["rows"], [["2020-11", 300.0, 200.0], ["2020-12", 300.0, 200.0], ["2021-01", 330.0, 220.0],
+                                       ["2021-02", 320.0, 210.0]])
+        out = self.get(series_id="epe_consumption_states", areas=["AC"], start_month="2020-01", end_month="2021-12", period="year")
+        self.assertEqual(out["values"], "sum of the published monthly values in each year")
+        self.assertEqual(out["rows"], [["2020", 1200.0]], "three months of 2021 summed would read as a collapse")
+        self.assertIn("2021 holds 3 of 12 published values, so the period is left out: "
+                      "a sum over part of it would not compare with the others.", out["notes"])
+        refusal = self.refused(series_id="epe_consumption_states", areas=["AC"], start_month="2021-01", end_month="2021-12", period="year")
+        self.assertIn("has no whole year from 2021-01 to 2021-12. 2021 holds 3 of 12 published values", refusal)
+        self.assertIn("Ask with period 'month'", refusal)
+
+    def test_the_workbook_is_parsed_through_defusedxml(self):
+        from openpyxl.xml import DEFUSEDXML
+        self.assertTrue(DEFUSEDXML, "requirements.txt installs defusedxml, and openpyxl uses it when present")
+
+    def test_two_series_from_one_workbook_or_one_file_download_it_once(self):
+        self.get(series_id="epe_consumption_states", areas=["SP"], start_month="2020-01", end_month="2020-01")
+        homes = self.get(series_id="epe_residential_consumption_states", areas=["SP"], start_month="2020-01", end_month="2020-01")
+        self.assertEqual(homes["rows"], [["2020-01", 20.0]])
+        self.get(series_id="oxcgrt_stringency_br_states", areas=["SP"], start_month="2020-04", end_month="2020-04")
+        stay = self.get(series_id="oxcgrt_stay_at_home_br_states", areas=["SP"], start_month="2020-04", end_month="2020-04", period="month")
+        self.assertEqual(stay["rows"], [["2020-04", 1.5]])
+        self.assertEqual(sorted(self.web.asked), sorted([BY_ID["epe_consumption_states"]["api"], BY_ID["oxcgrt_stringency_br_states"]["api"]]))
+
+    def test_one_call_can_ask_for_brazil_and_all_27_states(self):
+        every = list(BY_ID["epe_consumption_states"]["areas"])
+        out = self.get(series_id="epe_residential_consumption_states", areas=every, start_month="2020-01", end_month="2020-01")
+        self.assertEqual(out["columns"], ["period", *every])
+        self.assertEqual(out["rows"][0][:4], ["2020-01", 30.0, 1.0, 10.0])
+        self.assertNotIn("notes", out)
+
     def test_a_single_area_given_as_text_is_read_as_one_area(self):
         self.assertEqual(self.get(series_id="ons_load_daily", areas="NE", start_month="2021-01", end_month="2021-01", period="month")["rows"],
                          [["2021-01", 11.0]])
@@ -225,8 +361,9 @@ class RefusalsTest(ToolTest):
     def test_areas(self):
         self.assertIn("published per area", self.refused(series_id="ons_load_daily", start_month="2020-01", end_month="2020-01"))
         self.assertIn("unknown: CO", self.refused(series_id="ons_load_daily", areas=["CO"], start_month="2020-01", end_month="2020-01"))
-        too_many = ["AC", "AL", "AP", "AM", "BA", "CE", "DF"]
-        self.assertIn("1 to 6", self.refused(series_id="oxcgrt_stringency_br_states", areas=too_many, start_month="2020-04", end_month="2020-04"))
+        self.assertIn("name 1 to 28 of BR, RO", self.refused(series_id="epe_consumption_states", areas=["SP", "XX"], start_month="2020-01", end_month="2020-01"))
+        self.assertIn("period can be hour, day, month, year", self.refused(series_id="ons_load_hourly", areas=["N"], start_month="2020-04", end_month="2020-04", period="week"))
+        self.assertIn("period can be month, year", self.refused(series_id="epe_consumption_states", areas=["SP"], start_month="2020-01", end_month="2020-01", period="day"))
         self.assertIn("leave areas out", self.refused(series_id="bcb_ibcbr", areas=["NE"], start_month="2020-01", end_month="2020-02"))
 
     def test_periods_and_months(self):
@@ -384,6 +521,59 @@ class AnswerWithTheCatalogueTest(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(header["catalogue"], [e["id"] for e in ENTRIES])
         self.assertEqual([d["url"] for d in downloads], [url_bcb(24363)])
+
+
+@unittest.skipUnless(os.environ.get("ASK_LIVE"), "set ASK_LIVE=1 to check the new series against the providers' real files")
+class ProvidersLiveTest(unittest.TestCase):
+    """What catalogue.yaml says of the series added on 5 December 2026, checked on the providers' own
+    files (network): the figures the pull request quotes come from here."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.box = Toolbox(catalogue=ENTRIES, sources=catalogue.Sources())
+
+    def get(self, **args) -> dict:
+        text, is_error = self.box.call("get_series", args)
+        self.assertFalse(is_error, text)
+        return json.loads(text)
+
+    def test_april_2020_by_class_against_april_2018_and_2019(self):
+        # Homes used more electricity in the first lockdown month; commerce and industry used less.
+        want = {"epe_consumption_states": -7.75, "epe_residential_consumption_states": 4.48,
+                "epe_commercial_consumption_states": -18.56, "epe_industrial_consumption_states": -13.99}
+        for sid, pct in want.items():
+            rows = {r[0]: r[1] for r in self.get(series_id=sid, areas=["BR"], start_month="2018-04", end_month="2020-04")["rows"]}
+            base = (rows["2018-04"] + rows["2019-04"]) / 2
+            self.assertEqual(round(100 * (rows["2020-04"] / base - 1), 2), pct, sid)
+
+    def test_epes_brazil_row_is_its_27_states_summed_every_month(self):
+        body = self.box.sources.body(BY_ID["epe_consumption_states"]["api"])
+        labels = BY_ID["epe_consumption_states"]["labels"]
+        for sid in ("epe_consumption_states", "epe_residential_consumption_states",
+                    "epe_commercial_consumption_states", "epe_industrial_consumption_states"):
+            table = catalogue.parse_epe(body, BY_ID[sid]["sheet"])
+            states = [table[labels[a]] for a in labels if a != "BR"]
+            self.assertEqual(len(states), 27)
+            for month, total in table[labels["BR"]].items():
+                self.assertAlmostEqual(total, sum(s[month] for s in states), delta=1e-6, msg=(sid, month))
+
+    def test_ons_hours_average_to_ons_days(self):
+        for year in ("2019", "2021", "2024"):
+            hours = catalogue.parse_ons_hourly(self.box.sources.body(BY_ID["ons_load_hourly"]["api"].replace("{year}", year)))
+            days = catalogue.parse_ons(self.box.sources.body(BY_ID["ons_load_daily"]["api"].replace("{year}", year)))
+            for area in ("N", "NE", "S", "SE"):
+                by_day: dict = {}
+                for t, v in hours[area].items():
+                    by_day.setdefault(t[:10], []).append(v)
+                self.assertEqual(set(by_day), set(days[area]), (year, area))
+                for day, values in by_day.items():
+                    self.assertAlmostEqual(sum(values) / len(values), days[area][day], delta=1e-6, msg=(year, area, day))
+
+    def test_each_states_ibcr_averages_100_over_2022(self):
+        out = self.get(series_id="bcb_ibcr_states", areas=list(BY_ID["bcb_ibcr_states"]["areas"]),
+                       start_month="2022-01", end_month="2022-12", period="year")
+        [row] = out["rows"]
+        self.assertEqual([round(v, 1) for v in row[1:]], [100.0] * 13)
 
 
 if __name__ == "__main__":

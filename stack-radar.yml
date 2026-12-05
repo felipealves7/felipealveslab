@@ -37,8 +37,9 @@ trial:
   - name: IANA Time Zone Database rules and computed sun position as join keys
     area: joining timestamped events to clock law and daylight
     evidence: /lab/spring-clock-change-road-deaths, https://github.com/felipealves7/felipealveslab/pull/57
-  - name: Parquet files on Cloudflare R2
+  - name: Parquet files, in the repository while a lab's data is small and on Cloudflare R2 once it is not
     area: storage for joined datasets
+    evidence: the January lab's 13 tables (1 MB) in data/power-lockdown/parquet/ and data/reference/parquet/, read by the semantic layer's dbt sources, https://github.com/felipealves7/felipealveslab/pull/120
   - name: DuckDB-WASM
     area: in-browser SQL explorer over a lab's joined data, loaded on demand
   - name: Altair (Vega-Lite)
@@ -48,7 +49,7 @@ trial:
     area: large public sources, for example GH Archive and NOAA weather
   - name: MetricFlow (the dbt Semantic Layer engine) on DuckDB
     area: governed metric definitions for Ask the Ledger and Ask this lab panels; Apache 2.0 from 0.209.0
-    evidence: pipelines/semantic-layer, where 44 of 44 scoped Ask the Ledger cases match the gold answers; its first joined model, the lockdown and power-load lab's state-to-subsystem bridge (pipelines/semantic-layer/models/power_lockdown), https://github.com/felipealves7/felipealveslab/pull/88
+    evidence: pipelines/semantic-layer, where 44 of 44 scoped Ask the Ledger cases match the gold answers; its first joined model, the lockdown and power-load lab's state-to-subsystem bridge (pipelines/semantic-layer/models/power_lockdown), https://github.com/felipealves7/felipealveslab/pull/88; the January lab's 20 metrics from an hour to a year, each checked against an independent calculation (pipelines/semantic-layer/test_january_metrics.py), https://github.com/felipealves7/felipealveslab/pull/120
   - name: dbt docs as one static page served with the site
     area: the main artifact of a data-engineering lab, embedded on its page
     evidence: /lab-docs/semantic-layer/, embedded on /lab/brazil-lockdown-power-load, https://github.com/felipealves7/felipealveslab/pull/88

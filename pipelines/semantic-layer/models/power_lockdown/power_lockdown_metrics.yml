@@ -1,13 +1,148 @@
-# Built from other metrics: summed first and divided after, at whatever level of detail a
-# question asks for, so a month's change is never an average of daily changes.
+# Built from other metrics: summed first and divided after, at whatever level of detail a question
+# asks for, so a month's change is never an average of daily changes. Three ways to compare load with
+# "normal" are kept apart by name, because they give different answers for the same month:
+#
+# - load_change_pct: comparable days only, each against the same weekdays 364 and 728 days earlier.
+#   For days, weeks, a set of days such as the lockdown window, and one subsystem's month.
+# - load_change_calendar_pct: the average load of a calendar month, quarter or year, over all its full
+#   days, against the same period's average in the two years before. ONS publishes load as an
+#   average (MWmed); the lab page's month and quarter figures.
+# - load_yoy_pct: the average load of a calendar period against the same period one year earlier.
+#   Year on year, as most published comparisons go; the benchmark's convention.
+#
+# "The two years before" is 2018 and 2019 for 2020, and 2019 and 2020, the lockdown year, for 2021.
+# The activity metrics mirror the last two, so a gap between load and activity compares like with like.
 metrics:
   - name: load_change_pct
-    label: Change in power load against 2018-19 (%)
+    label: Change in power load against the same weekdays of the two years before (%)
     description: >
       Load on comparable days against the mean of the same weekdays 364 and 728 days earlier, in
-      per cent. Negative is a fall. Holidays, bridge, Carnival and Easter days are left out.
+      per cent. Negative is a fall. Holidays, bridge, Carnival and Easter days are left out. A day in
+      2020 compares with days in 2018 and 2019 (bar the year's last days); a day in 2021, with 2019
+      and 2020.
     type: derived
     expr: (compared_load_mwh - reference_load_mwh) * 100.0 / nullif(reference_load_mwh, 0)
     input_metrics:
       - name: compared_load_mwh
       - name: reference_load_mwh
+
+  - name: hourly_load_change_pct
+    label: Change in power load by hour against the same weekdays of the two years before (%)
+    description: >
+      Load in comparable hours against the mean of the same clock hour on the same weekdays 364 and
+      728 days earlier, in per cent. By hour, each hour's own change; over a set of hours, their
+      summed load against their summed reference. Bound it by whole days, with a filter on
+      TimeDimension('metric_time', 'day'), or ask by hour: a time constraint at a coarser grain ends
+      at 00:00 of its last day and drops that day's other hours.
+    type: derived
+    expr: (compared_hour_load_mwh - reference_hour_load_mwh) * 100.0 / nullif(reference_hour_load_mwh, 0)
+    input_metrics:
+      - name: compared_hour_load_mwh
+      - name: reference_hour_load_mwh
+
+  - name: average_load_mwmed
+    label: Average power load (MWmed)
+    description: >
+      The energy drawn over the period divided by its hours: the average power, in MWmed, the unit ONS
+      publishes. For Brazil, the four subsystems summed. Only full days count.
+    type: derived
+    expr: load_mwh / nullif(24 * load_days, 0)
+    input_metrics:
+      - name: load_mwh
+      - name: load_days
+
+  - name: load_change_calendar_pct
+    label: Change in power load against the same months of the two years before (%)
+    description: >
+      The average load of a calendar period (month, quarter or year), over all its full days, against
+      the mean of the same period's average in the two years before, in per cent: 2018 and 2019 for
+      2020, 2019 and 2020 for 2021. Averages, not totals, so a leap-year February or a period short of
+      a full day compares fairly. Query it by month, quarter or year.
+    type: derived
+    expr: >-
+      (load_mwh / load_days - (load_mwh_1y / load_days_1y + load_mwh_2y / load_days_2y) / 2) * 100.0
+      / nullif((load_mwh_1y / load_days_1y + load_mwh_2y / load_days_2y) / 2, 0)
+    input_metrics:
+      - name: load_mwh
+      - name: load_days
+      - name: load_mwh
+        offset_window: 1 year
+        alias: load_mwh_1y
+      - name: load_days
+        offset_window: 1 year
+        alias: load_days_1y
+      - name: load_mwh
+        offset_window: 2 years
+        alias: load_mwh_2y
+      - name: load_days
+        offset_window: 2 years
+        alias: load_days_2y
+
+  - name: load_yoy_pct
+    label: Change in average power load, year on year (%)
+    description: >
+      The average load of a calendar period against the same period one year earlier, in per cent.
+      Averages, not totals, so a leap-year February compares fairly. Query it by month, quarter or year.
+    type: derived
+    expr: (load_mwh / load_days - load_mwh_1y / load_days_1y) * 100.0 / nullif(load_mwh_1y / load_days_1y, 0)
+    input_metrics:
+      - name: load_mwh
+      - name: load_days
+      - name: load_mwh
+        offset_window: 1 year
+        alias: load_mwh_1y
+      - name: load_days
+        offset_window: 1 year
+        alias: load_days_1y
+
+  - name: activity_change_pct
+    label: Change in economic activity against the same months of the two years before (%)
+    description: >
+      IBC-Br (not seasonally adjusted) in a month, quarter or year against the mean of the same period
+      in the two years before, in per cent: 2018 and 2019 for 2020, 2019 and 2020 for 2021. A quarter
+      or a year is the mean of its months.
+    type: derived
+    expr: (ibcbr - (ibcbr_1y + ibcbr_2y) / 2) * 100.0 / nullif((ibcbr_1y + ibcbr_2y) / 2, 0)
+    input_metrics:
+      - name: ibcbr
+      - name: ibcbr
+        offset_window: 1 year
+        alias: ibcbr_1y
+      - name: ibcbr
+        offset_window: 2 years
+        alias: ibcbr_2y
+
+  - name: activity_yoy_pct
+    label: Change in economic activity, year on year (%)
+    description: >
+      IBC-Br (not seasonally adjusted) in a month, quarter or year against the same period one year
+      earlier, in per cent.
+    type: derived
+    expr: (ibcbr - ibcbr_1y) * 100.0 / nullif(ibcbr_1y, 0)
+    input_metrics:
+      - name: ibcbr
+      - name: ibcbr
+        offset_window: 1 year
+        alias: ibcbr_1y
+
+  - name: load_vs_activity_gap_pp
+    label: Power load against economic activity, against the two years before (percentage points)
+    description: >
+      load_change_calendar_pct less activity_change_pct, for Brazil as a whole. Positive when power use
+      fell less than the economy (or rose more). Query it by month, quarter or year.
+    type: derived
+    expr: load_change_calendar_pct - activity_change_pct
+    input_metrics:
+      - name: load_change_calendar_pct
+      - name: activity_change_pct
+
+  - name: load_vs_activity_gap_yoy_pp
+    label: Power load against economic activity, year on year (percentage points)
+    description: >
+      load_yoy_pct less activity_yoy_pct, for Brazil as a whole. Positive when power use fell less than
+      the economy (or rose more). Query it by month, quarter or year.
+    type: derived
+    expr: load_yoy_pct - activity_yoy_pct
+    input_metrics:
+      - name: load_yoy_pct
+      - name: activity_yoy_pct

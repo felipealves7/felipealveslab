@@ -45,5 +45,26 @@ download with a different hash is a revision, not the same file.
   earlier), `comparable` (1 if none of the three days is a holiday-type day).
 - `ibcbr.csv`: `month`, `ibcbr` (24363), `ibcbr_sa` (24364).
 
-The semantic layer (`pipelines/semantic-layer/models/power_lockdown/`) reads the raw files and these
-tables.
+## Parquet copies, in `parquet/`
+
+`pipelines/semantic-layer/build_parquet.py` writes every file above as typed Parquet, and the
+semantic layer (`pipelines/semantic-layer/models/power_lockdown/`) reads those copies. A copy
+changes no value: columns get a declared type, empty fields become NULL, rows are sorted by their
+key. `parquet/manifest.json` lists each table with its rows, columns, source, licence and the SHA-256
+of the files it was read from; each Parquet file carries its source and licence as key-value
+metadata too.
+
+| Table | One row per | From | Licence |
+| --- | --- | --- | --- |
+| `ons_load_hourly` | subsystem and hour, 2018 to 2021 (140,256) | `raw/ons/CURVA_CARGA_2018.csv` to `2021.csv` | Creative Commons Attribution (ONS) |
+| `ons_substations` | substation (1,689) | `raw/ons/SUBESTACAO.csv` | Creative Commons Attribution (ONS) |
+| `ons_transformer_capacity` | basic-grid transformer (2,051) | `raw/ons/CAPACIDADE_TRANSFORMACAO.csv` | Creative Commons Attribution (ONS) |
+| `oxcgrt_stringency_states` | state and day, 2020 and 2021 (19,737) | `raw/oxcgrt/brazil-states-2020-2021.csv` | CC BY 4.0 (OxCGRT) |
+| `bcb_ibcbr` | series and month, 2017 to 2021 (120) | `raw/bcb/ibcbr-24363.json` and `ibcbr-24364.json` | ODbL (BCB) |
+| `daily_load` | subsystem and day (5,840) | `daily_load.csv` | Creative Commons Attribution (derived from ONS) |
+| `bridge` | state (27) | `bridge.csv` | Creative Commons Attribution (derived from ONS) |
+| `calendar` | day, 2018 to 2021 (1,461) | `calendar.csv` | MIT (this repository) |
+| `ibcbr` | month, 2017 to 2021 (60) | `ibcbr.csv` | ODbL (derived from BCB) |
+
+After a new download or a new run of `analyse.mjs`, run `build_parquet.py` again; its `--check`, run
+by the semantic layer's tests in CI, fails while a copy is stale.
