@@ -2,7 +2,7 @@
   "checked": "2026-11-22",
   "how": "Requested signed out. Figma's oEmbed endpoint returned the file's title and a thumbnail. The embed URL below loaded in headless Chrome from a local page and was clicked through: ready, unit open, pick a bag, baggage offloaded, pick a bag. The embed redirects through www.figma.com before it shows the prototype.",
   "synthetic": true,
-  "label": "My prototype of the loader’s check, not the real system. The process and the checks are simplified, and the flights, tags and units are synthetic.",
+  "label": "Prototype of the loader’s check, not the live system. The process and the checks are simplified, and the flights, tags and units are synthetic.",
   "figma": {
     "title": "BRS loader scan — MVP prototype",
     "fileKey": "FO8nwtyO1PRU0SWXo9VEAY",
