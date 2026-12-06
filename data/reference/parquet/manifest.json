@@ -1,0 +1,133 @@
+{
+ "built_by": "pipelines/semantic-layer/build_parquet.py",
+ "tables": [
+  {
+   "table": "states",
+   "file": "states.parquet",
+   "description": "Brazil's 27 federative units: two-letter code, name, IBGE code, ISO 3166-2 code and IBGE region.",
+   "from": [
+    {
+     "file": "states.csv",
+     "sha256": "afdca5a60b673aa95e5c46ef87d3adb2e196f01ea21a51c4c3da63e87b9a931f"
+    }
+   ],
+   "rows": 27,
+   "columns": [
+    [
+     "state",
+     "VARCHAR"
+    ],
+    [
+     "state_name",
+     "VARCHAR"
+    ],
+    [
+     "ibge_code",
+     "VARCHAR"
+    ],
+    [
+     "iso_3166_2",
+     "VARCHAR"
+    ],
+    [
+     "region",
+     "VARCHAR"
+    ]
+   ],
+   "source": "IBGE Localidades API (names, codes, regions) and Debian iso-codes (ISO 3166-2), via pipelines/semantic-layer/reference.py",
+   "licence": "IBGE: not verified (its terms page sits behind a browser check). ISO 3166-2 codes: LGPL-2.1-or-later, as stated in the Debian iso-codes project's REUSE.toml"
+  },
+  {
+   "table": "regions",
+   "file": "regions.parquet",
+   "description": "IBGE's five regions, with English and Portuguese names and IBGE codes.",
+   "from": [
+    {
+     "file": "regions.csv",
+     "sha256": "85b8ae5963950d28acf21082a0c955e17e9d9d900e240a6e00abf50cd223af22"
+    }
+   ],
+   "rows": 5,
+   "columns": [
+    [
+     "region",
+     "VARCHAR"
+    ],
+    [
+     "region_name",
+     "VARCHAR"
+    ],
+    [
+     "region_name_pt",
+     "VARCHAR"
+    ],
+    [
+     "ibge_code",
+     "VARCHAR"
+    ]
+   ],
+   "source": "IBGE Localidades API, via pipelines/semantic-layer/reference.py",
+   "licence": "Not verified (IBGE's terms page sits behind a browser check)"
+  },
+  {
+   "table": "subsystems",
+   "file": "subsystems.parquet",
+   "description": "The four ONS subsystems of the national grid, with the name ONS and CCEE write in their files.",
+   "from": [
+    {
+     "file": "subsystems.csv",
+     "sha256": "f6bbd613829a30e3ee119b2b12f9eba9c3da9a6fb4423b3726b0a5ab4e852223"
+    }
+   ],
+   "rows": 4,
+   "columns": [
+    [
+     "subsystem_id",
+     "VARCHAR"
+    ],
+    [
+     "subsystem_name",
+     "VARCHAR"
+    ],
+    [
+     "name_pt",
+     "VARCHAR"
+    ]
+   ],
+   "source": "Read from the ONS hourly load files by pipelines/semantic-layer/reference.py",
+   "licence": "Creative Commons Attribution, as stated on the ONS open data portal's record for the dataset"
+  },
+  {
+   "table": "currencies",
+   "file": "currencies.parquet",
+   "description": "The currencies the Lab's data and costs come in, from ISO 4217 List One: AED, BRL and USD.",
+   "from": [
+    {
+     "file": "currencies.csv",
+     "sha256": "ae67a406551ef8f685883dfc873e5e5abdae80e52502116a0760749dc29f88da"
+    }
+   ],
+   "rows": 3,
+   "columns": [
+    [
+     "currency_code",
+     "VARCHAR"
+    ],
+    [
+     "numeric_code",
+     "VARCHAR"
+    ],
+    [
+     "currency_name",
+     "VARCHAR"
+    ],
+    [
+     "minor_units",
+     "INTEGER"
+    ]
+   ],
+   "source": "ISO 4217 List One, published by SIX, via pipelines/semantic-layer/reference.py",
+   "licence": "No licence stated by SIX, which publishes the list free of charge"
+  }
+ ]
+}

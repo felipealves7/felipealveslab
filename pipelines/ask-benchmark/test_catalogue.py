@@ -18,8 +18,8 @@ sys.path.insert(0, str(HERE))
 import catalogue  # noqa: E402
 
 FIELDS = ["id", "name", "provider", "api", "unit", "frequency", "release_lag", "revisions", "licence", "docs", "checked"]
-OPTIONAL = {"codes", "reader", "areas"}
-FREQUENCIES = {"daily", "monthly", "quarterly", "annual"}
+OPTIONAL = {"codes", "reader", "areas", "sheet", "column", "labels", "aggregate"}
+FREQUENCIES = {"hourly", "daily", "monthly", "quarterly", "annual"}
 PLACEHOLDERS = {"year", "code", "dd/MM/yyyy"}
 
 
@@ -104,6 +104,34 @@ class CatalogueTest(unittest.TestCase):
                         self.assertIsInstance(name, str)
                 if "codes" in s:
                     self.assertEqual(list(s["areas"]), list(s["codes"]), "the same areas, in the same order")
+
+    def test_a_series_names_its_sheet_or_column_only_where_its_reader_needs_one(self):
+        for s in self.series:
+            with self.subTest(series=s["id"]):
+                reader = s.get("reader")
+                self.assertEqual("sheet" in s, reader == "epe_monthly_xlsx")
+                self.assertEqual("labels" in s, reader == "epe_monthly_xlsx")
+                self.assertEqual("column" in s, reader == "oxcgrt_compact")
+                if "labels" in s:
+                    self.assertEqual(list(s["labels"]), list(s["areas"]), "a row label for each area, in the same order")
+                    self.assertEqual(len(set(s["labels"].values())), len(s["labels"]), "one row per area")
+
+    def test_series_that_share_a_file_read_different_parts_of_it(self):
+        parts = [(s["api"], s.get("sheet") or s.get("column") or str(s.get("codes"))) for s in self.series]
+        self.assertEqual(len(parts), len(set(parts)), "two series that read the same file and part would be one series")
+
+    def test_a_longer_period_is_a_mean_or_a_sum(self):
+        for s in self.series:
+            with self.subTest(series=s["id"]):
+                self.assertIn(s.get("aggregate", "mean"), catalogue.AGGREGATES)
+        sums = sorted(s["id"] for s in self.series if s.get("aggregate") == "sum")
+        self.assertEqual(sums, sorted(s["id"] for s in self.series if s["id"].startswith("epe_")),
+                         "only consumption, a flow, adds up; levels and indices average")
+
+    def test_one_call_can_ask_for_every_area_of_a_series(self):
+        for s in self.series:
+            if "areas" in s:
+                self.assertLessEqual(len(s["areas"]), catalogue.MAX_AREAS, s["id"])
 
     def test_no_secrets_in_any_request(self):
         for s in self.series:

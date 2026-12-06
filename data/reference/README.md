@@ -16,6 +16,9 @@ it writes.
 | `subsystems.csv` | ONS subsystem of the national grid | `subsystem_id`, `subsystem_name` (English), `name_pt` |
 | `currencies.csv` | currency the Lab uses | `currency_code`, `numeric_code`, `currency_name`, `minor_units` |
 
+`pipelines/semantic-layer/build_parquet.py` also writes each table as typed Parquet to `parquet/`,
+with `parquet/manifest.json`; the shared dimensions in dbt read those copies.
+
 The same two letters can mean three things: SE is Sergipe in `states.csv`, the Southeast region in
 `regions.csv` and the Southeast/Centre-West subsystem in `subsystems.csv`. Each lives in its own
 dimension with its own key, so no column mixes them.

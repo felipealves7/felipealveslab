@@ -1,4 +1,7 @@
-# The four-setup benchmark: the semantic layer's engine plus the Anthropic SDK.
+# The four-setup benchmark: the semantic layer's engine plus the Anthropic SDK, and openpyxl (which
+# reads through defusedxml when it is installed) for EPE's consumption workbook in the catalogue.
 -r ../semantic-layer/requirements.txt
 anthropic==2.14.0
 PyYAML==6.0.4
+openpyxl==3.1.5
+defusedxml==0.7.1
