@@ -5,6 +5,10 @@
 -- Every value below was computed by MetricFlow from the metric definitions in pipelines/semantic-layer.
 -- The ledger's figures are synthetic data, built for the Lab. Load with pipelines/ask-the-lab/load_d1.py,
 -- which creates the view last, after checking that every figure arrived.
+-- Licences: each metric's source names its data's. The figures built on IBC-Br (Banco Central do
+-- Brasil) are a database derived from ODbL 1.0 data and carry ODbL 1.0; the power load figures carry
+-- ONS's Creative Commons Attribution licence, the stringency figures OxCGRT's CC BY 4.0, and the
+-- synthetic ledger's figures this repository's MIT licence. Download dates: data/power-lockdown/README.md.
 
 CREATE TABLE lab_metrics_21f06e5b2759 (
   metric TEXT PRIMARY KEY,

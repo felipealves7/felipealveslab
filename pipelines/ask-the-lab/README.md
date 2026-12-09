@@ -74,13 +74,22 @@ each other.
 | Economic activity (BCB) | IBC-Br before and after seasonal adjustment, its two changes, the two gaps against load | Brazil | months, quarters and years, 2017 to 2021 as each metric allows |
 | Lockdown stringency (OxCGRT) | stringency by subsystem (two weightings) and by state | Brazil, the four subsystems, the 27 states | days, months, quarters and years of 2020 and 2021 (weeks for subsystems) |
 
+**Licences.** Each figure keeps the licence of the data it comes from, and its metric's `source`
+names it. The figures built on IBC-Br (`ibcbr`, `ibcbr_sa`, the two activity changes and the two gaps
+against load) form a database derived from the Banco Central do Brasil's series under the Open
+Database License (ODbL) 1.0, which is share-alike, so in `governed.sql` and `published.json` they carry
+ODbL too, with ONS credited for the load in the gaps. The power load figures carry ONS's Creative
+Commons Attribution licence, the stringency figures OxCGRT's CC BY 4.0, and the synthetic ledger's
+figures this repository's MIT licence. The January data was downloaded on 28 November 2026
+(`data/power-lockdown/README.md`).
+
 The file is 4.8 MB. Against D1's limits on the free plan:
 
 | Limit (Cloudflare docs) | D1 allows | One build uses |
 | --- | --- | --- |
-| [Database size](https://developers.cloudflare.com/d1/platform/limits/) | 500 MB | 4 MB for each build kept (at most two, plus any not yet dropped), measured in SQLite |
+| [Database size](https://developers.cloudflare.com/d1/platform/limits/) | 500 MB | 4 MB for each build kept, measured in SQLite: the current one and the one before it, and an older one until a day with room drops it |
 | [Statement length](https://developers.cloudflare.com/d1/platform/limits/) | 100 KB | 47 KB, the longest of 128 statements |
-| [Rows written a day](https://developers.cloudflare.com/d1/platform/pricing/) | 100,000 | about 49,500: one per figure, as the tables have no index beyond their key |
+| [Rows written a day](https://developers.cloudflare.com/d1/platform/pricing/) | 100,000 for the account; past that, D1 refuses every query until 00:00 UTC | about 49,500: one per figure, as the tables have no index beyond their key. The day's runs together stay under 90,000 |
 | [Queries per Worker call](https://developers.cloudflare.com/d1/platform/limits/) | 50 | 2 or 3 per question |
 
 A rebuild writes the same bytes on any machine. DuckDB runs on one thread (`settings` in
@@ -112,12 +121,23 @@ against `published.json`, and only then creates the view, in one statement. The 
 view of the build it was deployed with, so a visitor sees the old build or the whole new one, never
 part of one. A load that stops half-way leaves tables nobody reads; the next run drops them and
 starts again. A build already loaded is left as it is. The previous build is kept, for the minutes
-when the previous Worker is still serving; older ones are dropped while the day's writes leave room.
+when the previous Worker is still serving.
 
-The `ask-the-lab-load` workflow runs it when a merge changes `governed.sql`, or from the Actions tab.
-Workers Builds' own token cannot write to D1: [the token it creates](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/#api-token)
+D1's free plan allows 100,000 rows written a day for the account, and past that it refuses every
+query, the live box's included, until 00:00 UTC
+([D1 pricing](https://developers.cloudflare.com/d1/platform/pricing/)). So every run keeps a line in
+the `lab_loads` table with the rows it has written, updated after each statement, and the day's runs
+together stay under 90,000. A load that could pass that stops before writing a figure. Builds older
+than the previous one are dropped while the day's writes leave room for them, counted at full size
+(D1 does not say what a `DROP` costs), and for the run's own load; after a load, that usually means
+the next day.
+
+The `ask-the-lab-load` workflow runs when a merge changes `governed.sql`, daily at 00:41 UTC, and from
+the Actions tab. The daily run loads a build the day's budget left waiting and drops old builds; with
+nothing to do, it writes a few rows to `lab_loads` and nothing else. Workers Builds' own token cannot write to D1:
+[the token it creates](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/#api-token)
 has Workers Scripts, KV and R2 permissions, and no D1 one. So the load uses a token that can edit D1
-and nothing else, kept as a repository secret.
+and nothing else, kept in the `d1-load` environment, which only `main` may use.
 
 **One-time setup (Felipe).** The token is pasted only into GitHub's secret field.
 
@@ -125,9 +145,11 @@ and nothing else, kept as a repository secret.
    then **Create Token**. Under **Custom token**, select **Create custom token > Get started**. Name it `ask-the-lab-d1-load`. Under **Permissions**,
    choose **Account**, **D1**, **Edit**, and nothing else. Select **Continue to summary > Create token**,
    and copy it ([Cloudflare's steps](https://developers.cloudflare.com/d1/tutorials/import-to-d1-with-rest-api/)).
-2. GitHub: the repository's **Settings > Secrets and variables > Actions > Secrets > New repository
-   secret**. Name `CF_D1_TOKEN`; paste the token as the secret; **Add secret**
-   ([GitHub's steps](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets)).
+2. GitHub: the repository's **Settings > Environments > New environment**. Name it `d1-load`, then
+   **Configure environment**. Under **Deployment branches**, choose **Selected branches and tags**,
+   then **Add deployment branch or tag rule**: **Ref type** Branch, name pattern `main`, **Add rule**.
+   Under **Environment secrets**, **Add Secret**: name `CF_D1_TOKEN`, the token as its value,
+   **Add secret** ([GitHub's steps](https://docs.github.com/en/actions/how-tos/deploy/configure-and-manage-deployments/manage-environments)).
 3. After the merge: **Actions > ask-the-lab-load > Run workflow** on `main`, if the secret was added
    after the merge's own run. The run page says how many figures were loaded and checked.
 
@@ -146,7 +168,7 @@ Qwen 3.8 27B, 3 runs of 27 questions, 4,824 neurons of the free 10,000 a day:
 | | Right | Own data | Public fact | Relationship | Decline | Same across runs |
 | --- | --- | --- | --- | --- | --- | --- |
 | v1, the model building the requests | 60 of 81 | 21 of 21 | 12 of 18 | 12 of 21 | 15 of 21 | 27 of 27 |
-| The same answers, requests written by hand | 23 of 27 | 7 of 7 | 4 of 6 | 7 of 7 | 5 of 7 | – |
+| The same code, requests written by hand | 23 of 27 | 7 of 7 | 4 of 6 | 7 of 7 | 5 of 7 | – |
 
 Every miss, with its cause:
 
@@ -190,5 +212,7 @@ The test run: Actions > `ask-the-lab-test` > Run workflow, with runs, questions 
   figure for an arbitrary run of power months (v1 lists the months instead).
 - A word that selects the prompt's half of the lists can miss: a question with no clue gets both halves,
   at about twice the cost.
+- One request per question: a question in two parts (where restrictions were strictest, and where load
+  fell most) gets one part answered.
 - 27 development questions. A difference of two or three between versions is within what the wording
   of a few questions can move; the held-out 13 tell a real improvement from one fitted to these.
