@@ -291,7 +291,11 @@ async function list(db, plan, request, notes = []) {
       AND period_start >= ?5 AND period_end <= ?6 ORDER BY ${order} LIMIT ?7`, [s.metric, plan.by, s.dimension, s.label, start, end, limit]);
     what = `${spec.say} ${areaWords(s)} by ${plan.by}, ${periodWords(start, end)}`;
   }
-  if (!rows.length) return outside(s, start, end, request);
+  if (!rows.length) {
+    const c = covered(s, plan.by === 'hour' || ['company', 'account', 'subsystem', 'state'].includes(plan.by) ? plan.period.grain ?? 'month' : plan.by);
+    if (!c || end < c.start || start > c.end) return outside(s, start, end, request);
+    return decline(`Ask the Lab has no figures for ${spec.say} ${areaWords(s)} by ${plan.by} ${periodWords(start, end)}.`, { request, metrics: [s.metric], lastDay: end });
+  }
   const out = base(plan, request);
   const label = (r) => (plan.by === 'hour' ? `${r.hour}:00` : ['company', 'account', 'subsystem', 'state'].includes(plan.by) ? labelOf(plan.by, r.label) : r.period);
   out.rows = rows.map((r) => ({ label: label(r), value: r.value }));
@@ -429,7 +433,9 @@ export async function answer(db, plan, request, question = '') {
   return calc(db, plan, request);
 }
 
-/** A refused request, as an answer: what was wrong, and what Ask the Lab can answer. */
+/** A refused request, as an answer: what was wrong, with the limits of any metric it named. */
 export function refused(message, request) {
-  return decline(`Ask the Lab could not answer that from its published lists. ${message}`, { request });
+  const named = [request?.metric, request?.with?.metric].filter((m) => typeof m === 'string' && P.metrics[m]);
+  const extra = request?.kind === 'why' && named.length ? [whyCaveat(named[0])] : [];
+  return decline(`Ask the Lab could not answer that from its published lists. ${message}`, { request, metrics: named, extra });
 }

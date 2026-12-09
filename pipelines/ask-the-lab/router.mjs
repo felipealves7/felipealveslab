@@ -368,7 +368,9 @@ export function plan(raw) {
     if (['company', 'account', 'subsystem', 'state'].includes(req.by)) {
       if (!spec.areas.includes(req.by)) refuse(`${metric} has no figures by ${req.by}. ${spec.areas.length ? `Its areas: ${list(spec.areas)}.` : 'It is for Brazil as a whole.'}`);
       if (series.dimension !== 'all') refuse(`Listing by ${req.by} covers every ${req.by}; leave the ${series.dimension} out.`);
-      return { type: 'list', by: req.by, why, series, period: one(series, p, spec), sort: req.sort ?? null, top };
+      const per = one(series, p, spec);
+      if (per.span) refuse(`Listing by ${req.by} takes one period; ${p.label} is more than one. Ask for one year, quarter, month, week or day.`);
+      return { type: 'list', by: req.by, why, series, period: per, sort: req.sort ?? null, top };
     }
     if (req.by === 'hour') {
       if (!spec.hours.length) refuse(`${metric} has no figures by hour of the day. ${list(Object.keys(P.metrics).filter((m) => P.metrics[m].hours.length))} do.`);

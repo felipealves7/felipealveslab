@@ -1,6 +1,6 @@
 {
  "about": "Settings for the ask-the-lab-test workflow when this file changes on a claude/ branch. From the Actions tab, the workflow's inputs are used instead.",
- "runs": 1,
- "only": "O07,O10,D01,D02,D07,D08,D09,P09,R02,R04,R10",
- "budget_neurons": 900
+ "runs": 3,
+ "only": "",
+ "budget_neurons": 5300
 }
