@@ -266,9 +266,9 @@ limits:
       From March 2021 ONS's load also counts the forecast output of plants it does not dispatch, so months
       from March 2021 on are not measured exactly like earlier ones.
     source: >-
-      ONS, Carga de Energia and Curva de Carga Horária, https://dados.ons.org.br/dataset/carga-energia and
-      https://dados.ons.org.br/dataset/curva-carga, as read for pipelines/ask-benchmark/catalogue.yaml
-      (30 November and 5 December 2026)
+      ONS, Carga de Energia, https://dados.ons.org.br/dataset/carga-energia (from March 2021 to April 2023
+      the load adds the forecast output of plants ONS does not dispatch); the hourly load averages exactly
+      to that daily series (pipelines/ask-benchmark/catalogue.yaml, checked for 2019, 2021 and 2024)
   oxcgrt_policy:
     text: >-
       Stringency scores the policies governments set, not what people did: OxCGRT says the index cannot
