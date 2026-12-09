@@ -82,6 +82,7 @@ export function periodName(start, end, label = '') {
 const periodWords = (start, end, label) => {
   const name = periodName(start, end, label);
   if (start === end) return `on ${name}`;
+  if (/^\d{1,2} [A-Z][a-z]+ \d{4} to /.test(name)) return `from ${name}`;  // a run of days
   return / to /.test(name) && !/^(\d|the )/.test(name) ? `from ${name}` : `in ${name}`;
 };
 
@@ -155,14 +156,21 @@ function finish(out, { metrics, lastDay, why = false, extra = [] }) {
 
 const SCOPE = () => `Ask the Lab answers from ${P.datasets.ledger.name} (${P.datasets.ledger.about}) and from ${P.datasets.power.about}.`;
 
-function outside(series, start, end, request) {
+/** A decline that says which figures there are: at the level of detail asked when it has one. */
+function outside(series, start, end, request, grain = null, label = '') {
   const spec = P.metrics[series.metric];
-  const cov = Object.values(spec.coverage[series.dimension] ?? spec.coverage.all);
+  const byGrain = spec.coverage[series.dimension] ?? spec.coverage.all;
+  const meta = { request, metrics: [series.metric], lastDay: end };
+  if (grain && byGrain[grain] === undefined && spec.dataset !== 'ledger') {
+    return decline(`Ask the Lab has no figures for ${spec.say} ${areaWords(series)} by ${grain}. It has them by ${Object.keys(byGrain).join(', ')}.`, meta);
+  }
+  const cov = grain && byGrain[grain] ? [byGrain[grain]] : Object.values(byGrain);
   const first = cov.map((c) => c[0]).sort()[0];
   const last = cov.map((c) => c[1]).sort().at(-1);
+  const whose = grain && byGrain[grain] ? `its figures by ${grain}` : 'its figures';
   return decline(
-    `Ask the Lab has no figure for ${spec.say} ${areaWords(series)} ${periodWords(start, end)}: its figures run from ${dayName(first)} to ${dayName(last)}.`,
-    { request, metrics: [series.metric], lastDay: end },
+    `Ask the Lab has no figure for ${spec.say} ${areaWords(series)} ${periodWords(start, end, label)}: ${whose} run from ${dayName(first)} to ${dayName(last)}.`,
+    meta,
   );
 }
 
@@ -206,11 +214,11 @@ async function figure(db, plan, request, question) {
       [`Ask the Lab keeps ${spec.say} by ${plan.period.grain}; it has no single figure for ${periodName(plan.period.start, plan.period.end, plan.period.label)}, so these are the ${plan.period.grain}s in it.`]);
   }
   const got = await figureRow(db, s, plan.period);
-  if (got.outside) return outside(s, plan.period.start, plan.period.end, request);
+  if (got.outside) return outside(s, plan.period.start, plan.period.end, request, plan.period.grain, plan.period.label);
   if (!got.row) {
     if (spec.dataset !== 'ledger') {
       const c = covered(s, plan.period.grain);
-      if (!c || plan.period.end < c.start || plan.period.start > c.end) return outside(s, plan.period.start, plan.period.end, request);
+      if (!c || plan.period.end < c.start || plan.period.start > c.end) return outside(s, plan.period.start, plan.period.end, request, plan.period.grain, plan.period.label);
     }
     const kept = ['except', 'account'].includes(s.dimension) ? ' Figures by account, and for all companies but one, are kept for calendar months, quarters and years.' : '';
     return decline(`Ask the Lab has no figure for ${spec.say} ${areaWords(s)} ${periodWords(plan.period.start, plan.period.end, plan.period.label)}.${kept}`,
@@ -284,7 +292,7 @@ async function list(db, plan, request, notes = []) {
     what = `${spec.say} ${areaWords(s)}, by hour of the day, ${periodWords(start, end, plan.period.label)}`;
   } else {
     const span = spec.dataset === 'ledger' ? ledgerMonths({ ...plan.span, ...coverOf(s) }) : plan.span;
-    if (!span) return outside(s, plan.span.start, plan.span.end, request);
+    if (!span) return outside(s, plan.span.start, plan.span.end, request, spec.dataset === 'ledger' ? null : plan.by);
     [start, end] = [span.start, span.end];
     const order = plan.sort ? `value ${dir}, period_start ASC` : 'period_start ASC';
     rows = await all(db, `SELECT * FROM {rows} WHERE metric = ?1 AND grain = ?2 AND dimension = ?3 AND label = ?4 AND hour = ''
@@ -292,8 +300,9 @@ async function list(db, plan, request, notes = []) {
     what = `${spec.say} ${areaWords(s)} by ${plan.by}, ${periodWords(start, end)}`;
   }
   if (!rows.length) {
-    const c = covered(s, plan.by === 'hour' || ['company', 'account', 'subsystem', 'state'].includes(plan.by) ? plan.period.grain ?? 'month' : plan.by);
-    if (!c || end < c.start || start > c.end) return outside(s, start, end, request);
+    const level = plan.by === 'hour' || ['company', 'account', 'subsystem', 'state'].includes(plan.by) ? plan.period.grain ?? 'month' : plan.by;
+    const c = covered(s, level);
+    if (!c || end < c.start || start > c.end) return outside(s, start, end, request, spec.dataset === 'ledger' ? null : level);
     return decline(`Ask the Lab has no figures for ${spec.say} ${areaWords(s)} by ${plan.by} ${periodWords(start, end)}.`, { request, metrics: [s.metric], lastDay: end });
   }
   const out = base(plan, request);
@@ -350,7 +359,7 @@ async function calc(db, plan, request) {
   if (plan.calc === 'change') {
     const { base: b, compared: c } = plan;
     for (const x of [s, ...(o ? [o] : [])]) {
-      for (const w of [b, c]) if (!within(x, grain, w.start, w.end)) return outside(x, w.start, w.end, request);
+      for (const w of [b, c]) if (!within(x, grain, w.start, w.end)) return outside(x, w.start, w.end, request, grain, w.label);
     }
     const [r] = await all(db, sql, [grain, s.metric, s.dimension, s.label, b.start, b.end, c.start, c.end, o?.metric ?? null, o?.dimension ?? null, o?.label ?? null]);
     if (!r.rows_base || r.rows_base !== r.rows_compared) {
@@ -379,7 +388,7 @@ async function calc(db, plan, request) {
   const { start, end } = plan.span;
   for (const x of [s, ...(o ? [o] : [])]) {
     const cv = covered(x, grain);
-    if (end < cv.start || start > cv.end) return outside(x, start, end, request);
+    if (end < cv.start || start > cv.end) return outside(x, start, end, request, grain);
   }
   if (plan.calc === 'growth') {
     const rows = await all(db, sql, [grain, s.metric, s.dimension, s.label, start, end]);

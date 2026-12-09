@@ -172,6 +172,12 @@ const iso = (d) => d.toISOString().slice(0, 10);
 const lastOfMonth = (y, m) => new Date(Date.UTC(y, m, 0)).getUTCDate();
 
 /** A period label as {grain, label, start, end}, or null when it is not one of the five forms. */
+/** What a request said, quoted and cut to 40 characters: a refusal repeats a name, never a message. */
+const quoted = (x) => {
+  const s = JSON.stringify(x ?? null) ?? 'null';
+  return s.length > 42 ? `${s.slice(0, 40)}…"` : s;
+};
+
 export function parsePeriod(text) {
   const s = String(text ?? '').trim();
   let m;
@@ -215,7 +221,7 @@ const list = (xs) => xs.join(', ');
 const coverage = (metric, dimension) => P.metrics[metric].coverage[dimension] ?? {};
 
 function metricOf(name) {
-  if (typeof name !== 'string' || !P.metrics[name]) refuse(`Unknown metric ${JSON.stringify(name ?? null)}. Ask the Lab's metrics: ${list(Object.keys(P.metrics))}.`);
+  if (typeof name !== 'string' || !P.metrics[name]) refuse(`Unknown metric ${quoted(name)}. Ask the Lab's metrics: ${list(Object.keys(P.metrics))}.`);
   return name;
 }
 
@@ -223,7 +229,7 @@ function findValue(values, given, what) {
   const keys = Array.isArray(values) ? values : Object.keys(values);
   const g = norm(given);
   const hit = keys.find((k) => norm(k) === g) ?? (Array.isArray(values) ? null : keys.find((k) => norm(values[k]) === g));
-  if (!hit) refuse(`No ${what} called ${JSON.stringify(given)} in the data. Valid values: ${list(Array.isArray(values) ? keys : keys.map((k) => `${k} (${values[k]})`))}.`);
+  if (!hit) refuse(`No ${what} called ${quoted(given)} in the data. Valid values: ${list(Array.isArray(values) ? keys : keys.map((k) => `${k} (${values[k]})`))}.`);
   return hit;
 }
 
@@ -255,7 +261,7 @@ function periodsOf(req) {
   if (req.period !== undefined && (req.from !== undefined || req.to !== undefined)) refuse('Give period, or from and to, not both.');
   if (req.period !== undefined) {
     const p = parsePeriod(req.period);
-    if (!p) refuse(`Unknown period ${JSON.stringify(req.period)}. Periods look like 2020, 2020-Q2, 2020-04, 2020-W16 or 2020-04-15.`);
+    if (!p) refuse(`Unknown period ${quoted(req.period)}. Periods look like 2020, 2020-Q2, 2020-04, 2020-W16 or 2020-04-15.`);
     return { kind: 'one', ...p, first: p, last: p };
   }
   if (req.from !== undefined || req.to !== undefined) {
@@ -318,7 +324,7 @@ export function plan(raw) {
   if (req.reading !== undefined) req.reading = given(req.reading);
   if (typeof req.top === 'string' && /^\d+$/.test(req.top)) req.top = Number(req.top);
   const unknown = Object.keys(req).filter((k) => !FIELDS.includes(k));
-  if (unknown.length) refuse(`Unknown field ${list(unknown.map((k) => JSON.stringify(k)))}. Fields: ${list(FIELDS)}.`);
+  if (unknown.length) refuse(`Unknown field ${list(unknown.map((k) => quoted(k)))}. Fields: ${list(FIELDS)}.`);
   const kind = req.kind ?? 'figure';
   if (!KINDS.includes(kind)) refuse(`kind must be one of ${list(KINDS)}.`);
   if (kind === 'decline') {
@@ -432,7 +438,7 @@ function readingOf(req, metric, series, p) {
     return { word: typeof r.word === 'string' ? r.word : '', series: s, p };
   }
   const q = parsePeriod(r.period);
-  if (!q) refuse(`Unknown period ${JSON.stringify(r.period)} in reading.`);
+  if (!q) refuse(`Unknown period ${quoted(r.period)} in reading.`);
   return { word: typeof r.word === 'string' ? r.word : '', series, p: { kind: 'one', ...q, first: q, last: q } };
 }
 

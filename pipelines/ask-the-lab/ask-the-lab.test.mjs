@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 
 import { PUBLISHED as P, buildPrompt, sectionsFor, readRequest, checkRequest, parsePeriod } from './router.mjs';
-import { answer, refused, show, compareWords } from './answer.mjs';
+import { answer, refused, show, compareWords, periodName } from './answer.mjs';
 import { askLab, LAB_PATH } from './route.mjs';
 import { openGoverned, asD1 } from './local-d1.mjs';
 import worker, { LIMITS, ORIGIN, allowedOrigin, visitorKey, readCount, bump, withTimeout, MODEL_OPTIONS, DEFAULT_WORKERS_AI_MODEL, HAIKU_MODEL } from '../ledger-api/worker.mjs';
@@ -54,6 +54,13 @@ test('the prompt carries the published lists: every metric, company, account, su
   for (const s of Object.keys(P.areas.state.values)) assert.match(both, new RegExp(`\\b${s}\\b`), s);
   assert.ok(!buildPrompt(['ledger']).includes('state_stringency') && !buildPrompt(['power']).includes('gross_margin'));
   assert.ok(buildPrompt(['ledger']).length < 3200 && buildPrompt(['power']).length < 5200, 'each call stays small');
+});
+
+test('the prompt dates "last month" and the like from lists.yaml\'s report month', () => {
+  const [y, m] = P.report_month.split('-').map(Number);
+  const month = new Date(Date.UTC(y, m - 1, 1)).toLocaleString('en-GB', { month: 'long', timeZone: 'UTC' });
+  const previous = m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`;
+  assert.ok(buildPrompt(['ledger']).includes(`Asked in ${month} ${y}: last month ${previous},`), 'change the prompt\'s dates with report_month');
 });
 
 test('a question gets the lists of the data it is about, or both when in doubt', () => {
@@ -214,6 +221,16 @@ test('limits: what a metric cannot show, and a dated one only when the period re
   assert.match(declined.caveat, /policies governments set/);
   const refusedWhy = refused('x', { kind: 'why', metric: 'state_stringency' });
   assert.match(refusedWhy.caveat, /can't prove.*policies/);
+});
+
+test('a decline names the figures there are at the level of detail asked', async () => {
+  const [first, last] = P.metrics.average_load_mwmed.coverage.subsystem.week;
+  const weekly = await ask({ metric: 'average_load_mwmed', subsystem: 'NE', period: '2019-W15' });
+  assert.equal(weekly.outcome, 'decline');
+  assert.ok(weekly.text.includes(`in the week of 8 April 2019 (2019-W15): its figures by week run from ${periodName(first, first)} to ${periodName(last, last)}.`), weekly.text);
+  const days = await ask({ metric: 'average_load_mwmed', from: '2019-04-08', to: '2019-04-14' });
+  assert.equal(days.outcome, 'decline');
+  assert.match(days.text, /from 8 April 2019 to 14 April 2019: its figures by day run from /);
 });
 
 // ---------- the calculations, held to setup D's compute ----------
