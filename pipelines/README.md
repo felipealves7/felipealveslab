@@ -17,7 +17,7 @@ Checks CCEE's hourly PLD files in `data/ccee-pld-horario/` against a written 13-
 
 ## ledger-api
 
-Cloudflare Worker for the live box on Ask the Ledger: origin check, daily caps, model call, SQL validator, D1. Also the D1 `schema.sql` and `seed.sql`, a scorer for model-written SQL, and the recorded example session. Regenerate the SQL with `node pipelines/ledger-api/build-sql.mjs`. Tests: `node --test pipelines/ledger-api/ledger-api.test.mjs`. Setup for Felipe: run `schema.sql` then `seed.sql` in the D1 console, put the real D1 and KV ids in `wrangler.toml`, deploy the Worker, then set `data-api` on the `ledger-live` box in `src/content/lab/ask-the-ledger.md`.
+Cloudflare Worker for the live box on Ask the Ledger: origin check, daily caps, model call, SQL validator, D1. Its second route, `/ask-the-lab`, serves Ask the Lab v1 (`pipelines/ask-the-lab`). Also the D1 `schema.sql` and `seed.sql`, a scorer for model-written SQL, and the recorded example session. Regenerate the SQL with `node pipelines/ledger-api/build-sql.mjs`. Tests: `node --test pipelines/ledger-api/ledger-api.test.mjs`. Setup for Felipe: run `schema.sql` then `seed.sql` in the D1 console, put the real D1 and KV ids in `wrangler.toml`, deploy the Worker, then set `data-api` on the `ledger-live` box in `src/content/lab/ask-the-ledger.md`.
 
 ### Deploying ledger-api (Felipe, in Cloudflare)
 
@@ -37,6 +37,10 @@ The Lab's governed metrics: a dbt project read by MetricFlow on DuckDB, starting
 ## ask-benchmark
 
 Is the web enough? The same Claude model answers the same questions with four sets of tools (none; web search, fetch and code; the semantic layer; the semantic layer plus approved calculations), started by hand with the `ask-benchmark` workflow and scored against keys computed from the data. See `pipelines/ask-benchmark/README.md`. Tests, with a scripted model: `python -m unittest discover -s pipelines/ask-benchmark`.
+
+## ask-the-lab
+
+Ask the Lab v1: questions about the synthetic ledger and the January lab's data, answered through governed definitions only. `build_governed.py` asks MetricFlow for every metric at every area and period the published lists allow and writes them as one SQL file for D1; the approved calculations are SQL over those rows, held to setup D's Python `compute`; the `/ask-the-lab` route on `ledger-api` has a model build a request from the published lists and writes the answer from templates. `load_d1.py` loads a build into D1 all at once. See `pipelines/ask-the-lab/README.md`. Tests: `python -m unittest discover -s pipelines/ask-the-lab` and `node --test pipelines/ask-the-lab/ask-the-lab.test.mjs`.
 
 ## dst-crashes
 

@@ -3,12 +3,15 @@
 //   node pipelines/ask-the-lab/test_run.mjs --questions lab-runs/questions.json --runs 3 \
 //     --budget-neurons 5000 --out lab-runs/run.jsonl                     (needs CF_ACCOUNT_ID, CF_API_TOKEN)
 //   node pipelines/ask-the-lab/test_run.mjs --questions lab-runs/questions.json --oracle --out lab-runs/oracle.jsonl
+//   node pipelines/ask-the-lab/test_run.mjs --questions lab-runs/questions.json --replay lab-runs/run.jsonl --out lab-runs/replay.jsonl
 //
 // Each question goes through the Worker's own code (route.mjs: the router prompt, the check, the
 // templated answer) with two stand-ins: the router is called through Workers AI's REST API instead of
 // the Worker's AI binding, and the governed rows are a local SQLite copy of governed.sql (local-d1.mjs)
 // instead of D1. --oracle answers the hand-written requests in dev_requests.json instead of calling a
-// model, to show what v1 gives when the request is right. The answers are written in the benchmark's
+// model, to show what v1 gives when the request is right. --replay answers the requests an earlier run
+// recorded, with the code as it is now and no model call: the same model output, through today's checks
+// and templates. The answers are written in the benchmark's
 // run format, for pipelines/ask-benchmark/score.py. questions.json holds the development questions
 // only (export_questions.py); the held-out ones are never in it.
 //
@@ -31,7 +34,12 @@ const value = (key, fallback) => {
   return i < 0 ? fallback : argv[i + 1];
 };
 const oracle = argv.includes('--oracle');
-const runs = Number(value('--runs', oracle ? '1' : '3'));
+const replayFrom = value('--replay', '');
+const offline = oracle || Boolean(replayFrom);
+const replayed = replayFrom ? readFileSync(resolve(replayFrom), 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)) : [];
+const replayHeader = replayed.find((r) => r.type === 'run');
+const recorded = new Map(replayed.filter((r) => r.type === 'answer').map((r) => [`${r.question}#${r.run}`, r]));
+const runs = Number(value('--runs', replayHeader ? String(replayHeader.runs) : oracle ? '1' : '3'));
 const budget = Number(value('--budget-neurons', '0'));
 const out = resolve(value('--out', 'lab-runs/run.jsonl'));
 const only = new Set((value('--only', '') || '').split(',').map((s) => s.trim()).filter(Boolean));
@@ -45,7 +53,7 @@ const model = process.env.WORKERS_AI_MODEL ?? DEFAULT_WORKERS_AI_MODEL;
 const shared = { withTimeout, LIMITS, MODEL_OPTIONS, DEFAULT_WORKERS_AI_MODEL, HAIKU_MODEL };
 const sha = (s) => createHash('sha256').update(s).digest('hex');
 
-if (!oracle) {
+if (!offline) {
   if (!process.env.CF_ACCOUNT_ID || !process.env.CF_API_TOKEN) throw new Error('Needs CF_ACCOUNT_ID and CF_API_TOKEN. Nothing was sent.');
   if (!rates[model]) throw new Error(`No published rates for ${model} in pipelines/ledger-eval/models.json. Nothing was sent.`);
   if (!Number.isFinite(budget) || budget <= 0 || budget > 10000) throw new Error('Give --budget-neurons, more than 0 and at most 10,000. Nothing was sent.');
@@ -91,10 +99,11 @@ const db = openGoverned();
 const gold = JSON.parse(readFileSync(new URL('./dev_requests.json', import.meta.url), 'utf8')).requests;
 mkdirSync(dirname(out), { recursive: true });
 const header = {
-  type: 'run', model: oracle ? 'oracle: dev_requests.json, no model' : model, setups: ['v1'], runs, questions: questions.length,
+  type: 'run', model: oracle ? 'oracle: dev_requests.json, no model' : replayHeader ? `replay: ${replayHeader.model}'s recorded requests, no model call` : model,
+  setups: ['v1'], runs, questions: questions.length, replay_of: replayHeader?.started ?? null,
   started: new Date().toISOString().replace(/\.\d+Z$/, 'Z'), heldout: [], keys: 'questions.yaml', build: PUBLISHED.build,
   prompt_sha256: { ledger: sha(buildPrompt(['ledger'])), power: sha(buildPrompt(['power'])), both: sha(buildPrompt(['ledger', 'power'])) },
-  router_max_tokens: ROUTER_MAX_TOKENS, budget_neurons: oracle ? 0 : budget, dry_run: false,
+  router_max_tokens: ROUTER_MAX_TOKENS, budget_neurons: offline ? 0 : budget, dry_run: false,
 };
 writeFileSync(out, JSON.stringify(header) + '\n');
 
@@ -107,12 +116,21 @@ outer: for (const q of questions) {
     const started = performance.now();
     const rec = { type: 'answer', question: q.id, setup: 'v1', run, kind: q.kind, split: q.split, calls: 0, cost_usd: 0, searches: 0,
       input_tokens: 0, output_tokens: 0, neurons: 0, answer: null, request: null, reply: null, sections: null, error: null, stop: null };
-    if (oracle) {
-      const req = gold[q.id];
-      const checked = checkRequest(req);
-      rec.request = req;
-      rec.answer = submitted(checked.ok ? await answer(db, checked.plan, req, q.text) : refused(checked.message, req));
-      rec.stop = 'submitted';
+    if (oracle || replayFrom) {
+      const before = replayFrom ? recorded.get(`${q.id}#${run}`) : null;
+      if (replayFrom && !before) continue;
+      const req = oracle ? gold[q.id] : before.request;
+      rec.reply = before?.reply ?? null;
+      rec.request = req ?? null;
+      if (req) {
+        const checked = checkRequest(req);
+        rec.answer = submitted(checked.ok ? await answer(db, checked.plan, req, q.text) : refused(checked.message, req));
+        rec.stop = 'submitted';
+      } else {
+        rec.error = before?.error ?? 'no request recorded';
+        rec.stop = before?.stop ?? 'error';
+      }
+      for (const k of ['calls', 'input_tokens', 'output_tokens', 'neurons', 'sections']) if (before) rec[k] = before[k];
     } else {
       const messages = [{ role: 'system', content: buildPrompt(sectionsFor(q.text)) }, { role: 'user', content: q.text }];
       const reserve = reserveNeurons(messages, rates[model], ROUTER_MAX_TOKENS);

@@ -334,6 +334,15 @@ export function plan(raw) {
   if (req.calc !== undefined) {
     if (!CALCS.includes(req.calc)) refuse(`calc must be one of ${list(CALCS)}.`);
     const other = req.with !== undefined ? withSeries(req.with) : null;
+    if (['change', 'growth'].includes(req.calc)) {
+      // A metric that is already a change would give a change of a change: refused, with what to ask instead.
+      for (const m of [metric, ...(other ? [other.metric] : [])]) {
+        if (P.metrics[m].is_change) {
+          const levels = Object.keys(P.metrics).filter((x) => P.metrics[x].dataset === P.metrics[m].dataset && !P.metrics[x].is_change && !P.metrics[x].building_block);
+          refuse(`${m} is already a change, so ${req.calc} would give a change of a change. Ask for ${m} for one period, or use ${req.calc} on a level: ${list(levels)}.`);
+        }
+      }
+    }
     if (req.calc === 'change') {
       if (req.base === undefined || req.compared === undefined) refuse('change needs base and compared.');
       const base = windowOf(req.base, 'base');

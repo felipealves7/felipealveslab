@@ -3,6 +3,7 @@
     python pipelines/ask-benchmark/score.py lab-runs/run.jsonl
     python pipelines/ask-benchmark/score.py lab-runs/oracle.jsonl
     python pipelines/ask-the-lab/report.py lab-runs
+    python pipelines/ask-the-lab/report.py lab-runs --check-oracle   # CI: exit 1 unless every oracle miss is by design
 
 Reads the scores score.py wrote next to each run file, the run files themselves (each answer keeps the
 request the model built) and dev_requests.json (the request written by hand for each question). A miss
@@ -80,10 +81,28 @@ def cause(rec: dict, why: str, gold: dict, oracle_right: bool | None) -> tuple[s
     return "answer", f"the request matches the hand-written one: {why}"
 
 
+def check_oracle(folder: Path, gold: dict) -> int:
+    """The hand-written requests through the answer code: every miss must be by design (policy or data)."""
+    scores = json.loads((folder / "oracle.scores.json").read_text(encoding="utf-8"))
+    runs = {(r["question"], r.get("run")): r for r in records(folder / "oracle.jsonl")}
+    s = scores["setups"]["v1"]
+    bad = []
+    for d in scores["details"]:
+        if not d["right"]:
+            kind, what = cause(runs[(d["question"], d.get("run"))], d["why"], gold, None)
+            print(f"- {d['question']}: {kind}: {what}")
+            if kind not in ("policy", "data"):
+                bad.append(d["question"])
+    print(f"Oracle: {int(s['right'])} of {int(s['answers'])} right; misses not by design: {', '.join(bad) or 'none'}.")
+    return 1 if bad else 0
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = argv if argv is not None else sys.argv[1:]
     folder = Path(argv[0] if argv else "lab-runs")
     gold = json.loads((HERE / "dev_requests.json").read_text(encoding="utf-8"))["requests"]
+    if "--check-oracle" in argv:
+        return check_oracle(folder, gold)
     scores = json.loads((folder / "run.scores.json").read_text(encoding="utf-8"))
     header = scores.get("header") or {}
     runs = {(r["question"], r.get("run")): r for r in records(folder / "run.jsonl")}

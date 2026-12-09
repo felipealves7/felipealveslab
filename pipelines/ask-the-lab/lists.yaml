@@ -88,6 +88,7 @@ metrics:
     grains: {month: [2018, 2021], quarter: [2018, 2021], year: [2018, 2021]}
   load_change_pct:
     dataset: power
+    change: true  # already a change: answered for a period, never fed to change or growth
     plain: "% change on ordinary days against the same weekdays of the two years before"
     family: load
     say: change in electricity demand on ordinary days
@@ -117,6 +118,7 @@ metrics:
     limits: [ons_widened]
   hourly_load_change_pct:
     dataset: power
+    change: true  # already a change: answered for a period, never fed to change or growth
     plain: "% change hour by hour against the same hours of the two years before"
     family: load
     say: change in electricity demand by hour
@@ -149,6 +151,7 @@ metrics:
     limits: [ons_widened]
   load_change_calendar_pct:
     dataset: power
+    change: true  # already a change: answered for a period, never fed to change or growth
     plain: "% change of a month, quarter or year against the same period of the two years before"
     family: load
     say: change in electricity demand against the two years before
@@ -158,6 +161,7 @@ metrics:
     limits: [ons_widened]
   load_yoy_pct:
     dataset: power
+    change: true  # already a change: answered for a period, never fed to change or growth
     plain: "% change against the same period a year earlier"
     family: load
     say: change in electricity demand year on year
@@ -185,6 +189,7 @@ metrics:
     limits: [ibcbr_vintage]
   activity_change_pct:
     dataset: power
+    change: true  # already a change: answered for a period, never fed to change or growth
     plain: "% change of IBC-Br against the same period of the two years before"
     family: activity
     say: change in economic activity against the two years before
@@ -194,6 +199,7 @@ metrics:
     limits: [ibcbr_vintage]
   activity_yoy_pct:
     dataset: power
+    change: true  # already a change: answered for a period, never fed to change or growth
     plain: "% change of IBC-Br against the same period a year earlier"
     family: activity
     say: change in economic activity year on year
@@ -203,6 +209,7 @@ metrics:
     limits: [ibcbr_vintage]
   load_vs_activity_gap_pp:
     dataset: power
+    change: true  # already a change: answered for a period, never fed to change or growth
     plain: "load_change_calendar_pct minus activity_change_pct, points; positive when load fell less"
     family: gap
     say: gap between electricity demand and economic activity
@@ -212,6 +219,7 @@ metrics:
     limits: [ons_widened, ibcbr_vintage]
   load_vs_activity_gap_yoy_pp:
     dataset: power
+    change: true  # already a change: answered for a period, never fed to change or growth
     plain: "load_yoy_pct minus activity_yoy_pct, points; positive when load fell less"
     family: gap
     say: gap between electricity demand and economic activity, year on year

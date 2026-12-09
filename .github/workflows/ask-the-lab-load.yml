@@ -1,0 +1,40 @@
+name: ask-the-lab-load
+
+# Loads Ask the Lab's governed rows (pipelines/ask-the-lab/governed.sql) into the D1 database the
+# ledger-api Worker reads, when a merge to main changes them, or from the Actions tab. load_d1.py loads
+# the new build beside the one visitors read and makes it visible in one statement, after checking
+# every figure; a build already loaded is left as it is, so a second run changes nothing.
+#
+# Needs two repository secrets: CF_ACCOUNT_ID (already there for ledger-benchmark), and CF_D1_TOKEN,
+# added by Felipe: a Cloudflare API token with one permission, Account > D1 > Edit, for this account
+# only. Workers Builds' own token cannot write to D1. A load writes about 49,500 rows, half of D1's
+# free 100,000 a day.
+
+on:
+  push:
+    branches: [main]
+    paths: ['pipelines/ask-the-lab/governed.sql']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ask-the-lab-load
+  cancel-in-progress: false
+
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Load the governed rows into D1
+        shell: bash  # with pipefail, so a failed load fails the step
+        env:
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_D1_TOKEN: ${{ secrets.CF_D1_TOKEN }}
+        run: python pipelines/ask-the-lab/load_d1.py | tee -a "$GITHUB_STEP_SUMMARY"

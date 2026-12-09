@@ -338,6 +338,7 @@ class Build:
             out_metrics[name] = {
                 "label": label, "definition": definition, "plain": spec["plain"], "say": spec["say"], "unit": unit,
                 "family": spec.get("family", spec["dataset"]), "building_block": bool(spec.get("building_block")),
+                "is_change": bool(spec.get("change")),
                 "dataset": dataset, "synthetic": bool(synthetic), "source": source, "areas": spec["areas"],
                 "coverage": {dim: {g: list(v) for g, v in sorted(gs.items())} for dim, gs in sorted(cover[name].items())},
                 "hours": sorted(hours[name]),

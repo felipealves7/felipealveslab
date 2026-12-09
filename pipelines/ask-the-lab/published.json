@@ -177,6 +177,7 @@
    "definition": "IBC-Br (not seasonally adjusted) in a month, quarter or year against the mean of the same period in the two years before, in per cent: 2018 and 2019 for 2020, 2019 and 2020 for 2021. A quarter or a year is the mean of its months.",
    "family": "activity",
    "hours": [],
+   "is_change": true,
    "label": "Change in economic activity against the same months of the two years before (%)",
    "limits": [
     "ibcbr_vintage"
@@ -210,6 +211,7 @@
    "definition": "IBC-Br (not seasonally adjusted) in a month, quarter or year against the same period one year earlier, in per cent.",
    "family": "activity",
    "hours": [],
+   "is_change": true,
    "label": "Change in economic activity, year on year (%)",
    "limits": [
     "ibcbr_vintage"
@@ -275,6 +277,7 @@
    "definition": "The energy drawn over the period divided by its hours: the average power, in MWmed, the unit ONS publishes. For Brazil, the four subsystems summed. Only full days count.",
    "family": "load",
    "hours": [],
+   "is_change": false,
    "label": "Average power load (MWmed)",
    "limits": [
     "ons_widened"
@@ -310,6 +313,7 @@
    "hours": [
     "year"
    ],
+   "is_change": false,
    "label": "Load in comparable hours (MWh)",
    "limits": [
     "ons_widened"
@@ -359,6 +363,7 @@
    "definition": "Load summed over the comparable days only.",
    "family": "load",
    "hours": [],
+   "is_change": false,
    "label": "Load on comparable days (MWh)",
    "limits": [
     "ons_widened"
@@ -446,6 +451,7 @@
    "definition": "Sum of all accounts in the Cost of sales group.",
    "family": "ledger",
    "hours": [],
+   "is_change": false,
    "label": "Cost of sales",
    "limits": [
     "synthetic"
@@ -518,6 +524,7 @@
    "definition": "Gross profit divided by revenue, as a percentage. Zero when revenue is zero.",
    "family": "ledger",
    "hours": [],
+   "is_change": false,
    "label": "Gross margin",
    "limits": [
     "synthetic"
@@ -590,6 +597,7 @@
    "definition": "Revenue minus cost of sales.",
    "family": "ledger",
    "hours": [],
+   "is_change": false,
    "label": "Gross profit",
    "limits": [
     "synthetic"
@@ -642,6 +650,7 @@
     "quarter",
     "year"
    ],
+   "is_change": true,
    "label": "Change in power load by hour against the same weekdays of the two years before (%)",
    "limits": [
     "ons_widened"
@@ -675,6 +684,7 @@
    "definition": "Mean of the monthly IBC-Br index (series 24363) over the months asked for; a quarter is the mean of its three months.",
    "family": "activity",
    "hours": [],
+   "is_change": false,
    "label": "IBC-Br (not seasonally adjusted)",
    "limits": [
     "ibcbr_vintage"
@@ -708,6 +718,7 @@
    "definition": "Mean of the seasonally adjusted IBC-Br index (series 24364) over the months asked for; a quarter is the mean of its three months.",
    "family": "activity",
    "hours": [],
+   "is_change": false,
    "label": "IBC-Br (seasonally adjusted)",
    "limits": [
     "ibcbr_vintage"
@@ -757,6 +768,7 @@
    "definition": "The average load of a calendar period (month, quarter or year), over all its full days, against the mean of the same period's average in the two years before, in per cent: 2018 and 2019 for 2020, 2019 and 2020 for 2021. Averages, not totals, so a leap-year February or a period short of a full day compares fairly. Query it by month, quarter or year.",
    "family": "load",
    "hours": [],
+   "is_change": true,
    "label": "Change in power load against the same months of the two years before (%)",
    "limits": [
     "ons_widened"
@@ -822,6 +834,7 @@
    "definition": "Load on comparable days against the mean of the same weekdays 364 and 728 days earlier, in per cent. Negative is a fall. Holidays, bridge, Carnival and Easter days are left out. A day in 2020 compares with days in 2018 and 2019 (bar the year's last days); a day in 2021, with 2019 and 2020.",
    "family": "load",
    "hours": [],
+   "is_change": true,
    "label": "Change in power load against the same weekdays of the two years before (%)",
    "limits": [
     "ons_widened"
@@ -871,6 +884,7 @@
    "definition": "The number of distinct days with a full day of load (24 hours, none zero) in the period asked for. Distinct, so Brazil's four subsystems on one day count as one day.",
    "family": "load",
    "hours": [],
+   "is_change": false,
    "label": "Days with load",
    "limits": [],
    "plain": "full days of load data",
@@ -926,6 +940,7 @@
    "definition": "Energy drawn from the national grid, in MWh, summed over the days and subsystems asked for.",
    "family": "load",
    "hours": [],
+   "is_change": false,
    "label": "Power load (MWh)",
    "limits": [
     "ons_widened"
@@ -959,6 +974,7 @@
    "definition": "load_change_calendar_pct less activity_change_pct, for Brazil as a whole. Positive when power use fell less than the economy (or rose more). Query it by month, quarter or year.",
    "family": "gap",
    "hours": [],
+   "is_change": true,
    "label": "Power load against economic activity, against the two years before (percentage points)",
    "limits": [
     "ons_widened",
@@ -993,6 +1009,7 @@
    "definition": "load_yoy_pct less activity_yoy_pct, for Brazil as a whole. Positive when power use fell less than the economy (or rose more). Query it by month, quarter or year.",
    "family": "gap",
    "hours": [],
+   "is_change": true,
    "label": "Power load against economic activity, year on year (percentage points)",
    "limits": [
     "ons_widened",
@@ -1043,6 +1060,7 @@
    "definition": "The average load of a calendar period against the same period one year earlier, in per cent. Averages, not totals, so a leap-year February compares fairly. Query it by month, quarter or year.",
    "family": "load",
    "hours": [],
+   "is_change": true,
    "label": "Change in average power load, year on year (%)",
    "limits": [
     "ons_widened"
@@ -1115,6 +1133,7 @@
    "definition": "Revenue minus cost of sales minus operating expenses.",
    "family": "ledger",
    "hours": [],
+   "is_change": false,
    "label": "Operating profit",
    "limits": [
     "synthetic"
@@ -1202,6 +1221,7 @@
    "definition": "Sum of all accounts in the Operating expense group.",
    "family": "ledger",
    "hours": [],
+   "is_change": false,
    "label": "Operating expenses",
    "limits": [
     "synthetic"
@@ -1237,6 +1257,7 @@
    "hours": [
     "year"
    ],
+   "is_change": false,
    "label": "Reference load by hour (MWh)",
    "limits": [
     "ons_widened"
@@ -1286,6 +1307,7 @@
    "definition": "The mean load of each comparable day's two weekday-aligned reference days, summed.",
    "family": "load",
    "hours": [],
+   "is_change": false,
    "label": "Reference load (MWh)",
    "limits": [
     "ons_widened"
@@ -1373,6 +1395,7 @@
    "definition": "Sum of all accounts in the Revenue group.",
    "family": "ledger",
    "hours": [],
+   "is_change": false,
    "label": "Revenue",
    "limits": [
     "synthetic"
@@ -1430,6 +1453,7 @@
    "definition": "Mean of the daily OxCGRT stringency index, 0 to 100, over the days asked for. By state it is the state's own value; across states it is a plain mean of the states, each counting the same.",
    "family": "stringency",
    "hours": [],
+   "is_change": false,
    "label": "Lockdown stringency (state)",
    "limits": [
     "oxcgrt_policy"
@@ -1495,6 +1519,7 @@
    "definition": "Mean of the daily OxCGRT stringency index, 0 to 100, weighted across each subsystem's states by transformer capacity. Across subsystems it is a plain mean of the subsystems.",
    "family": "stringency",
    "hours": [],
+   "is_change": false,
    "label": "Lockdown stringency (capacity weights)",
    "limits": [
     "oxcgrt_policy"
@@ -1544,6 +1569,7 @@
    "definition": "As stringency, with every state counting the same in its subsystem.",
    "family": "stringency",
    "hours": [],
+   "is_change": false,
    "label": "Lockdown stringency (equal weights)",
    "limits": [
     "oxcgrt_policy"

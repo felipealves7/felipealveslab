@@ -408,7 +408,8 @@ async function calc(db, plan, request) {
   if (o && r.control_rows !== r.n) return decline(`${cap(owner(o))} has no figure for every ${grain} used, so it cannot serve as the control.`, { request, metrics });
   const unit = P.metrics[s.metric].unit;
   out.period = periodName(start, end);
-  out.text = `${cap(owner(s))}: a mean of ${show(r.mean_before, unit, s.metric)} over the ${r.rows_before} ${grain}s before ${split.label} and ${show(r.mean_after, unit, s.metric)} over the ${r.rows_after} from it on, a difference of ${show(r.difference, unit, s.metric)} (${pct(r.difference_pct)}).`;
+  const rel = P.metrics[s.metric].is_change ? '' : ` (${pct(r.difference_pct)})`; // no % of a % change
+  out.text = `${cap(owner(s))}: a mean of ${show(r.mean_before, unit, s.metric)} over the ${r.rows_before} ${grain}s before ${split.label} and ${show(r.mean_after, unit, s.metric)} over the ${r.rows_after} from it on, a difference of ${show(r.difference, unit, s.metric)}${rel}.`;
   if (o) {
     const cu = P.metrics[o.metric].unit;
     out.text += ` For the control, ${owner(o)}: ${show(r.control_mean_before, cu, o.metric)} before and ${show(r.control_mean_after, cu, o.metric)} after, a difference of ${show(r.control_difference, cu, o.metric)}. The difference in differences: ${show(r.difference_in_differences, unit, s.metric)}.`;
