@@ -1,0 +1,285 @@
+# Ask the Lab v1: the published lists.
+#
+# A question becomes a request built only from these lists: a metric, an area, a period, a grouping
+# and an approved calculation. build_governed.py asks MetricFlow (pipelines/semantic-layer) for every
+# metric below, at every area and period listed, and writes the results to governed.sql (the rows D1
+# serves) and published.json (these lists with the values the data holds, which the Worker reads).
+#
+# Definitions are never written here: each metric's label and definition come from the semantic layer,
+# and each power metric's source and licence from the dbt sources it is built on. This file only says
+# which metrics v1 offers, in which plain words, at which levels of detail, and what each cannot show.
+version: 1
+
+# Ledger questions are asked in October 2026 (REPORT_MONTH in pipelines/ask-the-ledger/semantic.mjs).
+report_month: "2026-10"
+
+datasets:
+  ledger:
+    name: the synthetic ledger
+    about: six synthetic companies, January 2025 to September 2026, amounts in thousands of AED
+    synthetic: true
+    source: >-
+      Synthetic ledger built by pipelines/ask-the-ledger/ledger.mjs (seed 2027), the same rows as Ask the
+      Ledger's D1 table; synthetic, built for the Lab
+    months: ["2025-01", "2026-09"]
+  power:
+    name: Brazil's power, lockdown and economic activity data
+    about: >-
+      Brazil's power load by grid subsystem (ONS, 2018 to 2021), lockdown stringency by state and subsystem
+      (OxCGRT, 2020 and 2021) and national economic activity (IBC-Br, Banco Central do Brasil, 2017 to 2021)
+    synthetic: false
+
+# Who or where a figure is about. "all" is the figure with no area: every company, or Brazil.
+areas:
+  company: {dataset: ledger, group_by: ledger_line__company, all: All companies}
+  account: {dataset: ledger, group_by: ledger_line__account}
+  except: {dataset: ledger, filter: ledger_line__company}  # every company but one
+  subsystem: {dataset: power, group_by: subsystem, all: Brazil, names: data/reference/subsystems.csv, id_column: subsystem_id, name_column: subsystem_name}
+  state: {dataset: power, group_by: state, all: Brazil, names: data/reference/states.csv, id_column: state, name_column: state_name}
+
+# Calendar grains of the power data, and the MetricFlow group-by for each.
+grains:
+  day: metric_time__day
+  week: metric_time__week
+  month: metric_time__month
+  quarter: metric_time__quarter
+  year: metric_time__year
+hour_of_day: comparison_hour__hour_of_day
+
+# The metrics v1 offers: every metric defined on main. "plain" names the measure in everyday words, for
+# the router and for sentences. "say" is the name a sentence uses. Ledger metrics are asked for every
+# run of whole months; "except" and "account" for calendar months, quarters and years only. Power
+# metrics are asked at each grain for the years given; "hours" adds the 24 hours of the day for each
+# period of those grains.
+metrics:
+  revenue: {dataset: ledger, plain: "revenue (sales, turnover)", say: revenue, unit: AED thousand, areas: [company, except, account]}
+  cost_of_sales: {dataset: ledger, plain: cost of sales, say: cost of sales, unit: AED thousand, areas: [company, except, account]}
+  opex: {dataset: ledger, plain: operating expenses (opex), say: operating expenses, unit: AED thousand, areas: [company, except, account]}
+  gross_profit: {dataset: ledger, plain: "gross profit: revenue minus cost of sales", say: gross profit, unit: AED thousand, areas: [company, except]}
+  operating_profit: {dataset: ledger, plain: "operating profit: revenue minus cost of sales minus opex", say: operating profit, unit: AED thousand, areas: [company, except]}
+  gross_margin: {dataset: ledger, plain: "gross margin: gross profit as a % of revenue", say: gross margin, unit: "%", areas: [company, except]}
+
+  average_load_mwmed:
+    dataset: power
+    plain: "electricity demand: average load, MWmed"
+    family: load
+    say: electricity demand
+    unit: MWmed
+    areas: [subsystem]
+    grains: {day: [2020, 2021], week: [2020, 2021], month: [2018, 2021], quarter: [2018, 2021], year: [2018, 2021]}
+    limits: [ons_widened]
+  load_mwh:
+    dataset: power
+    plain: "electricity used: energy, MWh"
+    family: load
+    say: electricity used
+    unit: MWh
+    areas: [subsystem]
+    grains: {week: [2020, 2021], month: [2018, 2021], quarter: [2018, 2021], year: [2018, 2021]}
+    limits: [ons_widened]
+  load_days:
+    dataset: power
+    plain: full days of load data
+    family: load
+    building_block: true
+    say: full days of load data
+    unit: days
+    areas: [subsystem]
+    grains: {month: [2018, 2021], quarter: [2018, 2021], year: [2018, 2021]}
+  load_change_pct:
+    dataset: power
+    plain: "% change on ordinary days against the same weekdays of the two years before"
+    family: load
+    say: change in electricity demand on ordinary days
+    unit: "%"
+    areas: [subsystem]
+    grains: {day: [2020, 2021], week: [2020, 2021], month: [2020, 2021], quarter: [2020, 2021], year: [2020, 2021]}
+    limits: [ons_widened]
+  compared_load_mwh:
+    dataset: power
+    plain: "load on ordinary days, MWh"
+    family: load
+    building_block: true
+    say: load on ordinary days
+    unit: MWh
+    areas: [subsystem]
+    grains: {month: [2020, 2021], quarter: [2020, 2021], year: [2020, 2021]}
+    limits: [ons_widened]
+  reference_load_mwh:
+    dataset: power
+    plain: "the same weekdays' load two years before, MWh"
+    family: load
+    building_block: true
+    say: reference load
+    unit: MWh
+    areas: [subsystem]
+    grains: {month: [2020, 2021], quarter: [2020, 2021], year: [2020, 2021]}
+    limits: [ons_widened]
+  hourly_load_change_pct:
+    dataset: power
+    plain: "% change hour by hour against the same hours of the two years before"
+    family: load
+    say: change in electricity demand by hour
+    unit: "%"
+    areas: [subsystem]
+    grains: {month: [2020, 2021], quarter: [2020, 2021], year: [2020, 2021]}
+    hours: [quarter, year]
+    limits: [ons_widened]
+  compared_hour_load_mwh:
+    dataset: power
+    plain: "load in ordinary hours, MWh"
+    family: load
+    building_block: true
+    say: load in ordinary hours
+    unit: MWh
+    areas: [subsystem]
+    grains: {year: [2020, 2021]}
+    hours: [year]
+    limits: [ons_widened]
+  reference_hour_load_mwh:
+    dataset: power
+    plain: "the same hours' load two years before, MWh"
+    family: load
+    building_block: true
+    say: reference load by hour
+    unit: MWh
+    areas: [subsystem]
+    grains: {year: [2020, 2021]}
+    hours: [year]
+    limits: [ons_widened]
+  load_change_calendar_pct:
+    dataset: power
+    plain: "% change of a month, quarter or year against the same period of the two years before"
+    family: load
+    say: change in electricity demand against the two years before
+    unit: "%"
+    areas: [subsystem]
+    grains: {month: [2020, 2021], quarter: [2020, 2021], year: [2020, 2021]}
+    limits: [ons_widened]
+  load_yoy_pct:
+    dataset: power
+    plain: "% change against the same period a year earlier"
+    family: load
+    say: change in electricity demand year on year
+    unit: "%"
+    areas: [subsystem]
+    grains: {month: [2019, 2021], quarter: [2019, 2021], year: [2019, 2021]}
+    limits: [ons_widened]
+  ibcbr:
+    dataset: power
+    plain: "economic activity, the IBC-Br index, not seasonally adjusted"
+    family: activity
+    say: economic activity
+    unit: index (2022 = 100)
+    areas: []
+    grains: {month: [2017, 2021], quarter: [2017, 2021], year: [2017, 2021]}
+    limits: [ibcbr_vintage]
+  ibcbr_sa:
+    dataset: power
+    plain: "IBC-Br, seasonally adjusted"
+    family: activity
+    say: seasonally adjusted economic activity
+    unit: index (2022 = 100)
+    areas: []
+    grains: {month: [2017, 2021], quarter: [2017, 2021], year: [2017, 2021]}
+    limits: [ibcbr_vintage]
+  activity_change_pct:
+    dataset: power
+    plain: "% change of IBC-Br against the same period of the two years before"
+    family: activity
+    say: change in economic activity against the two years before
+    unit: "%"
+    areas: []
+    grains: {month: [2019, 2021], quarter: [2019, 2021], year: [2019, 2021]}
+    limits: [ibcbr_vintage]
+  activity_yoy_pct:
+    dataset: power
+    plain: "% change of IBC-Br against the same period a year earlier"
+    family: activity
+    say: change in economic activity year on year
+    unit: "%"
+    areas: []
+    grains: {month: [2018, 2021], quarter: [2018, 2021], year: [2018, 2021]}
+    limits: [ibcbr_vintage]
+  load_vs_activity_gap_pp:
+    dataset: power
+    plain: "load_change_calendar_pct minus activity_change_pct, points; positive when load fell less"
+    family: gap
+    say: gap between electricity demand and economic activity
+    unit: percentage points
+    areas: []
+    grains: {month: [2020, 2021], quarter: [2020, 2021], year: [2020, 2021]}
+    limits: [ons_widened, ibcbr_vintage]
+  load_vs_activity_gap_yoy_pp:
+    dataset: power
+    plain: "load_yoy_pct minus activity_yoy_pct, points; positive when load fell less"
+    family: gap
+    say: gap between electricity demand and economic activity, year on year
+    unit: percentage points
+    areas: []
+    grains: {month: [2019, 2021], quarter: [2019, 2021], year: [2019, 2021]}
+    limits: [ons_widened, ibcbr_vintage]
+  stringency:
+    dataset: power
+    plain: "lockdown stringency by subsystem, its states weighted by grid capacity"
+    family: stringency
+    say: lockdown stringency
+    unit: index, 0 to 100
+    areas: [subsystem]
+    grains: {day: [2020, 2021], week: [2020, 2021], month: [2020, 2021], quarter: [2020, 2021], year: [2020, 2021]}
+    limits: [oxcgrt_policy]
+  stringency_equal_weights:
+    dataset: power
+    plain: "the same, each state counting the same"
+    family: stringency
+    say: lockdown stringency, states counting equally
+    unit: index, 0 to 100
+    areas: [subsystem]
+    grains: {month: [2020, 2021], quarter: [2020, 2021], year: [2020, 2021]}
+    limits: [oxcgrt_policy]
+  state_stringency:
+    dataset: power
+    plain: "lockdown stringency by state"
+    family: stringency
+    say: lockdown stringency
+    unit: index, 0 to 100
+    areas: [state]
+    grains: {day: [2020, 2021], month: [2020, 2021], quarter: [2020, 2021], year: [2020, 2021]}
+    limits: [oxcgrt_policy]
+
+# What a figure cannot show. Each answer that uses a metric carries its limits; "from" shows a limit
+# only when the answer's period reaches that day or later.
+limits:
+  synthetic:
+    text: The ledger is synthetic data, built for the Lab; it is not any real company's books.
+  ons_widened:
+    from: "2021-03-01"
+    text: >-
+      From March 2021 ONS's load also counts the forecast output of plants it does not dispatch, so months
+      from March 2021 on are not measured exactly like earlier ones.
+    source: >-
+      ONS, Carga de Energia and Curva de Carga Horária, https://dados.ons.org.br/dataset/carga-energia and
+      https://dados.ons.org.br/dataset/curva-carga, as read for pipelines/ask-benchmark/catalogue.yaml
+      (30 November and 5 December 2026)
+  oxcgrt_policy:
+    text: >-
+      Stringency scores the policies governments set, not what people did: OxCGRT says the index cannot
+      tell whether a policy was carried out effectively.
+    source: Oxford COVID-19 Government Response Tracker, https://github.com/OxCGRT/covid-policy-dataset
+  ibcbr_vintage:
+    text: >-
+      Banco Central do Brasil revises IBC-Br with each release; these values are as downloaded on
+      28 November 2026.
+    source: data/power-lockdown/README.md
+
+# How the router's prompt groups the power metrics, with what they share.
+families:
+  load: "Electricity load (ONS), for a subsystem or Brazil"
+  activity: "Economic activity (Banco Central do Brasil), Brazil only"
+  gap: "Load against activity, Brazil only"
+  stringency: "Lockdown stringency (OxCGRT), 0 to 100"
+
+# For a question that asks why: one factor the data cannot rule out, by dataset.
+other_factor:
+  ledger: a change in prices, volumes or one-off items
+  power: the wider economic slowdown, or the weather
