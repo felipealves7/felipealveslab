@@ -2,7 +2,8 @@
 
 The build becomes visible only when its view exists, the view is created only after every figure is
 checked, a stopped load leaves nothing a visitor can read and the next run finishes it, a second run
-changes nothing, and builds older than the previous one are dropped.
+changes nothing, a load that could pass the day's rows written waits for the next day, and builds
+older than the previous one are dropped on a day with room.
 
     python -m unittest discover -s pipelines/ask-the-lab
 """
@@ -69,7 +70,9 @@ class LoadTest(unittest.TestCase):
         self.assertLess(d1.written, 60_000, "one row written per figure, well under D1's 100,000 a day")
         again = FakeD1(d1.db)
         load_d1.load(again, self.stmts, PUBLISHED, self.quiet)
-        self.assertEqual(again.written, 0)
+        self.assertLess(again.written, 10, "a second run writes only its line in the day's journal")
+        (n,) = d1.db.execute(f"SELECT COUNT(*) FROM lab_rows_{BUILD}").fetchone()
+        self.assertEqual(n, PUBLISHED["figures"])
 
     def test_a_stopped_load_shows_nothing_and_the_next_run_finishes_it(self):
         db = sqlite3.connect(":memory:")
@@ -103,6 +106,55 @@ class LoadTest(unittest.TestCase):
         names = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE name LIKE 'lab_%'")}
         self.assertFalse({"lab_rows_aaaaaaaaaaaa", "lab_values_aaaaaaaaaaaa", "lab_metrics_aaaaaaaaaaaa"} & names)
         self.assertTrue({"lab_rows_bbbbbbbbbbbb", f"lab_rows_{BUILD}"} <= names)
+
+    def test_old_builds_of_full_size_wait_for_a_day_with_room(self):
+        db = sqlite3.connect(":memory:")
+        db.execute("CREATE TABLE lab_builds (build TEXT PRIMARY KEY, loaded_at TEXT NOT NULL, figures INTEGER NOT NULL)")
+        for b, when in (("aaaaaaaaaaaa", "2026-10-01T00:00:00Z"), ("bbbbbbbbbbbb", "2026-11-01T00:00:00Z"), ("cccccccccccc", "2026-12-01T00:00:00Z")):
+            db.execute(f"CREATE TABLE lab_values_{b} (x)")
+            db.execute(f"CREATE TABLE lab_metrics_{b} (x)")
+            db.execute(f"CREATE VIEW lab_rows_{b} AS SELECT * FROM lab_values_{b}")
+            db.execute("INSERT INTO lab_builds VALUES (?, ?, ?)", [b, when, PUBLISHED["figures"]])
+        db.commit()
+
+        def views():
+            return {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type = 'view'")}
+
+        load_d1.load(FakeD1(db), self.stmts, PUBLISHED, self.quiet)
+        self.assertTrue({"lab_rows_cccccccccccc", f"lab_rows_{BUILD}"} <= views(), "the new build and the one before it")
+        (n,) = db.execute("SELECT SUM(written) FROM lab_loads").fetchone()
+        self.assertLess(n, load_d1.SAFE_WRITES, "a drop counted at full size does not fit beside a load")
+        db.execute("UPDATE lab_loads SET day = date('now', '-1 day')")  # the next day's run: nothing to load
+        db.commit()
+        load_d1.load(FakeD1(db), self.stmts, PUBLISHED, self.quiet)
+        self.assertEqual(views(), {"lab_rows_cccccccccccc", f"lab_rows_{BUILD}"})
+        tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type = 'table' AND name LIKE 'lab_values_%'")}
+        self.assertEqual(tables, {"lab_values_cccccccccccc", f"lab_values_{BUILD}"})
+
+    def test_a_load_that_could_pass_the_days_writes_waits_for_the_next_day(self):
+        db = sqlite3.connect(":memory:")
+        (day,) = db.execute("SELECT strftime('%Y-%m-%d', 'now')").fetchone()
+        db.execute("CREATE TABLE lab_loads (started_at TEXT PRIMARY KEY, day TEXT NOT NULL, build TEXT NOT NULL, written INTEGER NOT NULL)")
+        db.execute("INSERT INTO lab_loads VALUES ('earlier today', ?, 'dddddddddddd', 49700)", [day])
+        db.commit()
+        with self.assertRaises(SystemExit) as stop:
+            load_d1.load(FakeD1(db), self.stmts, PUBLISHED, self.quiet)
+        self.assertIn("after 00:00 UTC", str(stop.exception))
+        self.assertFalse(visible(db))
+        self.assertFalse(db.execute(f"SELECT name FROM sqlite_master WHERE name = 'lab_values_{BUILD}'").fetchall(), "no figure written")
+        (n,) = db.execute("SELECT SUM(written) FROM lab_loads WHERE day = ?", [day]).fetchone()
+        self.assertLess(n, 49_710, "the refused run wrote only its line in the journal")
+
+    def test_a_stopped_run_counts_in_the_days_writes(self):
+        db = sqlite3.connect(":memory:")
+        with self.assertRaises(SystemExit):
+            load_d1.load(FakeD1(db, fail_after=60), self.stmts, PUBLISHED, self.quiet)
+        (stopped,) = db.execute("SELECT written FROM lab_loads").fetchone()
+        self.assertGreater(stopped, 4_000, "the stopped run's rows are in the journal")
+        load_d1.load(FakeD1(db), self.stmts, PUBLISHED, self.quiet)
+        self.assertTrue(visible(db))
+        (total,) = db.execute("SELECT SUM(written) FROM lab_loads").fetchone()
+        self.assertGreater(total, PUBLISHED["figures"] + stopped - 1)
 
 
 if __name__ == "__main__":

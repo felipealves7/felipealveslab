@@ -12,13 +12,19 @@ the next run drops them and starts again. A build that is already loaded is left
 the loader twice changes nothing.
 
 It runs on GitHub Actions (the ask-the-lab-load workflow), with an API token that can edit D1 and do
-nothing else, kept as the repository secret CF_D1_TOKEN. Workers Builds' own token has no D1
-permission (https://developers.cloudflare.com/workers/ci-cd/builds/configuration/#api-token).
+nothing else, kept as CF_D1_TOKEN in the d1-load environment, which only main may use. Workers Builds'
+own token has no D1 permission (https://developers.cloudflare.com/workers/ci-cd/builds/configuration/#api-token).
 
-D1's free plan allows 100,000 rows written a day, counted from 00:00 UTC
+D1's free plan allows 100,000 rows written a day, counted from 00:00 UTC, and past that it refuses
+every query, the live box's included, until the count resets
 (https://developers.cloudflare.com/d1/platform/pricing/). A build is about 49,500 rows, and the tables
-have no index beyond their primary key, so each figure is one row written. Builds older than the one
-before this are dropped afterwards, while the rows this run wrote stay under SAFE_WRITES.
+have no index beyond their primary key, so each figure is one row written. Every run keeps a line in
+lab_loads with the rows it has written, updated after each statement, so a run knows what the day's
+earlier runs wrote, stopped ones included. A run loads its build only if the day's rows written stay
+within SAFE_WRITES, and otherwise stops before writing a figure. It drops builds older than the one
+before it while the day's writes leave room for them, counted at full size, and for its own load.
+The workflow also runs daily after 00:00 UTC: that run loads a build the day's budget left waiting
+and drops the old builds a load left in place.
 """
 
 from __future__ import annotations
@@ -39,11 +45,12 @@ REPO = HERE.parents[1]
 GOVERNED = HERE / "governed.sql"
 PUBLISHED = HERE / "published.json"
 WRANGLER = REPO / "pipelines" / "ledger-api" / "wrangler.toml"
-SAFE_WRITES = 90_000  # rows written by this run, above which old builds wait for another day
+SAFE_WRITES = 90_000  # rows written in one UTC day by every run together, of D1's free 100,000
+EXTRA_WRITES = 500  # beside the figures: the build's tables, its line in lab_builds, the day's journal
 API = "https://api.cloudflare.com/client/v4/accounts/{account}/d1/database/{database}/query"
 SETUP = (
-    "Add the repository secret CF_D1_TOKEN: a Cloudflare API token with one permission, Account > D1 > Edit, "
-    "for this account only (pipelines/ask-the-lab/README.md has the clicks). Then run the ask-the-lab-load workflow again."
+    "Add CF_D1_TOKEN as a secret of the d1-load environment: a Cloudflare API token with one permission, "
+    "Account > D1 > Edit, for this account only (pipelines/ask-the-lab/README.md has the clicks). Then run the ask-the-lab-load workflow again."
 )
 
 
@@ -111,14 +118,66 @@ def load(d1, stmts: list[str], published: dict, say=print) -> None:
 
     started = time.monotonic()
     d1.query("CREATE TABLE IF NOT EXISTS lab_builds (build TEXT PRIMARY KEY, loaded_at TEXT NOT NULL, figures INTEGER NOT NULL)")
-    if exists("view", view):
-        say(f"Build {build} is already loaded and visible. Nothing to do.")
-    else:
+    d1.query("CREATE TABLE IF NOT EXISTS lab_loads (started_at TEXT PRIMARY KEY, day TEXT NOT NULL, build TEXT NOT NULL, written INTEGER NOT NULL)")
+    (now,) = d1.query("SELECT strftime('%Y-%m-%dT%H:%M:%fZ', 'now') AS at, strftime('%Y-%m-%d', 'now') AS day")
+    at, day = now["at"], now["day"]
+    d1.query("DELETE FROM lab_loads WHERE day < date('now', '-7 days')")
+    d1.query("INSERT INTO lab_loads (started_at, day, build, written) VALUES (?1, ?2, ?3, 0)", [at, day, build])
+
+    def log() -> None:
+        d1.query("UPDATE lab_loads SET written = ?1 WHERE started_at = ?2", [d1.written, at])
+
+    def today() -> int:
+        """Rows written in this UTC day by every run, this one included."""
+        log()
+        (row,) = d1.query("SELECT COALESCE(SUM(written), 0) AS n FROM lab_loads WHERE day = ?1", [day])
+        return int(row["n"])
+
+    # Builds older than the one before this one. Each is dropped only while the day's writes leave room
+    # for it, counted at its full size, and for this run's load: D1 does not say what a DROP costs.
+    builds = [r["build"] for r in d1.query("SELECT build FROM lab_builds ORDER BY loaded_at DESC, build")]
+    keep = {build, *[b for b in builds if b != build][:1]}
+    names = [r["name"] for r in d1.query("SELECT name FROM sqlite_master WHERE name LIKE 'lab\\_%' ESCAPE '\\' AND name NOT IN ('lab_builds', 'lab_loads')")]
+    old = sorted({m.group(1) for n in names if (m := re.fullmatch(r"lab_(?:rows|values|metrics)_([0-9a-f]{12})", n))} - keep)
+
+    def drop_old(room_for: int) -> None:
+        for b in list(old):
+            rows = d1.query("SELECT COALESCE(MAX(figures), 0) AS n FROM lab_builds WHERE build = ?1", [b])
+            if today() + int(rows[0]["n"] if rows else 0) + room_for > SAFE_WRITES:
+                continue
+            d1.query(f"DROP VIEW IF EXISTS lab_rows_{b}")
+            d1.query(f"DROP TABLE IF EXISTS lab_values_{b}")
+            d1.query(f"DROP TABLE IF EXISTS lab_metrics_{b}")
+            d1.query("DELETE FROM lab_builds WHERE build = ?1", [b])
+            old.remove(b)
+            say(f"- Dropped build {b}.")
+
+    loading = not exists("view", view)
+    need = 0
+    if loading:
         # What a stopped run left behind: tables no one reads, because the view does not exist yet.
+        leftover = 0
+        if exists("table", values):
+            (row,) = d1.query(f"SELECT COUNT(*) AS n FROM {values}")
+            leftover = int(row["n"])
+        need = published["figures"] + len(published["metrics"]) + len(stmts) + EXTRA_WRITES + leftover
+    drop_old(need)
+
+    if not loading:
+        say(f"Build {build} is already loaded and visible. Nothing to load.")
+    else:
+        written = today()
+        if written + need > SAFE_WRITES:
+            raise SystemExit(
+                f"Build {build} was not loaded: runs on {day} (UTC) have written {written:,} rows to D1, and this load "
+                f"writes about {need:,}. D1's free plan allows 100,000 a day and refuses every query past that, the live "
+                "box's included. The build visitors read is unchanged; the daily run after 00:00 UTC loads this one."
+            )
         d1.query(f"DROP TABLE IF EXISTS {values}")
         d1.query(f"DROP TABLE IF EXISTS {metrics}")
         for i, stmt in enumerate(stmts[:-1], 1):
             d1.query(stmt)
+            log()
             if i % 25 == 0:
                 say(f"- {i} of {len(stmts) - 1} statements, {d1.written:,} rows written")
         # Every figure arrived: the count of each metric, and the metrics themselves.
@@ -133,24 +192,14 @@ def load(d1, stmts: list[str], published: dict, say=print) -> None:
         d1.query("INSERT OR REPLACE INTO lab_builds (build, loaded_at, figures) VALUES (?1, strftime('%Y-%m-%dT%H:%M:%fZ', 'now'), ?2)",
                  [build, published["figures"]])
         say(f"\nLoaded and checked {published['figures']:,} figures; the view {view} is live.")
+        drop_old(0)
 
-    # Builds older than the one before this one: dropped while today's writes leave room.
-    builds = [r["build"] for r in d1.query("SELECT build FROM lab_builds ORDER BY loaded_at DESC, build")]
-    keep = {build, *[b for b in builds if b != build][:1]}
-    names = [r["name"] for r in d1.query("SELECT name FROM sqlite_master WHERE name LIKE 'lab\\_%' ESCAPE '\\' AND name <> 'lab_builds'")]
-    old = sorted({m.group(1) for n in names if (m := re.fullmatch(r"lab_(?:rows|values|metrics)_([0-9a-f]{12})", n))} - keep)
     for b in old:
-        rows = d1.query("SELECT COALESCE(MAX(figures), 0) AS n FROM lab_builds WHERE build = ?1", [b])
-        if d1.written + int(rows[0]["n"] if rows else 0) > SAFE_WRITES:
-            say(f"- Build {b} is kept for now: dropping it could pass {SAFE_WRITES:,} rows written today. The next load drops it.")
-            continue
-        d1.query(f"DROP VIEW IF EXISTS lab_rows_{b}")
-        d1.query(f"DROP TABLE IF EXISTS lab_values_{b}")
-        d1.query(f"DROP TABLE IF EXISTS lab_metrics_{b}")
-        d1.query("DELETE FROM lab_builds WHERE build = ?1", [b])
-        say(f"- Dropped build {b}.")
-    say(f"\n{getattr(d1, 'requests', 0)} requests, {d1.written:,} rows written (D1's own count), {time.monotonic() - started:.0f} seconds. "
-        f"Builds kept: {', '.join(sorted(keep))}.")
+        say(f"- Build {b} stays for now: dropping it could take the day's rows written past {SAFE_WRITES:,}. "
+            "The daily run drops it on a day with room.")
+    written = today()
+    say(f"\n{getattr(d1, 'requests', 0)} requests, {d1.written:,} rows written (D1's own count; {written:,} today across runs), "
+        f"{time.monotonic() - started:.0f} seconds. Builds kept: {', '.join(sorted(keep | set(old)))}.")
 
 
 def main(argv: list[str] | None = None) -> int:
