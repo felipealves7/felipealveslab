@@ -81,7 +81,7 @@
    }
   }
  },
- "build": "b193bdd5c494",
+ "build": "21f06e5b2759",
  "by_metric": {
   "activity_change_pct": 51,
   "activity_yoy_pct": 68,
@@ -1587,5 +1587,5 @@
  },
  "report_month": "2026-10",
  "schema_version": 1,
- "view": "lab_rows_b193bdd5c494"
+ "view": "lab_rows_21f06e5b2759"
 }

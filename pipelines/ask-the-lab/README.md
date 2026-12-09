@@ -83,8 +83,9 @@ The file is 4.8 MB. Against D1's limits on the free plan:
 | [Rows written a day](https://developers.cloudflare.com/d1/platform/pricing/) | 100,000 | about 49,500: one per figure, as the tables have no index beyond their key |
 | [Queries per Worker call](https://developers.cloudflare.com/d1/platform/limits/) | 50 | 2 or 3 per question |
 
-A rebuild writes the same bytes: values are kept to 12 significant digits, so a sum DuckDB adds in a
-different order on another run still writes the same file. CI runs `build_governed.py --check`.
+A rebuild writes the same bytes on any machine. DuckDB runs on one thread (`settings` in
+`pipelines/semantic-layer/profiles.yml`), so every sum adds its parts in the same order, and values
+are kept to 12 significant digits. CI runs `build_governed.py --check`.
 
 ## The approved calculations
 

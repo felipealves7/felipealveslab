@@ -19,8 +19,9 @@ Both files come out byte for byte the same on every rebuild:
   the areas and periods the figures cover, the approved calculations' SQL (sql/*.sql) and the build's
   hash, so the Worker reads only the build it was deployed with.
 
-Values are written to 12 significant digits, so a sum that DuckDB adds up in a different order on
-another run still writes the same file.
+A rebuild writes the same file on any machine: the semantic layer's DuckDB runs on one thread
+(pipelines/semantic-layer/profiles.yml), so every sum adds its parts in the same order, and values
+are written to 12 significant digits.
 """
 
 from __future__ import annotations
