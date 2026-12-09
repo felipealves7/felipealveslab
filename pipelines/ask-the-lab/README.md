@@ -157,6 +157,17 @@ Every miss, with its cause:
 | R01, R03 | 6 | **Router.** The model asked for a change of the year-on-year metrics instead of a change of the levels. v1 now refuses that request with the level metrics to use; replaying the run's 81 recorded requests through the final code gives the same 60 of 81. |
 | R10 | 3 | **Router.** The model declined; the answer is the gap between the changes in IBC-Br with and without seasonal adjustment. |
 
+The run read build `b193bdd5c494`. This folder's build, `21f06e5b2759`, differs from it only in the
+twelfth significant digit of 41 of the 49,471 figures, and a replay of the run's 81 recorded
+requests on it scores the same 60 of 81.
+
+**Against the 21 December rerun.** That run scores the same 27 development questions with the same
+`score.py` and keys, and the held-out 13 apart, so its development score reads straight against this
+60 of 81. The misses on R01 and R03 (6) and R10 (3) stay misses here; on the rerun the three are
+scored afresh like every other question. A change to the router's prompt for them is tried on the 27
+development questions first: v1 meets the held-out 13 for the first time on 21 December, and only
+their totals are read.
+
 ## Run
 
 ```
