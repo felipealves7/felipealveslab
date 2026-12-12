@@ -3,6 +3,7 @@
 // Settings (wrangler.toml [vars]): MODEL_PROVIDER = "workers-ai" | "anthropic".
 
 import { validateSql, MAX_ROWS } from './validate.mjs';
+import { makeLabHandler, LAB_PATH } from '../ask-the-lab/route.mjs';
 
 // A model call gets 30 seconds and, if it runs out, one more try: the benchmark's own rule (pipelines/ledger-eval/run.mjs).
 export const LIMITS = { perVisitor: 2, perDay: 50, questionChars: 300, maxTokens: 400, modelTimeoutMs: 30000, modelRetries: 1 };
@@ -57,15 +58,15 @@ export function allowedOrigin(origin, env) {
   return env.ENVIRONMENT === 'development' && /^http:\/\/localhost(:\d+)?$/.test(origin ?? '');
 }
 
-async function visitorKey(request, day) {
+export async function visitorKey(request, day) {
   const ip = request.headers.get('CF-Connecting-IP') ?? 'unknown';
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ip)); // the IP itself is never stored
   const hex = [...new Uint8Array(digest)].slice(0, 12).map((b) => b.toString(16).padStart(2, '0')).join('');
   return `v:${day}:${hex}`;
 }
 
-const readCount = async (kv, key) => Number((await kv.get(key)) ?? 0);
-const bump = async (kv, key) => kv.put(key, String((await readCount(kv, key)) + 1), { expirationTtl: 172800 });
+export const readCount = async (kv, key) => Number((await kv.get(key)) ?? 0);
+export const bump = async (kv, key) => kv.put(key, String((await readCount(kv, key)) + 1), { expirationTtl: 172800 });
 
 /** Pulls {sql, explanation} out of the model's text. Returns null when it is not usable JSON. */
 // The first balanced {...} from position `from`, skipping braces inside JSON strings.
@@ -254,4 +255,9 @@ export async function handle(request, env, deps = {}) {
   return json({ sql: checked.sql, rows: rows.slice(0, MAX_ROWS), truncated: rows.length > MAX_ROWS, explanation: reply.explanation }, 200, cors);
 }
 
-export default { fetch: (request, env) => handle(request, env) };
+// Ask the Lab v1 (pipelines/ask-the-lab) is a second route on this Worker, with the same origin check and
+// caps, counted apart. Every other path is the live box above, unchanged.
+const handleLab = makeLabHandler({ allowedOrigin, visitorKey, readCount, bump, withTimeout, LIMITS, MODEL_OPTIONS, DEFAULT_WORKERS_AI_MODEL, HAIKU_MODEL });
+const isLab = (request) => new URL(request.url).pathname.replace(/\/+$/, '') === LAB_PATH;
+
+export default { fetch: (request, env) => (isLab(request) ? handleLab(request, env) : handle(request, env)) };

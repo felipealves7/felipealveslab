@@ -64,7 +64,7 @@ jobs:
 
   semantic-layer:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -83,3 +83,15 @@ jobs:
         run: python -m unittest discover -s pipelines/semantic-layer
       - name: Benchmark harness, with a scripted model (no calls)
         run: python -m unittest discover -s pipelines/ask-benchmark
+      - name: Ask the Lab's governed rows match a fresh build
+        run: python pipelines/ask-the-lab/build_governed.py --check
+      - name: Ask the Lab's calculations match setup D's compute, and the D1 load
+        run: python -m unittest discover -s pipelines/ask-the-lab
+      - name: Ask the Lab answers the hand-written requests (no model)
+        run: |
+          mkdir -p lab-runs
+          node pipelines/semantic-layer/export_cases.mjs > lab-runs/cases.json
+          python pipelines/ask-the-lab/export_questions.py lab-runs/cases.json lab-runs/questions.json
+          node pipelines/ask-the-lab/test_run.mjs --oracle --questions lab-runs/questions.json --out lab-runs/oracle.jsonl
+          python pipelines/ask-benchmark/score.py lab-runs/oracle.jsonl
+          python pipelines/ask-the-lab/report.py lab-runs --check-oracle

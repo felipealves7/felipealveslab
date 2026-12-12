@@ -1,0 +1,108 @@
+name: ask-the-lab-test
+
+# Ask the Lab v1's test run: the benchmark's 27 development questions through v1, end to end. Starts
+# from the Actions tab, or when pipelines/ask-the-lab/test-run.json changes on a claude/ branch (a
+# workflow that is not yet on main cannot be started by hand), and reads its settings from there.
+#
+# Qwen 3.8 27B on Workers AI routes each question, called through the REST API with the two secrets
+# ledger-benchmark already uses (CF_ACCOUNT_ID, and CF_AI_TOKEN, a Workers AI token with no other
+# permission). The answers come from a local SQLite copy of the governed rows D1 serves, through the
+# Worker's own code. score.py scores the run; report.py lists every miss with its cause. A run with
+# the hand-written requests and no model (the oracle) is scored first, to tell a misread question
+# from a miscomputed one. The 13 held-out questions are never exported, so never run.
+#
+# It never deploys, commits or schedules anything. The account is on Workers Free: the day's 10,000
+# neurons are shared with the live box, so a run stops before a call that could pass its budget.
+
+on:
+  workflow_dispatch:
+    inputs:
+      runs:
+        description: Runs per question (3 for the test run)
+        type: choice
+        options: ['1', '2', '3']
+        default: '3'
+      only:
+        description: Optional. Development question ids, comma-separated (for example O01,R04)
+        type: string
+        default: ''
+      budget_neurons:
+        description: Most neurons this run may use, up to 6,000 (the free 10,000 a day are shared with the live box)
+        type: number
+        default: 5000
+  push:
+    branches: ['claude/**']
+    paths: ['pipelines/ask-the-lab/test-run.json']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ask-the-lab-test
+  cancel-in-progress: false
+
+jobs:
+  test-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      OUT: lab-runs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Install PyYAML for the benchmark's loader and scorer
+        run: pip install PyYAML==6.0.4
+      - name: Settings
+        env:
+          EVENT: ${{ github.event_name }}
+          IN_RUNS: ${{ inputs.runs }}
+          IN_ONLY: ${{ inputs.only }}
+          IN_BUDGET: ${{ inputs.budget_neurons }}
+        run: |
+          if [ "$EVENT" = "push" ]; then
+            RUNS=$(jq -r '.runs' pipelines/ask-the-lab/test-run.json)
+            ONLY=$(jq -r '.only' pipelines/ask-the-lab/test-run.json)
+            BUDGET=$(jq -r '.budget_neurons' pipelines/ask-the-lab/test-run.json)
+          else
+            RUNS="$IN_RUNS"; ONLY="$IN_ONLY"; BUDGET="$IN_BUDGET"
+          fi
+          # The GitHub mobile app sends a typed number as 47.0; read it as 47.
+          if [[ "$BUDGET" =~ ^([0-9]+)\.0+$ ]]; then BUDGET="${BASH_REMATCH[1]}"; fi
+          # A typo must not use up the live box's share of the day's free allowance.
+          if ! [[ "$RUNS" =~ ^[123]$ ]]; then echo "runs must be 1, 2 or 3; nothing was sent." >&2; exit 1; fi
+          if ! [[ "$ONLY" =~ ^[A-Za-z0-9,]*$ ]]; then echo "only must be question ids separated by commas; nothing was sent." >&2; exit 1; fi
+          if ! [[ "$BUDGET" =~ ^[0-9]+$ ]] || (( BUDGET < 1 || BUDGET > 6000 )); then echo "budget_neurons must be a whole number from 1 to 6000; nothing was sent." >&2; exit 1; fi
+          { echo "RUNS=$RUNS"; echo "ONLY=$ONLY"; echo "BUDGET=$BUDGET"; } >> "$GITHUB_ENV"
+      - name: The development questions (the held-out ones are left out here)
+        run: |
+          mkdir -p "$OUT"
+          node pipelines/semantic-layer/export_cases.mjs > "$OUT/cases.json"
+          python pipelines/ask-the-lab/export_questions.py "$OUT/cases.json" "$OUT/questions.json"
+      - name: Oracle run (the hand-written requests, no model)
+        run: |
+          node pipelines/ask-the-lab/test_run.mjs --oracle --questions "$OUT/questions.json" --only "$ONLY" --out "$OUT/oracle.jsonl"
+          python pipelines/ask-benchmark/score.py "$OUT/oracle.jsonl" > "$OUT/oracle.md"
+      - name: Ask the router (Workers AI REST API)
+        env:
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_AI_TOKEN }}
+        run: |
+          node pipelines/ask-the-lab/test_run.mjs --questions "$OUT/questions.json" --runs "$RUNS" --only "$ONLY" \
+            --budget-neurons "$BUDGET" --out "$OUT/run.jsonl"
+      - name: Score and report
+        if: ${{ !cancelled() && hashFiles('lab-runs/run.jsonl') != '' }}
+        run: |
+          python pipelines/ask-benchmark/score.py "$OUT/run.jsonl" > "$OUT/run.md"
+          python pipelines/ask-the-lab/report.py "$OUT" >> "$GITHUB_STEP_SUMMARY"
+      - name: Keep the run files
+        if: ${{ !cancelled() && hashFiles('lab-runs/run.jsonl') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ask-the-lab-test-run-${{ github.run_number }}
+          path: lab-runs/
+          retention-days: 90

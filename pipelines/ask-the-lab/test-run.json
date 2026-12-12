@@ -1,0 +1,6 @@
+{
+ "about": "Settings for the ask-the-lab-test workflow when this file changes on a claude/ branch. From the Actions tab, the workflow's inputs are used instead.",
+ "runs": 3,
+ "only": "",
+ "budget_neurons": 5300
+}

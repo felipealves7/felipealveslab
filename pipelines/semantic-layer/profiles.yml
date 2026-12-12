@@ -6,4 +6,9 @@ lab:
     local:
       type: duckdb
       path: "{{ env_var('LAB_DUCKDB_PATH', 'target/lab.duckdb') }}"
-      threads: 1
+      threads: 1  # dbt builds one model at a time
+      settings:
+        # DuckDB itself also runs on one thread. Several threads add a sum's parts in whatever order
+        # they finish, which moves the twelfth digit of a few figures from run to run; on one thread
+        # every machine adds them in the same order, so Ask the Lab's governed build repeats exactly.
+        threads: 1

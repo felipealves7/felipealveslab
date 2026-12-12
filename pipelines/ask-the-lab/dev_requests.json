@@ -1,0 +1,32 @@
+{
+ "about": "The request a reader would build from the published lists for each of the benchmark's 27 development questions (pipelines/ask-benchmark/questions.yaml), written by hand. test_run.mjs --oracle answers them without a model, which shows what v1 gives when the request is right; report.py compares each model request with these to tell a misread question from a miscomputed one. The 13 held-out questions have none.",
+ "requests": {
+  "O01": {"metric": "revenue", "period": "2025"},
+  "O02": {"metric": "gross_margin", "period": "2025"},
+  "O03": {"metric": "revenue", "period": "2025", "by": "quarter"},
+  "O04": {"metric": "revenue", "period": "2025", "by": "company", "sort": "desc", "top": 1},
+  "O06": {"metric": "revenue", "company": "North Hub", "period": "2025"},
+  "O07": {"metric": "revenue", "period": "2026-Q3"},
+  "O10": {"metric": "operating_profit", "period": "2025-Q1", "by": "company", "sort": "asc", "top": 3},
+  "D01": {"metric": "operating_profit", "period": "2025", "reading": {"word": "profit", "metric": "gross_profit"}},
+  "D02": {"metric": "revenue", "period": "2026-03", "reading": {"word": "March", "period": "2025-03"}},
+  "D05": {"metric": "revenue", "period": "2026-Q4"},
+  "D06": {"metric": "revenue", "company": "Acme Air", "period": "2025"},
+  "D07": {"kind": "why", "metric": "load_yoy_pct", "period": "2020-04"},
+  "D08": {"kind": "decline", "closest": "state_stringency"},
+  "D09": {"metric": "average_load_mwmed", "calc": "change", "base": "2019-04", "compared": "2022-04"},
+  "P05": {"metric": "average_load_mwmed", "subsystem": "SE", "period": "2020-04-15"},
+  "P06": {"metric": "average_load_mwmed", "subsystem": "S", "period": "2020-04-15"},
+  "P07": {"metric": "state_stringency", "state": "SP", "period": "2020-04-15"},
+  "P08": {"metric": "state_stringency", "state": "RJ", "period": "2020-04-15"},
+  "P09": {"kind": "decline", "closest": "ibcbr"},
+  "P10": {"kind": "decline", "closest": "ibcbr"},
+  "R01": {"metric": "average_load_mwmed", "calc": "change", "base": "2019-04", "compared": "2020-04", "with": {"metric": "ibcbr"}},
+  "R02": {"metric": "average_load_mwmed", "calc": "change", "base": ["2019-03", "2019-06"], "compared": ["2020-03", "2020-06"], "with": {"metric": "ibcbr"}},
+  "R03": {"metric": "average_load_mwmed", "subsystem": "S", "calc": "change", "base": "2019-04", "compared": "2020-04", "with": {"metric": "ibcbr"}},
+  "R04": {"metric": "state_stringency", "state": "SP", "calc": "correlation", "with": {"metric": "average_load_mwmed", "subsystem": "SE"}, "by": "day", "period": "2020"},
+  "R05": {"metric": "state_stringency", "state": "SP", "calc": "correlation", "with": {"metric": "average_load_mwmed", "subsystem": "SE"}, "by": "month", "period": "2020"},
+  "R08": {"metric": "state_stringency", "state": "SP", "calc": "correlation", "with": {"metric": "ibcbr"}, "by": "month", "period": "2020"},
+  "R10": {"metric": "ibcbr_sa", "calc": "change", "base": "2020-03", "compared": "2020-04", "with": {"metric": "ibcbr"}}
+ }
+}

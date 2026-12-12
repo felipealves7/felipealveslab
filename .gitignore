@@ -161,3 +161,4 @@ pipelines/semantic-layer/.user.yml
 
 # Four-setup benchmark runs (kept as workflow artifacts, not committed)
 bench-runs/
+lab-runs/

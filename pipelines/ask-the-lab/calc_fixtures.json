@@ -1,0 +1,560 @@
+{
+ "about": "Shared fixtures for the approved calculations. test_calculations.py runs every case through sql/*.sql in SQLite and through setup D's compute in pipelines/ask-benchmark/tools.py, and requires the same results; expected holds tools.py's output, written by test_calculations.py --write, and ask-the-lab.test.mjs holds the Worker's calculation code to it. The series are synthetic, built for the test.",
+ "series": {
+  "a": {
+   "2020-01": 100,
+   "2020-02": 98,
+   "2020-03": 90,
+   "2020-04": 70,
+   "2020-05": 75,
+   "2020-06": 85,
+   "2020-07": 92,
+   "2020-08": 95,
+   "2020-09": 97,
+   "2020-10": 99,
+   "2020-11": 101,
+   "2020-12": 103
+  },
+  "b": {
+   "2020-01": 50,
+   "2020-02": 49,
+   "2020-03": 47,
+   "2020-04": 40,
+   "2020-05": 42.5,
+   "2020-06": 45,
+   "2020-07": 48,
+   "2020-08": 49,
+   "2020-09": 50,
+   "2020-10": 51,
+   "2020-11": 52,
+   "2020-12": 53.25
+  },
+  "z": {
+   "2020-01": 0,
+   "2020-02": 10,
+   "2020-03": 20,
+   "2020-04": 0,
+   "2020-05": 0,
+   "2020-06": 30,
+   "2020-07": 25,
+   "2020-08": 26,
+   "2020-09": 27,
+   "2020-10": 28,
+   "2020-11": 29,
+   "2020-12": 31
+  },
+  "c": {
+   "2020-01": 5,
+   "2020-02": 5,
+   "2020-03": 5,
+   "2020-04": 5,
+   "2020-05": 5,
+   "2020-06": 5,
+   "2020-07": 5,
+   "2020-08": 5,
+   "2020-09": 5,
+   "2020-10": 5,
+   "2020-11": 5,
+   "2020-12": 5
+  },
+  "gappy": {
+   "2020-01": 7,
+   "2020-02": 8,
+   "2020-03": 9,
+   "2020-05": 11,
+   "2020-06": 12,
+   "2020-07": 13,
+   "2020-08": 14,
+   "2020-09": 15,
+   "2020-10": 16,
+   "2020-11": 17,
+   "2020-12": 18
+  }
+ },
+ "cases": [
+  {
+   "id": "growth",
+   "function": "growth",
+   "value": "a",
+   "from": "2020-01",
+   "to": "2020-12"
+  },
+  {
+   "id": "growth_after_zero",
+   "function": "growth",
+   "value": "z",
+   "from": "2020-01",
+   "to": "2020-12"
+  },
+  {
+   "id": "growth_part",
+   "function": "growth",
+   "value": "b",
+   "from": "2020-03",
+   "to": "2020-07"
+  },
+  {
+   "id": "change_one_period",
+   "function": "change",
+   "value": "a",
+   "base": [
+    "2020-01",
+    "2020-01"
+   ],
+   "compared": [
+    "2020-04",
+    "2020-04"
+   ]
+  },
+  {
+   "id": "change_with_gap",
+   "function": "change",
+   "value": "a",
+   "other": "b",
+   "base": [
+    "2020-01",
+    "2020-03"
+   ],
+   "compared": [
+    "2020-04",
+    "2020-06"
+   ]
+  },
+  {
+   "id": "change_backwards",
+   "function": "change",
+   "value": "b",
+   "other": "a",
+   "base": [
+    "2020-10",
+    "2020-12"
+   ],
+   "compared": [
+    "2020-01",
+    "2020-03"
+   ]
+  },
+  {
+   "id": "change_from_zero",
+   "function": "change",
+   "value": "z",
+   "other": "a",
+   "base": [
+    "2020-04",
+    "2020-05"
+   ],
+   "compared": [
+    "2020-06",
+    "2020-07"
+   ]
+  },
+  {
+   "id": "change_unequal",
+   "function": "change",
+   "value": "a",
+   "base": [
+    "2020-01",
+    "2020-02"
+   ],
+   "compared": [
+    "2020-04",
+    "2020-06"
+   ],
+   "refused": true
+  },
+  {
+   "id": "change_other_missing",
+   "function": "change",
+   "value": "a",
+   "other": "gappy",
+   "base": [
+    "2020-03",
+    "2020-04"
+   ],
+   "compared": [
+    "2020-05",
+    "2020-06"
+   ],
+   "refused": true
+  },
+  {
+   "id": "correlation",
+   "function": "correlation",
+   "value": "a",
+   "other": "b",
+   "from": "2020-01",
+   "to": "2020-12"
+  },
+  {
+   "id": "correlation_matched",
+   "function": "correlation",
+   "value": "a",
+   "other": "gappy",
+   "from": "2020-01",
+   "to": "2020-12"
+  },
+  {
+   "id": "correlation_flat",
+   "function": "correlation",
+   "value": "a",
+   "other": "c",
+   "from": "2020-01",
+   "to": "2020-12",
+   "refused": true
+  },
+  {
+   "id": "correlation_two_rows",
+   "function": "correlation",
+   "value": "a",
+   "other": "b",
+   "from": "2020-01",
+   "to": "2020-02",
+   "refused": true
+  },
+  {
+   "id": "before_after",
+   "function": "before_after",
+   "value": "a",
+   "split": "2020-04",
+   "from": "2020-01",
+   "to": "2020-12"
+  },
+  {
+   "id": "before_after_control",
+   "function": "before_after",
+   "value": "a",
+   "control": "b",
+   "split": "2020-04",
+   "from": "2020-01",
+   "to": "2020-12"
+  },
+  {
+   "id": "before_after_from_zero",
+   "function": "before_after",
+   "value": "z",
+   "control": "c",
+   "split": "2020-02",
+   "from": "2020-01",
+   "to": "2020-06"
+  },
+  {
+   "id": "before_after_first",
+   "function": "before_after",
+   "value": "a",
+   "split": "2020-01",
+   "from": "2020-01",
+   "to": "2020-12",
+   "refused": true
+  },
+  {
+   "id": "before_after_no_split",
+   "function": "before_after",
+   "value": "gappy",
+   "split": "2020-04",
+   "from": "2020-01",
+   "to": "2020-12",
+   "refused": true
+  }
+ ],
+ "expected": {
+  "growth": {
+   "function": "growth",
+   "rows": [
+    {
+     "label": "2020-02",
+     "from": 100.0,
+     "to": 98.0,
+     "growth_pct": -2.0
+    },
+    {
+     "label": "2020-03",
+     "from": 98.0,
+     "to": 90.0,
+     "growth_pct": -8.163265
+    },
+    {
+     "label": "2020-04",
+     "from": 90.0,
+     "to": 70.0,
+     "growth_pct": -22.222222
+    },
+    {
+     "label": "2020-05",
+     "from": 70.0,
+     "to": 75.0,
+     "growth_pct": 7.142857
+    },
+    {
+     "label": "2020-06",
+     "from": 75.0,
+     "to": 85.0,
+     "growth_pct": 13.333333
+    },
+    {
+     "label": "2020-07",
+     "from": 85.0,
+     "to": 92.0,
+     "growth_pct": 8.235294
+    },
+    {
+     "label": "2020-08",
+     "from": 92.0,
+     "to": 95.0,
+     "growth_pct": 3.26087
+    },
+    {
+     "label": "2020-09",
+     "from": 95.0,
+     "to": 97.0,
+     "growth_pct": 2.105263
+    },
+    {
+     "label": "2020-10",
+     "from": 97.0,
+     "to": 99.0,
+     "growth_pct": 2.061856
+    },
+    {
+     "label": "2020-11",
+     "from": 99.0,
+     "to": 101.0,
+     "growth_pct": 2.020202
+    },
+    {
+     "label": "2020-12",
+     "from": 101.0,
+     "to": 103.0,
+     "growth_pct": 1.980198
+    }
+   ]
+  },
+  "growth_after_zero": {
+   "function": "growth",
+   "rows": [
+    {
+     "label": "2020-02",
+     "from": 0.0,
+     "to": 10.0,
+     "growth_pct": null
+    },
+    {
+     "label": "2020-03",
+     "from": 10.0,
+     "to": 20.0,
+     "growth_pct": 100.0
+    },
+    {
+     "label": "2020-04",
+     "from": 20.0,
+     "to": 0.0,
+     "growth_pct": -100.0
+    },
+    {
+     "label": "2020-05",
+     "from": 0.0,
+     "to": 0.0,
+     "growth_pct": null
+    },
+    {
+     "label": "2020-06",
+     "from": 0.0,
+     "to": 30.0,
+     "growth_pct": null
+    },
+    {
+     "label": "2020-07",
+     "from": 30.0,
+     "to": 25.0,
+     "growth_pct": -16.666667
+    },
+    {
+     "label": "2020-08",
+     "from": 25.0,
+     "to": 26.0,
+     "growth_pct": 4.0
+    },
+    {
+     "label": "2020-09",
+     "from": 26.0,
+     "to": 27.0,
+     "growth_pct": 3.846154
+    },
+    {
+     "label": "2020-10",
+     "from": 27.0,
+     "to": 28.0,
+     "growth_pct": 3.703704
+    },
+    {
+     "label": "2020-11",
+     "from": 28.0,
+     "to": 29.0,
+     "growth_pct": 3.571429
+    },
+    {
+     "label": "2020-12",
+     "from": 29.0,
+     "to": 31.0,
+     "growth_pct": 6.896552
+    }
+   ]
+  },
+  "growth_part": {
+   "function": "growth",
+   "rows": [
+    {
+     "label": "2020-04",
+     "from": 47.0,
+     "to": 40.0,
+     "growth_pct": -14.893617
+    },
+    {
+     "label": "2020-05",
+     "from": 40.0,
+     "to": 42.5,
+     "growth_pct": 6.25
+    },
+    {
+     "label": "2020-06",
+     "from": 42.5,
+     "to": 45.0,
+     "growth_pct": 5.882353
+    },
+    {
+     "label": "2020-07",
+     "from": 45.0,
+     "to": 48.0,
+     "growth_pct": 6.666667
+    }
+   ]
+  },
+  "change_one_period": {
+   "function": "change",
+   "rows_each": 1,
+   "value": {
+    "from_mean": 100.0,
+    "to_mean": 70.0,
+    "change_pct": -30.0
+   }
+  },
+  "change_with_gap": {
+   "function": "change",
+   "rows_each": 3,
+   "value": {
+    "from_mean": 96.0,
+    "to_mean": 76.666667,
+    "change_pct": -20.138889
+   },
+   "other": {
+    "from_mean": 48.666667,
+    "to_mean": 42.5,
+    "change_pct": -12.671233
+   },
+   "gap_pp": -7.467656
+  },
+  "change_backwards": {
+   "function": "change",
+   "rows_each": 3,
+   "value": {
+    "from_mean": 52.083333,
+    "to_mean": 48.666667,
+    "change_pct": -6.56
+   },
+   "other": {
+    "from_mean": 101.0,
+    "to_mean": 96.0,
+    "change_pct": -4.950495
+   },
+   "gap_pp": -1.609505
+  },
+  "change_from_zero": {
+   "function": "change",
+   "rows_each": 2,
+   "value": {
+    "from_mean": 0.0,
+    "to_mean": 27.5,
+    "change_pct": null
+   },
+   "other": {
+    "from_mean": 72.5,
+    "to_mean": 88.5,
+    "change_pct": 22.068966
+   }
+  },
+  "change_unequal": {
+   "refused": "The two periods hold 2 and 3 rows: compare like with like."
+  },
+  "change_other_missing": {
+   "refused": "'gappy' has no row for 2020-04: both need the same labels."
+  },
+  "correlation": {
+   "function": "correlation",
+   "r": 0.984002,
+   "n": 12
+  },
+  "correlation_matched": {
+   "function": "correlation",
+   "r": 0.336352,
+   "n": 11
+  },
+  "correlation_flat": {
+   "refused": "correlation is undefined: one column does not vary."
+  },
+  "correlation_two_rows": {
+   "refused": "correlation needs at least three matched rows; found 2."
+  },
+  "before_after": {
+   "function": "before_after",
+   "rows_before": 3,
+   "rows_after": 9,
+   "treated": {
+    "mean_before": 96.0,
+    "mean_after": 90.777778,
+    "difference": -5.222222,
+    "difference_pct": -5.439815
+   }
+  },
+  "before_after_control": {
+   "function": "before_after",
+   "rows_before": 3,
+   "rows_after": 9,
+   "treated": {
+    "mean_before": 96.0,
+    "mean_after": 90.777778,
+    "difference": -5.222222,
+    "difference_pct": -5.439815
+   },
+   "control": {
+    "mean_before": 48.666667,
+    "mean_after": 47.861111,
+    "difference": -0.805556,
+    "difference_pct": -1.655251
+   },
+   "difference_in_differences": -4.416666
+  },
+  "before_after_from_zero": {
+   "function": "before_after",
+   "rows_before": 1,
+   "rows_after": 5,
+   "treated": {
+    "mean_before": 0.0,
+    "mean_after": 12.0,
+    "difference": 12.0,
+    "difference_pct": null
+   },
+   "control": {
+    "mean_before": 5.0,
+    "mean_after": 5.0,
+    "difference": 0.0,
+    "difference_pct": 0.0
+   },
+   "difference_in_differences": 12.0
+  },
+  "before_after_first": {
+   "refused": "split_label must leave at least one row before it."
+  },
+  "before_after_no_split": {
+   "refused": "split_label '2020-04' is not a label in r1. Labels: 2020-01, 2020-02, 2020-03, 2020-05, 2020-06, 2020-07, 2020-08, 2020-09, 2020-10, 2020-11, 2020-12."
+  }
+ }
+}
