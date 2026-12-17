@@ -136,6 +136,22 @@ class ArchiveExistsTest(unittest.TestCase):
         with self.answer(503), self.assertRaises(urllib.error.HTTPError):
             refresh.archive_exists(self.URL)
 
+    def test_a_dropped_connection_is_tried_again(self):
+        import http.client
+        ok = mock.MagicMock(status=200)
+        ok.__enter__.return_value = ok
+        dropped = http.client.RemoteDisconnected("closed")
+        with mock.patch("urllib.request.urlopen", side_effect=[dropped, ok]), mock.patch("time.sleep"):
+            self.assertTrue(refresh.archive_exists(self.URL))
+
+    def test_a_connection_that_keeps_dropping_stops_the_run(self):
+        import http.client
+        dropped = http.client.RemoteDisconnected("closed")
+        with mock.patch("urllib.request.urlopen", side_effect=dropped) as op, mock.patch("time.sleep"):
+            with self.assertRaises(http.client.RemoteDisconnected):
+                refresh.archive_exists(self.URL)
+        self.assertEqual(op.call_count, 3)
+
 
 class CheckTest(Fixture):
     def test_a_clean_refresh_passes(self):
