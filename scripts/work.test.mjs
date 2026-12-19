@@ -1,4 +1,4 @@
-// The Work pages: /work and the three case pages. The index is built from the records and the timeline,
+// The Work pages: /work and the case pages. The index is built from the records and the timeline,
 // the header's Work link goes to it, every case page shares one layout, and the Work stylesheet keeps to the
 // design's tokens: Inter only, grey frames, no retired colours. They read the sources; they do not build the site.
 // Run: node --test scripts/work.test.mjs
@@ -34,10 +34,15 @@ test('/work is a page, in the sitemap list, and the header’s Work link goes to
 
 test('the cases’ old addresses under /case-studies move permanently to /work', () => {
   const redirects = read('public/_redirects').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#')).map((l) => l.split(/\s+/));
+  // The cases published before /work existed keep their old addresses; cases added since never had one.
+  for (const slug of ['aviation-platform', 'finance-forecasting', 'risk-analysis']) {
+    const r = works.find((x) => x.slug === slug);
+    const old = `/case-studies/${slug}`;
+    assert.deepEqual(redirects.find((x) => x[0] === old), [old, r.href, '301'], `${old} redirects to ${r.href} with a 301`);
+  }
   for (const r of works) {
     const old = `/case-studies/${r.slug}`;
-    assert.deepEqual(redirects.find((x) => x[0] === old), [old, r.href, '301'], `${old} redirects to ${r.href} with a 301`);
-    assert.ok(!existsSync(new URL(`../src/pages${old}.astro`, import.meta.url)), `no page is built at ${old}, so the redirect applies`);
+    assert.ok(!existsSync(new URL(`../src/pages${old}.astro`, import.meta.url)), `no page is built at ${old}`);
   }
   // Nothing on the site still links to an old address.
   for (const file of ['src/pages/index.astro', 'src/pages/about.astro', 'src/pages/behind-the-scenes.astro', 'src/pages/lab/index.astro', 'src/pages/lab/[slug].astro']) {
@@ -46,8 +51,22 @@ test('the cases’ old addresses under /case-studies move permanently to /work',
 });
 
 test('the Work index is built from the records: one row per case, the count in words, no case typed by hand', () => {
-  assert.match(index, /workCards\(siteCards\(await getCollection\('lab'\)\)\)/);
-  assert.match(index, /\{cases\.map\(\(c\) => <WorkRow card=\{c\} \/>\)\}/);
+  assert.match(index, /workCards\(cards\)/);
+  assert.match(index, /const cards = siteCards\(await getCollection\('lab'\)\);/);
+  // Grouped by employer, newest first: each group names the employer, its years on the career strip and its count.
+  assert.match(index, /workGroups\(cards\)\.map\(/);
+  assert.match(index, /const stage = CAREER\.find\(\(s\) => s\.employer === g\.employer\);/);
+  assert.match(index, /years: stageYears\(stage\), count: countPhrase\(g\.cases\.length, 'case'\)/);
+  assert.match(index, /<section class="work-group" aria-labelledby=\{g\.id\}>/);
+  assert.match(index, /<h2 id=\{g\.id\}>\{g\.employer\}<\/h2>\s*<p>\{g\.years\} · \{g\.count\}<\/p>/);
+  // One row per case; a part names its hub.
+  assert.match(index, /\{g\.cases\.map\(\(c\) => <WorkRow card=\{c\} partOf=\{partOf\(c\)\} \/>\)\}/);
+  assert.match(index, /return hub \? shortTitle\(hub\.title\) : null;/);
+  for (const stage of CAREER) assert.ok(stage.employer, `${stage.place}: the career stage names its employer`);
+  for (const r of works) {
+    const employer = r.organisation.split(', ')[0];
+    assert.ok(CAREER.some((s) => s.employer === employer), `${r.slug}: ${employer} has a career stage, so its group has years`);
+  }
   assert.match(index, /\$\{countPhrase\(cases\.length, 'case'\)\} from ten years at Emirates Group, dnata and CCEE\./);
   for (const r of works) assert.ok(!index.includes(r.title), `${r.slug}: the title comes from the record, not the page`);
   assert.match(index, /css=\{\['work'\]\}/, 'Work loads tokens, base and work.css only');
@@ -57,11 +76,14 @@ test('the Work index is built from the records: one row per case, the count in w
 });
 
 test('a Work row shows the same facts in the same places for every case', () => {
-  // Organisation, role (or my part) and years; then title, summary and result; then the frame and its line.
-  for (const s of ["['Organisation', card.organisation]", "['My part', row.part]", "['Role', card.role]", "['Years', card.years]"]) {
+  // Role (or my part) and years; then title, summary and result; then the frame and its line. The employer
+  // heads the row's group, so the row does not repeat it.
+  for (const s of ["['My part', row.part]", "['Role', card.role]", "['Years', card.years]"]) {
     assert.ok(row.includes(s), `the row shows ${s}`);
   }
-  assert.match(row, /<h2><a href=\{card\.href\}>\{card\.title\}<\/a><\/h2>/);
+  assert.ok(!row.includes("['Organisation', card.organisation]"), 'the group heading names the employer');
+  assert.match(row, /<h3><a href=\{card\.href\}>\{card\.title\}<\/a><\/h3>/);
+  assert.match(row, /\{partOf && <p class="work-row-part-of">Part of: \{partOf\}<\/p>\}/, 'a part names its hub');
   assert.match(row, /<figure class="work-frame work-row-art">/);
   assert.match(row, /<figcaption>\{artifact\.label\}<\/figcaption>/);
   assert.match(row, /loading="lazy"/);
@@ -75,6 +97,13 @@ test('every case page shares the layout: the way back to Work, the header from i
   assert.match(layout, /relatedLabs\(slug, cards\)/);
   assert.match(layout, /Next case: \{next\.title\}/);
   assert.match(layout, /world="work"/);
+  // One short note under every case on its examples: what is synthetic, and what is real.
+  const note = /<aside class="case-note" aria-label="About the examples">([^]*?)<\/aside>/.exec(layout)?.[1] ?? '';
+  for (const phrase of ['About the examples.', 'are synthetic', 'shown in the open', 'My role, the results and the public figures are real.']) {
+    assert.ok(note.includes(phrase), `the note says: ${phrase}`);
+  }
+  assert.ok(note.replace(/<[^>]+>/g, '').split(/\s+/).length <= 45, 'one or two short sentences');
+  assert.ok(layout.indexOf('<slot />') < layout.indexOf('class="case-note"') && layout.indexOf('class="case-note"') < layout.indexOf('class="case-end"'), 'after the case, before the links out');
   assert.match(header, /<dt>Role<\/dt><dd>\{card\.role\}<\/dd>/);
   assert.match(header, /<dt>Result<\/dt><dd>\{figureText\(card\.result\)\}<\/dd>/);
   for (const { r, source } of cases) {
@@ -87,9 +116,15 @@ test('every case page shares the layout: the way back to Work, the header from i
 test('the baggage case states its first release and roadmap, cites the operation figure, and counts no features', () => {
   const page = cases.find((c) => c.r.slug === 'aviation-platform').source;
   assert.match(page, /heading="Rebuilding an airport baggage system, from discovery to first release\."/);
-  assert.match(page, /\['Scale', '82M\+ bags through DXB in 2022 \(dnata\)'\]/);
-  assert.match(page, /\['Operation', '99\.9% of bags reach their owner on time \(Emirates, Apr 2024 to Mar 2025\)'\]/);
-  assert.match(page, /href="https:\/\/www\.emirates\.com\/media-centre\/the-busiest-year-for-baggage-emirates-baggage-handling-success-goes-from-strength-to-strength\/"/);
+  // The scale is the airport's own count for the year the first release went live, and its source is on the page.
+  assert.match(page, /\['Scale', '86\.75M bags through DXB in 2025 \(Dubai Airports\)'\]/);
+  assert.match(page, /href="https:\/\/www\.mediaoffice\.ae\/en\/news\/2026\/february\/11-02\/dxb-sets-new-global"/);
+  // The airline's on-time rate describes its whole operation, not this release, so the case does not state it.
+  assert.doesNotMatch(page, /99\.9%|\['Operation'/);
+  // It lists its parts under the header, and each part links back to it.
+  assert.match(layout, /partsOf\(slug, cards\)/);
+  assert.match(layout, /<h2 id="case-parts-title">The parts, in full<\/h2>/);
+  assert.match(layout, /<a href=\{hub\.href\}>\{shortTitle\(hub\.title\)\}<\/a>/);
   for (const text of [page, index, JSON.stringify(RECORDS), JSON.stringify(TIMELINE)]) {
     assert.doesNotMatch(text, /\b\d+\s+(?:product\s+)?features\b/, 'no count of features');
     assert.doesNotMatch(text, /\b(?:accuracy|accurate)\b[^.]*\b\d/i, 'no accuracy figure for the release');

@@ -1,0 +1,54 @@
+---
+// "Same title, different work" on /work/baggage-discovery: an explainer on six synthetic people. Without a
+// script the cards sit grouped by the work they do, and a line states the other grouping in words.
+// public/js/same-title.js adds the switch, and moves the same cards between the groups by work and the groups
+// by job title. The people, the groups and every count come from src/lib/case-studies/same-title.mjs.
+import { PEOPLE, TITLES, WORK, checkPeople, groupPeople, personas } from '../lib/case-studies/same-title.mjs';
+
+type Person = (typeof PEOPLE)[number];
+type Group = { id: string; name: string; members: Person[]; needs: string[] };
+checkPeople(PEOPLE);
+const byWork: Group[] = groupPeople(PEOPLE, 'work');
+const byTitle: Group[] = groupPeople(PEOPLE, 'title');
+const work = personas(PEOPLE, 'work');
+const title = personas(PEOPLE, 'title');
+// checkPeople() has made sure every person's title and work are known.
+const titleName = (id: string) => TITLES.find((t) => t.id === id)?.name ?? id;
+const workName = (id: string) => WORK.find((w) => w.id === id)?.name ?? id;
+---
+<div class="work-frame st-frame" data-st>
+  <p class="illustration-label"><strong>Six synthetic people, grouped two ways.</strong> Two job titles, three kinds of work, and the first thing each person needs to see.</p>
+  <div class="st-switch" role="group" aria-label="Group the people by" data-st-switch hidden>
+    <span class="st-switch-label">Group by</span>
+    <button type="button" data-st-by="work" aria-pressed="true">The work they do</button>
+    <button type="button" data-st-by="title" aria-pressed="false">Job title</button>
+  </div>
+  <p class="st-summary" aria-live="polite" data-st-summary data-st-work={work.line} data-st-title={title.line}>{work.line}</p>
+  <div class="st-groups">
+    {byWork.map((g) => (
+      <section class="st-group" data-st-group={`work:${g.id}`} aria-label={g.name}>
+        <h4>{g.name}</h4>
+        <p class="st-needs-label">Needs to see first</p>
+        <ul class="st-needs">{g.needs.map((n) => <li>{n}</li>)}</ul>
+        <ul class="st-people" data-st-people>
+          {g.members.map((p) => (
+            <li class="st-person" data-st-person data-title={p.title} data-work={p.work}>
+              <strong>{titleName(p.title)}</strong>
+              <span class="st-tag">{workName(p.work)}</span>
+              <span class="st-shift">{p.shift}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+    {byTitle.map((g) => (
+      <section class="st-group" data-st-group={`title:${g.id}`} aria-label={g.name} hidden>
+        <h4>{g.name}</h4>
+        <p class="st-needs-label">Need to see first</p>
+        <ul class="st-needs">{g.needs.map((n) => <li>{n}</li>)}</ul>
+        <ul class="st-people" data-st-people></ul>
+      </section>
+    ))}
+  </div>
+  <p class="st-other" data-st-other>{title.line}</p>
+</div>

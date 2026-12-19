@@ -70,6 +70,7 @@ export function recordCard(r) {
       result: { ...r.result },
       related: [...r.related],
       row: { ...r.row },
+      parent: r.parent ?? null,
     };
   }
   const published = day(r.published);
@@ -130,6 +131,19 @@ export function recordProblems(labEntries, records = RECORDS) {
         if (!lab) problems.push(`${at} the related Lab page "${slug}" does not exist`);
         else if (lab.data.field !== r.field) problems.push(`${at} the related Lab page "${slug}" is filed under ${lab.data.field ?? 'no field'}, not ${r.field}`);
       }
+      if (r.parent !== undefined) {
+        const work = records.filter((x) => x.world === 'work');
+        const i = work.indexOf(r);
+        const hub = work.find((x) => x.slug === r.parent);
+        if (!hub) problems.push(`${at} its parent "${r.parent}" is not a Work case`);
+        else {
+          if (hub.parent !== undefined) problems.push(`${at} its parent "${r.parent}" is itself a part; a case has one level of parts`);
+          if (hub.organisation !== r.organisation) problems.push(`${at} a part shares its parent's organisation`);
+          // A part follows its hub, or another part of the same hub, so the Work page shows them together.
+          const before = work[i - 1];
+          if (!before || (before.slug !== r.parent && before.parent !== r.parent)) problems.push(`${at} a part follows its parent "${r.parent}" or another of its parts`);
+        }
+      }
     } else {
       if (r.kind !== 'Venture') problems.push(`${at} a hand-built Lab record is a Venture`);
       if ('related' in r) problems.push(`${at} relations are stored on the Work cases only`);
@@ -155,8 +169,37 @@ export const labCards = (cards) => cards.filter((c) => c.world === 'lab');
 /** How many Work cases the home page shows: the newest, in the Work page's order. */
 export const HOME_CASES = 3;
 
-/** The Work cases on the home page: the first HOME_CASES in the Work page's order, newest first. */
-export const homeCases = (cards, count = HOME_CASES) => workCards(cards).slice(0, count);
+/** The Work cases that stand on their own: single cases and the hubs of cases told in parts. */
+export const wholeCases = (cards) => workCards(cards).filter((c) => !c.parent);
+
+/** The Work cases on the home page: the first HOME_CASES whole cases in the Work page's order, newest first. */
+export const homeCases = (cards, count = HOME_CASES) => wholeCases(cards).slice(0, count);
+
+/** The parts of a case told in parts, in the Work page's order. Empty for a single case or a part. */
+export const partsOf = (slug, cards) => workCards(cards).filter((c) => c.parent === slug);
+
+/** The hub a part belongs to, or null for a whole case. */
+export const hubOf = (card, cards) => (card.parent ? workCards(cards).find((c) => c.slug === card.parent) ?? null : null);
+
+/** The first part of a title, up to its first comma: "Rebuilding an airport baggage system". */
+export const shortTitle = (title) => title.split(', ')[0];
+
+/** The organisation a case was done for, up to its first comma: "Emirates / dnata". */
+export const employerOf = (card) => card.organisation.split(', ')[0];
+
+/** The Work cases grouped by employer, in the Work page's order: [{ employer, cases }]. Throws if an
+ *  employer's cases are not listed together. */
+export function workGroups(cards) {
+  const groups = [];
+  for (const c of workCards(cards)) {
+    const employer = employerOf(c);
+    const last = groups.at(-1);
+    if (last?.employer === employer) last.cases.push(c);
+    else if (groups.some((g) => g.employer === employer)) throw new Error(`src/data/records.ts: list the cases for ${employer} together`);
+    else groups.push({ employer, cases: [c] });
+  }
+  return groups;
+}
 
 /** How many Lab pieces there are of each kind, in LAB_KINDS order, leaving out kinds with none. */
 export function kindCounts(cards) {

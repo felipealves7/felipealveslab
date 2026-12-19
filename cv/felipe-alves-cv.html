@@ -4,138 +4,141 @@
 <meta charset="utf-8" />
 <title>Felipe Alves — CV</title>
 <!-- The CV at /cv/felipe-alves-cv.pdf is printed from this file: node scripts/cv-pdf.mjs.
-     Its facts are the site's: scripts/cv.test.mjs checks them against src/data/records.ts and the home page.
-     The look is the site's: the tokens from public/css/tokens.css, Inter from public/fonts, and one orange
-     surface, as on the home page, with ink only on it. One A4 page; real text, so application systems read it. -->
+     Its facts are the site's: scripts/cv.test.mjs checks them against src/data/records.ts and the Lab pages.
+     The look is the site's: the tokens from public/css/tokens.css, Inter from public/fonts, one orange rule
+     under the name, and dates and bullets in the mark red. One column, in reading order, with real text, so
+     application systems read it as a person does. Two A4 pages at most; no phone number on this public copy. -->
 <style>
 @font-face{font-family:"Inter";font-style:normal;font-weight:100 900;src:url("../public/fonts/inter-latin-wght-normal.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Inter";font-style:normal;font-weight:100 900;src:url("../public/fonts/inter-latin-ext-wght-normal.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 :root{--ink:#191919;--muted:#5A5F5C;--rule:#D5D8D6;--mark:#A62C16;--orange:#E64D2E}
-@page{size:A4;margin:0}
+@page{size:A4;margin:14mm 17mm 13mm}
 *{box-sizing:border-box}
 html{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 html,body{margin:0;padding:0}
-body{width:210mm;min-height:297mm;padding:12mm 14mm 10mm;background:#fff;color:var(--ink);font-family:"Inter",sans-serif;font-size:8.4pt;line-height:1.4;-webkit-font-smoothing:antialiased}
+body{background:#fff;color:var(--ink);font-family:"Inter",sans-serif;font-size:10pt;line-height:1.5;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
-p,h1,h2,h3,ul{margin:0}
+p,h1,h2,h3,h4,ul{margin:0}
 
-/* Who I am */
-.head{display:grid;grid-template-columns:1fr auto;align-items:end;gap:4mm;padding-bottom:3.4mm;border-bottom:2px solid var(--ink)}
-.name{font-size:24pt;line-height:1;font-weight:650;letter-spacing:-.035em}
-.role{margin-top:2mm;font-size:9.4pt;font-weight:600;line-height:1.3}
-.contact{font-size:8.2pt;line-height:1.5;text-align:right}
-.contact a,.results-note a{text-decoration:underline;text-decoration-thickness:.5pt;text-underline-offset:1.5pt}
-.intro{display:grid;grid-template-columns:5fr 7fr;gap:7mm;align-items:start;padding:3.6mm 0 3.4mm}
-.line{font-size:12.5pt;line-height:1.25;font-weight:600;letter-spacing:-.015em}
-.summary{font-size:8.4pt;line-height:1.45}
+/* Who I am: name, field and contact, one line each */
+.head{padding-bottom:4mm;border-bottom:1.4mm solid var(--orange)}
+.name{font-size:28pt;line-height:1;font-weight:650;letter-spacing:-.035em}
+.field{margin-top:2.4mm;font-size:12pt;line-height:1.3;font-weight:600}
+.contact{margin-top:1.6mm;font-size:9.4pt;line-height:1.5;color:var(--muted)}
+.contact a{color:var(--ink);text-decoration:underline;text-decoration-thickness:.5pt;text-underline-offset:1.5pt}
+.summary{margin-top:5mm;font-size:10.5pt;line-height:1.55}
 
-/* The results: one orange surface, as on the home page, with ink only on it */
-.results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--orange)}
-.result{display:flex;flex-direction:column;gap:1mm;padding:3.4mm 4mm 3.6mm}
-.result+.result{border-left:1px solid rgba(25,25,25,.28)}
-.result-value{font-size:14pt;line-height:1.05;font-weight:700;letter-spacing:-.025em;font-variant-numeric:tabular-nums}
-.result-label{font-size:7.4pt;line-height:1.35}
-.result-where{margin-top:auto;padding-top:.8mm;font-size:7pt;line-height:1.3;font-weight:600}
-.results-note{margin-top:1.4mm;font-size:7.4pt;color:var(--muted)}
-.results-note a{color:var(--ink)}
+/* Skills: a label and one line each, inline so text extraction keeps each label with its line */
+.skills{margin-top:4.5mm;display:flex;flex-direction:column;gap:1.2mm;font-size:9.6pt;line-height:1.45}
+.skills strong{font-weight:650}
 
-/* Experience: one row per role, the same facts in the same places; dates and bullets in the mark red */
-h2{margin-top:3.8mm;padding-bottom:1.2mm;border-bottom:2px solid var(--ink);font-size:10.5pt;line-height:1.2;font-weight:650;letter-spacing:-.01em}
-.job{padding:1.9mm 0 2.1mm;border-bottom:1px solid var(--rule)}
+/* Sections, roles and bullets; dates and bullets in the mark red */
+h2{margin-top:7mm;padding-bottom:1.6mm;border-bottom:2px solid var(--ink);font-size:12.5pt;line-height:1.2;font-weight:650;letter-spacing:-.01em;break-after:avoid}
+.job{padding:3.6mm 0 3.8mm;border-bottom:1px solid var(--rule);break-inside:avoid}
 .job:last-child{border-bottom:0}
+.job--roles{break-inside:auto}
+.job-head{break-after:avoid}
 .job-head{display:flex;justify-content:space-between;align-items:baseline;gap:4mm}
-.job-title{font-size:9.4pt;line-height:1.25;font-weight:650;letter-spacing:-.005em}
-.job-org{font-weight:400;font-size:8.4pt;color:var(--muted);letter-spacing:0}
-.job-when{flex:none;font-size:7.8pt;line-height:1.3;font-weight:600;color:var(--mark);font-variant-numeric:tabular-nums}
-.job ul{list-style:none;margin-top:1mm;padding:0;display:flex;flex-direction:column;gap:.5mm}
-.job li{position:relative;padding-left:3.4mm}
+.job-title{font-size:11pt;line-height:1.25;font-weight:650;letter-spacing:-.005em}
+.job-org{font-weight:400;font-size:10pt;color:var(--muted);letter-spacing:0}
+.job-when{flex:none;font-size:9pt;line-height:1.3;font-weight:600;color:var(--mark);font-variant-numeric:tabular-nums}
+.job ul{list-style:none;margin-top:2mm;padding:0;display:flex;flex-direction:column;gap:1.5mm}
+.job li{position:relative;padding-left:4.2mm}
 .job li::before{content:"";position:absolute;left:0;top:.6em;width:1.2mm;height:1.2mm;background:var(--mark)}
+.role{margin-top:3mm;break-inside:avoid}
+.role:first-of-type{margin-top:2.4mm}
+.role-head{display:flex;justify-content:space-between;align-items:baseline;gap:4mm}
+.role-title{font-size:10.4pt;line-height:1.25;font-weight:650}
+.role ul{margin-top:1.4mm}
+.lead{margin-top:1.8mm;color:var(--muted)}
+.lead a{color:var(--ink);text-decoration:underline;text-decoration-thickness:.5pt;text-underline-offset:1.5pt}
 
-/* Education, certifications, languages and toolkit */
-.more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6mm}
-.more h2{margin-top:3.8mm}
-.more section>p{margin-top:1.6mm;font-size:8.2pt;line-height:1.4}
-.more strong{font-weight:650}
+/* Education, certifications and languages: full width, one line each */
+.facts{margin-top:2.4mm;display:flex;flex-direction:column;gap:1.2mm;font-size:9.8pt}
+.facts strong{font-weight:650}
+.nowrap{white-space:nowrap}
 </style>
 </head>
 <body>
   <header class="head">
-    <div>
-      <h1 class="name">Felipe Alves</h1>
-      <p class="role">Finance Data Analytics Specialist · Emirates Group Finance · Dubai</p>
-    </div>
-    <p class="contact">Dubai, UAE<br /><a href="mailto:hello@felipealveslab.com">hello@felipealveslab.com</a><br /><a href="https://felipealveslab.com">felipealveslab.com</a> · <a href="https://www.linkedin.com/in/felipealves7">linkedin.com/in/felipealves7</a></p>
+    <h1 class="name">Felipe Alves</h1>
+    <p class="field">Data Products &amp; Analytics</p>
+    <p class="contact">Dubai, UAE · <a href="mailto:hello@felipealveslab.com">hello@felipealveslab.com</a> · <a href="https://felipealveslab.com">felipealveslab.com</a> · <a href="https://www.linkedin.com/in/felipealves7">linkedin.com/in/felipealves7</a></p>
   </header>
 
-  <section class="intro">
-    <p class="line">I take the rules a business runs on and turn them into data people can check and act on.</p>
-    <p class="summary">Ten years: SQL and ETL inside Brazil’s regulated electricity market, technical product ownership for an airport baggage system rebuild in Dubai, and now Group Finance data products at Emirates. Strongest where ownership is split and the definitions need to be made explicit before anything is built.</p>
-  </section>
+  <p class="summary">Ten years in data, analytics and product ownership across Brazil’s regulated electricity market, airport operations at Dubai International and corporate finance. I co-own Emirates Group’s cash-flow forecast with Data Science, after three and a half years as Technical Product Owner on dnata’s baggage reconciliation rebuild. I find where a number goes wrong, in the data, the business rule or the process, and turn the fix into something an engineering team can build.</p>
 
-  <section class="results" aria-label="Results">
-    <div class="result"><p class="result-value">40+ applications</p><p class="result-label">covered by my e-invoicing integration and test readiness reporting to Finance leadership</p><p class="result-where">Emirates Group Finance</p></div>
-    <div class="result"><p class="result-value">First release live</p><p class="result-label">five-year roadmap · airport baggage system rebuild, in an operation of 82M+ bags (DXB, 2022)</p><p class="result-where">Emirates / dnata</p></div>
-    <div class="result"><p class="result-value">−32%</p><p class="result-label">trading-agent leverage against the previous 12-month average</p><p class="result-where">CCEE, Brazil’s power market</p></div>
+  <section class="skills" aria-label="Skills">
+    <p><strong>Data:</strong> Advanced SQL and PL/SQL, Oracle data warehousing, ETL, data modelling, dbt, DuckDB</p>
+    <p><strong>Analytics:</strong> Python, Dataiku, Power BI, Tableau, SAS, advanced Excel</p>
+    <p><strong>Product:</strong> Discovery, field research, process mapping, roadmaps, SAFe and Scrum, KPI design, UAT</p>
+    <p><strong>AI:</strong> LLM evaluation, Claude Code agents, GitHub Actions, Cloudflare Workers</p>
   </section>
-  <p class="results-note">Case studies at <a href="https://felipealveslab.com/work">felipealveslab.com/work</a>.</p>
 
   <h2>Experience</h2>
   <div class="jobs">
     <article class="job">
-      <div class="job-head"><h3 class="job-title">Finance Data Analytics Specialist <span class="job-org">· Emirates Group Finance · Dubai</span></h3><p class="job-when">Mar 2026 – present</p></div>
+      <div class="job-head"><h3 class="job-title">Finance Data Analytics Specialist <span class="job-org">· Emirates Group Finance, Dubai</span></h3><p class="job-when">Mar 2026 – present</p></div>
       <ul>
-        <li>Co-own the Group’s cash-flow forecasting product with Data Science and improve its business rules, supporting multi-country liquidity, FX and repatriation decisions across Finance and Treasury.</li>
-        <li>Define adoption and performance KPIs for inbound and outbound e-invoicing, and report integration and test readiness across 40+ applications for Finance leadership.</li>
-        <li>Trace forecast and reporting issues to source data, integration and calculation logic; resolved opening and closing-balance mismatches and book-versus-bank differences.</li>
+        <li>Co-own the Finance side of Emirates Group’s multi-country, multi-currency cash-flow forecast with Data Science; Treasury uses it for liquidity, FX hedging and cash repatriation decisions.</li>
+        <li>Work hands-on in SQL, Python and Dataiku on Oracle Financials and treasury data: traced the receipts forecast’s lineage end to end and compared it with book and bank actuals by currency.</li>
+        <li>Closed four gaps between forecast and actual at their source, from the payroll rule (the most frequent pay date, not the earliest) to late invoices at an overseas station, fixed in the process, not the model.</li>
+        <li>Defined accounts payable and receivable KPIs for e-invoicing where the provider’s standard reports fell short, and report integration and test readiness across 40+ applications to Finance leadership.</li>
+        <li>Ran the data discovery for a continuous risk-monitoring product, tracing its data needs to finance and HR source systems and flagging the gaps and their owners.</li>
       </ul>
     </article>
     <article class="job">
-      <div class="job-head"><h3 class="job-title">Technical Product Owner <span class="job-org">· Emirates / dnata · Dubai</span></h3><p class="job-when">Sep 2022 – Mar 2026</p></div>
+      <div class="job-head"><h3 class="job-title">Technical Product Owner <span class="job-org">· Emirates / dnata, Dubai International</span></h3><p class="job-when">Sep 2022 – Mar 2026</p></div>
       <ul>
-        <li>Ran discovery, set the five-year roadmap and led the product work with engineers, designers and architects to the first release of dnata’s in-house Baggage Reconciliation System at DXB, in an operation where 99.9% of bags reach their owner on time.</li>
-        <li>Owned backlog, acceptance criteria and priorities for two SAFe engineering teams, balancing operational needs, dependencies and capacity.</li>
-        <li>Ran UAT and release readiness with airport operations; supported the RFI/RFP vendor selection and mentored Product Owners.</li>
+        <li>Product Owner for two SAFe teams rebuilding dnata’s baggage reconciliation system (BRS) at DXB, which handled 86.75M bags in 2025: set priorities, ran UAT, mentored junior Product Owners.</li>
+        <li>Ran six weeks of airside research with a designer: 116 people interviewed across six sites and 16 processes mapped. Wrote the Phase 1 scope and proposed a five-year roadmap.</li>
+        <li>Co-owned the core reconciliation that went live first: loaders scan the ULD (unit load device), then each bag, to confirm it belongs there. Owned the ULD and flight management features.</li>
+        <li>Analysed bag travel times with a dnata analyst to set when a bag is at risk of missing its flight; the business approved a view by journey stage for coordinators watching up to 40 flights.</li>
+        <li>Designed ULD planning for departing flights, from each flight’s ULD requirement to a shared ULD pool; signed off by Load Control, built and demoed, with rollout tied to airline standardisation.</li>
+        <li>Mapped IATA baggage messages and scan events into one ordered tracking history per bag, in line with IATA Resolution 753.</li>
       </ul>
     </article>
-    <article class="job">
-      <div class="job-head"><h3 class="job-title">Business Analyst <span class="job-org">· CCEE, operator of Brazil’s wholesale electricity market</span></h3><p class="job-when">Nov 2020 – Sep 2022</p></div>
-      <ul>
-        <li>Led delivery of the Integrated Risk Analysis with Internal Audit and Market Security; trading-agent leverage fell 32% against the previous 12-month average, reducing the market’s exposure to trader defaults.</li>
-        <li>Shaped the data models, ETL and SAS analytics behind the framework, and took findings and recommendations to executives.</li>
-      </ul>
-    </article>
-    <article class="job">
-      <div class="job-head"><h3 class="job-title">Energy Market Analyst <span class="job-org">· CCEE</span></h3><p class="job-when">Sep 2019 – Nov 2020</p></div>
-      <ul>
-        <li>Turned regulatory changes into calculation logic for contracts, auctions and settlement, with indicators and impact analyses on trading and pricing data.</li>
-      </ul>
-    </article>
-    <article class="job">
-      <div class="job-head"><h3 class="job-title">SQL Developer / Systems Analyst <span class="job-org">· CCEE</span></h3><p class="job-when">Apr 2016 – Sep 2019</p></div>
-      <ul>
-        <li>Designed Oracle OLTP, ODS and data-warehouse structures, ETL and complex SQL/PL-SQL behind regulated market calculations and reporting.</li>
-      </ul>
+    <article class="job job--roles">
+      <div class="job-head"><h3 class="job-title">CCEE <span class="job-org">· operator of Brazil’s wholesale electricity market</span></h3><p class="job-when">Apr 2016 – Sep 2022</p></div>
+      <div class="role">
+        <div class="role-head"><h4 class="role-title">Business Analyst</h4><p class="job-when">Nov 2020 – Sep 2022</p></div>
+        <ul>
+          <li>Led delivery of the Integrated Risk Analysis with Internal Audit and Market Security: a framework that monitors each power trader’s exposure, equity and leverage. In its first month of operation, leverage across the monitored traders fell 32% against the previous 12-month average.</li>
+          <li>Contributed its data models, ETL design and SAS analytics, tested Python, Power BI and Tableau prototypes with users, and presented findings to executives.</li>
+        </ul>
+      </div>
+      <div class="role">
+        <div class="role-head"><h4 class="role-title">Energy Market Analyst</h4><p class="job-when">Sep 2019 – Nov 2020</p></div>
+        <ul>
+          <li>Turned regulatory changes into market rules and calculation logic for contracts, auctions and settlement, aligned with system design, SQL and data models.</li>
+          <li>Built KPIs and regulatory impact analyses on trading, pricing and settlement data, and modelled forecasts in SQL and Excel.</li>
+        </ul>
+      </div>
+      <div class="role">
+        <div class="role-head"><h4 class="role-title">SQL Developer / Systems Analyst</h4><p class="job-when">Apr 2016 – Sep 2019</p></div>
+        <ul>
+          <li>Modelled and maintained the Oracle OLTP, operational data store and data warehouse behind the market’s regulated calculations.</li>
+          <li>Built the ETL and the SQL and PL/SQL code for market calculations, reporting and production troubleshooting, and defined the test strategies that validated each release’s calculations.</li>
+        </ul>
+      </div>
     </article>
   </div>
 
-  <div class="more">
-    <section>
-      <h2>Education</h2>
-      <p><strong>MBA, Technology for Business</strong><br />AI, Data Science &amp; Big Data · PUCRS, Brazil · 2019–2020</p>
-      <p><strong>Technology in Systems Analysis &amp; Development</strong><br />IFSP, Brazil · 2014–2017</p>
-    </section>
-    <section>
-      <h2>Certifications</h2>
-      <p>SAFe® 6 Product Owner / Product Manager (POPM)<br />PSPO I, Professional Scrum Product Owner</p>
-      <h2>Languages</h2>
-      <p>Portuguese (native) · English (professional) · Spanish</p>
-    </section>
-    <section>
-      <h2>Toolkit</h2>
-      <p><strong>Data:</strong> advanced SQL, PL/SQL, Oracle, ETL and data modelling</p>
-      <p><strong>Analytics:</strong> Python, Power BI, Tableau, Dataiku, SAS</p>
-      <p><strong>Product:</strong> discovery, roadmaps, backlogs, KPI design, UAT and release readiness</p>
-    </section>
+  <h2>Data &amp; AI Lab</h2>
+  <article class="job">
+    <p class="lead">Outside work, at <a href="https://felipealveslab.com/lab">felipealveslab.com/lab</a>: four scheduled AI agents propose, build and review under my direction; I set the questions, publish the scorecards and failures, and merge every change.</p>
+    <ul>
+      <li>Flight reliability: dbt and DuckDB over 11,730,351 US flights with 92 data tests, on Tableau Public. <span class="nowrap">Jan–Aug</span> 2026 against 2025: average delay flat at 9.33 minutes, cancellations up from 1.57% to 2.20%.</li>
+      <li>Ask the Ledger: 40 finance and economics questions, run three times on four sets of tools. With approved definitions, data and calculations, an AI model got 116 of 120 right; from the open web, 35.</li>
+    </ul>
+  </article>
+
+  <h2>Education and certifications</h2>
+  <div class="facts">
+    <p><strong>MBA, Technology for Business:</strong> AI, Data Science &amp; Big Data · PUCRS, Brazil · 2019–2020</p>
+    <p><strong>Technology in Systems Analysis &amp; Development</strong> (three-year degree) · IFSP, Brazil · 2014–2017</p>
+    <p><strong>Certifications:</strong> SAFe® 6 Product Owner / Product Manager (POPM) · Professional Scrum Product Owner I</p>
+    <p><strong>Languages:</strong> Portuguese (native) · English (professional) · Spanish (basic)</p>
   </div>
 </body>
 </html>

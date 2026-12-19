@@ -12,6 +12,7 @@ import { RECORDS, FIELDS } from '../src/data/records.ts';
 import {
   KIND_BY_TYPE, LAB_KINDS, monthLabel, labCard, recordCard, recordProblems, siteCards, workCards, labCards,
   kindCounts, casesFor, relatedLabs, nextCase, figureText, caseMeta, caseMetaParts, countPhrase,
+  wholeCases, partsOf, hubOf, shortTitle, employerOf, workGroups,
 } from '../src/lib/records.mjs';
 import { EMPLOYER_TERMS, findingOf } from './check-content.mjs';
 import { SITE_PAGES } from '../src/lib/site-pages.mjs';
@@ -364,8 +365,8 @@ test('the Work page’s helpers: the next case, the header line, a figure in wor
   assert.equal(nextCase('no-such-case', cards), null);
   assert.equal(nextCase(order[0], workCards(cards).slice(0, 1)), null, 'one case has no next');
   const baggage = RECORDS.find((r) => r.slug === 'aviation-platform');
-  assert.equal(caseMeta(baggage), 'Emirates / dnata · Dubai International Airport · 2024–25');
-  assert.deepEqual(caseMetaParts(baggage), { place: 'Emirates / dnata · Dubai International Airport', years: '2024–25' });
+  assert.equal(caseMeta(baggage), 'Emirates / dnata · Dubai International Airport · 2023–26');
+  assert.deepEqual(caseMetaParts(baggage), { place: 'Emirates / dnata · Dubai International Airport', years: '2023–26' });
   assert.equal(figureText({ value: '−32%', label: 'trading-agent leverage' }), '−32% trading-agent leverage');
   assert.equal(figureText({ value: 'First release delivered · five-year roadmap' }), 'First release delivered · five-year roadmap');
   assert.equal(countPhrase(3, 'case'), 'Three cases');
@@ -391,4 +392,44 @@ test('a figure is found on a page only as the page states it', () => {
   assert.ok(!appearsOn('Unadopted for now.', 'Adopted'));
   assert.deepEqual(numbersIn('checks passed on 205,824 hourly prices, 2021 to November 2026'), ['205,824', '2021', '2026']);
   assert.deepEqual(numbersIn('rose from 1.57% to 2.20% of flights. Keyword rules got 40.'), ['1.57%', '2.20%', '40']);
+});
+
+test('a case told in parts: each part has a whole case of the same employer as its hub, follows it, and the helpers read them', () => {
+  const parts = works.filter((r) => r.parent);
+  assert.ok(parts.length >= 1, 'the baggage case is told in parts');
+  for (const p of parts) {
+    const hub = works.find((r) => r.slug === p.parent);
+    assert.ok(hub && !hub.parent, `${p.slug}: its hub is a whole case`);
+    assert.equal(p.organisation, hub.organisation, `${p.slug}: same employer as its hub`);
+  }
+  const card = (slug) => workCards(cards).find((c) => c.slug === slug);
+  assert.deepEqual(partsOf('aviation-platform', cards).map((c) => c.slug), ['baggage-discovery']);
+  assert.deepEqual(partsOf('baggage-discovery', cards), [], 'a part has no parts');
+  assert.equal(hubOf(card('baggage-discovery'), cards).slug, 'aviation-platform');
+  assert.equal(hubOf(card('aviation-platform'), cards), null);
+  assert.ok(wholeCases(cards).length < workCards(cards).length && wholeCases(cards).every((c) => !c.parent));
+  assert.equal(shortTitle('Rebuilding an airport baggage system, from discovery to first release'), 'Rebuilding an airport baggage system');
+  assert.equal(shortTitle('One title'), 'One title');
+  assert.equal(employerOf({ organisation: 'Emirates / dnata, Dubai International Airport' }), 'Emirates / dnata');
+
+  // Work groups the cases by employer in the records' order, and refuses an employer listed in two places.
+  const groups = workGroups(cards);
+  assert.deepEqual(groups.map((g) => g.employer), [...new Set(workCards(cards).map(employerOf))]);
+  assert.deepEqual(groups.flatMap((g) => g.cases.map((c) => c.slug)), workCards(cards).map((c) => c.slug));
+  const [hubCard, partCard] = [card('aviation-platform'), card('baggage-discovery')];
+  const elsewhere = workCards(cards).find((c) => employerOf(c) !== employerOf(hubCard));
+  assert.throws(() => workGroups([hubCard, elsewhere, partCard]), /list the cases for Emirates \/ dnata together/);
+
+  // The records' own checks catch a part with no hub, a hub that is itself a part, another employer, or a part out of place.
+  const hub = works.find((r) => r.slug === 'aviation-platform');
+  const part = works.find((r) => r.slug === 'baggage-discovery');
+  const other = works.find((r) => r.organisation !== hub.organisation);
+  const problems = (list) => recordProblems(labEntries, list).join('\n');
+  assert.equal(problems([hub, part]), '');
+  assert.match(problems([hub, { ...part, parent: 'no-such-case' }]), /is not a Work case/);
+  assert.match(problems([hub, { ...part, organisation: other.organisation }]), /shares its parent's organisation/);
+  assert.match(problems([part, hub]), /follows its parent/);
+  assert.match(problems([hub, other, part]), /follows its parent/);
+  const nested = { ...part, slug: 'baggage-discovery-detail', href: '/work/baggage-discovery-detail', parent: 'baggage-discovery' };
+  assert.match(problems([hub, part, nested]), /is itself a part; a case has one level of parts/);
 });

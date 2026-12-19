@@ -1,35 +1,57 @@
 ---
+// The baggage case, told in parts: this page is the whole programme, and the parts (listed under the
+// header by CaseLayout, from src/data/records.ts) tell what I owned in full.
 import CaseLayout from '../../layouts/CaseLayout.astro';
-import BagCustodyIllustration from '../../components/BagCustodyIllustration.astro';
 import LoaderScanPrototype from '../../components/LoaderScanPrototype.astro';
 ---
 <CaseLayout
   slug="aviation-platform"
   title={'Rebuilding an airport baggage system, from discovery to first release — Felipe Alves'}
-  description={'I ran discovery, set the roadmap and led the product work with engineers, designers and architects to the first release, in an operation where 99.9% of bags reach their owner on time.'}
+  description={'I led the product definition for the rebuild of dnata’s baggage reconciliation system at Dubai International, from airside research to a five-year roadmap, and co-owned the core reconciliation that went live first.'}
   heading="Rebuilding an airport baggage system, from discovery to first release."
   facts={[
-    ['Environment', 'Enterprise aviation operations'],
-    ['Scale', '82M+ bags through DXB in 2022 (dnata)'],
-    ['Operation', '99.9% of bags reach their owner on time (Emirates, Apr 2024 to Mar 2025)'],
+    ['Scale', '86.75M bags through DXB in 2025 (Dubai Airports)'],
     ['Delivery', 'Two Scrum teams'],
+    ['I owned', 'Discovery, the first scope and the roadmap; ULD and flight management'],
   ]}
   css={['case-prototype']}
 >
-<p slot="lede">I led the rebuild of dnata’s Baggage Reconciliation System at Dubai International, from discovery and a five-year roadmap to the first release, now live at DXB. Emirates names it as one of three systems that reroute bags automatically at DXB, where 99.9% of bags reach their owner on time.</p>
+<p slot="lede">At Dubai International, dnata’s baggage reconciliation system (BRS) makes sure every bag that flies belongs to a passenger on board, and records the ULD it is loaded into: the unit load device, the container bags fly in. The BRS in use had run for more than 12 years when the rebuild began. I led the new system’s product definition: six weeks of research on the airside floor, the map of what it would do, the first scope and a five-year roadmap. Core reconciliation went live first: the loader scans the ULD, then the bag tag, and the handheld says load it or don’t.</p>
+
+<section class="case-section" id="programme">
+  <p class="case-label">The programme</p>
+  <h2>From the floor to a live release, in about three years.</h2>
+  <ol class="case-timeline">
+    <li><span class="case-when">Apr–Jun 2023</span><strong>Six weeks of airside research</strong><span>116 people interviewed, with a designer. <a href="/work/baggage-discovery">The discovery case <span aria-hidden="true">→</span></a></span></li>
+    <li><span class="case-when">Nov 2023</span><strong>The Phase 1 scope</strong><span>Rebuild what the old system did, plus the improvements the research showed were worth making.</span></li>
+    <li><span class="case-when">Jul 2024</span><strong>The MVP, agreed with the business</strong><span>And who builds what, settled with a parallel operations platform that planned some of the same features.</span></li>
+    <li><span class="case-when">Oct 2024</span><strong>ULD planning signed off</strong><span>With Load Control and the operations control centre.</span></li>
+    <li><span class="case-when">Aug 2025</span><strong>ULD registration and flight monitoring demoed</strong><span>Both built, and shown to the people who would use them.</span></li>
+    <li><span class="case-when">Sep 2025</span><strong>The bags-at-risk home screen demoed</strong><span>Approved by the business over the summer.</span></li>
+    <li><span class="case-when">By Mar 2026</span><strong>Core reconciliation live</strong><span>Then I moved to Group Finance.</span></li>
+  </ol>
+</section>
 
 <section class="case-section case-part" id="ownership">
   <p class="case-label">Ownership</p>
-  <h2>What I owned, and where I worked through others.</h2>
-  <div class="ownership-box">
-    <div>
-      <h3>I owned and led</h3>
-      <ul><li>Discovery, including the airport-operations product landscape</li><li>Feature definition and backlog prioritisation</li><li>Business logic, requirements and acceptance criteria</li><li>The five-year roadmap and the first release’s scope</li><li>Product leadership for engineers, designers and architects</li><li>Agile execution across two Scrum teams</li></ul>
-    </div>
-    <div>
-      <h3>I partnered and influenced</h3>
-      <ul><li>Engineering implementation</li><li>Testing and release readiness</li><li>Operational stakeholder decisions</li><li>Vendor selection and budget alignment</li></ul>
-    </div>
+  <h2>What I owned, what I shared, and what was others’.</h2>
+  <p>A programme this size has many owners, so here is mine, area by area.</p>
+  <div class="case-table-scroll">
+    <table class="decision-table ownership-map">
+      <thead>
+        <tr><th>Area</th><th>My part</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Discovery, the Phase 1 scope and the module map</td><td><span class="own-mark own-led">Led</span></td></tr>
+        <tr><td>The five-year roadmap and the MVP’s scope</td><td><span class="own-mark own-led">Led</span></td></tr>
+        <tr><td>ULD planning: each flight’s requirement, the shared pool, registration</td><td><span class="own-mark own-led">Owned</span></td></tr>
+        <tr><td>Flight management and monitoring</td><td><span class="own-mark own-led">Owned</span></td></tr>
+        <tr><td>Core reconciliation: scan the ULD, scan the bag tag, load or don’t</td><td><span class="own-mark own-shared">Shared</span> with another product owner</td></tr>
+        <tr><td>Backlog and priorities for two Scrum teams</td><td><span class="own-mark own-led">Owned</span></td></tr>
+        <tr><td>Parsing the IATA baggage messages (BSMs) that say which bag is whose</td><td><span class="own-mark own-other">A colleague’s</span></td></tr>
+        <tr><td>Engineering, testing and vendor selection</td><td><span class="own-mark own-other">Partnered</span> with engineers, testers and procurement</td></tr>
+      </tbody>
+    </table>
   </div>
 </section>
 
@@ -39,7 +61,7 @@ import LoaderScanPrototype from '../../components/LoaderScanPrototype.astro';
   <section class="case-section" id="context">
     <p class="case-label">Context</p>
     <h2>A system the operation relies on, planned years ahead.</h2>
-    <p>The Baggage Reconciliation System sits inside daily airport operations. A product decision there changes how people work, touches several teams and leaves little room for vague answers. My job was to turn what the operation needed into a clear product plan, while coordinating delivery across two Scrum teams.</p>
+    <p>The baggage reconciliation system sits inside daily airport operations. A product decision there changes how people work, touches several teams and leaves little room for vague answers. My job was to turn what the operation needed into a clear product plan, while keeping two Scrum teams supplied with work they could build and test.</p>
   </section>
   <section class="case-section" id="problem">
     <p class="case-label">Problem framing</p>
@@ -49,26 +71,13 @@ import LoaderScanPrototype from '../../components/LoaderScanPrototype.astro';
   </section>
 </div>
 
-<section class="case-section" id="approach">
-  <p class="case-label">Approach</p>
-  <h2>How I turned the operation into a plan.</h2>
-  <ol class="case-steps">
-    <li><span class="case-step-label">Discovery</span><h3>Map how the work flows</h3><p>What limits it, what already serves airport operations, and what the new system had to make possible.</p></li>
-    <li><span class="case-step-label">Product definition</span><h3>Write the scope down</h3><p>Features, business rules, requirements and acceptance criteria, challenged before anyone built them.</p></li>
-    <li><span class="case-step-label">Prioritisation</span><h3>Split now from later</h3><p>The first release, then a five-year roadmap.</p></li>
-    <li><span class="case-step-label">Delivery</span><h3>Lead the build to its first release</h3><p>With engineers, designers and architects, across two Scrum teams.</p></li>
-  </ol>
-</section>
-
-<BagCustodyIllustration />
-
 <section class="case-section public-context" id="public-context">
   <p class="case-label">Independent public context</p>
-  <h2>Anyone can check the scale.</h2>
-  <p class="context-intro">Public sources show the airport’s scale, and that baggage reconciliation is still part of how DXB handles bags.</p>
+  <h2>Anyone can check the scale, and where it is heading.</h2>
+  <p class="context-intro">Public sources show how many bags pass through DXB, the airport that will one day replace it, and the industry rule on tracking bags.</p>
   <div class="source-grid">
-    <a class="source-card" href="https://www.dnata.com/media-centre/dnata-handles-over-82-million-bags-through-dubai-international-airport-dxb-in-2022/" target="_blank" rel="noreferrer"><span class="source-type">dnata · 2023<span aria-hidden="true"> ↗</span></span><strong>82M+ bags through DXB in 2022</strong><span>175km+ of baggage tracks · 100+ airlines · 253 destinations</span></a>
-    <a class="source-card" href="https://www.emirates.com/media-centre/the-busiest-year-for-baggage-emirates-baggage-handling-success-goes-from-strength-to-strength/" target="_blank" rel="noreferrer"><span class="source-type">Emirates · 2025<span aria-hidden="true"> ↗</span></span><strong>99.9% of bags reach their owner on time</strong><span>Dubai Airports BHS + dnata BRS + Emirates Bag Connect</span></a>
+    <a class="source-card" href="https://www.mediaoffice.ae/en/news/2026/february/11-02/dxb-sets-new-global" target="_blank" rel="noreferrer"><span class="source-type">Dubai Media Office · 2026<span aria-hidden="true"> ↗</span></span><strong>86.75M bags through DXB in 2025</strong><span>The most in a calendar year, for 95.2M guests</span></a>
+    <a class="source-card" href="https://www.mediaoffice.ae/en/news/2024/april/28-04/al-maktoum-international-airport" target="_blank" rel="noreferrer"><span class="source-type">Dubai Media Office · 2024<span aria-hidden="true"> ↗</span></span><strong>DXB’s operations will move to Al Maktoum International</strong><span>A new AED 128bn terminal, for up to 260M passengers a year</span></a>
     <a class="source-card" href="https://www.iata.org/contentassets/5316edd3aafb4866876e37883211cfc4/baggage_tracking_implementation_guide.pdf" target="_blank" rel="noreferrer"><span class="source-type">IATA · Resolution 753<span aria-hidden="true"> ↗</span></span><strong>Custody tracking is an industry requirement</strong><span>Tracking points, bag inventory and handover evidence</span></a>
   </div>
 </section>
@@ -76,6 +85,6 @@ import LoaderScanPrototype from '../../components/LoaderScanPrototype.astro';
 <section class="case-section" id="reflection">
   <p class="case-label">Reflection</p>
   <h2>The most useful thing I made was a shared picture.</h2>
-  <p>Big rebuilds create pressure to measure progress by the number of features. The part of this work I value most is the structure that let operations, engineering and delivery talk about the same future system, with fewer hidden assumptions.</p>
+  <p>Big rebuilds create pressure to measure progress by the number of features. The part of this work I value most is the structure that let operations, engineering and delivery talk about the same future system, with fewer hidden assumptions. It started on the floor, with people rather than features.</p>
 </section>
 </CaseLayout>

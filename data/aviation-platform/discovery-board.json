@@ -1,0 +1,36 @@
+{
+  "built": "2026-12-18",
+  "how": "Drawn in FigJam through Figma's plugin API, from the public pattern of how a hub airport handles bags. The two stills are Figma's own renders of the board's two sections, cropped to the sections and saved as WebP.",
+  "label": "Redrawn for this page and simplified: one bag’s path through a hub airport, with the whole operation on one board. The project’s maps went much deeper: 16 processes, some with ten to twenty times these steps.",
+  "figma": {
+    "fileKey": "il4mX5rvSkQf6XEX7DfpId",
+    "startNode": "4-120",
+    "boardUrl": "https://www.figma.com/board/il4mX5rvSkQf6XEX7DfpId?node-id=4-120",
+    "embedUrl": "https://embed.figma.com/board/il4mX5rvSkQf6XEX7DfpId?node-id=4-120&embed-host=felipealveslab&footer=false&page-selector=false",
+    "frameOrigins": [
+      "https://embed.figma.com",
+      "https://www.figma.com"
+    ],
+    "docs": "https://developers.figma.com/docs/embeds/embed-figma-file/"
+  },
+  "stills": [
+    {
+      "id": "journey",
+      "node": "4-120",
+      "title": "One bag, three kinds of work",
+      "src": "/assets/case-studies/aviation/discovery-journey.webp",
+      "width": 2232,
+      "height": 1774,
+      "alt": "Flow chart in three columns. Arrivals: the ULDs are unloaded from an arriving aircraft; a bag that terminates here goes to the reclaim belts, and any other passes to Transfers. Transfers: a bag whose connection is close to the minimum connection time (MCT) is processed and taken straight to make-up; any other goes into the baggage handling system (BHS). Departures: from check-in, bags go through the BHS to make-up, where the ULD is scanned, then each bag tag. A bag authorised to load is loaded, and the ULD is closed when full; any other goes back to the BHS or is offloaded. Loaded ULDs go to the departing aircraft. A key defines ULD, BHS, make-up and MCT."
+    },
+    {
+      "id": "scope",
+      "node": "4-233",
+      "title": "Every known issue got a place",
+      "src": "/assets/case-studies/aviation/discovery-scope.webp",
+      "width": 1236,
+      "height": 1616,
+      "alt": "Decision tree for a known issue from the business’s list. If another product owns or plans it, agree who owns it and leave it with them. If not, and the old system does it today, Phase 1 rebuilds it. If not, and it is worth doing in Phase 1, it becomes a selected improvement. Otherwise it goes to a later phase of the roadmap."
+    }
+  ]
+}

@@ -1,11 +1,13 @@
 ---
 // The frame of every Work case page: the way back to Work, the shared header, the page's own sections,
 // then the Lab pages in the same field and the next case. The case's record in src/data/records.ts gives
-// the header its facts and the ending its links, so every case states them the same way.
+// the header its facts and the ending its links, so every case states them the same way. A case told in
+// parts lists its parts under the header, and each part links back to it beside the way back to Work.
+// Every case ends with the same short note on its examples: what is synthetic, and what is real.
 import { getCollection } from 'astro:content';
 import Base from './Base.astro';
 import CaseHeader from '../components/CaseHeader.astro';
-import { siteCards, workCards, relatedLabs, nextCase } from '../lib/records.mjs';
+import { siteCards, workCards, relatedLabs, nextCase, partsOf, hubOf, shortTitle, figureText } from '../lib/records.mjs';
 
 interface Props {
   /** The case's slug in src/data/records.ts. */
@@ -19,9 +21,11 @@ interface Props {
   facts?: [string, string][];
   /** More stylesheets in public/css, after work.css. */
   css?: string[];
+  /** A script in public/js, without extension, for a page with an interactive explainer. */
+  script?: string;
 }
 
-const { slug, title, description, ogDescription, heading, facts = [], css = [] } = Astro.props;
+const { slug, title, description, ogDescription, heading, facts = [], css = [], script } = Astro.props;
 interface LabCard { href: string; kind: string; field: string; date: string; status: string; title: string; answer: { value: string; label: string } | null }
 
 const cards = siteCards(await getCollection('lab'));
@@ -29,15 +33,36 @@ const card = workCards(cards).find((c: { slug: string }) => c.slug === slug);
 if (!card) throw new Error(`src/data/records.ts has no Work case "${slug}"`);
 const labs: LabCard[] = relatedLabs(slug, cards);
 const next = nextCase(slug, cards);
+const hub = hubOf(card, cards);
+const parts = partsOf(slug, cards);
 const meta = (lab: LabCard) =>
   [lab.kind, lab.field, lab.date, lab.status === 'Live' ? null : lab.status].filter(Boolean).join(' · ');
 const sentence = (text: string) => (/[.!?]$/.test(text) ? text : `${text}.`);
 ---
-<Base title={title} description={description} ogDescription={ogDescription} ogType="article" css={['work', ...css]} bodyClass="case-page" world="work">
+<Base title={title} description={description} ogDescription={ogDescription} ogType="article" css={['work', ...css]} script={script} bodyClass="case-page" world="work">
   <main class="work-shell case">
-    <p class="case-back"><a href="/work"><span aria-hidden="true">← </span>Work</a></p>
+    <p class="case-back"><a href="/work"><span aria-hidden="true">← </span>Work</a>{hub && <Fragment><span class="case-crumb" aria-hidden="true"> / </span><a href={hub.href}>{shortTitle(hub.title)}</a></Fragment>}</p>
     <CaseHeader card={card} heading={heading} facts={facts}><slot name="lede" /></CaseHeader>
+    {parts.length > 0 && (
+      <nav class="case-parts" aria-labelledby="case-parts-title">
+        <h2 id="case-parts-title">The parts, in full</h2>
+        <ul>
+          {parts.map((p: { href: string; years: string; title: string; result: { value: string; label?: string } }) => (
+            <li>
+              <a class="case-parts-card" href={p.href}>
+                <span class="case-parts-meta">{p.years}</span>
+                <strong class="case-parts-title">{p.title}</strong>
+                <span class="case-parts-result">{figureText(p.result)}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
     <slot />
+    <aside class="case-note" aria-label="About the examples">
+      <p><strong>About the examples.</strong> The people, screens and numbers in them are synthetic, built for this page so the work can be shown in the open. My role, the results and the public figures are real.</p>
+    </aside>
     <div class="case-end">
       {labs.length > 0 && (
         <section class="case-labs" aria-labelledby="case-labs-title">

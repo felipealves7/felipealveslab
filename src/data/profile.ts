@@ -9,14 +9,23 @@ export interface Stage {
   from: number;
   /** Where. Phones show the text up to its first comma. */
   place: string;
+  /** The organisation as the Work cases name it, up to its first comma. Work groups its cases under it. */
+  employer: string;
 }
 
 /** The career strip, oldest first. Each stage's width follows the years it lasted. */
 export const CAREER: readonly Stage[] = [
-  { from: 2016, place: 'CCEE, Brazil' },
-  { from: 2022, place: 'Emirates / dnata, Dubai' },
-  { from: 2026, place: 'Group Finance' },
+  { from: 2016, place: 'CCEE, Brazil', employer: 'CCEE' },
+  { from: 2022, place: 'Emirates / dnata, Dubai', employer: 'Emirates / dnata' },
+  { from: 2026, place: 'Group Finance', employer: 'Emirates Group Finance' },
 ];
+
+/** A stage's years in words: "2016–22", or "2026–now" for the last. */
+export function stageYears(stage: Stage): string {
+  const i = CAREER.indexOf(stage);
+  const next = CAREER[i + 1];
+  return next ? `${stage.from}–${String(next.from).slice(2)}` : `${stage.from}–now`;
+}
 
 /** A milestone on the timeline. */
 export interface Milestone {
@@ -51,11 +60,18 @@ export const TIMELINE: readonly Milestone[] = [
     short: 'Mentoring Product Owners, leading Scrum',
   },
   {
-    years: '2024–25',
+    years: '2023–26',
     title: 'Took a baggage-system rebuild from discovery to first release.',
     detail: 'Discovery, a five-year roadmap, then the product work with engineers, designers and architects.',
     case: 'aviation-platform',
     caseLink: 'The baggage case',
+  },
+  {
+    years: '2023',
+    title: 'Spent six weeks on the airside floor before writing a requirement.',
+    detail: 'With a designer: 116 people interviewed, and the work mapped into the first scope.',
+    case: 'baggage-discovery',
+    caseLink: 'The discovery case',
   },
   {
     years: '2022',

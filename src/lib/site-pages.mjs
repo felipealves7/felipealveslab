@@ -5,6 +5,7 @@ export const SITE_PAGES = [
   '/',
   '/work',
   '/work/aviation-platform',
+  '/work/baggage-discovery',
   '/work/finance-forecasting',
   '/work/risk-analysis',
   '/about',

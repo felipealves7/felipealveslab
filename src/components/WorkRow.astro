@@ -1,9 +1,10 @@
 ---
-// One case on the Work page, with the same facts in the same places for every case: organisation, role
-// and years on the left; the title, what I did and what came of it in the middle; the case's artifact in a
-// grey frame on the right. Everything comes from the case's record in src/data/records.ts, so a new case
-// is one more record. Below 720 px the facts become one line and the frame comes before the link; phones
-// show each fact up to its first comma.
+// One case on the Work page, with the same facts in the same places for every case: role (or my part) and
+// years on the left; the title, what I did and what came of it in the middle; the case's artifact in a grey
+// frame on the right. The employer is the heading of the group the row sits in, and a part of a larger case
+// names that case above its title. Everything comes from the case's record in src/data/records.ts, so a new
+// case is one more record. Below 720 px the facts become one line and the frame comes before the link;
+// phones show each fact up to its first comma.
 import { figureText } from '../lib/records.mjs';
 
 interface Figure { value: string; label?: string }
@@ -28,9 +29,11 @@ interface Props {
       label: string;
     };
   };
+  /** For a part of a larger case: the larger case's short title, shown above the part's own. */
+  partOf?: string | null;
 }
 
-const { card } = Astro.props;
+const { card, partOf = null } = Astro.props;
 const { row, artifact } = card;
 const result = row.result ?? figureText(card.result);
 const after = card.tools ?? card.context;
@@ -42,23 +45,23 @@ const cut = (text: string) => {
   return i === -1 ? [text, ''] : [text.slice(0, i), text.slice(i)];
 };
 const facts = [
-  ['Organisation', card.organisation],
   row.part ? ['My part', row.part] : ['Role', card.role],
   ['Years', card.years],
 ].map(([label, value]) => [label, ...cut(value)]);
-// Each tool or line of context stays on one line: "SQL + SAS", "DXB: 99.9% of bags on time".
+// Each tool or line of context stays on one line: "SQL + SAS", "DXB: 86.75M bags in 2025".
 const afterParts = after ? after.split(' · ').map(cut) : [];
 const stills = artifact.still ? [{ still: artifact.still, alt: artifact.alt ?? '' }, ...(artifact.more ?? [])] : [];
 const panel = artifact.panel;
 ---
-<article class="work-row">
+<article class:list={['work-row', { 'work-row--part': partOf }]}>
   <dl class="work-row-facts">
     {facts.map(([label, head, tail]) => (
       <div><dt>{label}</dt><dd>{head}{tail && <span class="work-tail">{tail}</span>}</dd></div>
     ))}
   </dl>
   <div class="work-row-main">
-    <h2><a href={card.href}>{card.title}</a></h2>
+    {partOf && <p class="work-row-part-of">Part of: {partOf}</p>}
+    <h3><a href={card.href}>{card.title}</a></h3>
     <p>{row.summary ?? card.summary}</p>
     <p class="work-row-result">{result}{afterParts.length > 0 && <Fragment>{joiner}{afterParts.map(([head, tail], i) => (
       <Fragment>{i > 0 && ' · '}<span class="work-nowrap">{head}</span>{tail && <span class="work-tail">{tail}</span>}</Fragment>
