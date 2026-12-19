@@ -1,0 +1,30 @@
+---
+// The flow board on /work/baggage-discovery: a FigJam board, embedded live, that loads from Figma as the
+// visitor reaches it (loading="lazy"). Phones skip the embed: a board this wide can't be read at phone width,
+// and the frame would catch the page's scrolling. They get the board's two stills and a link instead, and the
+// stills stay on every screen as the fallback. Everything comes from data/aviation-platform/discovery-board.json.
+import board from '../../data/aviation-platform/discovery-board.json';
+import { boardLinks, checkBoard } from '../lib/case-studies/discovery-board.mjs';
+
+checkBoard(board);
+const links = boardLinks(board);
+const [labelLead, ...labelRest] = board.label.split(/(?<=:)\s+/);
+---
+<div class="work-frame db-frame">
+  <p class="illustration-label"><strong>{labelLead}</strong> {labelRest.join(' ')}</p>
+  <div class="db-live">
+    <iframe src={links.embed} title="The flow board, in FigJam" loading="lazy" allowfullscreen></iframe>
+  </div>
+  <p class="db-note">
+    <span class="db-note-live">The board loads from Figma as you reach it, and Figma sets its own cookies. Drag to move around it, and scroll or pinch to zoom.</span>
+    <a href={links.board} target="_blank" rel="noreferrer">Open the board in Figma ↗</a>
+  </p>
+  <div class="db-stills">
+    {board.stills.map((s) => (
+      <figure class="db-still">
+        <a href={s.src}><img src={s.src} alt={s.alt} width={s.width} height={s.height} loading="lazy" decoding="async" /></a>
+        <figcaption>{s.title}</figcaption>
+      </figure>
+    ))}
+  </div>
+</div>

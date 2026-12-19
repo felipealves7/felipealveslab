@@ -1,6 +1,7 @@
-// The hand-built pages as records, for the cards on the home page, /work and /lab: the three Work
-// cases and sinalvo. Lab experiments come from the content collection (src/content/lab/), and
-// src/lib/records.mjs merges both into one list of cards. A new case is one more record here.
+// The hand-built pages as records, for the cards on the home page, /work and /lab: the Work cases and
+// sinalvo. Lab experiments come from the content collection (src/content/lab/), and src/lib/records.mjs
+// merges both into one list of cards. A new case is one more record here. A case told in parts has one
+// record for the whole (the hub) and one for each part, which names the hub as its parent.
 //
 // Every value here comes from its page, and scripts/records.test.mjs checks each record against it.
 
@@ -88,6 +89,9 @@ export interface WorkRecord extends RecordBase {
   /** Lab pages in the same field. Relations are stored here only: a Lab page finds its cases from them. */
   related: string[];
   row?: RowWording;
+  /** For a part of a larger case: the slug of the case it belongs to (its hub). A part follows its hub on the
+   *  Work page, shares its organisation, and is left off the home page, which shows the hubs and single cases. */
+  parent?: string;
 }
 
 /** A Lab piece built by hand rather than from the content collection. Its card shows the same facts as an experiment's. */
@@ -146,14 +150,18 @@ export const RECORDS: readonly SiteRecord[] = [
     world: 'work',
     kind: 'Case',
     title: 'Rebuilding an airport baggage system, from discovery to first release',
-    summary: 'I ran discovery, set the roadmap and led the product work with engineers, designers and architects to the first release, in an operation where 99.9% of bags reach their owner on time.',
+    summary: 'I led the product definition for the rebuild of dnata’s baggage reconciliation system at Dubai International, from airside research to a five-year roadmap, and co-owned the core reconciliation that went live first.',
     organisation: 'Emirates / dnata, Dubai International Airport',
     role: 'Technical Product Owner',
-    years: '2024–25',
-    result: { value: 'First release live · five-year roadmap' },
-    context: 'DXB: 99.9% of bags on time, 82M+ bags in 2022',
+    years: '2023–26',
+    result: { value: 'First release live · core reconciliation' },
+    context: 'DXB: 86.75M bags in 2025',
     field: 'Aviation',
     related: ['aviation-reliability', 'airport-data-contract'],
+    row: {
+      summary: 'I led the product definition for the rebuild of dnata’s baggage reconciliation system, from airside research to a five-year roadmap.',
+      part: 'Led the product definition; owned ULD and flight management',
+    },
     artifact: {
       still: '/assets/case-studies/aviation/loader-load.webp',
       alt: 'Green screen with a tick: LOAD. Right flight, right class. Tag ZZ 214893, ZZ 301, Economy. Place it in AKE 41207 ZZ; 24 bags in this unit.',
@@ -169,6 +177,43 @@ export const RECORDS: readonly SiteRecord[] = [
       ],
       label: 'Figma prototype of a loader’s check, with synthetic flights, tags and units.',
       thumb: { label: 'Figma prototype · synthetic data' },
+    },
+  },
+  {
+    slug: 'baggage-discovery',
+    href: '/work/baggage-discovery',
+    world: 'work',
+    kind: 'Case',
+    parent: 'aviation-platform',
+    title: 'Mapping how airport baggage really moves, before writing a requirement',
+    summary: 'Before the baggage rebuild had a single requirement, a designer and I spent six weeks on the airside floor. We interviewed 116 people, mapped the work into processes, personas and flows, and the first scope was written from those maps.',
+    organisation: 'Emirates / dnata, Dubai International Airport',
+    role: 'Technical Product Owner',
+    years: '2023',
+    tools: 'Field research · FigJam',
+    result: { value: '116 people', label: 'interviewed in six weeks, mapped into 16 processes, 38+ personas and 110+ flows' },
+    field: 'Aviation',
+    related: ['airport-data-contract'],
+    row: {
+      summary: 'Six weeks on the airside floor with a designer, before the rebuild had a single requirement. The first scope was written from what we mapped.',
+      part: 'Ran the research with a designer, then wrote the first scope',
+    },
+    artifact: {
+      label: 'Six synthetic people, grouped two ways: by job title, then by the work they do.',
+      panel: {
+        heading: 'Same title, different work',
+        rows: [
+          { label: 'By job title', value: '2 personas' },
+          { label: 'By the work they do', value: '3 personas' },
+        ],
+      },
+      thumb: {
+        rows: [
+          { label: 'By job title', value: '2 personas' },
+          { label: 'By the work', value: '3 personas' },
+        ],
+        label: 'Same title, different work · synthetic people',
+      },
     },
   },
   {

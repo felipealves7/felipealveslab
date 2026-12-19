@@ -111,6 +111,13 @@ calls for. The work is shown where a professional would do it, not rebuilt as a 
   fixed, and the pull request says so.
 - Beyond the one build-time chart (below), visuals live in the main artifact, not in hand-built
   HTML. Pages built before this rule keep their extra charts until Felipe asks to move them.
+- **Work case pages may add interactive explainers.** A Work case page may carry up to two small
+  explainers built in the page's own HTML, CSS and JavaScript: one idea the reader can try, such as
+  sorting, switching a view or stepping through a rule, on synthetic data kept in the repository and
+  labelled synthetic. An explainer loads nothing from the network and uses no libraries, and the page
+  shows a complete static version before any script runs. It explains an idea; it is never a
+  dashboard or a copy of an employer's screens. Flows and boards still live in FigJam or Miro, and
+  screens in Figma. Each explainer has a test for its data and its script.
 - Publishing to Felipe's accounts (Tableau Public, Kaggle, Figma, Miro) happens in his session or
   with him present. Agents prepare the tool-ready data, the design, the still and the steps; the
   pull request lists what waits for Felipe.
@@ -190,7 +197,9 @@ with what it found or what came of the work.
   inspirational, no claims of "production-ready" or "enterprise-grade".
 - **Nothing that undersells the work.** Captions, the lines under frames and illustrations, table
   headers and notes are plain and confident. They need not say "I"; none reads as a disclaimer or
-  cheapens what it shows.
+  cheapens what it shows. One short note is set once, in the Work case layout: under every case, it
+  says the examples are synthetic, built so the work can be shown in the open, and that the role, the
+  results and the public figures are real.
 - **Synthetic data is called synthetic.** Never "made-up", "invented" or "fake": data built for an
   illustration or a test is built on purpose, and the label says so plainly. `scripts/check-content.mjs`
   fails on those words anywhere in `src/` or `cv/`.

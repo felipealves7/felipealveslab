@@ -1,0 +1,83 @@
+---
+// Part of the baggage case: the six weeks of airside research before the rebuild had a requirement. The hub,
+// /work/aviation-platform, lists this page among its parts, and CaseLayout links back to it.
+// The flow board is a FigJam file, embedded live (DiscoveryBoard). "Same title, different work" is an
+// explainer built in this page's own HTML (SameTitleSorter, with public/js/same-title.js), on six synthetic people.
+import CaseLayout from '../../layouts/CaseLayout.astro';
+import DiscoveryBoard from '../../components/DiscoveryBoard.astro';
+import SameTitleSorter from '../../components/SameTitleSorter.astro';
+---
+<CaseLayout
+  slug="baggage-discovery"
+  title={'Mapping how airport baggage really moves, before writing a requirement — Felipe Alves'}
+  description={'Before the baggage rebuild had a single requirement, a designer and I spent six weeks on the airside floor at Dubai International. We interviewed 116 people, and the first scope was written from the map we made.'}
+  heading="Mapping how airport baggage really moves, before writing a requirement."
+  facts={[
+    ['Research', 'Six weeks airside, with a designer'],
+    ['Led to', 'The Phase 1 scope, Nov 2023'],
+  ]}
+  css={['case-discovery']}
+  script="same-title"
+>
+<p slot="lede">Before the rebuild of dnata’s baggage reconciliation system had a single requirement, a designer and I spent six weeks on the airside floor at Dubai International, where bags are sorted and loaded. We interviewed 116 people across six sites. What they told us became a map of 16 processes, 38+ personas and 110+ flows, and the first scope was written from that map.</p>
+
+<section class="case-section" id="floor">
+  <p class="case-label">Why start on the floor</p>
+  <h2>Twelve years of use leave rules that nobody writes down.</h2>
+  <p>The baggage reconciliation system (BRS) had been in service for more than 12 years. Systems that old gather workarounds, habits and exceptions that live in people’s heads rather than in documents. A requirement written from a desk would have copied the old screens and missed the work around them.</p>
+  <p>So we went to the people who move the bags, and interviewed them where they work: what they check, what goes wrong, and what they do about it. That meant the make-up area, where bags are built into ULDs (unit load devices, the containers bags fly in) flight by flight, and the places a bag passes on its way there.</p>
+</section>
+
+<section class="case-section" id="map">
+  <p class="case-label">The map</p>
+  <h2>One bag, three kinds of work.</h2>
+  <p>The first thing the interviews showed was that one bag passes through three different jobs. Arrivals unload it. If it is connecting, Transfers process it and take it to make-up for its next flight, often with little time to spare: the minimum connection time (MCT) is the shortest time an airport allows to move a passenger and their bags between flights. Departures send it through the baggage handling system (BHS), scan it into a ULD at make-up and load it. Each job has its own people, rules and exceptions, so we mapped each on its own before joining them up.</p>
+  <p>By the end, the map held 16 processes, from an ordinary departure to bags that need special handling, such as wheelchairs and firearms, with 38+ personas and 110+ flows. The board below is a simplified version, redrawn for this page. Its loading check is the heart of a BRS: is the bag authorised to load? That means its passenger is on board, and the bag is on the right flight and in the right class.</p>
+  <DiscoveryBoard />
+</section>
+
+<section class="case-section" id="scope">
+  <p class="case-label">From map to scope</p>
+  <h2>Every known issue got a place.</h2>
+  <p>The business kept its own list of known issues with the old system. I went through it one issue at a time and asked each the same three questions, in this order. The second part of the board draws them as a tree.</p>
+  <div class="case-table-scroll">
+    <table class="decision-table">
+      <thead>
+        <tr><th>If the issue</th><th>It went to</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Is owned or planned by another product</td><td>That product, once we had agreed who owns it</td></tr>
+        <tr><td>Is something the old system does today</td><td>Phase 1, rebuilt</td></tr>
+        <tr><td>Is worth doing now, though the old system never did it</td><td>Phase 1, as a selected improvement</td></tr>
+        <tr><td>Is none of these</td><td>A later phase of the roadmap</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>The first question was there because a parallel operations platform was planning some of the same features, and two teams should not build the same thing twice.</p>
+</section>
+
+<section class="case-section" id="people">
+  <p class="case-label">Personas</p>
+  <h2>Same title, different work.</h2>
+  <p>The list of issues came with job titles attached, and the easy move was one persona per title. It breaks quickly. A coordinator on departures and a coordinator on transfers share a title, but they start a shift looking for different things. So we defined each persona by the work, not the title, and ended with 38+ of them.</p>
+  <SameTitleSorter />
+  <p>Grouped by job title, these six people make 2 personas, and each persona would need three different first screens. Grouped by the work they do, they make 3, and each needs one. The six people are synthetic; the pattern is the one the interviews showed.</p>
+</section>
+
+<section class="case-section" id="outcome">
+  <p class="case-label">What came of it</p>
+  <h2>The first scope was written from the map.</h2>
+  <ol class="case-timeline">
+    <li><span class="case-when">Apr–Jun 2023</span><strong>Six weeks of airside research</strong><span>116 people interviewed, with a designer.</span></li>
+    <li><span class="case-when">Nov 2023</span><strong>The Phase 1 scope</strong><span>Rebuild what the old system did, plus the improvements the research showed were worth making, with a map of the modules the new system needed, new and rebuilt.</span></li>
+    <li><span class="case-when">Jul 2024</span><strong>The MVP, agreed with the business</strong><span>Drawn from the same scope. <a href="/work/aviation-platform">The whole programme <span aria-hidden="true">→</span></a></span></li>
+  </ol>
+  <p>My part: I ran the research with the designer and mapped the processes, personas and flows with them. I sorted the business’s issues into scope one by one, and wrote the Phase 1 scope and the module map.</p>
+</section>
+
+<section class="case-section" id="reflection">
+  <p class="case-label">Reflection</p>
+  <h2>Titles describe an organisation chart. Screens serve a shift.</h2>
+  <p>If I ran this again, the six weeks on the floor are the part I would protect first. The scope and the MVP both went back to the map we made there.</p>
+</section>
+</CaseLayout>

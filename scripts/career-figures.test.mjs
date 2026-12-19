@@ -13,6 +13,7 @@ const text = (p) => readFileSync(new URL(`../src/pages/${p}`, import.meta.url), 
 const home = text('index.astro');
 const about = text('about.astro');
 const aviation = text('work/aviation-platform.astro');
+const discovery = text('work/baggage-discovery.astro');
 const risk = text('work/risk-analysis.astro');
 // Hidden for now (the underscore keeps Astro from building it); its figures must still agree.
 const einvoicing = text('case-studies/_einvoicing.astro');
@@ -23,18 +24,22 @@ const milestone = (years) => TIMELINE.find((m) => m.years === years);
 
 test('BRS: a five-year roadmap and two Scrum teams wherever they appear, and the case counts no features', () => {
   const card = words(record('aviation-platform'));
-  const said = `${milestone('2024–25').title} ${milestone('2024–25').detail}`;
-  for (const [name, source] of [['aviation case study', aviation], ['its record', card], ['the 2024–25 milestone', said]]) {
+  const said = `${milestone('2023–26').title} ${milestone('2023–26').detail}`;
+  for (const [name, source] of [['aviation case study', aviation], ['its record', card], ['the 2023–26 milestone', said]]) {
     assert.match(source, /5-year roadmap|five-year roadmap/, `${name}: five-year roadmap`);
   }
   assert.match(aviation, /2 Scrum teams|two Scrum teams/i, 'the case study counts two Scrum teams');
   for (const [name, source] of [['aviation case study', aviation], ['its record', card], ['the timeline', words(TIMELINE)], ['home', home], ['about', about]]) {
     for (const [, count] of source.matchAll(/(\w+) Scrum teams/gi)) assert.match(count, /^(2|two)$/i, `${name}: two Scrum teams, never another count`);
   }
-  // The case states the first release and the roadmap; it gives no count of features.
-  for (const source of [aviation, card]) assert.doesNotMatch(source, /\b\d+\s+(?:product\s+)?features\b/);
-  assert.match(aviation, /82M\+/);
-  assert.match(card, /82M\+/);
+  // The case and its parts state the first release and the roadmap; they give no count of features.
+  for (const source of [aviation, discovery, card, words(record('baggage-discovery'))]) {
+    assert.doesNotMatch(source, /\b\d+\s+(?:product\s+)?features\b/);
+  }
+  // The scale is the airport's own count for the year the first release went live, not an older one.
+  assert.match(aviation, /86\.75M bags through DXB in 2025/);
+  assert.match(card, /DXB: 86\.75M bags in 2025/);
+  for (const source of [aviation, card]) assert.doesNotMatch(source, /82M\+|in 2022/);
 });
 
 test('eInvoicing: 40+ applications in the hidden case, and no page or card that is built shows it', () => {

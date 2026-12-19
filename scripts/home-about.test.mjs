@@ -74,7 +74,10 @@ test('Work on the home page: the newest cases from the records, in the Work page
   assert.match(home, /const cases: ComponentProps<typeof HomeCase>\['card'\]\[\] = homeCases\(cards\);/);
   assert.match(home, /\{cases\.map\(\(c\) => <HomeCase card=\{c\} \/>\)\}/);
   assert.equal(HOME_CASES, 3);
-  assert.deepEqual(homeCases(cards).map((c) => c.slug), workCards(cards).slice(0, HOME_CASES).map((c) => c.slug));
+  // A case told in parts shows once, as its hub: the parts are read from the hub's page.
+  const whole = workCards(cards).filter((c) => !c.parent);
+  assert.deepEqual(homeCases(cards).map((c) => c.slug), whole.slice(0, HOME_CASES).map((c) => c.slug));
+  assert.ok(homeCases(cards).every((c) => !c.parent), 'no part of a case on the home page');
   for (const r of RECORDS) assert.ok(!home.includes(r.title), `${r.slug}: its title comes from the record`);
   assert.match(home, /<a href="\/work">All work <span aria-hidden="true">→<\/span><\/a>/);
   // The case row shows the same facts as the Work page: meta, title, summary, result, then the small frame.

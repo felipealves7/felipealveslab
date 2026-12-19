@@ -1,6 +1,6 @@
 // The CV at /cv/felipe-alves-cv.pdf, printed from cv/felipe-alves-cv.html by scripts/cv-pdf.mjs.
 // It states the site's facts in the site's words, leads with none of the figures the site retired, uses
-// the site's fonts and colours, fits one A4 page, and the PDF is printed from the current source.
+// the site's fonts and colours, fits two A4 pages, and the PDF is printed from the current source.
 // Run: node --test scripts/cv.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -23,15 +23,17 @@ const text = cv
 const record = (slug) => RECORDS.find((r) => r.slug === slug);
 const plain = (html) => html.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 
-test('the PDF is printed from the current source, on one A4 page', () => {
+test('the PDF is printed from the current source, on two A4 pages at most', () => {
   assert.ok(existsSync(join(root, PDF)) && existsSync(join(root, SUMS)));
   assert.equal(read(SUMS), sumsText(), 'run node scripts/cv-pdf.mjs after changing the CV');
   const pdf = readFileSync(join(root, PDF)).toString('latin1');
   const pages = /<<(?:(?!>>)[^])*?\/Type \/Pages(?:(?!>>)[^])*?>>/.exec(pdf)?.[0] ?? '';
-  assert.equal(/\/Count (\d+)/.exec(pages)?.[1], '1', 'one page');
+  assert.ok(['1', '2'].includes(/\/Count (\d+)/.exec(pages)?.[1]), 'two pages at most');
   const boxes = [...pdf.matchAll(/\/MediaBox \[0 0 ([\d.]+) ([\d.]+)\]/g)].map((m) => [Number(m[1]), Number(m[2])]);
   assert.ok(boxes.length >= 1 && boxes.every(([w, h]) => Math.abs(w - 595) < 1 && Math.abs(h - 842) < 1), 'A4');
-  assert.match(cv, /@page\{size:A4;margin:0\}/);
+  // The margins sit on the page, so a second page keeps them, and no role breaks across the two.
+  assert.match(cv, /@page\{size:A4;margin:[\d.]+mm [\d.]+mm [\d.]+mm\}/);
+  assert.match(cv, /\.job\{[^}]*break-inside:avoid/);
 });
 
 test('it says who I am as the site does', () => {
@@ -50,13 +52,24 @@ test('it says who I am as the site does', () => {
 test('its results are the Work cases’ results, in the site’s words', () => {
   const baggage = record('aviation-platform');
   const risk = record('risk-analysis');
-  assert.match(figureText(baggage.result), /^First release live · five-year roadmap/);
-  assert.ok(text.includes('First release live') && text.includes('five-year roadmap'));
-  assert.ok(baggage.context.includes('82M+ bags in 2022') && text.includes('82M+ bags (DXB, 2022)'));
-  assert.ok(baggage.summary.includes('99.9% of bags reach their owner on time') && text.includes('99.9% of bags reach their owner on time'));
+  assert.equal(figureText(baggage.result), 'First release live · core reconciliation');
+  assert.ok(text.includes('First release live') && text.includes('core reconciliation') && text.includes('five-year roadmap'));
+  // The operation's scale is the airport's count for the year the first release went live.
+  assert.ok(baggage.context.includes('86.75M bags in 2025') && text.includes('86.75M bags (DXB, 2025)'));
+  // The airline's on-time rate describes its whole operation, not this release, so neither states it.
+  for (const source of [text, JSON.stringify(baggage)]) assert.doesNotMatch(source, /99\.9%/);
+  // The parts of the case read the same on the CV: the research, and the industry's word for a container.
+  const discovery = record('baggage-discovery');
+  assert.match(discovery.result.value, /^116 people$/);
+  assert.ok(text.includes('116 people interviewed'), 'the discovery case’s 116 people');
+  assert.ok(text.includes('ULD (unit load device)'), 'ULD, spelled out once');
   assert.ok(text.includes(risk.result.value), 'the risk case’s −32%');
   assert.ok(text.includes(risk.result.label), 'against the previous 12-month average');
   assert.equal((text.match(/40\+ applications/g) ?? []).length, 2, 'the same 40+ in the band and in its bullet');
+  // The bank's rule for the risk result: what I led and how leverage moved are separate claims.
+  const sentences = text.split(/(?<=[.;])\s+/);
+  assert.ok(sentences.some((s) => /fell 32%/.test(s)), 'the bullet states the fall');
+  for (const s of sentences.filter((s) => /32%/.test(s))) assert.doesNotMatch(s, /\bLed\b|reduc/i, s);
 });
 
 test('neither the CV nor the Work cards lead with a figure the site retired, or with the payroll rule', () => {

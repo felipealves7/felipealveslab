@@ -37,8 +37,14 @@
   .career{flex:1 1 420px;max-width:480px}
 }
 
+/* ---------- Work index: the cases, grouped by employer ---------- */
+.work-group + .work-group{margin-top:28px}
+.work-group-head{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;padding:12px 0 10px;border-top:2px solid var(--color-ink);border-bottom:1px solid var(--color-rule)}
+.work-group-head h2{margin:0;font-size:var(--fs-title);line-height:1.2;font-weight:650;letter-spacing:-.015em}
+.work-group-head p{margin:0;font-size:var(--fs-small);line-height:1.4;color:var(--color-muted)}
+@media (min-width:981px){.work-group + .work-group{margin-top:44px}.work-group-head{padding:16px 0 14px}}
+
 /* ---------- Work index: one row per case ---------- */
-.work-cases{border-top:2px solid var(--color-ink)}
 .work-row{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"facts" "main" "art" "link";gap:8px;padding:22px 0;border-bottom:1px solid var(--color-rule)}
 .work-row-facts{grid-area:facts;margin:0;font-size:var(--fs-small);line-height:1.45;color:var(--color-muted)}
 .work-row-facts div,.work-row-facts dd{display:inline;margin:0}
@@ -46,9 +52,13 @@
 .work-row-facts div+div::before{content:" · "}
 .work-row-facts div:last-child dd,.case-years,.work-nowrap{white-space:nowrap}
 .work-row-main{grid-area:main;display:flex;flex-direction:column;gap:8px}
-.work-row h2{margin:0;font-size:var(--fs-section);line-height:1.12;font-weight:650;letter-spacing:-.025em}
-.work-row h2 a{text-decoration:none}
-.work-row h2 a:hover{color:inherit;text-decoration:underline;text-decoration-thickness:2px}
+.work-row h3{margin:0;font-size:var(--fs-section);line-height:1.12;font-weight:650;letter-spacing:-.025em}
+.work-row h3 a{text-decoration:none}
+.work-row h3 a:hover{color:inherit;text-decoration:underline;text-decoration-thickness:2px}
+/* A part of a larger case: a rule on its left and the larger case named above its title */
+.work-row-main .work-row-part-of{font-size:var(--fs-small);font-weight:600;line-height:1.4;color:var(--color-muted)}
+.work-row--part .work-row-main{padding-left:14px;border-left:2px solid var(--color-ink)}
+.work-row--part h3{font-size:var(--fs-title);line-height:1.2;letter-spacing:-.015em}
 .work-row-main p{margin:0;font-size:var(--fs-body);line-height:1.55}
 .work-row-main .work-row-result{font-weight:600}
 .work-row-art{grid-area:art;display:flex;flex-direction:column;justify-content:space-between;gap:10px;padding:12px 14px}
@@ -116,6 +126,22 @@
   .case-facts div{grid-template-columns:96px minmax(0,1fr);gap:12px;padding:10px 0}
 }
 
+/* A part's way back: Work, then the case it belongs to */
+.case-crumb{color:var(--color-muted)}
+
+/* ---------- Case page: the parts of a case told in parts ---------- */
+.case-parts{margin:0 0 8px;padding-top:12px;border-top:2px solid var(--color-ink)}
+.case-parts h2{margin:0 0 10px;font-size:var(--fs-body);line-height:1.35;font-weight:600}
+.case-parts ul{list-style:none;display:grid;gap:10px;margin:0;padding:0}
+.case-parts-card{display:flex;flex-direction:column;gap:4px;height:100%;box-sizing:border-box;padding:14px;background:var(--color-work-grey);color:var(--color-ink);text-decoration:none}
+.work-shell .case-parts-card:hover{color:var(--color-ink)}
+.case-parts-card:hover .case-parts-title{text-decoration:underline}
+.case-parts-meta{font-size:var(--fs-label);font-weight:600;line-height:1.4;color:var(--color-frame-text)}
+.case-parts-title{font-size:var(--fs-body);line-height:1.3}
+.case-parts-result{font-size:var(--fs-small);line-height:1.45}
+@media (min-width:720px){.case-parts ul{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}}
+@media (min-width:981px){.case-parts{margin-bottom:16px;padding-top:16px}.case-parts-card{gap:6px;padding:18px}}
+
 /* ---------- Case page: sections ---------- */
 .case-section{margin-top:32px}
 .case-head + .case-section{margin-top:0}
@@ -135,6 +161,25 @@
 .ownership-box ul{margin:0;padding-left:18px;font-size:var(--fs-body);line-height:1.65}
 .ownership-box > div + div h3,.ownership-box > div + div ul{color:var(--color-muted)}
 @media (min-width:720px){.ownership-box{grid-template-columns:repeat(2,minmax(0,1fr));gap:40px;padding-top:20px}}
+
+/* A programme as a timeline: when, what happened, one line on it */
+.case-timeline{list-style:none;margin:14px 0 0;padding:0;border-top:2px solid var(--color-ink)}
+.case-timeline li{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"when" "title" "text";gap:2px;padding:10px 0;border-bottom:1px solid var(--color-rule);font-size:var(--fs-small);line-height:1.5}
+.case-when{grid-area:when;font-size:var(--fs-label);font-weight:600;line-height:1.4;color:var(--color-muted)}
+.case-timeline strong{grid-area:title;font-size:var(--fs-body);line-height:1.35}
+.case-timeline li > span:last-child{grid-area:text;max-width:760px}
+.case-timeline a{font-weight:600}
+@media (min-width:720px){
+  .case-timeline li{grid-template-columns:150px minmax(0,1fr);grid-template-areas:"when title" "when text";column-gap:20px;padding:12px 0}
+  .case-when{padding-top:3px}
+}
+
+/* Who owned what, area by area: a filled mark for mine, an outlined one for shared, plain for others' */
+.ownership-map td:first-child{width:62%}
+.own-mark{display:inline-block;margin-right:6px;padding:1px 8px;font-size:var(--fs-label);font-weight:700;line-height:1.6;white-space:nowrap}
+.own-led{background:var(--color-ink);color:var(--color-paper)}
+.own-shared{box-shadow:inset 0 0 0 1.5px var(--color-ink);color:var(--color-ink)}
+.own-other{padding-left:0;padding-right:0;color:var(--color-muted)}
 
 /* Steps, numbered in order */
 .case-steps{list-style:none;margin:14px 0 0;padding:0;counter-reset:step;display:grid}
@@ -188,6 +233,11 @@
 @media (min-width:981px){.source-card{gap:6px;padding:18px}}
 
 /* ---------- Case page: the Lab in the same field, then the next case ---------- */
+/* About the examples: one quiet line under every case, before the links out */
+.case-note{margin-top:32px;max-width:760px}
+.case-note p{margin:0;font-size:var(--fs-small);line-height:1.55;color:var(--color-muted)}
+.case-note strong{font-weight:600;color:var(--color-ink)}
+@media (min-width:981px){.case-note{margin-top:48px}}
 .case-end{display:flex;flex-direction:column;gap:10px;margin-top:32px;padding-top:14px;border-top:2px solid var(--color-ink)}
 .case-labs h2{margin:0 0 10px;font-size:var(--fs-body);line-height:1.35;font-weight:600}
 .case-labs ul{list-style:none;display:grid;gap:10px;margin:0;padding:0}

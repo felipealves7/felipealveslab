@@ -1,15 +1,30 @@
 ---
 // The Work index: the record of what I did inside organisations. The career strip and Other milestones
-// come from src/data/profile.ts; each case is a row built from its record in src/data/records.ts.
+// come from src/data/profile.ts; the cases come from their records in src/data/records.ts, grouped by the
+// employer they were done for, newest first. A case told in parts shows its hub, then each part.
 import { getCollection } from 'astro:content';
 import type { ComponentProps } from 'astro/types';
 import Base from '../../layouts/Base.astro';
 import WorkRow from '../../components/WorkRow.astro';
-import { siteCards, workCards, countPhrase } from '../../lib/records.mjs';
-import { CAREER, otherMilestones } from '../../data/profile.ts';
+import { siteCards, workCards, workGroups, hubOf, shortTitle, countPhrase } from '../../lib/records.mjs';
+import { CAREER, stageYears, otherMilestones } from '../../data/profile.ts';
 
-const cases: ComponentProps<typeof WorkRow>['card'][] = workCards(siteCards(await getCollection('lab')));
+type Card = ComponentProps<typeof WorkRow>['card'];
+const cards = siteCards(await getCollection('lab'));
+const cases: Card[] = workCards(cards);
 const lede = `What I did inside organisations: the problem, my part in it and what changed. ${countPhrase(cases.length, 'case')} from ten years at Emirates Group, dnata and CCEE.`;
+// Each employer's cases under its name and years on the career strip.
+const groups = workGroups(cards).map((g: { employer: string; cases: Card[] }) => {
+  const stage = CAREER.find((s) => s.employer === g.employer);
+  if (!stage) throw new Error(`src/data/profile.ts has no career stage for ${g.employer}`);
+  const id = `work-${g.employer.toLowerCase().replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '')}`;
+  return { ...g, id, years: stageYears(stage), count: countPhrase(g.cases.length, 'case') };
+});
+// A part names its hub above its title.
+const partOf = (c: Card) => {
+  const hub = hubOf(c, cards);
+  return hub ? shortTitle(hub.title) : null;
+};
 // Each stage is as wide as the years it lasted; the last runs to now.
 const columns = CAREER.map((s, i) => (i < CAREER.length - 1 ? `${CAREER[i + 1].from - s.from}fr` : 'auto')).join(' ');
 const stages = CAREER.map((s, i) => {
@@ -39,9 +54,17 @@ const stages = CAREER.map((s, i) => {
       </figure>
     </section>
 
-    <section class="work-cases" aria-label="Cases">
-      {cases.map((c) => <WorkRow card={c} />)}
-    </section>
+    <div class="work-cases">
+      {groups.map((g) => (
+        <section class="work-group" aria-labelledby={g.id}>
+          <header class="work-group-head">
+            <h2 id={g.id}>{g.employer}</h2>
+            <p>{g.years} · {g.count}</p>
+          </header>
+          {g.cases.map((c) => <WorkRow card={c} partOf={partOf(c)} />)}
+        </section>
+      ))}
+    </div>
 
     <section class="work-milestones" aria-labelledby="other-milestones">
       <h2 id="other-milestones">Other milestones</h2>
