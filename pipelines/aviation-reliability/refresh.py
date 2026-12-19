@@ -22,12 +22,14 @@ from __future__ import annotations
 import argparse
 import csv
 import datetime as dt
+import http.client
 import json
 import os
 import re
 import shutil
 import subprocess
 import sys
+import time
 import tempfile
 import time
 import urllib.error
@@ -74,16 +76,24 @@ def months(start: str, end: str) -> list[str]:
     return out
 
 
-def archive_exists(url: str) -> bool:
-    """True when BTS serves the archive, False when it answers 404. Anything else is an error."""
+def archive_exists(url: str, attempts: int = 3, pause: float = 5.0) -> bool:
+    """True when BTS serves the archive, False when it answers 404. Anything else is an error.
+
+    A dropped connection is tried again, up to `attempts` times; an HTTP error status is not."""
     request = urllib.request.Request(url, method="HEAD")
-    try:
-        with urllib.request.urlopen(request, timeout=60) as response:
-            return response.status == 200
-    except urllib.error.HTTPError as e:
-        if e.code == 404:
-            return False
-        raise
+    for attempt in range(1, attempts + 1):
+        try:
+            with urllib.request.urlopen(request, timeout=60) as response:
+                return response.status == 200
+        except urllib.error.HTTPError as e:
+            if e.code == 404:
+                return False
+            raise
+        except (http.client.HTTPException, OSError):
+            if attempt == attempts:
+                raise
+            time.sleep(pause * attempt)
+    return False
 
 
 def latest_month(today: dt.date, exists=None, look_back: int = 6) -> str:
