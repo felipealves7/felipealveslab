@@ -19,9 +19,9 @@
       "node": "4-120",
       "title": "One bag, three kinds of work",
       "src": "/assets/case-studies/aviation/discovery-journey.webp",
-      "width": 2232,
-      "height": 1774,
-      "alt": "Flow chart in three columns. Arrivals: the ULDs are unloaded from an arriving aircraft; a bag that terminates here goes to the reclaim belts, and any other passes to Transfers. Transfers: a bag whose connection is close to the minimum connection time (MCT) is processed and taken straight to make-up; any other goes into the baggage handling system (BHS). Departures: from check-in, bags go through the BHS to make-up, where the ULD is scanned, then each bag tag. A bag authorised to load is loaded, and the ULD is closed when full; any other goes back to the BHS or is offloaded. Loaded ULDs go to the departing aircraft. A key defines ULD, BHS, make-up and MCT."
+      "width": 2046,
+      "height": 1708,
+      "alt": "Flow chart in three columns. Arrivals: the ULDs are unloaded from an arriving aircraft; a bag that terminates here goes to the reclaim belts, and any other passes to Transfers. Transfers: a bag on a short connection, close to the minimum connection time (MCT), is processed and taken straight to make-up; any other goes into the baggage handling system (BHS). Departures: from check-in, bags go through the BHS to make-up, where the ULD is scanned, then each bag tag. A bag authorised to load is loaded, and the ULD is closed when full; any other goes back to the BHS or is offloaded. Loaded ULDs go to the departing aircraft. A key defines ULD, BHS, make-up and MCT."
     },
     {
       "id": "scope",
