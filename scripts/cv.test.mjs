@@ -68,7 +68,8 @@ test('its facts are the Work cases’ and the Lab’s, in the site’s words', (
   const comparison = 'against the previous 12-month average';
   assert.ok(risk.result.label.endsWith(comparison) && text.includes(comparison));
   const sentences = text.split(/(?<=[.;])\s+/);
-  assert.ok(sentences.some((s) => /leverage fell 32%/.test(s)), 'the bullet states the fall');
+  // Measured once, in the framework's first month of operation, and the CV says so.
+  assert.ok(sentences.some((s) => /^In its first month of operation, leverage across the monitored traders fell 32%/.test(s)), 'the fall and its month');
   for (const s of sentences.filter((s) => /32%/.test(s))) assert.doesNotMatch(s, /\bLed\b|reduc/i, s);
   assert.equal((text.match(/40\+ applications/g) ?? []).length, 1, 'the e-invoicing bullet');
   // The lineage I traced is the receipts side of the forecast, not the whole product.
@@ -84,9 +85,11 @@ test('its facts are the Work cases’ and the Lab’s, in the site’s words', (
   assert.ok(text.includes('116 of 120 right; from the open web, 35'));
 });
 
-test('neither the CV nor the Work cards lead with a figure the site retired, or with the payroll rule', () => {
+test('neither the CV nor the Work cards lead with a figure the site retired, and the payroll rule is one of four gaps', () => {
   assert.doesNotMatch(text, /75 features/i);
-  assert.doesNotMatch(text, /payroll/i, 'the payroll rule is an example on its case page, not a highlight');
+  // A small rule change, stated as it was: one of the four gaps, never a bullet or a result of its own.
+  assert.equal((text.match(/payroll/gi) ?? []).length, 1);
+  assert.match(text, /Closed four gaps between forecast and actual at their source, from the payroll rule \(the most frequent pay date, not the earliest\)/);
   const finance = record('finance-forecasting');
   assert.doesNotMatch(`${finance.title} ${finance.result.value}`, /payroll|adopted/i, 'the payroll rule is one of the four gaps, not the headline');
   assert.match(figureText(finance.result), /^4 gaps closed between forecast and actual: /);
