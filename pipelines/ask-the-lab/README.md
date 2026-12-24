@@ -137,7 +137,9 @@ the next day.
 
 The `ask-the-lab-load` workflow runs when a merge changes `governed.sql`, daily at 00:41 UTC, and from
 the Actions tab. The daily run loads a build the day's budget left waiting and drops old builds; with
-nothing to do, it writes a few rows to `lab_loads` and nothing else. Workers Builds' own token cannot write to D1:
+nothing to do, it reads, writes nothing and stops. The 100,000 rows are the account's, and `lab_loads`
+counts only this loader, so if writes from elsewhere use them up, D1 refuses the run and the run fails
+saying so; the first run after 00:00 UTC picks up from there. Workers Builds' own token cannot write to D1:
 [the token it creates](https://developers.cloudflare.com/workers/ci-cd/builds/configuration/#api-token)
 has Workers Scripts, KV and R2 permissions, and no D1 one. So the load uses a token that can edit D1
 and nothing else, kept in the `d1-load` environment, which only `main` may use.
