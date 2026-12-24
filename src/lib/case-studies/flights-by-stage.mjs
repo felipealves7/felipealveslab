@@ -1,94 +1,85 @@
-// "The same 40 flights, two ways" on /work/bags-at-risk: 40 synthetic departures, with the bags of each one by
-// stage of work, the bags at risk of missing the flight and the bags whose place is unknown. The component
-// (src/components/FlightsByStage.astro) draws both views, and public/js/flights-by-stage.js switches between
-// them. Every flight and every count comes from here, so the page, the component and the tests agree.
+// "The same 40 flights, two ways" on /work/bags-at-risk: 40 synthetic departures at one moment, each with its stage
+// of handling and, for some, one thing that is late. The component (src/components/FlightsByStage.astro) draws both
+// views, and public/js/flights-by-stage.js switches between them. The three connecting bags of the worked example on
+// the same page are here too. Every flight and every count comes from here, so the page, the component and the tests
+// agree.
 
-/** The stages a departing bag passes through, in order. */
+/** The stages of handling a departure, in order. */
 export const STAGES = [
-  { id: 'checkin', name: 'Check-in' },
-  { id: 'bhs', name: 'Baggage handling system' },
-  { id: 'makeup', name: 'Make-up' },
-  { id: 'loading', name: 'Loading' },
+  { id: 'planning', name: 'Planning', about: 'What the flight needs, and its ULD slots' },
+  { id: 'execution', name: 'Execution', about: 'Bags loaded into ULDs' },
+  { id: 'closeout', name: 'Close-out', about: 'ULDs closed and sent to the aircraft' },
+  { id: 'departed', name: 'After departure', about: 'What was left behind' },
 ];
 
+/** How a flight is doing, from fine to urgent. */
+export const STATUSES = ['On track', 'Attention', 'Critical'];
+
+export const NOW = '13:50';
 const COUNT = 40;
-const FIRST = { number: 301, minutes: 14 * 60 + 35 }; // ZZ 301 leaves at 14:35, as in the loader prototype
+const FIRST = { number: 269, minutes: 13 * 60 + 15 }; // so that ZZ 301 leaves at 14:35, as in the loader prototype
 const EVERY = 5; // minutes between departures
+// Where the stages change, in minutes before departure. They are set for this example only.
+const PLANNING_ENDS = 120;
+const EXECUTION_ENDS = 30;
 
-// The share of a flight's bags at each stage, in per cent: the sooner it leaves, the further along they are.
-const PROGRESS = [[5, 10, 35, 50], [10, 20, 45, 25], [30, 35, 30, 5], [60, 30, 10, 0]];
-
-// The flights with something to look at: bags at risk and bags unknown, by stage. Every other flight has none.
-const EXCEPTIONS = {
-  305: { risk: { loading: 3 } },
-  309: { risk: { makeup: 6 } },
-  313: { unknown: { makeup: 4 } },
-  317: { risk: { makeup: 5 } },
-  323: { risk: { makeup: 3 }, unknown: { bhs: 2 } },
-  327: { risk: { bhs: 4 } },
-  331: { risk: { bhs: 3 } },
-  339: { risk: { bhs: 1 } },
-  345: { risk: { checkin: 1 } },
-  351: { unknown: { bhs: 3 } },
+// The flights with something late, and how far along it is. Every other flight is on track.
+const LATE = {
+  273: { status: 'Attention', why: '4 bags left behind' },
+  285: { status: 'Critical', why: '2 ULDs not closed' },
+  291: { status: 'Attention', why: '1 ULD not closed' },
+  295: { status: 'Critical', why: '18 bags at the carousel, not loaded' },
+  299: { status: 'Critical', why: '1 bag to take off, still loaded' },
+  305: { status: 'Attention', why: '9 bags at the carousel, not loaded' },
+  311: { status: 'Attention', why: '2 ULDs not registered' },
+  317: { status: 'Attention', why: '1 ULD not registered' },
+  333: { status: 'Attention', why: 'No ULD requirement yet' },
+  341: { status: 'Attention', why: 'No ULD requirement yet' },
 };
 
+const minutesOf = (hhmm) => Number(hhmm.slice(0, 2)) * 60 + Number(hhmm.slice(3));
 const clock = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
-const sum = (list) => list.reduce((n, x) => n + x, 0);
-const byStage = (counts = {}) => Object.fromEntries(STAGES.map((s) => [s.id, counts[s.id] ?? 0]));
 
-/** The 40 flights in departure order. Bags are split by stage; at risk and unknown are parts of those bags. */
+/** The stage of a flight, from the minutes left before it departs. */
+export function stageAt(departs, now = NOW) {
+  const left = minutesOf(departs) - minutesOf(now);
+  if (left < 0) return 'departed';
+  if (left < EXECUTION_ENDS) return 'closeout';
+  return left < PLANNING_ENDS ? 'execution' : 'planning';
+}
+
+/** The 40 flights in departure order. */
 export function buildFlights() {
   return Array.from({ length: COUNT }, (_, i) => {
     const number = FIRST.number + 2 * i;
-    const total = 160 + ((i * 47) % 140);
-    const shares = PROGRESS[Math.floor(i / (COUNT / PROGRESS.length))];
-    const split = shares.map((p) => Math.floor((total * p) / 100));
-    split[shares.indexOf(Math.max(...shares))] += total - sum(split);
-    const e = EXCEPTIONS[number] ?? {};
-    return {
-      flight: `ZZ ${number}`,
-      departs: clock(FIRST.minutes + EVERY * i),
-      total,
-      bags: Object.fromEntries(STAGES.map((s, k) => [s.id, split[k]])),
-      risk: byStage(e.risk),
-      unknown: byStage(e.unknown),
-    };
+    const departs = clock(FIRST.minutes + EVERY * i);
+    return { flight: `ZZ ${number}`, departs, stage: stageAt(departs), ...(LATE[number] ?? { status: 'On track', why: '' }) };
   });
 }
 
-export const riskOf = (f) => sum(Object.values(f.risk));
-export const unknownOf = (f) => sum(Object.values(f.unknown));
-/** A flight that needs nobody: nothing at risk, and nothing unknown. */
-export const isClear = (f) => riskOf(f) === 0 && unknownOf(f) === 0;
+export const isLate = (f) => f.status !== 'On track';
+const urgency = (f) => STATUSES.indexOf(f.status);
 
-/** The same flights grouped by stage: the bags at risk and unknown there, and the flights they are on, soonest first. */
+/** The same flights grouped by stage: how many are on track, and the late ones, most urgent first, then soonest. */
 export function groupByStage(flights) {
-  return STAGES.map((s) => ({
-    ...s,
-    bags: sum(flights.map((f) => f.bags[s.id])),
-    risk: sum(flights.map((f) => f.risk[s.id])),
-    unknown: sum(flights.map((f) => f.unknown[s.id])),
-    flights: flights.filter((f) => f.risk[s.id] || f.unknown[s.id])
-      .map((f) => ({ flight: f.flight, departs: f.departs, risk: f.risk[s.id], unknown: f.unknown[s.id] })),
-  }));
+  return STAGES.map((s) => {
+    const here = flights.filter((f) => f.stage === s.id);
+    const late = here.filter(isLate).sort((a, b) => urgency(b) - urgency(a) || a.departs.localeCompare(b.departs));
+    return { ...s, flights: here.length, onTrack: here.length - late.length, critical: late.filter((f) => f.status === 'Critical').length, late };
+  });
 }
 
 /** The totals both views share, and the line each view shows. */
 export function summary(flights) {
-  const stages = groupByStage(flights);
-  const risk = sum(flights.map(riskOf));
-  const unknown = sum(flights.map(unknownOf));
-  const clear = flights.filter(isClear).length;
-  const worst = stages.reduce((a, b) => (b.risk > a.risk ? b : a));
+  const late = flights.filter(isLate).length;
+  const worst = groupByStage(flights).reduce((a, b) => (b.critical > a.critical ? b : a));
   return {
     flights: flights.length,
-    bags: sum(flights.map((f) => f.total)),
-    risk,
-    unknown,
-    clear,
+    late,
+    onTrack: flights.length - late,
     worst,
-    stageLine: `By stage of work: start at ${worst.name.toLowerCase()}, with ${worst.risk} of the ${risk} bags at risk.`,
-    listLine: `As a list: ${flights.length} rows, and ${clear} of them need nobody.`,
+    stageLine: `By stage: start at ${worst.name.toLowerCase()}, where ${worst.late.length} flights have something late and ${worst.critical} are critical.`,
+    listLine: `As a list: ${flights.length} rows, and ${flights.length - late} of them need nobody.`,
   };
 }
 
@@ -97,13 +88,24 @@ export function checkFlights(flights) {
   if (new Set(flights.map((f) => f.flight)).size !== flights.length) throw new Error('each flight appears once');
   for (const f of flights) {
     if (!/^ZZ \d{3}$/.test(f.flight)) throw new Error(`${f.flight}: flights use the synthetic code ZZ`);
-    if (sum(Object.values(f.bags)) !== f.total) throw new Error(`${f.flight}: its stages add up to its bags`);
-    for (const s of STAGES) {
-      if (f.risk[s.id] + f.unknown[s.id] > f.bags[s.id]) throw new Error(`${f.flight}: more bags flagged than there are at ${s.name}`);
-    }
+    if (f.stage !== stageAt(f.departs)) throw new Error(`${f.flight}: its stage follows from its departure`);
+    if (!STATUSES.includes(f.status)) throw new Error(`${f.flight}: unknown status ${f.status}`);
+    if (isLate(f) !== Boolean(f.why)) throw new Error(`${f.flight}: a late flight says why, and only a late one`);
   }
   const stages = groupByStage(flights);
-  if (sum(stages.map((s) => s.risk)) !== sum(flights.map(riskOf))) throw new Error('both views count the same bags at risk');
-  if (sum(stages.map((s) => s.unknown)) !== sum(flights.map(unknownOf))) throw new Error('both views count the same unknown bags');
+  if (stages.some((s) => s.flights === 0)) throw new Error('every stage has flights');
+  if (stages.reduce((n, s) => n + s.late.length, 0) !== flights.filter(isLate).length) throw new Error('both views show the same late flights');
   return true;
 }
+
+/** The worked example: three connecting bags, with times in minutes. The usual times are synthetic. */
+export const TRAVEL = { usual: 45, short: 25 };
+const CLOSE = 10; // a margin under this many minutes is at risk
+export const BAGS = [
+  { name: 'Bag A', connection: 80 },
+  { name: 'Bag B', connection: 50 },
+  { name: 'Bag C', connection: 35 },
+].map((b) => {
+  const margin = b.connection - TRAVEL.usual;
+  return { ...b, margin, short: b.connection - TRAVEL.short, flag: margin < 0 ? 'Critical' : margin < CLOSE ? 'At risk' : 'On time' };
+});

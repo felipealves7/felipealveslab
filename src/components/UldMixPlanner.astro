@@ -36,7 +36,7 @@ const className = (id: string | null) => CLASSES.find((c) => c.id === id)?.name 
           return (
             <li class="um-slot" data-um-place={s.id}>
               <span class="um-slot-name">{s.name}</span>
-              <span class="um-open" data-um-open hidden={Boolean(unit)}>Filled in, needs a ULD</span>
+              <span class="um-open" data-um-open hidden={Boolean(unit)}>Ready, needs a ULD number</span>
               <button type="button" class="um-put" data-um-put hidden aria-label={`Register the chosen ULD as ${s.name}`}>Register here</button>
               {unit && (
                 <span class="um-unit" data-um-unit>
@@ -68,7 +68,7 @@ const className = (id: string | null) => CLASSES.find((c) => c.id === id)?.name 
       <section class="um-area" aria-label="The pool">
         <h4>The pool</h4>
         <div class="um-bin um-pool" data-um-place="pool">
-          <span class="um-open" data-um-open>Empty. ULDs no flight has claimed wait here.</span>
+          <span class="um-open" data-um-open>Empty. ULDs without a slot wait here.</span>
         </div>
       </section>
     </div>

@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { CLASSES, FLIGHT, START, checkStart, classAt, countMix, gapText, mixLine, slotsFor } from '../src/lib/case-studies/uld-mix.mjs';
-import { STAGES, buildFlights, checkFlights, groupByStage, isClear, riskOf, summary, unknownOf } from '../src/lib/case-studies/flights-by-stage.mjs';
+import { BAGS, STAGES, TRAVEL, buildFlights, checkFlights, groupByStage, isLate, stageAt, summary } from '../src/lib/case-studies/flights-by-stage.mjs';
 import { RECORDS } from '../src/data/records.ts';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
@@ -162,7 +162,11 @@ test('the ULD page: the counts it states, its credits and its outcome', () => {
   assert.ok(text.includes(`economy ${gapText(economy)} and mixed ${gapText(mixed)}`));
   assert.deepEqual(record('uld-planning').artifact.panel.rows.map((r) => r.value), [String(economy.registered), String(mixed.registered)]);
   assert.match(text, /ULDs \(unit load devices, the containers loaded into the aircraft\)/);
-  assert.match(text, /The shared pool and the slots filled in ahead of time were my ideas\. Dragging a ULD onto its slot was the business’s\./);
+  assert.match(text, /The pool and the slots filled in ahead of time were my ideas\. Dragging a ULD onto its slot was the business’s\./);
+  // The plan is a count by class. Which ULD fills a slot is the team leader's call, on the floor.
+  assert.match(text, /No plan can say which ULD will be the fourth economy one\. Only the team leader can decide that/);
+  assert.match(text, /Only the ULD’s number is missing/);
+  assert.match(text, /ULDs already registered stay (where|as) they are/);
   // Built and demoed, not live: the airlines' format was still being settled.
   assert.match(text, /built and demoed in August 2025/);
   assert.match(text, /Getting them into one format was still under way when I moved to Group Finance in March 2026/);
@@ -174,35 +178,42 @@ test('the ULD page: the counts it states, its credits and its outcome', () => {
 
 const flights = buildFlights();
 
-test('40 synthetic flights, five minutes apart, whose bags add up in both views', () => {
+test('40 synthetic flights, five minutes apart, with the same late ones in both views', () => {
   assert.equal(checkFlights(flights), true);
   assert.equal(flights.length, 40);
-  assert.deepEqual([flights[0].flight, flights[0].departs, flights.at(-1).departs], [FLIGHT.number, FLIGHT.departs, '17:50']);
+  assert.deepEqual([flights[0].departs, flights.at(-1).departs], ['13:15', '16:30']);
+  assert.equal(flights.find((f) => f.flight === FLIGHT.number).departs, FLIGHT.departs, 'the flight of the loader prototype');
   assert.deepEqual(buildFlights(), flights, 'the same flights every time');
   const s = summary(flights);
   const stages = groupByStage(flights);
-  const sum = (list, f) => list.reduce((n, x) => n + f(x), 0);
-  assert.equal(sum(stages, (g) => g.bags), s.bags);
-  assert.equal(sum(stages, (g) => sum(g.flights, (f) => f.risk)), s.risk);
-  assert.equal(sum(stages, (g) => sum(g.flights, (f) => f.unknown)), s.unknown);
-  assert.equal(new Set(stages.flatMap((g) => g.flights.map((f) => f.flight))).size + s.clear, flights.length, 'each flight has something to look at, or is counted as clear');
-  // An unknown bag never counts as fine: a flight with only unknown bags is not clear.
-  const onlyUnknown = flights.filter((f) => riskOf(f) === 0 && unknownOf(f) > 0);
-  assert.ok(onlyUnknown.length > 0 && onlyUnknown.every((f) => !isClear(f)));
-  for (const f of onlyUnknown) assert.ok(stages.some((g) => g.flights.some((x) => x.flight === f.flight)), `${f.flight} shows in the stages`);
-  assert.equal(s.stageLine, `By stage of work: start at make-up, with 14 of the ${s.risk} bags at risk.`);
-  assert.equal(s.listLine, `As a list: 40 rows, and ${s.clear} of them need nobody.`);
+  assert.deepEqual(stages.map((g) => g.name), ['Planning', 'Execution', 'Close-out', 'After departure']);
+  assert.equal(stages.reduce((n, g) => n + g.flights, 0), flights.length, 'each flight is in one stage');
+  assert.deepEqual(stages.flatMap((g) => g.late.map((f) => f.flight)).sort(), flights.filter(isLate).map((f) => f.flight));
+  assert.equal(s.late + s.onTrack, flights.length);
+  for (const g of stages) assert.ok(g.late.slice(0, g.critical).every((f) => f.status === 'Critical'), `${g.name}: critical comes first`);
+  assert.deepEqual(['13:45', '13:50', '14:20', '15:50'].map((t) => stageAt(t)), ['departed', 'closeout', 'execution', 'planning']);
+  assert.equal(s.stageLine, 'By stage: start at execution, where 5 flights have something late and 2 are critical.');
+  assert.equal(s.listLine, 'As a list: 40 rows, and 30 of them need nobody.');
   const breakers = {
     'appears once': (f) => { f[1].flight = f[0].flight; },
     'synthetic code ZZ': (f) => { f[0].flight = 'EK 301'; },
-    'add up to its bags': (f) => { f[0].bags.bhs += 1; },
-    'more bags flagged': (f) => { f[0].risk.checkin = 999; },
+    'follows from its departure': (f) => { f[0].stage = 'planning'; },
+    'unknown status': (f) => { f[0].status = 'Fine'; },
+    'says why': (f) => { f[0].status = 'Critical'; },
   };
   for (const [message, breakIt] of Object.entries(breakers)) {
     const f = copy(flights);
     breakIt(f);
     assert.throws(() => checkFlights(f), new RegExp(message), message);
   }
+});
+
+test('the connecting bags: one of each flag, and the critical one still makes it by the short route', () => {
+  assert.deepEqual(BAGS.map((b) => [b.margin, b.flag]), [[35, 'On time'], [5, 'At risk'], [-10, 'Critical']]);
+  for (const b of BAGS) assert.equal(b.margin, b.connection - TRAVEL.usual);
+  const missed = BAGS.at(-1);
+  assert.equal(missed.short, missed.connection - TRAVEL.short);
+  assert.ok(missed.margin < 0 && missed.short > 0);
 });
 
 test('the script shows one view at a time, starting with the stages', () => {
@@ -228,9 +239,9 @@ test('the bags-at-risk page: its counts, who did the analysis, and how far the s
   const text = words(bags.page);
   assert.ok(text.includes(`${flights.length} rows to read`) && text.includes(`${STAGES.length} stages to compare`));
   assert.deepEqual(record('bags-at-risk').artifact.panel.rows.map((r) => r.value), [`${flights.length} rows`, `${STAGES.length} stages`]);
-  assert.match(text, /The forecast came from the airport’s own system\./);
+  assert.match(text, /It is a simplification: a usual time says nothing about today’s queue\./);
   assert.match(text, /A dnata analyst pulled a sample of bag journeys, and we worked through the travel times together in Excel/);
-  assert.match(text, /The business approved it over the summer of 2025, and it was demoed in September\./);
+  assert.match(text, /The business approved it in July 2025, and it was demoed in September\./);
   assert.doesNotMatch(text, /Python|machine learning|\bmodel\b/i);
   assert.equal((bags.page.match(/<FlightsByStage \/>/g) ?? []).length, 1);
   assert.match(bags.page, /css=\{\['case-bags'\]\}\s+script="flights-by-stage"/);

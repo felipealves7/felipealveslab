@@ -8,23 +8,23 @@ import UldMixPlanner from '../../components/UldMixPlanner.astro';
 <CaseLayout
   slug="uld-planning"
   title={'Planning a flight’s ULDs before they arrive — Felipe Alves'}
-  description={'I designed how a departing flight gets the right mix of baggage containers (ULDs): the requirement sits on the flight, and its slots are filled in before the first one arrives. Signed off, built and demoed.'}
+  description={'I designed how a departing flight gets the right mix of baggage containers (ULDs): the requirement sits on the flight, with a slot ready for each ULD before the first one arrives. Built and demoed in August 2025.'}
   heading="Planning a flight’s ULDs before they arrive."
   facts={[
-    ['Signed off', 'Oct 2024, with Load Control and the operations control centre'],
+    ['Requirements', 'Signed off in Oct 2024 with Load Control and the operations control centre'],
     ['Rollout', 'Depended on one format for airlines’ requirements'],
   ]}
   css={['case-uld']}
   script="uld-mix"
 >
-<p slot="lede">Bags fly in ULDs (unit load devices, the containers loaded into the aircraft), and every departing flight needs its own mix of them. I owned ULD planning in the rebuild of dnata’s baggage reconciliation system. ULDs used to be requested by email, and each one’s details were entered by hand when it reached the floor. In the new design, the plan sits on the flight, with a slot already filled in for each ULD before it arrives. It was signed off in October 2024, then built and demoed in August 2025.</p>
+<p slot="lede">Bags fly in ULDs (unit load devices, the containers loaded into the aircraft), and every departing flight needs its own mix of them. I owned ULD planning in the rebuild of dnata’s baggage reconciliation system. ULDs used to be requested by email, and each one’s details were entered by hand when it reached the floor. In the new design, the requirement sits on the flight, with a slot ready for each ULD it needs. Everything about the slot is filled in except the ULD’s number. Registering ULDs this way was built and demoed in August 2025.</p>
 
 <section class="case-section" id="problem">
   <p class="case-label">The problem</p>
-  <h2>The plan knew what each ULD was for. The floor had to enter it again.</h2>
-  <p>Load Control worked out which ULDs each flight needed. A coordinator then planned a whole peak, a busy stretch of departures, for one area of the airport, and requested its ULDs by email. The spreadsheet behind the request still listed every flight, because the timing depended on when each one left. Any follow-up was a phone call.</p>
-  <p>The ULDs were delivered to make-up, the carousels where bags are loaded into them. At that point the system did not know which flight a ULD was for, or what it would carry. The team leader for that carousel walked up to it and scanned its barcode to link it to a flight. Then they chose everything else by hand: class, category, bag limit, transfer rules, special loads.</p>
-  <p>Much of that was already in the plan. But the plan sat in a spreadsheet and the ULDs in the system, so the system could not say whether a flight had what it had asked for.</p>
+  <h2>The plan said how many of each. The rest was done by hand.</h2>
+  <p>Load Control worked out how many ULDs of each kind a flight needed: say, four economy and two mixed. A coordinator then planned a whole peak, a busy stretch of departures, for one area of the airport, and requested its ULDs by email. The spreadsheet behind the request still listed every flight, because the timing depended on when each one left. Any follow-up was a phone call.</p>
+  <p>The ULDs were delivered to make-up, the carousels where bags are loaded into them. At that point a ULD belonged to no flight, and nothing said what it would carry. The team leader for that carousel walked up to it and scanned its barcode to link it to a flight. Then they chose everything else by hand: class, category, bag limit, transfer rules, special loads.</p>
+  <p>No plan can say which ULD will be the fourth economy one. Only the team leader can decide that, on the floor, with the ULDs in front of them. What a plan can say is what the fourth economy ULD has to be, and that was being picked by hand every time. Checking the result against the requirement was possible, by going through the logs. Unless something had gone wrong with the flight, nobody had a reason to.</p>
 </section>
 
 <section class="case-section" id="mix">
@@ -32,7 +32,7 @@ import UldMixPlanner from '../../components/UldMixPlanner.astro';
   <h2>The right number of ULDs can still be the wrong ULDs.</h2>
   <p>This flight needs 4 economy ULDs and 2 mixed. Six are registered, so the total looks fine. But the class of each was chosen by hand, and by class it has 3 economy and 3 mixed: an economy bag has one ULD fewer to go in, and nobody sees it in the total.</p>
   <UldMixPlanner />
-  <p>So the design counts the gap class by class and never lets an extra in one hide a shortage in another. When Load Control changes the plan, the earlier version stays, and the gap is worked out against the new one.</p>
+  <p>So the design counts the gap class by class and never lets an extra in one hide a shortage in another. When Load Control changes the requirement, the gap is worked out against the new version. ULDs already registered stay where they are, because a new plan shouldn’t undo work done on the floor.</p>
 </section>
 
 <section class="case-section" id="design">
@@ -44,15 +44,15 @@ import UldMixPlanner from '../../components/UldMixPlanner.astro';
         <tr><th>Step</th><th>Before</th><th>In the design</th></tr>
       </thead>
       <tbody>
-        <tr><td>The requirement</td><td>Worked out for each flight, then requested by email for a whole peak</td><td>Sits on its flight, with every version kept</td></tr>
-        <tr><td>Before a ULD arrives</td><td>Follow-ups by phone, and nothing ready in the system</td><td>One slot per ULD needed, filled in from the plan. Only the ULD’s number is missing</td></tr>
-        <tr><td>A ULD arrives</td><td>Scan it to link it to a flight, then choose its class, bag limit and rules by hand</td><td>One scan to confirm it is there, then place it in a slot</td></tr>
-        <tr><td>Plan against actual</td><td>One in a spreadsheet, the other in the system</td><td>Side by side, by class</td></tr>
+        <tr><td>The requirement</td><td>Counts for each flight, then one request by email for a whole peak</td><td>Counts by class on the flight itself, with every version kept</td></tr>
+        <tr><td>Before a ULD arrives</td><td>Follow-ups by phone, and nothing ready in the system</td><td>One slot per ULD needed, with class, bag limit and rules filled in. Only the ULD’s number is missing</td></tr>
+        <tr><td>A ULD arrives</td><td>The team leader scans it to link it to a flight, then chooses its class, bag limit and rules by hand</td><td>Its number goes into the flight’s pool, and the team leader places it in a slot</td></tr>
+        <tr><td>Plan against actual</td><td>Possible from the logs, and rarely done unless a flight had a problem</td><td>Side by side, by class</td></tr>
       </tbody>
     </table>
   </div>
-  <p>ULDs that no flight has claimed wait in a shared pool, open to every flight loading in that area. One step stays manual: a slot is a plan, and a plan can’t tell you which ULD is standing on the floor. Someone still scans each one before it counts.</p>
-  <p>The shared pool and the slots filled in ahead of time were my ideas. Dragging a ULD onto its slot was the business’s. Engineers built it.</p>
+  <p>The pool holds the ULDs set aside for a flight that have no slot yet. A ULD can be in one pool at a time, and once a bag is loaded in it, it can’t move to another flight. One decision stays with the team leader on purpose: which ULD goes in which slot. A slot says what is needed, and only the person on the floor knows what is standing there.</p>
+  <p>The pool and the slots filled in ahead of time were my ideas. Dragging a ULD onto its slot was the business’s. Engineers built it.</p>
 </section>
 
 <section class="case-section" id="story">
@@ -61,24 +61,25 @@ import UldMixPlanner from '../../components/UldMixPlanner.astro';
   <p>Much of my work reached the teams as stories. This one is written for the flight above.</p>
   <div class="work-frame us-card">
     <p class="illustration-label"><strong>A sample user story, on the synthetic flight.</strong></p>
-    <p>As a <strong>team leader at make-up</strong>, I want <strong>each flight’s slots filled in from its requirement</strong>, so that <strong>I don’t enter by hand what the plan already says</strong>.</p>
+    <p>As a <strong>team leader at make-up</strong>, I want <strong>each flight’s slots filled in from its requirement</strong>, so that <strong>all I have to choose is which ULD goes in which slot</strong>.</p>
     <h4>It is done when</h4>
     <ol>
       <li>ZZ 301 needs 4 economy and 2 mixed ULDs, so it shows six open slots before any ULD arrives. Each has its class, bag limit and rules filled in, and only the ULD’s number missing.</li>
       <li>An open slot counts as planned. It never counts as a ULD that is there.</li>
       <li>A ULD holds one slot at a time. Placing it twice changes nothing.</li>
       <li>With 3 economy and 3 mixed registered, the flight shows economy 1 short and mixed 1 extra, though the total matches.</li>
-      <li>When the plan changes, the slots follow the new version and the earlier one can still be opened.</li>
+      <li>When the requirement changes, the open slots follow the new version. ULDs already registered stay as they are, and the earlier version can still be opened.</li>
     </ol>
   </div>
 </section>
 
 <section class="case-section" id="outcome">
   <p class="case-label">What came of it</p>
-  <h2>Built and demoed, with the rollout waiting on its input.</h2>
+  <h2>Built and demoed, with the rollout tied to one input.</h2>
   <ol class="case-timeline">
-    <li><span class="case-when">Oct 2024</span><strong>The design, signed off</strong><span>With Load Control and the operations control centre.</span></li>
-    <li><span class="case-when">Aug 2025</span><strong>ULD registration, built and demoed</strong><span>Shown to the people who would use it, with flight monitoring.</span></li>
+    <li><span class="case-when">Oct 2024</span><strong>The requirements screen, signed off</strong><span>How Load Control enters what each flight needs, agreed with them and the operations control centre.</span></li>
+    <li><span class="case-when">Aug 2025</span><strong>Registration into slots, built and demoed</strong><span>Shown to the people who would use it.</span></li>
+    <li><span class="case-when">Jan 2026</span><strong>The pool, built and demoed</strong><span>With drag and drop from the pool to a slot.</span></li>
     <li><span class="case-when">By Mar 2026</span><strong>Core reconciliation live first</strong><span>ULD planning was next, once requirements came in one format. <a href="/work/aviation-platform">The whole programme <span aria-hidden="true">→</span></a></span></li>
   </ol>
   <p>dnata serves many airlines, and their ULD requirements came in different formats. Getting them into one format was still under way when I moved to Group Finance in March 2026.</p>
