@@ -52,13 +52,14 @@ const saved = {
   ledgerKeyword: json('data/ask-the-ledger/results.json'),
   benchmark: { scored: json('data/ask-benchmark/2026-12/run.scores.json'), rescored: json('data/ask-benchmark/2026-12/run.rescored.json') },
   aviationExternal: json('data/aviation-reliability/external.json'),
+  power: json('data/power-by-hour/story.json'),
 };
 const artifacts = benchArtifacts({ ...saved, records: RECORDS });
 
-test('the bench: the lost hour leads, then the experiments newest first, then the ventures', () => {
+test('the bench: the clock change leads, then the experiments newest first, then the ventures', () => {
   const order = benchOrder(lab);
   assert.equal(order[0].slug, LEAD);
-  assert.equal(by[LEAD].title, 'The lost hour: does the spring clock change cost lives on the road?');
+  assert.equal(by[LEAD].title, 'Every March, the US loses an hour. And about 30 lives.');
   assert.deepEqual(order.map((c) => c.slug).sort(), lab.map((c) => c.slug).sort(), 'every piece once');
   const rest = order.slice(1);
   const firstVenture = rest.findIndex((c) => c.kind === 'Venture');
@@ -73,7 +74,8 @@ test('the bench: the lost hour leads, then the experiments newest first, then th
 test('sizes: the first piece beside the lead on the tint, then rows of three, the last row filling twelve columns', () => {
   assert.deepEqual(benchSizes(0), []);
   assert.deepEqual(benchSizes(1), [{ size: 'small', span: 4 }]);
-  assert.deepEqual(benchSizes(6).map((s) => s.span), [4, 4, 4, 4, 7, 5], 'the Lab as it stands: as on the design board');
+  assert.deepEqual(benchSizes(6).map((s) => s.span), [4, 4, 4, 4, 7, 5], 'as on the design board');
+  assert.deepEqual(benchSizes(7).map((s) => s.span), [4, 4, 4, 4, 4, 4, 4]);
   assert.deepEqual(benchSizes(5).map((s) => s.span), [4, 4, 4, 4, 12]);
   for (let n = 1; n <= 20; n += 1) {
     const sizes = benchSizes(n);
@@ -106,7 +108,8 @@ test('the line of facts above a piece, and what a phone leaves out of it', () =>
 });
 
 test('headlines: a "Name: question?" title shows its name above the question; any other title stays whole', () => {
-  assert.deepEqual(splitTitle(by[LEAD].title), { name: 'The lost hour', headline: 'Does the spring clock change cost lives on the road?' });
+  assert.deepEqual(splitTitle('The lost hour: does the spring clock change cost lives on the road?'), { name: 'The lost hour', headline: 'Does the spring clock change cost lives on the road?' });
+  assert.deepEqual(splitTitle(by[LEAD].title), { name: null, headline: by[LEAD].title });
   assert.deepEqual(splitTitle('Flight reliability: what an average delay hides'), { name: null, headline: 'Flight reliability: what an average delay hides' });
   assert.equal(splitTitle("Which demands bend? Brazil's power load in the 2020 lockdowns").name, null);
   for (const c of lab) {
@@ -123,7 +126,7 @@ test('Lab notes: the type, the data and its licence, the first sentence of the r
     const cost = firstSentence(data.runningCost);
     assert.ok(data.runningCost.startsWith(cost) && cost.length >= 10, `${id}: the running cost's first sentence`);
     assert.match(cost, /^US\$\d/, `${id}: the cost opens with its figure`);
-    assert.match(read(`src/content/lab/${id}.md`), /^## How it was built$/m, `${id}: the full cost stays in How it was built`);
+    assert.match(read(`src/content/lab/${id}.md`), data.format === 'story' ? /^<summary>How it was built<\/summary>$/m : /^## How it was built$/m, `${id}: the full cost stays in How it was built`);
     assert.ok(pullNumber(data.builtBy) > 0, id);
   }
   assert.throws(() => pullNumber('https://example.com/pull/1'), /Not a pull request/);
@@ -175,6 +178,12 @@ test('each card shows an artifact from its piece’s saved results, and the numb
   assert.ok(saved.airport.runs.some((r) => r.deliberate === true && r.status === 'fail'));
   // The lockdown study's main artifact is embedded on its page.
   assert.match(read('src/content/lab/brazil-lockdown-power-load.md'), /<iframe class="power-docs-live" src="\/lab-docs\/semantic-layer\//);
+  // A story shows its own picture: every line a Tuesday of the saved file, the one it follows in orange.
+  const drawing = artifacts['brazil-power-lunch-and-dinner'];
+  assert.equal(drawing.type, 'drawing');
+  assert.match(drawing.svg, /^<svg class="story-drawing" viewBox="0 0 400 200" role="img" aria-label="A landscape made of 306 lines/);
+  assert.equal(drawing.svg.split('stroke="#D64224"').length, 2, 'one orange line');
+  assert.doesNotMatch(drawing.svg, /<text|<script/);
   // A venture shows the line its record gives its artifact.
   for (const r of RECORDS.filter((x) => x.world === 'lab')) assert.deepEqual(artifacts[r.slug], { type: 'lines', lines: [r.artifact.label] });
   // Broken results are refused, not drawn.

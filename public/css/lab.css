@@ -131,6 +131,8 @@
 .piece-link a,.lab-back a,.lab-notes dd a,.bench-agents-link a{display:inline-block;min-height:24px;line-height:24px}
 .piece-note{margin:auto 0 0;padding-top:12px;border-top:1px solid var(--lab-rule);font-family:var(--font-mono);font-size:var(--fs-label);font-weight:500;line-height:1.5;color:var(--color-mark)}
 @media (max-width:719px){.piece--small .piece-note{display:none}}
+.piece-drawing{margin-top:auto;padding-top:8px}
+.piece-drawing svg{display:block;width:100%;height:auto}
 @media (min-width:981px){
   .piece-squares{gap:4px}
   .piece-square{height:18px}

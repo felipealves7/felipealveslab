@@ -1,0 +1,16 @@
+---
+// On the picture of /lab/brazil-power-lunch-and-dinner: the price beside the followed Tuesday, the two words
+// under the land, and the reader's handles. The sun is dragged on the picture itself; the hidden slider does the
+// same from a keyboard or a screen reader. public/js/story-power.js moves them.
+const HOURS = 24;
+const at = (hour: number) => `left:${(((hour + 0.5) / HOURS) * 100).toFixed(1)}%`;
+---
+<div class="story-tag" id="story-tag" aria-hidden="true"><b></b><i></i></div>
+<div class="story-axis" id="story-axis" aria-hidden="true"><span style={at(12)}>lunch</span><span style={at(18)}>dinner</span></div>
+<div class="story-controls" id="story-controls">
+  <div class="story-slider story-slider--line">
+    <input type="range" id="story-days" min="0" step="1" aria-label="Which Tuesday" />
+    <div class="story-ticks" id="story-years" aria-hidden="true"></div>
+  </div>
+  <input class="visually-hidden" type="range" id="story-hours" min="0" max="23" step="1" aria-label="Hour of the day" />
+</div>

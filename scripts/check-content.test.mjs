@@ -97,6 +97,60 @@ test('a career lab uses the five sections that lead with the finding', async () 
   assert.equal(missingHeadings(page + old.join('\n\n')).length, 4, 'the earlier shape no longer passes');
 });
 
+// A page told as a story, short but whole; each test breaks one thing in it.
+const story = ({ series = '', caption = 'Every line is a day in 2026. Follow the orange one.', steps = 5, line = (i) => `Step ${i} happens.`, note = 'One short paragraph.', questions = ['Is it true?', 'So what?'], answer = 'It is, as far as I can tell.', folds = ['How I know', 'What could make this wrong', 'How it was built'], end = '' } = {}) => [
+  `---\ntitle: "x"\n${series}format: "story"\nfinding: "x"\n---`,
+  '## The story', caption,
+  ...Array.from({ length: steps }, (_, i) => `### ${line(i + 1)}\n\n${note}`),
+  ...questions.map((q) => `## ${q}\n\n${answer}`),
+  '## If you want to check my work',
+  ...folds.map((f) => `<details>\n<summary>${f}</summary>\n\n### Details\n\n| a | b |\n| --- | --- |\n\n- a bootstrap\n\n</details>`),
+  end,
+].filter(Boolean).join('\n\n');
+
+test('a page told as a story has its own shape, in either series', async () => {
+  const { formatOf, headingsFor, storyProblems, STORY_HEADINGS } = await import('./check-content.mjs');
+  for (const series of ['', 'series: "human-variable"\n']) {
+    const page = story({ series });
+    assert.equal(formatOf(page), 'story');
+    assert.deepEqual(headingsFor(page), STORY_HEADINGS);
+    assert.deepEqual(storyProblems(page), []);
+  }
+  assert.equal(formatOf('---\ntitle: "x"\n---\n\nformat: story'), null, 'the format is read from the front matter');
+  assert.deepEqual(storyProblems(story({ folds: ['How I know', 'What could make this wrong', 'What other people found', 'How it was built'] })), [], 'other folds may sit between the three');
+});
+
+test('each way a story can lose its shape is named', async () => {
+  const { storyProblems } = await import('./check-content.mjs');
+  const says = (page, re) => assert.ok(storyProblems(page).some((p) => re.test(p)), `${re} is not in: ${storyProblems(page).join(' / ')}`);
+  says(story().replace('## The story', '## What I found'), /starts with "## The story"/);
+  says(story({ end: '## Notes\n\ntext' }), /ends with "## If you want to check my work"/);
+  says(story({ steps: 4 }), /steps in the story: 4; keep it between 5 and 12/);
+  says(story({ steps: 13 }), /steps in the story: 13/);
+  says(story({ questions: ['Is it true?'] }), /questions after the story: 1; keep it between 2 and 4/);
+  says(story({ questions: ['Is it true?', 'The method'] }), /"## The method" is not a question/);
+  says(story({ caption: '' }), /the picture's caption is one paragraph/);
+  says(story({ note: 'One paragraph.\n\nAnd another.' }), /the text under "Step 1 happens\." is one paragraph/);
+  says(story({ note: '- a list' }), /is one paragraph of plain text/);
+  says(story({ answer: '| a | b |\n| --- | --- |' }), /the answer to "## Is it true\?" is plain paragraphs/);
+  says(story({ caption: 'No figure here.', line: () => 'A step happens.' }), /the story gives no number/);
+  says(story({ folds: ['How I know', 'How it was built'] }), /no fold "What could make this wrong"/);
+  says(story({ folds: ['How it was built', 'How I know', 'What could make this wrong'] }), /no fold "How it was built", or it is out of order/);
+});
+
+test('a story stays short and plain: every length and every word of jargon outside the checks is caught', async () => {
+  const { storyProblems } = await import('./check-content.mjs');
+  const says = (page, re) => assert.ok(storyProblems(page).some((p) => re.test(p)), `${re} is not in: ${storyProblems(page).join(' / ')}`);
+  const many = (n) => Array.from({ length: n }, () => 'word').join(' ');
+  says(story({ caption: `${many(23)} 1. Word ${many(23)}.` }), /the picture's caption has 48 words; keep it to 45/);
+  says(story({ line: () => `${many(13)}.` }), /the line "word .*" has 13 words; keep it to 12/);
+  says(story({ note: `${many(15)}. Word ${many(15)}.` }), /the text under "Step 1 happens\." has 31 words; keep it to 30/);
+  says(story({ answer: Array.from({ length: 6 }, () => `Word ${many(17)}.`).join(' ') }), /has 108 words; keep it to 100/);
+  says(story({ answer: `${many(33)}.` }), /a sentence in the answer to "## Is it true\?" has more than 32 words/);
+  says(story({ answer: 'The placebo agrees.' }), /uses "placebo"; explain it in the checks/);
+  assert.deepEqual(storyProblems(story()).filter((p) => /bootstrap/.test(p)), [], 'the checks may use the word');
+});
+
 test('the opening runs from the first heading to the first subheading, table, list or HTML, as plain text', async () => {
   const { opening } = await import('./check-content.mjs');
   const page = '## What I found\n\nFirst **bold** line with a [link](https://example.com).\nSame paragraph.\n\nSecond paragraph `code`.\n\n### What this changes\n\nNot in the opening.\n';

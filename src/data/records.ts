@@ -342,7 +342,7 @@ export const RECORDS: readonly SiteRecord[] = [
     tools: 'SQL + SAS',
     result: { value: '−32%', label: 'trading-agent leverage against the previous 12-month average' },
     field: 'Energy',
-    related: ['brazil-power-price-contract', 'brazil-lockdown-power-load'],
+    related: ['brazil-power-lunch-and-dinner', 'brazil-power-price-contract', 'brazil-lockdown-power-load'],
     row: {
       summary: 'A framework that watches each trader’s exposure, equity and leverage, built with Internal Audit and Market Security.',
       part: 'Led the delivery, from the rules to the data and the reports',

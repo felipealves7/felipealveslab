@@ -1,0 +1,17 @@
+---
+// On the picture of /lab/spring-clock-change-road-deaths: how much higher the five days stand, what they are
+// compared with, the two words under the land, and the reader's handles: the clock, which turns with a finger
+// going round it, and how many springs are piled up. public/js/story-clock.js moves them.
+import data from '../../data/dst-crashes/story.json';
+const springs = data.springs.change.length;
+---
+<div class="story-tag" id="story-tag" aria-hidden="true"></div>
+<div class="story-since" id="story-since" aria-hidden="true">since {data.springs.change[0]}</div>
+<div class="story-axis" id="story-axis" aria-hidden="true"><span>the clocks change</span><span>Monday to Friday</span></div>
+<div class="story-controls" id="story-controls">
+  <div class="story-clock" id="story-clock" role="slider" tabindex="0" aria-label="The clock on the night of the change" aria-valuemin="120" aria-valuemax="180" aria-valuenow="180" aria-valuetext="3:00, the hour taken"></div>
+  <div class="story-slider">
+    <input type="range" id="story-springs" min="1" max={springs} step="1" value={springs} aria-label="How many springs are piled up" />
+    <div class="story-ticks" aria-hidden="true"><span>1 spring</span><span>{springs} springs</span></div>
+  </div>
+</div>

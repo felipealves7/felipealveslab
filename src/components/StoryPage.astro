@@ -1,0 +1,73 @@
+---
+// A Lab page told as a story: one picture that stays on the screen while the page scrolls past it, one short
+// sentence at a time, then the questions people ask, and everything technical folded. The words come from the
+// page's Markdown (src/lib/lab/story.mjs), the picture's still, data and description from src/lib/stories/, and
+// the moving picture from public/js/story.js and the story's own script. With no JavaScript the same page is
+// the title, the still and the steps as text.
+import NextPiece from './NextPiece.astro';
+import StoryPower from './StoryPower.astro';
+import StoryClock from './StoryClock.astro';
+import { sentenceLines } from '../lib/lab/story.mjs';
+
+interface Props {
+  title: string;
+  /** Which picture: the name of the story's script in public/js. */
+  script: 'story-power' | 'story-clock';
+  /** The picture in words, and its still. */
+  description: string;
+  still: string;
+  /** From readStory(): the caption, the steps and the rows under the stage, as HTML. */
+  story: { caption: string; steps: { line: string; note: string }[]; rows: { id: string; title: string; html: string }[] };
+  cases: { title: string; href: string }[];
+  next: { href: string; kind: string; field: string; title: string; answer: { value: string } | null } | null;
+}
+
+const { title, script, description, still, story, cases, next } = Astro.props;
+const last = story.steps.length - 1;
+// Two steps change as the page moves: the year, while the years go by, and the reader's own, at the end.
+const steps = story.steps.map(({ line, note }, i) => ({
+  lines: sentenceLines(line),
+  note,
+  id: /^\d{4}$/.test(line) ? 'story-year' : i === last ? 'story-answer' : undefined,
+}));
+---
+<main class="story-main">
+  <section class:list={['story', `${script}-scene`]} id="story" aria-label="The story">
+    <div class="story-stage" id="story-stage">
+      <canvas class="story-canvas" id="story-canvas" role="img" aria-label={description}></canvas>
+      <div class="story-step is-on"><h1>{sentenceLines(title).map((s, i) => <Fragment>{i > 0 && ' '}<span>{s}</span></Fragment>)}</h1></div>
+      <div class="story-still"><Fragment set:html={still} /></div>
+      <p class="story-caption" id="story-caption"><Fragment set:html={story.caption} /></p>
+      {steps.map((s) => (
+        <div class:list={['story-step', s.id === 'story-answer' && 'story-step--yours']}>
+          <p class={s.id === 'story-year' ? 'story-year' : 'story-line'} id={s.id}>{s.lines.map((l, i) => <Fragment>{i > 0 && ' '}<span set:html={l} /></Fragment>)}</p>
+          <p class="story-note" id={s.id && `${s.id}-note`}><Fragment set:html={s.note} /></p>
+        </div>
+      ))}
+      {script === 'story-power' ? <StoryPower /> : <StoryClock />}
+    </div>
+  </section>
+  <div class="story-rest">
+    <div class="story-rows">
+      {story.rows.map((r) => (
+        <section class="story-row" aria-labelledby={r.id}>
+          <h2 id={r.id}><Fragment set:html={r.title} /></h2>
+          <div class="story-text lab-prose"><Fragment set:html={r.html} /></div>
+        </section>
+      ))}
+      {(cases.length > 0 || next) && (
+        <div class="lab-end">
+          {cases.length > 0 && (
+            <section class="lab-related" aria-labelledby="lab-related-title">
+              <h2 id="lab-related-title">From my work in the same field</h2>
+              <ul>
+                {cases.map((c) => <li><a href={c.href}>{c.title}</a></li>)}
+              </ul>
+            </section>
+          )}
+          {next && <NextPiece card={next} />}
+        </div>
+      )}
+    </div>
+  </div>
+</main>

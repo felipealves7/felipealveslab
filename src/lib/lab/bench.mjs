@@ -5,6 +5,7 @@
 import { LAB_KINDS } from '../records.mjs';
 import { MODEL_NAMES } from './charts.mjs';
 import { benchmarkScores } from './evidence.mjs';
+import { card as powerCard } from '../stories/power.mjs';
 
 /** The piece that leads the bench, on the Lab orange with its chart. */
 export const LEAD = 'spring-clock-change-road-deaths';
@@ -161,12 +162,13 @@ export function ledgerScores(evalResults, keywordResults, suite = 'legacy47') {
  * - links: the piece's artifacts on other platforms
  * - lines: short lines of record
  * - note: the piece's main artifact, in one line at the foot of a small card
+ * - drawing: a story's own picture, drawn at build time
  */
 /**
- * @param {{ pld: any, airport: any, benchmark: { scored: any, rescored: any }, aviationExternal: any, records?: readonly any[] }} saved
+ * @param {{ pld: any, airport: any, benchmark: { scored: any, rescored: any }, aviationExternal: any, power: any, records?: readonly any[] }} saved
  * @returns {Record<string, any>}
  */
-export function benchArtifacts({ pld, airport, benchmark, aviationExternal, records = [] }) {
+export function benchArtifacts({ pld, airport, benchmark, aviationExternal, power, records = [] }) {
   const checks = pldChecks(pld);
   const runs = airportRuns(airport);
   const bench = benchmarkScores(benchmark);
@@ -205,6 +207,7 @@ export function benchArtifacts({ pld, airport, benchmark, aviationExternal, reco
       link: { href: '/lab/ask-the-ledger#ask-your-own-question-live-box', text: 'Try the live box' },
     },
     'brazil-lockdown-power-load': { type: 'note', text: 'dbt docs of the semantic layer, embedded' },
+    'brazil-power-lunch-and-dinner': { type: 'drawing', svg: powerCard(power) },
   };
   // A hand-built piece shows the line its record gives its artifact.
   for (const r of records) if (r.world === 'lab') artifacts[r.slug] = { type: 'lines', lines: [r.artifact.label] };

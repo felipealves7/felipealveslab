@@ -8,7 +8,7 @@ import { metaParts, splitTitle } from '../lib/lab/bench.mjs';
 
 interface Figure { value: string; label?: string }
 interface Artifact {
-  type: 'squares' | 'bars' | 'links' | 'lines' | 'note';
+  type: 'squares' | 'bars' | 'links' | 'lines' | 'note' | 'drawing';
   cells?: { id: string; status: 'pass' | 'fail' }[];
   caption?: string;
   text?: string;
@@ -17,6 +17,7 @@ interface Artifact {
   link?: { href: string; text: string };
   links?: { href: string; text: string }[];
   lines?: string[];
+  svg?: string;
 }
 interface Props {
   /** A Lab card from src/lib/records.mjs. */
@@ -96,4 +97,5 @@ const width = (right: number, total: number) => `${Math.round((right / total) * 
     </ul>
   )}
   {artifact?.type === 'note' && <p class="piece-note">{artifact.text}</p>}
+  {artifact?.type === 'drawing' && <div class="piece-drawing"><Fragment set:html={artifact.svg} /></div>}
 </article>

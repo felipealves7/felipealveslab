@@ -7,6 +7,8 @@ import { FIELDS } from './data/records.ts';
 // so a malformed page cannot go live. Files starting with "_" (the template) are ignored.
 // Career labs name a lane. Pages in The Human Variable series (series: human-variable) do not.
 // field and answer feed the cards on the home page and the Lab (src/lib/records.mjs).
+// A page with format: story is told on a stage of its own (src/components/StoryPage.astro), with the story in
+// its Markdown and its picture in src/lib/stories/.
 const lab = defineCollection({
   loader: glob({ pattern: '**/[^_]*.md', base: './src/content/lab' }),
   schema: z.object({
@@ -14,6 +16,7 @@ const lab = defineCollection({
     type: z.enum(['production-like demo', 'research study', 'experiment']),
     lane: z.enum(['data engineering', 'conversational BI and evaluation', 'wildcard']).optional(),
     series: z.enum(['human-variable']).optional(),
+    format: z.enum(['story']).optional(),
     status: z.enum(['building', 'live', 'retired']),
     question: z.string().min(15),
     // The answer in one or two plain sentences: the page's hero and the Lab cards show it.
