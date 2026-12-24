@@ -226,9 +226,9 @@ export const RECORDS: readonly SiteRecord[] = [
     summary: 'A flight’s bags travel in ULDs, the containers loaded into the aircraft, and each flight needs its own mix. I designed how that requirement sits on the flight, with a slot ready for each ULD before it arrives.',
     organisation: 'Emirates / dnata, Dubai International Airport',
     role: 'Technical Product Owner',
-    years: '2024–26',
+    years: '2024–25',
     tools: 'Product design · User stories',
-    result: { value: 'Built and demoed', label: 'in two steps: August 2025 and January 2026' },
+    result: { value: 'Built and demoed', label: 'in August 2025, after sign-off with Load Control and operations' },
     field: 'Aviation',
     related: ['airport-data-contract'],
     row: {
@@ -260,7 +260,7 @@ export const RECORDS: readonly SiteRecord[] = [
     kind: 'Case',
     parent: 'aviation-platform',
     title: 'Showing 40 flights by where the problem is',
-    summary: 'Some coordinators watch up to 40 flights at once. I designed a home screen that groups them by stage of handling and says what is late on each one. Beside it, connecting bags are flagged when they may miss their flight, with rules from an analysis of bag travel times.',
+    summary: 'Some coordinators watch up to 40 flights at once. I designed a home screen that groups them by handling stage and says what is late on each one. Beside it, connecting bags are flagged when they may miss their flight, with rules from an analysis of bag travel times.',
     organisation: 'Emirates / dnata, Dubai International Airport',
     role: 'Technical Product Owner',
     years: '2025',
@@ -273,12 +273,12 @@ export const RECORDS: readonly SiteRecord[] = [
       part: 'Designed the screen, and its rules with a dnata analyst',
     },
     artifact: {
-      label: 'The same 40 synthetic flights, as a list and by stage of handling.',
+      label: 'The same 40 synthetic flights, as a list and by handling stage.',
       panel: {
         heading: 'Where to look first',
         rows: [
           { label: 'As a list', value: '40 rows' },
-          { label: 'By stage of handling', value: '4 stages' },
+          { label: 'By handling stage', value: '4 stages' },
         ],
       },
       thumb: {
@@ -287,6 +287,45 @@ export const RECORDS: readonly SiteRecord[] = [
           { label: 'By stage', value: '4 stages' },
         ],
         label: '40 flights, two ways · synthetic data',
+      },
+    },
+  },
+  {
+    slug: 'flight-status',
+    href: '/work/flight-status',
+    world: 'work',
+    kind: 'Case',
+    parent: 'aviation-platform',
+    title: 'Where is every bag that isn’t loaded yet?',
+    summary: 'Before a flight leaves, someone has to account for every bag that isn’t loaded. I owned the screen that does it for one departing flight, placing each bag from the messages and scans it leaves behind.',
+    organisation: 'Emirates / dnata, Dubai International Airport',
+    role: 'Technical Product Owner',
+    years: '2025',
+    tools: 'Functional specification · User stories',
+    result: { value: 'Built and demoed', label: 'in August 2025, brought forward so core reconciliation could be checked' },
+    field: 'Aviation',
+    related: ['airport-data-contract', 'aviation-reliability'],
+    row: {
+      summary: 'One screen for one departing flight. It splits the bags not yet loaded by where each one is, worked out from the messages and scans it leaves behind.',
+      part: 'Owned the screen; wrote its specification and user stories',
+    },
+    artifact: {
+      label: 'A synthetic flight with twelve bags, half of them loaded.',
+      panel: {
+        heading: 'Six bags not loaded, and where they are',
+        rows: [
+          { label: 'On the ground', value: '2' },
+          { label: 'In the baggage system', value: '2' },
+          { label: 'At the carousel', value: '2' },
+        ],
+      },
+      thumb: {
+        rows: [
+          { label: 'On the ground', value: '2' },
+          { label: 'In the system', value: '2' },
+          { label: 'At the carousel', value: '2' },
+        ],
+        label: 'Bags not loaded, by place · synthetic flight',
       },
     },
   },

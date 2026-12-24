@@ -1,5 +1,5 @@
 ---
-// Part of the baggage case: the coordinators' home screen, which groups flights by stage of handling, says what is
+// Part of the baggage case: the coordinators' home screen, which groups flights by handling stage, says what is
 // late on each one and flags connecting bags at risk. The hub, /work/aviation-platform, lists this page among its parts, and CaseLayout links back to it.
 // The explainer is built in this page's own HTML (FlightsByStage, with public/js/flights-by-stage.js), on 40
 // synthetic flights.
@@ -10,7 +10,7 @@ import { BAGS, TRAVEL } from '../../lib/case-studies/flights-by-stage.mjs';
 <CaseLayout
   slug="bags-at-risk"
   title={'Showing 40 flights by where the problem is — Felipe Alves'}
-  description={'A coordinator can watch up to 40 flights at once. I designed a home screen that groups them by stage of handling, says what is late on each one and flags connecting bags at risk. Approved in July 2025, demoed in September.'}
+  description={'A coordinator can watch up to 40 flights at once. I designed a home screen that groups them by handling stage, says what is late on each one and flags connecting bags at risk. Approved in July 2025, demoed in September.'}
   heading="Showing 40 flights by where the problem is."
   facts={[
     ['For', 'Coordinators who watch many flights at once'],
@@ -19,7 +19,7 @@ import { BAGS, TRAVEL } from '../../lib/case-studies/flights-by-stage.mjs';
   css={['case-bags']}
   script="flights-by-stage"
 >
-<p slot="lede">Some coordinators in dnata’s baggage operation watch up to 40 flights at once. A list of 40 rows tells them everything except where to start. I designed a home screen that groups the flights by stage of handling and says what is late on each one. Beside it, a count shows how many connecting bags may miss their next flight. The business approved it in July 2025, and it was demoed in September.</p>
+<p slot="lede">Some coordinators in dnata’s baggage operation watch up to 40 flights at once. A list of 40 rows tells them everything except where to start. I designed a home screen that groups the flights by handling stage and says what is late on each one. Beside it, a count shows how many connecting bags may miss their next flight. The business approved it in July 2025, and it was demoed in September.</p>
 
 <section class="case-section" id="question">
   <p class="case-label">The question</p>
@@ -38,7 +38,7 @@ import { BAGS, TRAVEL } from '../../lib/case-studies/flights-by-stage.mjs';
 <section class="case-section" id="choice">
   <p class="case-label">The choice</p>
   <h2>We showed both views, and the stages became the home screen.</h2>
-  <p>People who had used the old system for years thought in flights, so a list felt natural to them. We proposed both, and they liked the stages. The flight stayed one step away, for the moment someone asks about a single departure.</p>
+  <p>People who had used the old system for years thought in flights, so a list felt natural to them. We proposed both, and they liked the stages. The flight stayed one step away: opening one leads to <a href="/work/flight-status">its own status screen</a>.</p>
   <div class="case-table-scroll">
     <table class="decision-table">
       <thead>

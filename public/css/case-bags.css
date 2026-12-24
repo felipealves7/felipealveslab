@@ -1,4 +1,4 @@
-/* The bags-at-risk case (/work/bags-at-risk): 40 flights by stage of handling and as a list, in a grey Work frame
+/* The bags-at-risk case (/work/bags-at-risk): 40 flights by handling stage and as a list, in a grey Work frame
    (work.css). Built on tokens.css. */
 .fs-frame{display:flex;flex-direction:column;gap:14px}
 .fs-frame [hidden]{display:none}

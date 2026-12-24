@@ -1,4 +1,4 @@
-// "The same 40 flights, two ways" on /work/bags-at-risk. The page shows 40 synthetic flights by stage of handling, and
+// "The same 40 flights, two ways" on /work/bags-at-risk. The page shows 40 synthetic flights by handling stage, and
 // the same flights as a list under them. This adds a switch that shows one view at a time, starting with the
 // stages. It reads everything from the page, loads nothing and changes no words.
 (function () {

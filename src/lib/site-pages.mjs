@@ -8,6 +8,7 @@ export const SITE_PAGES = [
   '/work/baggage-discovery',
   '/work/bags-at-risk',
   '/work/finance-forecasting',
+  '/work/flight-status',
   '/work/risk-analysis',
   '/work/uld-planning',
   '/about',

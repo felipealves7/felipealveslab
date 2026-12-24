@@ -67,9 +67,16 @@ export const TIMELINE: readonly Milestone[] = [
     caseLink: 'The bags-at-risk case',
   },
   {
-    years: '2024–26',
+    years: '2025',
+    title: 'Accounted for every bag of a departing flight on one screen.',
+    detail: 'Specified Departure Flight Status, then saw it built and demoed.',
+    case: 'flight-status',
+    caseLink: 'The flight status case',
+  },
+  {
+    years: '2024–25',
     title: 'Designed how a flight’s ULDs are planned before they arrive.',
-    detail: 'A slot ready for each ULD a flight needs, built and demoed.',
+    detail: 'Signed off with Load Control and operations, then built and demoed.',
     case: 'uld-planning',
     caseLink: 'The ULD planning case',
   },

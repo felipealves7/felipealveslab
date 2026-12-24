@@ -35,7 +35,7 @@ Tests and build checks run in GitHub Actions.
 
 ## Layout
 
-- `src/pages/`: the portfolio pages (home, Work, About, behind the scenes, seven case studies, 404), the Lab hub, the operating-model page and the exhibit page template.
+- `src/pages/`: the portfolio pages (home, Work, About, behind the scenes, eight case studies, 404), the Lab hub, the operating-model page and the exhibit page template.
 - `src/content/lab/`: one Markdown page per exhibit; `src/content.config.ts` is their schema.
 - `src/data/records.ts`: the hand-built pages (the case studies and sinalvo) as records; `src/lib/records.mjs` merges them with the Lab pages into one list of cards for the home page, Work and the Lab. `src/data/profile.ts`: the career strip and the timeline of milestones that Work and About show.
 - `src/layouts/Base.astro`, `src/layouts/CaseLayout.astro`, `src/components/`: shared page frame, header and footer, the case pages' shared header and ending, the Work rows, the exhibits' charts and explorers, and the four case-study illustrations.

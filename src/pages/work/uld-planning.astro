@@ -8,16 +8,16 @@ import UldMixPlanner from '../../components/UldMixPlanner.astro';
 <CaseLayout
   slug="uld-planning"
   title={'Planning a flight’s ULDs before they arrive — Felipe Alves'}
-  description={'I designed how a departing flight gets the right mix of baggage containers (ULDs): the requirement sits on the flight, with a slot ready for each ULD before the first one arrives. Built and demoed in August 2025.'}
+  description={'I designed how a departing flight gets the right mix of baggage containers (ULDs): the requirement sits on the flight, with a slot ready for each ULD before the first one arrives. Signed off, built and demoed.'}
   heading="Planning a flight’s ULDs before they arrive."
   facts={[
-    ['Requirements', 'Signed off in Oct 2024 with Load Control and the operations control centre'],
+    ['Signed off', 'Oct 2024, with Load Control and the operations control centre'],
     ['Rollout', 'Depended on one format for airlines’ requirements'],
   ]}
   css={['case-uld']}
   script="uld-mix"
 >
-<p slot="lede">Bags fly in ULDs (unit load devices, the containers loaded into the aircraft), and every departing flight needs its own mix of them. I owned ULD planning in the rebuild of dnata’s baggage reconciliation system. ULDs used to be requested by email, and each one’s details were entered by hand when it reached the floor. In the new design, the requirement sits on the flight, with a slot ready for each ULD it needs. Everything about the slot is filled in except the ULD’s number. Registering ULDs this way was built and demoed in August 2025.</p>
+<p slot="lede">Bags fly in ULDs (unit load devices, the containers loaded into the aircraft), and every departing flight needs its own mix of them. I owned ULD planning in the rebuild of dnata’s baggage reconciliation system. ULDs used to be requested by email, and each one’s details were entered by hand when it reached the floor. In the new design, the requirement sits on the flight, with a slot ready for each ULD it needs. Everything about the slot is filled in except the ULD’s number. It was signed off in October 2024, then built and demoed in August 2025.</p>
 
 <section class="case-section" id="problem">
   <p class="case-label">The problem</p>
@@ -77,9 +77,8 @@ import UldMixPlanner from '../../components/UldMixPlanner.astro';
   <p class="case-label">What came of it</p>
   <h2>Built and demoed, with the rollout tied to one input.</h2>
   <ol class="case-timeline">
-    <li><span class="case-when">Oct 2024</span><strong>The requirements screen, signed off</strong><span>How Load Control enters what each flight needs, agreed with them and the operations control centre.</span></li>
-    <li><span class="case-when">Aug 2025</span><strong>Registration into slots, built and demoed</strong><span>Shown to the people who would use it.</span></li>
-    <li><span class="case-when">Jan 2026</span><strong>The pool, built and demoed</strong><span>With drag and drop from the pool to a slot.</span></li>
+    <li><span class="case-when">Oct 2024</span><strong>The design, signed off</strong><span>With Load Control and the operations control centre.</span></li>
+    <li><span class="case-when">Aug 2025</span><strong>ULD registration, built and demoed</strong><span>Shown to the people who would use it, with <a href="/work/flight-status">the flight status screen</a>.</span></li>
     <li><span class="case-when">By Mar 2026</span><strong>Core reconciliation live first</strong><span>ULD planning was next, once requirements came in one format. <a href="/work/aviation-platform">The whole programme <span aria-hidden="true">→</span></a></span></li>
   </ol>
   <p>dnata serves many airlines, and their ULD requirements came in different formats. Getting them into one format was still under way when I moved to Group Finance in March 2026.</p>
