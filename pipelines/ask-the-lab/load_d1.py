@@ -21,7 +21,10 @@ every query, the live box's included, until the count resets
 have no index beyond their primary key, so each figure is one row written. Every run keeps a line in
 lab_loads with the rows it has written, updated after each statement, so a run knows what the day's
 earlier runs wrote, stopped ones included. A run loads its build only if the day's rows written stay
-within SAFE_WRITES, and otherwise stops before writing a figure. It drops builds older than the one
+within SAFE_WRITES, and otherwise stops before writing a figure. The limit is the account's, and the
+journal sees only this loader, so a day's writes from elsewhere show up as D1's own refusal, which the
+run reports as such. A run first looks, with reads only: when the build is loaded and no old build
+waits to be dropped, it writes nothing, not even its line in the journal. It drops builds older than the one
 before it while the day's writes leave room for them, counted at full size, and for its own load.
 The workflow also runs daily after 00:00 UTC: that run loads a build the day's budget left waiting
 and drops the old builds a load left in place.
@@ -52,6 +55,14 @@ SETUP = (
     "Add CF_D1_TOKEN as a secret of the d1-load environment: a Cloudflare API token with one permission, "
     "Account > D1 > Edit, for this account only (pipelines/ask-the-lab/README.md has the clicks). Then run the ask-the-lab-load workflow again."
 )
+
+
+class DailyLimit(SystemExit):
+    """D1 refused a statement because the account's rows written for the UTC day are used up."""
+
+
+def is_daily_limit(text: str) -> bool:
+    return "daily row write limit" in text.lower()
 
 
 def statements(sql: str) -> list[str]:
@@ -93,6 +104,12 @@ class D1:
                     continue
                 if e.code in (401, 403):
                     raise SystemExit(f"D1 refused the token (HTTP {e.code}). {SETUP}") from None
+                if is_daily_limit(text):
+                    raise DailyLimit(
+                        "D1 refused the query: the Cloudflare account has used its free rows written for the UTC day. "
+                        f"This run had written {self.written:,}. The build visitors read is unchanged, and the first "
+                        f"run after 00:00 UTC picks up from here. D1 returned HTTP {e.code}: {text}"
+                    ) from None
                 raise SystemExit(f"D1 returned HTTP {e.code}: {text}") from None
             except (urllib.error.URLError, TimeoutError) as e:
                 if attempt < retries:
@@ -108,6 +125,13 @@ class D1:
         raise SystemExit("unreachable")
 
 
+def old_builds(names: set[str], builds: list[str], build: str) -> tuple[set[str], list[str]]:
+    """(kept, to drop): this build and the one before it stay; `builds` is newest first."""
+    keep = {build, *[b for b in builds if b != build][:1]}
+    found = {m.group(1) for n in names if (m := re.fullmatch(r"lab_(?:rows|values|metrics)_([0-9a-f]{12})", n))}
+    return keep, sorted(found - keep)
+
+
 def load(d1, stmts: list[str], published: dict, say=print) -> None:
     """Load one build through `d1` (anything with query(sql, params) and a `written` count)."""
     build = published["build"]
@@ -116,7 +140,21 @@ def load(d1, stmts: list[str], published: dict, say=print) -> None:
     def exists(kind: str, name: str) -> bool:
         return bool(d1.query("SELECT name FROM sqlite_master WHERE type = ?1 AND name = ?2", [kind, name]))
 
+    def lab_names() -> set[str]:
+        return {r["name"] for r in d1.query("SELECT name FROM sqlite_master WHERE name LIKE 'lab\\_%' ESCAPE '\\'")}
+
+    def lab_builds() -> list[str]:
+        return [r["build"] for r in d1.query("SELECT build FROM lab_builds ORDER BY loaded_at DESC, build")]
+
     started = time.monotonic()
+    # Reads only, before anything is written: most days there is nothing to load and nothing to drop.
+    names = lab_names()
+    if view in names and "lab_builds" in names:
+        keep, old = old_builds(names, lab_builds(), build)
+        if not old:
+            say(f"Build {build} is already loaded and visible, and no old build waits to be dropped. Nothing written.")
+            return
+
     d1.query("CREATE TABLE IF NOT EXISTS lab_builds (build TEXT PRIMARY KEY, loaded_at TEXT NOT NULL, figures INTEGER NOT NULL)")
     d1.query("CREATE TABLE IF NOT EXISTS lab_loads (started_at TEXT PRIMARY KEY, day TEXT NOT NULL, build TEXT NOT NULL, written INTEGER NOT NULL)")
     (now,) = d1.query("SELECT strftime('%Y-%m-%dT%H:%M:%fZ', 'now') AS at, strftime('%Y-%m-%d', 'now') AS day")
@@ -135,10 +173,7 @@ def load(d1, stmts: list[str], published: dict, say=print) -> None:
 
     # Builds older than the one before this one. Each is dropped only while the day's writes leave room
     # for it, counted at its full size, and for this run's load: D1 does not say what a DROP costs.
-    builds = [r["build"] for r in d1.query("SELECT build FROM lab_builds ORDER BY loaded_at DESC, build")]
-    keep = {build, *[b for b in builds if b != build][:1]}
-    names = [r["name"] for r in d1.query("SELECT name FROM sqlite_master WHERE name LIKE 'lab\\_%' ESCAPE '\\' AND name NOT IN ('lab_builds', 'lab_loads')")]
-    old = sorted({m.group(1) for n in names if (m := re.fullmatch(r"lab_(?:rows|values|metrics)_([0-9a-f]{12})", n))} - keep)
+    keep, old = old_builds(lab_names(), lab_builds(), build)
 
     def drop_old(room_for: int) -> None:
         for b in list(old):

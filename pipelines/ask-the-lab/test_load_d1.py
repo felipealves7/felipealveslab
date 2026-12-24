@@ -11,11 +11,14 @@ older than the previous one are dropped on a day with room.
 from __future__ import annotations
 
 import copy
+import io
 import json
 import sqlite3
 import sys
 import unittest
+import urllib.error
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -70,9 +73,35 @@ class LoadTest(unittest.TestCase):
         self.assertLess(d1.written, 60_000, "one row written per figure, well under D1's 100,000 a day")
         again = FakeD1(d1.db)
         load_d1.load(again, self.stmts, PUBLISHED, self.quiet)
-        self.assertLess(again.written, 10, "a second run writes only its line in the day's journal")
+        self.assertEqual(again.written, 0, "a second run writes nothing")
         (n,) = d1.db.execute(f"SELECT COUNT(*) FROM lab_rows_{BUILD}").fetchone()
         self.assertEqual(n, PUBLISHED["figures"])
+
+    def test_with_nothing_to_do_a_run_only_reads(self):
+        d1 = FakeD1()
+        load_d1.load(d1, self.stmts, PUBLISHED, self.quiet)
+        d1.db.execute("PRAGMA query_only = ON")  # any write, a CREATE TABLE IF NOT EXISTS included, is refused
+        said = []
+        load_d1.load(FakeD1(d1.db), self.stmts, PUBLISHED, said.append)
+        self.assertIn("Nothing written", said[0])
+
+    def refused(self, code: int, message: str) -> BaseException:
+        body = json.dumps({"success": False, "errors": [{"code": 7500, "message": message}]}).encode()
+        error = urllib.error.HTTPError("https://example.invalid", code, "refused", None, io.BytesIO(body))
+        with mock.patch.object(load_d1.urllib.request, "urlopen", side_effect=error) as sent:
+            with self.assertRaises(SystemExit) as stop:
+                load_d1.D1("account", "database", "token").query("SELECT 1")
+        self.assertEqual(sent.call_count, 1, "not retried")
+        return stop.exception
+
+    def test_the_accounts_daily_limit_is_named_and_still_fails_the_run(self):
+        # The message D1 returned on 2026-12-23.
+        stop = self.refused(400, "Your account has exceeded D1's free tier daily row write limit. Upgrade to a paid plan "
+                                 "or wait until tomorrow (midnight UTC) to continue.")
+        self.assertIsInstance(stop, load_d1.DailyLimit)
+        self.assertIn("This run had written 0", str(stop))
+        self.assertTrue(stop.code, "a non-empty message exits 1")
+        self.assertNotIsInstance(self.refused(400, "near SELEC: syntax error"), load_d1.DailyLimit)
 
     def test_a_stopped_load_shows_nothing_and_the_next_run_finishes_it(self):
         db = sqlite3.connect(":memory:")
