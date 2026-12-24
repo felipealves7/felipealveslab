@@ -53,7 +53,7 @@ test('every page gets HTTPS-only, no framing and a restrictive policy', () => {
 test('the policy allows the live box Worker, the airport results and files, and the Tableau embed the pages use', () => {
   const api = /data-api="([^"]+)"/.exec(read('src/content/lab/ask-the-ledger.md'))[1];
   assert.ok(csp['connect-src'].includes(new URL(api).origin), `connect-src allows ${api}`);
-  const ask = /data-api="([^"]+)"/.exec(read('src/content/lab/brazil-lockdown-power-load.md'))[1];
+  const ask = /ASK_API = '([^']+)'/.exec(read('src/pages/lab/[slug].astro'))[1];
   assert.ok(csp['connect-src'].includes(new URL(ask).origin), `connect-src allows ${ask}`);
   const runs = /RUNS_URL = '([^']+)'/.exec(read('src/lib/airport/replay.mjs'))[1];
   assert.ok(csp['connect-src'].includes(new URL(runs).origin), `connect-src allows ${runs}`);

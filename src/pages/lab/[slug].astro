@@ -28,7 +28,8 @@ import { dstFigure } from '../../lib/charts/dst.mjs';
 import dstResults from '../../../data/dst-crashes/results.json';
 import { powerFigure } from '../../lib/charts/power.mjs';
 import powerResults from '../../../data/power-lockdown/results.json';
-import { askPanel } from '../../lib/lab/ask-panel.mjs';
+import { askPanel, startPanel } from '../../lib/lab/ask-panel.mjs';
+import askOverviews from '../../../pipelines/ask-the-lab/overviews.json';
 import askAnswers from '../../../data/ask-the-lab/panel.json';
 import { wrapTables } from '../../lib/lab/prose.mjs';
 import { siteCards, labCards, casesFor, nextPiece } from '../../lib/records.mjs';
@@ -49,10 +50,12 @@ const dstHtml = entry.id === 'spring-clock-change-road-deaths' ? await dstFigure
 const powerHtml = entry.id === 'brazil-lockdown-power-load' ? await powerFigure(powerResults) : '';
 const airportHtml = entry.id === 'airport-data-contract' ? await airportFigure(airportResults) : '';
 const ledgerHtml = entry.id === 'ask-the-ledger' ? await ledgerFigure(ledgerEvalResults) : '';
+const ASK_API = 'https://ledger-api.felipe-s-alves7.workers.dev/ask-the-lab';
 const body = wrapTables(fillLabCharts(entry.rendered?.html ?? '', {
   pld: () => pldHtml,
   dst: () => dstHtml,
   power: () => powerHtml,
+  'ask-start': () => startPanel(askOverviews, ASK_API),
   ask: () => askPanel(askAnswers),
   airport: () => airportHtml,
   ledger: () => ledgerHtml,

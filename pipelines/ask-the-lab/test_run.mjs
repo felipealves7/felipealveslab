@@ -90,6 +90,7 @@ function submitted(a) {
     else out.value = a.value;
     out.unit = a.unit ?? '';
   }
+  if (a.detail) out.detail = a.detail;
   if (a.assumption) out.assumption = a.assumption;
   if (a.other_readings) out.other_readings = a.other_readings;
   return out;

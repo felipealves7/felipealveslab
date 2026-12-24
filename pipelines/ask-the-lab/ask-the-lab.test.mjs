@@ -9,7 +9,11 @@ import { DatabaseSync } from 'node:sqlite';
 
 import { PUBLISHED as P, buildPrompt, sectionsFor, readRequest, checkRequest, parsePeriod } from './router.mjs';
 import { answer, refused, show, compareWords, periodName } from './answer.mjs';
-import { askLab, LAB_PATH } from './route.mjs';
+import { askLab, LAB_PATH, LAB_PER_VISITOR } from './route.mjs';
+import { findPlace, placeHint, placeNote, withoutModel, nextSteps } from './places.mjs';
+import { buildOverviews, citiesByState } from './overview.mjs';
+import OVERVIEWS from './overviews.json' with { type: 'json' };
+import CITIES from './cities.json' with { type: 'json' };
 import { openGoverned, asD1 } from './local-d1.mjs';
 import worker, { LIMITS, ORIGIN, allowedOrigin, visitorKey, readCount, bump, withTimeout, MODEL_OPTIONS, DEFAULT_WORKERS_AI_MODEL, HAIKU_MODEL } from '../ledger-api/worker.mjs';
 
@@ -290,6 +294,70 @@ test('the calculations through the Worker give compute\'s answers on the shared 
   }
 });
 
+// ---------- places, and the answers that need no model ----------
+test('the saved overviews and cities are what the governed rows and the reference table give today', async () => {
+  assert.deepEqual(OVERVIEWS, JSON.parse(JSON.stringify(await buildOverviews(db))));
+  assert.deepEqual(CITIES, citiesByState());
+  assert.equal(Object.values(CITIES).flat().length, 5571);
+  assert.equal(Object.keys(OVERVIEWS.states).length, 27);
+});
+
+test('a city is found however it is typed, with its state and grid region', () => {
+  for (const q of ['How was Balneario do Camboriu, in general?', 'how was balneario camboriu', 'Balneário Camboriú', 'How was Balneario Cambriu?']) {
+    const p = findPlace(q);
+    assert.deepEqual([p.kind, p.name, p.state, p.region], ['city', 'Balneário Camboriú', 'SC', 'S'], q);
+  }
+  assert.equal(findPlace('How was São Paulo?').kind, 'state', 'a state wins over its capital of the same name');
+  assert.equal(findPlace('How was Santa Maria, Rio Grande do Sul?').state, 'RS');
+  assert.equal(findPlace('How was the South?').region, 'S');
+  assert.equal(findPlace('How did Sales do?'), null, 'a ledger word is not the city of Sales');
+  assert.equal(findPlace('Which state had the strictest lockdown in May 2020?').kind, 'brazil');
+  assert.equal(findPlace('Did Bahia or Ceará do worse?'), null);
+});
+
+test('a general question gets the overview, and a city says what stands in for it', () => {
+  const a = withoutModel('How was Balneario do Camboriu, in general?');
+  assert.equal(a.outcome, 'answer');
+  assert.equal(a.overview.title, 'Santa Catarina in 2020');
+  assert.match(a.overview.facts[0][1], /2nd strictest rules of Brazil's 27 states in April 2020: 90 out of 100/);
+  assert.match(a.note, /^Balneário Camboriú is a city in Santa Catarina\. This lab's figures stop at the state/);
+  assert.equal(withoutModel('How was the lockdown?').overview.title, 'Brazil in 2020');
+  assert.equal(withoutModel(OVERVIEWS.starters[0].question).text, OVERVIEWS.starters[0].text);
+  // Anything more specific, or outside 2020, is left to the model.
+  for (const q of ['How was Bahia in 2021?', 'How strict was Bahia in May 2020?', 'What was the unemployment in Bahia?', 'How are you?', 'Hello']) assert.equal(withoutModel(q), null, q);
+});
+
+test('a city name in several states is asked about, and each suggestion settles it', () => {
+  for (const q of ['How was Bom Jesus?', 'How strict were the rules in Bom Jesus in May 2020?']) {
+    const a = withoutModel(q);
+    assert.equal(a.outcome, 'which', q);
+    assert.equal(a.suggestions.length, 5);
+    for (const s of a.suggestions) assert.equal(findPlace(s).kind, 'city', s);
+  }
+});
+
+test("the benchmark's questions reach the model, with the same prompt as before", () => {
+  const run = JSON.parse(readFileSync(new URL('../../data/ask-the-lab/test-run.json', import.meta.url), 'utf8'));
+  for (const text of new Set(run.answers.map((a) => a.text))) {
+    assert.equal(withoutModel(text), null, text);
+    assert.equal(placeHint(findPlace(text)), '', text);
+  }
+});
+
+test('a figure for a city names the state or region it is really for', () => {
+  const p = findPlace('How strict was the lockdown in Balneário Camboriú in May 2020?');
+  assert.match(placeHint(p), /use state SC for restrictions and subsystem S for electricity/);
+  assert.match(placeNote(p, { metric: 'state_stringency', state: 'SC' }), /this is about Santa Catarina\.$/);
+  assert.match(placeNote(p, { metric: 'average_load_mwmed', subsystem: 'S' }), /this is for the South\.$/);
+  assert.match(placeNote(p, { metric: 'ibcbr' }), /for Brazil as a whole\.$/);
+});
+
+test('a question with no figure still leads somewhere', () => {
+  assert.equal(nextSteps('What was the unemployment in Bahia?').overview.title, 'Bahia in 2020');
+  assert.deepEqual(nextSteps('Did Bahia or Ceará do worse?').suggestions, ['How was Bahia?', 'How was Ceará?']);
+  for (const s of nextSteps('Hello').suggestions) assert.ok(withoutModel(s), `${s} is answered without the model`);
+});
+
 // ---------- the route ----------
 function makeEnv({ reply = '{"metric":"revenue","period":"2025"}', kv = {}, governed = db } = {}) {
   const store = new Map(Object.entries(kv));
@@ -331,16 +399,38 @@ test('the route keeps the live box\'s origin check and caps, on its own counters
   assert.equal((await handleLab(labRequest({ question: 'q' }, { origin: 'https://evil.example' }), env, { now: NOW })).status, 403);
   assert.equal((await handleLab(labRequest({ question: 'x'.repeat(LIMITS.questionChars + 1) }), env, { now: NOW })).status, 400);
   assert.equal(env.calls.length, 0);
-  for (let i = 0; i < LIMITS.perVisitor; i++) assert.equal((await handleLab(labRequest({ question: 'Revenue in 2025' }), env, { now: NOW })).status, 200);
+  for (let i = 0; i < LAB_PER_VISITOR; i++) assert.equal((await handleLab(labRequest({ question: 'Revenue in 2025' }), env, { now: NOW })).status, 200);
   const third = await handleLab(labRequest({ question: 'Revenue in 2025' }), env, { now: NOW });
   assert.equal(third.status, 429);
   assert.equal((await third.json()).error, 'visitor_limit');
   assert.ok([...env.store.keys()].every((k) => k.startsWith('lab:')), 'v1 counts apart from the live box');
-  assert.equal(env.store.get('lab:g:2026-12-09'), String(LIMITS.perVisitor));
+  assert.equal(env.store.get('lab:g:2026-12-09'), String(LAB_PER_VISITOR));
   const full = makeEnv({ kv: { 'lab:g:2026-12-09': String(LIMITS.perDay), 'g:2026-12-09': '0' } });
   assert.equal((await handleLab(labRequest({ question: 'q' }), full, { now: NOW })).status, 429);
   const live = makeEnv({ kv: { 'g:2026-12-09': String(LIMITS.perDay) } });
   assert.equal((await handleLab(labRequest({ question: 'Revenue in 2025' }), live, { now: NOW })).status, 200, 'the live box\'s count does not stop v1');
+});
+
+test('a general question costs nothing: no model call, no count, even past the cap', async () => {
+  const env = makeEnv({ kv: { 'lab:g:2026-12-09': String(LIMITS.perDay) } });
+  const res = await handleLab(labRequest({ question: 'How was Balneario do Camboriu, in general?' }), env, { now: NOW });
+  assert.equal(res.status, 200);
+  assert.equal((await res.json()).overview.title, 'Santa Catarina in 2020');
+  assert.equal(env.calls.length, 0);
+  assert.equal(env.store.size, 1);
+});
+
+test("a city goes into the prompt with its state, and a decline brings the state's overview", async () => {
+  const env = makeEnv({ reply: '{"metric":"state_stringency","state":"SC","period":"2020-05"}' });
+  const body = await (await handleLab(labRequest({ question: 'How strict was Balneário Camboriú in May 2020?' }), env, { now: NOW })).json();
+  assert.match(env.calls[0].input.messages[0].content, /PLACE: Balneário Camboriú is a city in Santa Catarina/);
+  assert.ok(!env.calls[0].input.messages[0].content.includes('LEDGER:'));
+  assert.match(body.text, /Santa Catarina state in May 2020: 85\.19 out of 100/);
+  assert.match(body.note, /this is about Santa Catarina/);
+  const no = await (await handleLab(labRequest({ question: 'How many tourists went to Balneário Camboriú?' }), makeEnv({ reply: '{"kind":"decline"}' }), { now: NOW })).json();
+  assert.equal(no.outcome, 'decline');
+  assert.match(no.text, /^This lab has no figure for that\. It holds three things/);
+  assert.equal(no.overview.title, 'Santa Catarina in 2020');
 });
 
 test('before the rows are loaded, the route says so and asks nothing', async () => {
@@ -364,7 +454,9 @@ test('a request outside the lists is answered with the refusal and the valid nam
   const env = makeEnv({ reply: '{"metric":"revenue","company":"Acme Air","period":"2025"}' });
   const body = await (await handleLab(labRequest({ question: 'Revenue for Acme Air in 2025.' }), env, { now: NOW })).json();
   assert.equal(body.outcome, 'decline');
-  assert.match(body.text, /No company called "Acme Air".*Valid values: Delta Services/);
+  assert.match(body.text, /^This lab could not match that question to its figures\. Try one place/);
+  assert.match(body.detail, /No company called "Acme Air".*Valid values: Delta Services/);
+  assert.equal(body.suggestions, undefined, 'a ledger question gets no advice about Brazil');
 });
 
 test('the provider switches as the live box\'s does: Haiku with MODEL_PROVIDER = anthropic, key only in the header', async () => {

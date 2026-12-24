@@ -5,9 +5,10 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { buildPanel } from '../pipelines/ask-the-lab/panel.mjs';
-import { LAB_PATH } from '../pipelines/ask-the-lab/route.mjs';
+import { LAB_PATH, LAB_PER_VISITOR } from '../pipelines/ask-the-lab/route.mjs';
+import { withoutModel } from '../pipelines/ask-the-lab/places.mjs';
 import { LIMITS } from '../pipelines/ledger-api/worker.mjs';
-import { askPanel } from '../src/lib/lab/ask-panel.mjs';
+import { askPanel, startPanel } from '../src/lib/lab/ask-panel.mjs';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const r = JSON.parse(read('data/power-lockdown/results.json'));
@@ -84,6 +85,7 @@ test('the page embeds the dbt docs served with the site, with the still as its f
 });
 
 // ---------- Ask this lab ----------
+const overviews = JSON.parse(read('pipelines/ask-the-lab/overviews.json'));
 const saved = JSON.parse(read('data/ask-the-lab/test-run.json'));
 const panel = JSON.parse(read('data/ask-the-lab/panel.json'));
 
@@ -129,8 +131,9 @@ test("the panel's score matches the saved test run", () => {
 });
 
 test('the live box states its caps, loads its script and falls back to the recorded answers', async () => {
-  assert.ok(page.includes(`The box takes ${LIMITS.perVisitor} questions a day from each visitor and ${LIMITS.perDay} a day in all`));
-  assert.match(page, new RegExp(`id="ask-lab-live"[^>]*data-api="https://[^"]+${LAB_PATH}"`));
+  assert.ok(page.includes(`It takes ${LAB_PER_VISITOR} of those a day from each visitor and ${LIMITS.perDay} a day in all`));
+  assert.match(page, /<div data-lab-chart="ask-start"><\/div>/);
+  assert.match(read('src/pages/lab/[slug].astro'), new RegExp(`ASK_API = 'https://[^']+${LAB_PATH}'`));
   assert.ok(read('src/pages/lab/[slug].astro').includes("'brazil-lockdown-power-load': '/js/ask-this-lab.js'"));
 
   // The script against a small stand-in for the page: an answer, a refusal by the cap, and no connection.
@@ -140,14 +143,22 @@ test('the live box states its caps, loads its script and falls back to the recor
     appendChild(c) { this.children.push(c); return c; },
     setAttribute(k, v) { this.attrs[k] = v; }, getAttribute(k) { return this.attrs[k] ?? null; },
     addEventListener(k, f) { this.on[k] = f; } });
-  const ask = async (reply) => {
+  const html = startPanel(overviews, 'https://api.example/ask-the-lab');
+  const placesJson = html.match(/id="ask-lab-places">(.*?)<\/script>/s)[1];
+  const ask = async (reply, then) => {
     const root = node('div');
     root.attrs['data-api'] = 'https://api.example/ask-the-lab';
     const sent = [];
-    const context = { document: { getElementById: (id) => (id === 'ask-lab-live' ? root : null), createElement: node }, AbortController, setTimeout, clearTimeout,
+    const context = { document: { getElementById: (id) => (id === 'ask-lab-live' ? root : id === 'ask-lab-places' ? { textContent: placesJson } : null), createElement: node }, AbortController, setTimeout, clearTimeout,
       fetch: async (url, init) => { sent.push([url, JSON.parse(init.body)]); return reply(); } };
     runInNewContext(read('public/js/ask-this-lab.js'), context);
-    const [form, live] = root.children;
+    const [pick, form, live] = root.children;
+    const select = pick.children[1];
+    assert.equal(select.children.length, 29, 'a prompt, Brazil and 27 states');
+    select.value = 'SC';
+    select.on.change();
+    assert.ok(live.textContent.includes('Santa Catarina in 2020') && live.textContent.includes('2nd strictest'), 'a picked state shows its overview');
+    assert.equal(sent.length, 0, 'with no request');
     const [, input, button] = form.children;
     assert.equal(input.maxLength, LIMITS.questionChars);
     input.value = ' How strict? ';
@@ -155,10 +166,31 @@ test('the live box states its caps, loads its script and falls back to the recor
     for (let i = 0; i < 10; i++) await new Promise((done) => setImmediate(done));
     assert.deepEqual(sent, [['https://api.example/ask-the-lab', { question: 'How strict?' }]]);
     assert.equal(button.disabled, false);
+    then?.(live, sent);
     return live.textContent;
   };
   const answered = await ask(() => ({ status: 200, json: async () => panel.questions[0] }));
   for (const part of [panel.questions[0].text, panel.questions[0].definition, panel.questions[0].source]) assert.ok(answered.includes(part));
-  assert.match(await ask(() => ({ status: 429, json: async () => ({ message: 'That is 2 questions today.' }) })), /That is 2 questions today\. The recorded answers above still stand\./);
-  assert.match(await ask(() => { throw new TypeError('blocked'); }), /can’t be reached just now\. The recorded answers above still stand\./);
+  assert.match(await ask(() => ({ status: 429, json: async () => ({ message: 'That is 2 questions today.' }) })), /That is 2 questions today\. The answers on this page still stand/);
+  assert.match(await ask(() => { throw new TypeError('blocked'); }), /can’t be reached just now\. The answers on this page still stand/);
+
+  // A city's overview says what stands in for it; a question back offers buttons that ask again.
+  const city = await ask(() => ({ status: 200, json: async () => withoutModel('How was Balneario do Camboriu, in general?') }));
+  assert.ok(city.includes('is a city in Santa Catarina') && city.includes('2nd strictest'));
+  await ask(() => ({ status: 200, json: async () => withoutModel('How was Bom Jesus?') }), (live, sent) => {
+    const buttons = live.children.at(-1).children.map((li) => li.children[0]);
+    assert.equal(buttons.length, 5);
+    buttons[0].on.click();
+    assert.equal(sent.at(-1)[1].question, buttons[0].textContent);
+  });
+});
+
+test('the starter questions and the overview of Brazil are in the page before any script runs', () => {
+  const html = startPanel(overviews, 'https://api.example/ask-the-lab');
+  assert.equal((html.match(/<details /g) ?? []).length, overviews.starters.length);
+  for (const s of overviews.starters) assert.ok(html.includes(s.text.replace(/'/g, '&#39;')), s.question);
+  assert.ok(html.includes('Brazil in 2020:'));
+  // The starters' headline figures are the page's own.
+  assert.ok(overviews.starters[0].text.includes(`${Math.abs(r.levels.BR.month.fall_pct).toFixed(2)}% below normal`));
+  assert.ok(overviews.starters[0].text.includes(`${Math.abs(r.activity.months[1].fall_pct).toFixed(2)}% below normal`));
 });
