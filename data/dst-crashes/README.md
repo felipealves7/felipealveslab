@@ -36,7 +36,12 @@ Inputs and outputs for `/lab/spring-clock-change-road-deaths`. Real public data,
 - `extract.json`: one entry per year: source URL, SHA-256, file name in the archive, column count,
   byte-order mark, rows, dropped rows by reason, weekday mismatches, light-condition codes seen, and
   the join tallies.
-- `results.json`: every estimate on the page, the design constants and the chart series.
+- `results.json`: the estimates in the page's checks, the design constants and the chart series.
+- `story.json`: what the page's picture draws, from the deaths in `window.csv`. `lines`: road deaths on each of
+  28 days around the second Sunday of March against an ordinary day, minus one, for one state in one spring and
+  then for more states and springs piled on, with the clock change (2007 to 2024 without 2020) and without it
+  (1996 to 2006); `extra` and `share`: the work week's extra deaths spring by spring, and its rise as springs
+  pile up; `facts`: the counts, ratios and intervals the story quotes.
 - `tzdata-us.txt`: the IANA extract described above.
 
 Indiana and records outside the 50 states and DC are left out of `window.csv`.
@@ -46,6 +51,7 @@ Indiana and records outside the 50 states and DC are left out of `window.csv`.
 ```
 node pipelines/dst-crashes/extract.mjs --cache <folder>
 node pipelines/dst-crashes/analyse.mjs
+node pipelines/dst-crashes/story.mjs
 ```
 
 The page's chart is drawn from `results.json` when the site is built (`charts/dst_days.py`, through `src/lib/charts/dst.mjs`).

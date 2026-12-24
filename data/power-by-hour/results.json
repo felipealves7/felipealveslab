@@ -1,0 +1,214 @@
+{
+ "generated": "2026-12-24",
+ "from": "2021-01-01",
+ "to": "2026-11-14",
+ "days": 2144,
+ "hours": 51456,
+ "tuesdays": 306,
+ "shower": {
+  "watts": 5500,
+  "minutes": 10,
+  "kwh": 0.917
+ },
+ "day": {
+  "date": "2026-09-01",
+  "weekday": "Tuesday",
+  "six": {
+   "price": 171.48,
+   "cents": 15.7,
+   "useGw": 78.8,
+   "sunGw": 5.9,
+   "sunShare": 7.5
+  },
+  "noon": {
+   "price": 57.31,
+   "cents": 5.3,
+   "useGw": 91.9,
+   "sunGw": 42.4,
+   "sunShare": 46.1
+  },
+  "evening": {
+   "price": 1611.04,
+   "cents": 147.7,
+   "useGw": 94.7,
+   "sunGw": 0.1,
+   "sunShare": 0.1
+  },
+  "climb": 28.1,
+  "useUpPct": 3
+ },
+ "sunday": {
+  "date": "2026-10-04",
+  "weekday": "Sunday",
+  "hour": 10,
+  "useGw": 69.3,
+  "lostGw": 33.7,
+  "lostShare": 48.6
+ },
+ "y2026": {
+  "days": 318,
+  "floor": 57.31,
+  "ceiling": 1611.04,
+  "noonAtFloor": 249,
+  "ceilingDays": [
+   "2026-03-30",
+   "2026-08-31",
+   "2026-09-01"
+  ],
+  "climbByWeekday": {
+   "Sunday": 4.24,
+   "Monday": 3.93,
+   "Tuesday": 3.84,
+   "Wednesday": 3.73,
+   "Thursday": 3.52,
+   "Friday": 3.23,
+   "Saturday": 3.55
+  },
+  "sinceOctoberAtFloorPct": 87
+ },
+ "years": [
+  {
+   "year": 2021,
+   "days": 365,
+   "noon": 282,
+   "evening": 297,
+   "climb": 1.1,
+   "spread": 1.09,
+   "flatTuesdays": 32,
+   "tuesdays": 52
+  },
+  {
+   "year": 2022,
+   "days": 365,
+   "noon": 59,
+   "evening": 60,
+   "climb": 1,
+   "spread": 1,
+   "flatTuesdays": 44,
+   "tuesdays": 52
+  },
+  {
+   "year": 2023,
+   "days": 365,
+   "noon": 69,
+   "evening": 78,
+   "climb": 1.1,
+   "spread": 1,
+   "flatTuesdays": 48,
+   "tuesdays": 52
+  },
+  {
+   "year": 2024,
+   "days": 366,
+   "noon": 112,
+   "evening": 170,
+   "climb": 1.5,
+   "spread": 1,
+   "flatTuesdays": 31,
+   "tuesdays": 53
+  },
+  {
+   "year": 2025,
+   "days": 365,
+   "noon": 136,
+   "evening": 284,
+   "climb": 2.1,
+   "spread": 2.56,
+   "flatTuesdays": 6,
+   "tuesdays": 52
+  },
+  {
+   "year": 2026,
+   "days": 318,
+   "noon": 95,
+   "evening": 349,
+   "climb": 3.7,
+   "spread": 4.3,
+   "flatTuesdays": 4,
+   "tuesdays": 45
+  }
+ ],
+ "thrownAway": {
+  "twh": 25.7,
+  "windTwh": 17.9,
+  "sunTwh": 7.8,
+  "dayPct": 80,
+  "tenGw": 10,
+  "homesTwh": 176.5,
+  "homesPct": 14.6,
+  "tooMuchPct": 70
+ },
+ "sunny": [
+  {
+   "month": "2026-01",
+   "days": 22,
+   "sunny": 72,
+   "cloudy": 58
+  },
+  {
+   "month": "2026-02",
+   "days": 20,
+   "sunny": 289,
+   "cloudy": 125
+  },
+  {
+   "month": "2026-03",
+   "days": 22,
+   "sunny": 648,
+   "cloudy": 528
+  },
+  {
+   "month": "2026-04",
+   "days": 22,
+   "sunny": 289,
+   "cloudy": 349
+  },
+  {
+   "month": "2026-05",
+   "days": 21,
+   "sunny": 230,
+   "cloudy": 223
+  },
+  {
+   "month": "2026-06",
+   "days": 22,
+   "sunny": 121,
+   "cloudy": 93
+  },
+  {
+   "month": "2026-07",
+   "days": 23,
+   "sunny": 215,
+   "cloudy": 169
+  },
+  {
+   "month": "2026-08",
+   "days": 21,
+   "sunny": 276,
+   "cloudy": 177
+  },
+  {
+   "month": "2026-09",
+   "days": 22,
+   "sunny": 402,
+   "cloudy": 229
+  },
+  {
+   "month": "2026-10",
+   "days": 22,
+   "sunny": 217,
+   "cloudy": 262
+  },
+  {
+   "month": "2026-11",
+   "days": 10,
+   "sunny": 85,
+   "cloudy": 0
+  }
+ ],
+ "roofs": {
+  "from": "2023-04-29",
+  "before": 5.9,
+  "after": 15
+ }
+}

@@ -1,0 +1,179 @@
+{
+ "retrieved": "2026-12-24",
+ "lastDay": "2026-11-14",
+ "thrownAwayByReasonMwh": {
+  "ENE": 18111064,
+  "CNF": 4969574,
+  "REL": 2662231
+ },
+ "files": [
+  {
+   "url": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/balanco_energia_subsistema_ho/BALANCO_ENERGIA_SUBSISTEMA_2021.csv",
+   "changed": "2024-10-20",
+   "bytes": 5101035,
+   "sha256": "34f667e834e30457e5e725817b5ec0493e10d16de8f0a6a3f444fa23077bd5bc"
+  },
+  {
+   "url": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/balanco_energia_subsistema_ho/BALANCO_ENERGIA_SUBSISTEMA_2022.csv",
+   "changed": "2024-10-20",
+   "bytes": 5127029,
+   "sha256": "52704015ffc2d3411134d61782b3eb928754bba7b6fac4d8dd7ac3f9c03c1950"
+  },
+  {
+   "url": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/balanco_energia_subsistema_ho/BALANCO_ENERGIA_SUBSISTEMA_2023.csv",
+   "changed": "2025-07-28",
+   "bytes": 4530043,
+   "sha256": "806dd64d049af8e1fb6df55be5f74efebc1ae01d90b6258830765ff69feb38d2"
+  },
+  {
+   "url": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/balanco_energia_subsistema_ho/BALANCO_ENERGIA_SUBSISTEMA_2024.csv",
+   "changed": "2025-07-28",
+   "bytes": 4569407,
+   "sha256": "cb63c58aa9b0d45e5099471e6c91da3147dd511f2f9950f129f92a4354ca62bb"
+  },
+  {
+   "url": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/balanco_energia_subsistema_ho/BALANCO_ENERGIA_SUBSISTEMA_2025.csv",
+   "changed": "2026-01-31",
+   "bytes": 4077517,
+   "sha256": "69c163bca9c02c3ad256dca4ca390fc17922040ce7bb1341f85f0d0e770d2eac"
+  },
+  {
+   "url": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/balanco_energia_subsistema_ho/BALANCO_ENERGIA_SUBSISTEMA_2026.csv",
+   "changed": "2026-12-24",
+   "bytes": 4494005,
+   "sha256": "3431a6f8683018ed85dbb3b66f986980b414f0ecec00eda5a633a4526e51a9e3"
+  },
+  {
+   "url": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/restricao_coff_eolica_tm/RESTRICAO_COFF_EOLICA_2026_01.csv",
+   "changed": "2026-12-23",
+   "bytes": 49227770,
+   "sha256": "aecb3d3c29521f00ea97cbb6c5fd2bc12fa6c54126c18b79dc9d92dfc23e8122"
+  },
+  {
+   "url": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/restricao_coff_fotovoltaica_tm/RESTRICAO_COFF_FOTOVOLTAICA_2026_01.csv",
+   "changed": "2026-12-23",
+   "bytes": 19538948,
+   "sha256": "ca38f6c344a4e414f301e6da7457f9312c5badea2dc7d89eafd82abee3c21814"
+  },
+  {
+   "url": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/restricao_coff_eolica_tm/RESTRICAO_COFF_EOLICA_2026_02.csv",
+   "changed": "2026-12-23",
+   "bytes": 34971581,
+   "sha256": "cdfd82ade0e22794a625b7a65fc27d2c1856cb1cedeb36ab9b229a57df5eb646"
+  },
+  {
+   "url": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/restricao_coff_fotovoltaica_tm/RESTRICAO_COFF_FOTOVOLTAICA_2026_02.csv",
+   "changed": "2026-12-23",
+   "bytes": 16274140,
+   "sha256": "043a9c7235ca2ba1ee222b4941f8b155d8624720e6e57909cda34f31f7717392"
+  },
+  {
+   "url": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/restricao_coff_eolica_tm/RESTRICAO_COFF_EOLICA_2026_03.csv",
+   "changed": "2026-12-23",
+   "bytes": 40635945,
+   "sha256": "5226b75a57af56052f471e21d3f3d52e92dfa5f84d9e7ab9a137f7b2fe8f04dd"
+  },
+  {
+   "url": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/restricao_coff_fotovoltaica_tm/RESTRICAO_COFF_FOTOVOLTAICA_2026_03.csv",
+   "changed": "2026-12-23",
+   "bytes": 19624475,
+   "sha256": "390d5818bb84c12d8612703f494ec3de1b08bff0cd63c8c46ca6ca64e6e4a56f"
+  },
+  {
+   "url": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/restricao_coff_eolica_tm/RESTRICAO_COFF_EOLICA_2026_04.csv",
+   "changed": "2026-12-23",
+   "bytes": 40519763,
+   "sha256": "f17ffcaf51299aeb57ec183f69f27eb83ca8355499a016e0c4b7e6aca2c6a15a"
+  },
+  {
+   "url": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/restricao_coff_fotovoltaica_tm/RESTRICAO_COFF_FOTOVOLTAICA_2026_04.csv",
+   "changed": "2026-12-23",
+   "bytes": 19402875,
+   "sha256": "f13e8d8faab9ed463962bd5afed36af5d58877ad8d2e7a5947ac0fdbddf80286"
+  },
+  {
+   "url": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/restricao_coff_eolica_tm/RESTRICAO_COFF_EOLICA_2026_05.csv",
+   "changed": "2026-12-23",
+   "bytes": 43620335,
+   "sha256": "24d99e15bf9d8f3f66d8408d62b8cef28c377ba9fbcafaa9174d0773938e3b00"
+  },
+  {
+   "url": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/restricao_coff_fotovoltaica_tm/RESTRICAO_COFF_FOTOVOLTAICA_2026_05.csv",
+   "changed": "2026-12-23",
+   "bytes": 20111311,
+   "sha256": "f3a957f36387e05bc7bfa1ad5280e934dd3587f0294084e8832fe9fc8e5659fe"
+  },
+  {
+   "url": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/restricao_coff_eolica_tm/RESTRICAO_COFF_EOLICA_2026_06.csv",
+   "changed": "2026-12-23",
+   "bytes": 42353256,
+   "sha256": "a2db11f1a77679367f21dbf9cb707f265a49fa61474dffa6d598e72ce8657542"
+  },
+  {
+   "url": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/restricao_coff_fotovoltaica_tm/RESTRICAO_COFF_FOTOVOLTAICA_2026_06.csv",
+   "changed": "2026-12-23",
+   "bytes": 19432175,
+   "sha256": "5be621bf1cf930f56121da1c467f6afdfe4382b8cc22dc654823e24b3ae9b866"
+  },
+  {
+   "url": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/restricao_coff_eolica_tm/RESTRICAO_COFF_EOLICA_2026_07.csv",
+   "changed": "2026-12-23",
+   "bytes": 45954113,
+   "sha256": "6884df47b0a6d967fd93bab9763eb7fa182c9c1ba3bd337fc9d40f46515b5901"
+  },
+  {
+   "url": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/restricao_coff_fotovoltaica_tm/RESTRICAO_COFF_FOTOVOLTAICA_2026_07.csv",
+   "changed": "2026-12-23",
+   "bytes": 20698204,
+   "sha256": "8c492267def66f1e35e92e995720d586bd536085a3346917c1cd9569ff41ac29"
+  },
+  {
+   "url": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/restricao_coff_eolica_tm/RESTRICAO_COFF_EOLICA_2026_08.csv",
+   "changed": "2026-12-23",
+   "bytes": 48493071,
+   "sha256": "cc7363d793eb0f4c993824ba7973c84b5772d8af7873c010f807932574d6719a"
+  },
+  {
+   "url": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/restricao_coff_fotovoltaica_tm/RESTRICAO_COFF_FOTOVOLTAICA_2026_08.csv",
+   "changed": "2026-12-23",
+   "bytes": 21499515,
+   "sha256": "e3b578b10d2612259335e1b51659f1b684aac1583a271c075a3e859de51d093a"
+  },
+  {
+   "url": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/restricao_coff_eolica_tm/RESTRICAO_COFF_EOLICA_2026_09.csv",
+   "changed": "2026-12-23",
+   "bytes": 46266737,
+   "sha256": "c3c2e6849e7bcee8d438cd1c9d83f2af785f19d815901077edabb873ca0f49d6"
+  },
+  {
+   "url": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/restricao_coff_fotovoltaica_tm/RESTRICAO_COFF_FOTOVOLTAICA_2026_09.csv",
+   "changed": "2026-12-23",
+   "bytes": 21515906,
+   "sha256": "11684b29fb5e18625f4968eab75bf80a0a8b11bfa3ff5e26eed87362e174eedf"
+  },
+  {
+   "url": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/restricao_coff_eolica_tm/RESTRICAO_COFF_EOLICA_2026_10.csv",
+   "changed": "2026-12-23",
+   "bytes": 45058857,
+   "sha256": "c6c75827dc71f44f6a660d4120d97584a78c1e628dbd3cd8a9beb6b5c0be8b3a"
+  },
+  {
+   "url": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/restricao_coff_fotovoltaica_tm/RESTRICAO_COFF_FOTOVOLTAICA_2026_10.csv",
+   "changed": "2026-12-23",
+   "bytes": 22086405,
+   "sha256": "9e1a1561fe3d3f7c54c05fb719dbad8ab1aaeeb77aac58c30847648fe7d6a0cb"
+  },
+  {
+   "url": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/restricao_coff_eolica_tm/RESTRICAO_COFF_EOLICA_2026_11.csv",
+   "changed": "2026-12-24",
+   "bytes": 43433814,
+   "sha256": "75ea834c3558d19dbfb595da44bbd08d607c3407a995281eefdb5409a3996717"
+  },
+  {
+   "url": "https://ons-aws-prod-opendata.s3.amazonaws.com/dataset/restricao_coff_fotovoltaica_tm/RESTRICAO_COFF_FOTOVOLTAICA_2026_11.csv",
+   "changed": "2026-12-24",
+   "bytes": 21431592,
+   "sha256": "8e3b463c1edada399bcc212ae44a8e37166313b487030daeb2aa6a62c6aa5647"
+  }
+ ]
+}

@@ -44,11 +44,15 @@ Ask the Lab v1: questions about the synthetic ledger and the January lab's data,
 
 ## dst-crashes
 
-Spring clock change and fatal crashes, for `/lab/spring-clock-change-road-deaths`. `extract.mjs` reads NHTSA's FARS accident files for 1996 to 2024 (downloaded into a cache folder you name), joins each crash to its state's clock rule (IANA extract in `data/dst-crashes/tzdata-us.txt`) and to the sun's elevation at its place and minute, and writes daily counts 14 days either side of two spring Sundays. `analyse.mjs` writes the estimates and `chart.mjs --write` draws the page's SVG chart. Plain Node; `extract.mjs` also needs the `unzip` command. Tests: `node --test pipelines/dst-crashes/dst.test.mjs scripts/dst-page.test.mjs`.
+Spring clock change and fatal crashes, for `/lab/spring-clock-change-road-deaths`. `extract.mjs` reads NHTSA's FARS accident files for 1996 to 2024 (downloaded into a cache folder you name), joins each crash to its state's clock rule (IANA extract in `data/dst-crashes/tzdata-us.txt`) and to the sun's elevation at its place and minute, and writes daily counts 14 days either side of two spring Sundays. `analyse.mjs` writes the estimates, and `story.mjs` piles the states and springs up into the lines the page's picture draws. Plain Node; `extract.mjs` also needs the `unzip` command. Tests: `node --test pipelines/dst-crashes/dst.test.mjs pipelines/dst-crashes/story.test.mjs scripts/dst-page.test.mjs`.
 
 ## aviation-reliability
 
 The flight-reliability project behind `/lab/aviation-reliability`. `fetch_package.py` downloads the public Kaggle package (Version 3) signed out and checks it without running any of it: the 34 source files against `data/aviation-reliability/source-code-checksums.json`, and the 16 copies in `data/aviation-reliability/` against the package's own files. The `flight-package` workflow runs it. See `pipelines/aviation-reliability/README.md`. Tests: `python -m unittest discover -s pipelines/aviation-reliability`.
+
+## power-by-hour
+
+Brazil's power price beside what the country used and made, hour by hour, for `/lab/brazil-power-lunch-and-dinner`. `fetch.mjs` reads the grid operator's 28 files as they arrive (about 730 MB, not kept) and saves the hours in `data/power-by-hour/`, with each file's address and SHA-256. `analyse.mjs` joins them to CCEE's price for the southeast (`data/ccee-pld-horario/`) and writes `results.json`, every figure on the page, and `story.json`, what its picture draws. Plain Node. Tests: `node --test pipelines/power-by-hour/power-by-hour.test.mjs scripts/story-pages.test.mjs`.
 
 ## power-lockdown
 
