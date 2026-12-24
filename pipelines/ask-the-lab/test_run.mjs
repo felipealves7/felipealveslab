@@ -170,7 +170,7 @@ outer: for (const q of questions) {
     }
     rec.seconds = Math.round(performance.now() - started) / 1000;
     appendFileSync(out, JSON.stringify(rec) + '\n');
-    console.log(JSON.stringify({ id: q.id, run, outcome: rec.answer?.outcome ?? null, neurons: Number(rec.neurons.toFixed(2)), error: rec.error }));
+    console.log(JSON.stringify({ id: q.id, run, outcome: rec.answer?.outcome ?? null, request: rec.request, neurons: Number(rec.neurons.toFixed(2)), error: rec.error }));
     if (stop) break outer;
   }
 }

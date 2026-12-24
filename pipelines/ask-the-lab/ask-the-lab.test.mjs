@@ -53,7 +53,15 @@ test('the prompt carries the published lists: every metric, company, account, su
   for (const s of Object.keys(P.areas.subsystem.values)) assert.ok(both.includes(`${s} ${P.areas.subsystem.values[s]}`), s);
   for (const s of Object.keys(P.areas.state.values)) assert.match(both, new RegExp(`\\b${s}\\b`), s);
   assert.ok(!buildPrompt(['ledger']).includes('state_stringency') && !buildPrompt(['power']).includes('gross_margin'));
-  assert.ok(buildPrompt(['ledger']).length < 3200 && buildPrompt(['power']).length < 5200, 'each call stays small');
+  assert.ok(buildPrompt(['ledger']).length < 3200 && buildPrompt(['power']).length < 5400, 'each call stays small');
+});
+
+test('the prompt says change and growth take levels, and names only the metrics they take', () => {
+  const line = buildPrompt(['power']).split('\n').find((l) => l.startsWith('change and growth take levels'));
+  const named = line.slice(line.indexOf('(') + 1, line.indexOf(')')).split(', ');
+  assert.deepEqual(named, Object.keys(P.metrics).filter((m) => P.metrics[m].dataset === 'power' && !P.metrics[m].is_change && !P.metrics[m].building_block));
+  for (const m of named) assert.equal(checkRequest({ metric: m, calc: 'growth', by: 'month', period: '2020', ...(m === 'state_stringency' ? { state: 'SP' } : {}) }).ok, true, m);
+  assert.doesNotMatch(buildPrompt(['ledger']), /change and growth take levels/, 'every ledger metric is a level');
 });
 
 test('the prompt dates "last month" and the like from lists.yaml\'s report month', () => {

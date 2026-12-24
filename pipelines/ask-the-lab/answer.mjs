@@ -148,7 +148,7 @@ function finish(out, { metrics, lastDay, why = false, extra = [] }) {
   const caveats = [...(why ? [whyCaveat(first)] : []), ...extra, ...limits(metrics, lastDay)];
   out.caveat = caveats.join(' ') || null;
   out.definition = [...new Set(metrics)].map(definition).join(' ');
-  out.source = [...new Set(metrics.map((m) => P.metrics[m].source))].join(' ');
+  out.source = [...new Set(metrics.map((m) => P.metrics[m].source))].join('; ');
   out.synthetic = metrics.some((m) => P.metrics[m].synthetic);
   if (why) out.text = `The data can show what changed, not why. ${out.text}`;
   return out;

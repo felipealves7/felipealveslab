@@ -28,6 +28,8 @@ import { dstFigure } from '../../lib/charts/dst.mjs';
 import dstResults from '../../../data/dst-crashes/results.json';
 import { powerFigure } from '../../lib/charts/power.mjs';
 import powerResults from '../../../data/power-lockdown/results.json';
+import { askPanel } from '../../lib/lab/ask-panel.mjs';
+import askAnswers from '../../../data/ask-the-lab/panel.json';
 import { wrapTables } from '../../lib/lab/prose.mjs';
 import { siteCards, labCards, casesFor, nextPiece } from '../../lib/records.mjs';
 import { dayLabel, firstSentence, pullNumber } from '../../lib/lab/bench.mjs';
@@ -51,13 +53,15 @@ const body = wrapTables(fillLabCharts(entry.rendered?.html ?? '', {
   pld: () => pldHtml,
   dst: () => dstHtml,
   power: () => powerHtml,
+  ask: () => askPanel(askAnswers),
   airport: () => airportHtml,
   ledger: () => ledgerHtml,
 }));
 const d = entry.data;
 const DEMOS: Record<string, string> = { 'ask-the-ledger': '/js/ledger-demo.js', 'brazil-power-price-contract': '/js/pld-explorer.js' };
 const demoScript = DEMOS[entry.id];
-const extraScript = entry.id === 'ask-the-ledger' ? '/js/ledger-live.js' : undefined;
+const LIVE: Record<string, string> = { 'ask-the-ledger': '/js/ledger-live.js', 'brazil-lockdown-power-load': '/js/ask-this-lab.js' };
+const extraScript = LIVE[entry.id];
 const isAirport = entry.id === 'airport-data-contract';
 const isLedger = entry.id === 'ask-the-ledger';
 const isAviation = entry.id === 'aviation-reliability';

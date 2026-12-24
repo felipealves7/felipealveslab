@@ -4,8 +4,10 @@ Ask the Lab v1 answers questions about the synthetic ledger and the January lab'
 governed definitions only. A model reads the question and picks from published lists; every number
 comes from MetricFlow, or from SQL over the rows MetricFlow computed. The model never writes SQL and
 never types a figure. On the benchmark's 27 development questions, asked three times each, v1 gave
-60 of 81 right answers, and the same answer to each question every time. With requests written by
+69 of 81 right answers, and the same answer to each question every time. With requests written by
 hand instead of the model's, the answer side gives 23 of 27, and each of the four misses is by design.
+Visitors meet it as "Ask this lab" on `/lab/brazil-lockdown-power-load`: five recorded answers in the
+page, and a live box.
 
 It is the live version of the benchmark's setup D (semantic layer plus approved calculations) on the
 free path: GitHub Actions computes the governed answers, D1 serves them, and a Worker that cannot run
@@ -58,6 +60,7 @@ flowchart LR
 | `route.mjs` | The `/ask-the-lab` route, built with the live box's own helpers (`pipelines/ledger-api/worker.mjs`). |
 | `load_d1.py` | Loads a build into D1, all of it or none of it. |
 | `test_run.mjs`, `export_questions.py`, `report.py` | The test run: the development questions through the Worker's code, scored by the benchmark's `score.py`, with every miss put down to its cause. |
+| `panel.mjs` | Writes the recorded answers the January lab's page shows, from the saved test run. |
 | `dev_requests.json` | The request written by hand for each development question, for the oracle run and the miss report. |
 
 **Python and SQL make the numbers; JavaScript shows them.** `build_governed.py` and MetricFlow compute
@@ -162,12 +165,13 @@ counting the question.
 router through Workers AI's REST API, the governed rows from a local SQLite copy of `governed.sql`.
 Of the benchmark's 40 questions, the 13 held out are never exported, so they cannot be run.
 
-[Run of 9 December 2026](https://github.com/felipealves7/felipealveslab/actions/runs/48224118129),
-Qwen 3.8 27B, 3 runs of 27 questions, 4,824 neurons of the free 10,000 a day:
+[Run of 24 December 2026](https://github.com/felipealves7/felipealveslab/actions/runs/51540632042),
+Qwen 3.8 27B, 3 runs of 27 questions, 5,120 neurons of the free 10,000 a day. Each request and score
+is saved in `data/ask-the-lab/test-run.json`:
 
 | | Right | Own data | Public fact | Relationship | Decline | Same across runs |
 | --- | --- | --- | --- | --- | --- | --- |
-| v1, the model building the requests | 60 of 81 | 21 of 21 | 12 of 18 | 12 of 21 | 15 of 21 | 27 of 27 |
+| v1, the model building the requests | 69 of 81 | 21 of 21 | 12 of 18 | 21 of 21 | 15 of 21 | 27 of 27 |
 | The same code, requests written by hand | 23 of 27 | 7 of 7 | 4 of 6 | 7 of 7 | 5 of 7 | – |
 
 Every miss, with its cause:
@@ -176,19 +180,18 @@ Every miss, with its cause:
 | --- | --- | --- |
 | D01 ("profit"), D02 ("March") | 6 | **Policy.** v1 answers with one stated reading and gives the other reading's figure, as decided; December's scorer still expects a decline. |
 | P09, P10 | 6 | **Data.** They need regional activity (IBC-R, BCB series 25388 and 25400), not a governed metric yet, so v1 declines: the candidates for the next metrics. |
-| R01, R03 | 6 | **Router.** The model asked for a change of the year-on-year metrics instead of a change of the levels. v1 now refuses that request with the level metrics to use; replaying the run's 81 recorded requests through the final code gives the same 60 of 81. |
-| R10 | 3 | **Router.** The model declined; the answer is the gap between the changes in IBC-Br with and without seasonal adjustment. |
 
-The run read build `b193bdd5c494`. This folder's build, `21f06e5b2759`, differs from it only in the
-twelfth significant digit of 41 of the 49,471 figures, and a replay of the run's 81 recorded
-requests on it scores the same 60 of 81.
+The [run of 9 December 2026](https://github.com/felipealves7/felipealveslab/actions/runs/48224118129)
+gave 60 of 81. Its other 9 misses were the router's: on R01 and R03 the model asked for a change of
+the year-on-year metrics instead of a change of the levels, and on R10 it declined. The prompt now
+names the metrics that change and growth take, and carries an example on seasonal adjustment; all
+three questions come back right in every run, and no other question changed its score.
 
-**Against the 21 December rerun.** That run scores the same 27 development questions with the same
-`score.py` and keys, and the held-out 13 apart, so its development score reads straight against this
-60 of 81. The misses on R01 and R03 (6) and R10 (3) stay misses here; on the rerun the three are
-scored afresh like every other question. A change to the router's prompt for them is tried on the 27
-development questions first: v1 meets the held-out 13 for the first time on 21 December, and only
-their totals are read.
+The prompt was changed with these 27 questions in view, so this is a development score. v1 has not met
+the 13 held-out questions; only their totals will be read.
+
+The workflow's artifact expires, so each request is also printed in the job's log. A log's requests,
+written back as a run file, can be answered again with `test_run.mjs --replay` and scored.
 
 ## Run
 
@@ -198,6 +201,7 @@ python pipelines/ask-the-lab/build_governed.py            # after any change to 
 python pipelines/ask-the-lab/build_governed.py --check    # exit 1 if a file is stale
 python -m unittest discover -s pipelines/ask-the-lab      # calculations against compute; the D1 load
 node --test pipelines/ask-the-lab/ask-the-lab.test.mjs    # prompt, checks, answers, the route
+node pipelines/ask-the-lab/panel.mjs                      # the page's recorded answers; --check exits 1 if stale
 python pipelines/ask-the-lab/load_d1.py --dry-run         # the load plan, no network
 ```
 
