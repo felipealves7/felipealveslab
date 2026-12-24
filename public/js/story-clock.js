@@ -32,10 +32,10 @@
   const yours = { turn: 0, springs: ALL, used: false };
   const piled = (p) => 1 + clamp((p - ROLL[0]) / (ROLL[1] - ROLL[0])) * (ALL - 1);
 
-  function follow(s, p, k) {
+  function follow(s, p, k, mine) {
     if (k === 1) { const q = (p - 0.44) / 0.46; s.hr = q < 1 ? mix(1.62, 1.985, clamp(q)) : 3; }        // 1:37 to 1:59, then 3:00
     if (k === 5 || (k === 6 && p < BEATS[6] - 0.5)) { s.F = frontOf(piled(p)); s.amp = zoom(piled(p)); }
-    if (p > BEATS[EXPLORE] - 0.14) {
+    if (mine) {
       s.F = frontOf(yours.springs); s.amp = mix(zoom(yours.springs), zoom(yours.springs, 'none'), yours.turn); s.turn = yours.turn; s.hr = 3 - yours.turn;
       s.others = 1 - yours.turn; s.was = s.solo = yours.turn;
     }
@@ -221,7 +221,7 @@
   }
 
   let tale = null;
-  tale = stage({ beats: BEATS, end: END, lead: { 5: 0 }, keys: KEYS, explore: EXPLORE, still: { F: 0.02 }, size, follow, words, draw });
+  tale = stage({ beats: BEATS, end: END, lead: { 5: 0 }, keys: KEYS, explore: EXPLORE, yours, still: { F: 0.02 }, size, follow, words, draw });
 
   // ---------- The reader's handles: the clock, and how many springs are piled up ----------
   const springs = $('springs'), face = $('clock');

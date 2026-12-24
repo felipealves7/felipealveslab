@@ -87,8 +87,9 @@ window.Story = (() => {
   // The stage. `beats` says how far down the page each step comes, in units of one step of scrolling, and `keys`
   // holds the picture at each step: numbers, so that between two steps the picture is on its way from one to the
   // other. `follow` lets the scroll drive a number directly, `words` a text, `size` fits the scene to the screen
-  // and `draw` draws it. `explore` is the step where the reader's own handles appear.
-  function stage({ beats, end, lead = {}, keys, explore, still = {}, jump = [], size, follow, words, draw }) {
+  // and `draw` draws it. `explore` is the step where the reader's own handles appear, and `yours` what they have
+  // set with them. From the first touch of a handle the picture is theirs (`mine`), wherever in that step they are.
+  function stage({ beats, end, lead = {}, keys, explore, yours, still = {}, jump = [], size, follow, words, draw }) {
     const tale = document.getElementById('story'), el = $('stage'), cv = $('canvas'), x = cv.getContext('2d'), page = document.body.classList;
     const steps = [...el.querySelectorAll('.story-step')];
     if (steps.length !== beats.length || keys.length !== beats.length) throw new Error('The picture and the words have different steps');
@@ -99,9 +100,9 @@ window.Story = (() => {
     function target(p) {
       let k = 0;
       while (k < beats.length - 1 && p >= beats[k + 1] - 0.82) k++;
-      const s = { ...keys[k] };
-      if (k) { const t = ease((p - (beats[k] - 0.82)) / 0.68), a = keys[k - 1]; for (const n in s) s[n] = mix(a[n], keys[k][n], t); }
-      follow?.(s, p, k);
+      const s = { ...keys[k] }, way = (p - (beats[k] - 0.82)) / 0.68, mine = k === explore && (way >= 1 || (reader.on && yours.used));
+      if (k && !mine) { const t = ease(way), a = keys[k - 1]; for (const n in s) s[n] = mix(a[n], keys[k][n], t); }
+      follow?.(s, p, k, mine);
       return s;
     }
     function say(p) {

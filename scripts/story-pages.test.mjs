@@ -137,6 +137,50 @@ test('the reader’s turn: turning the clock back gives the hour back, and fewer
   assert.equal(play(CLOCK, { W: 1440, H: 820, wide: true }).at('tag').textContent, '8% more');
 });
 
+/** Runs a story on the real stage, its drawing left out: scroll to a step, and read the picture once it has come to rest. */
+function onStage(slug, { W = 390, H = 760 } = {}) {
+  const { script, data } = scene(slug), at = {}, found = (id) => (at[id] ??= element()), frames = [];
+  const root = { dataset: {}, classList: { remove() {} } }, body = { classList: { toggle() {}, remove() {} } };
+  const world = vm.createContext({
+    window: {}, document: { getElementById: found, createElement: element, body, documentElement: root, fonts: { ready: { then() {} } } },
+    matchMedia: () => ({ matches: false }), devicePixelRatio: 1, addEventListener() {}, requestAnimationFrame: (f) => frames.push(f),
+    ResizeObserver: class { observe() {} }, console,
+  });
+  vm.runInContext(read('public/js/story.js'), world);
+  found('story-data').textContent = JSON.stringify(data);
+  found('story-axis').children = [element(), element()];
+  Object.assign(found('story-stage'), { clientWidth: W, clientHeight: H, querySelectorAll: () => Array.from({ length: steps(slug).length + 1 }, element) });
+  found('story-canvas').getContext = () => ({ setTransform() {} });
+  let place = 0, picture = null, told = null, beats = null, time = 0;
+  found('story').getBoundingClientRect = () => ({ top: -place * H * 0.8, bottom: 1e6 });
+  const { stage } = world.window.Story;
+  world.window.Story.stage = (s) => { ({ beats } = s); told = stage({ ...s, draw: (now) => { picture = { ...now }; } }); return told; };
+  vm.runInContext(read(`public/js/${script}.js`), world);
+  const rest = () => { for (let i = 0; frames.length; i++) { assert.ok(i < 5000, 'the picture comes to rest'); frames.shift()((time += 16)); } return picture; };
+  return { beats, at: (name) => found(`story-${name}`), rest, scroll(p) { place = p; told.wake(); return rest(); } };
+}
+
+test('the reader’s turn: the picture answers a handle from the moment the handles are there', () => {
+  // The words of the last step, and the handles, come a little before the picture has finished its way there.
+  const clock = onStage(CLOCK), first = clock.beats.at(-1) - 0.41;
+  clock.scroll(first - 0.02);
+  assert.equal(clock.at('controls').inert, true, 'no handles before the last step');
+  const before = clock.scroll(first);
+  assert.equal(clock.at('controls').inert, false);
+  assert.ok(before.turn < 0.01 && before.hand < 1, 'the picture is still on its way');
+  clock.at('clock').on.keydown({ key: 'ArrowLeft', preventDefault() {} });
+  const back = clock.rest();
+  assert.deepEqual([back.turn, back.hr, back.others, back.was, back.hand], [1, 2, 0, 1, 1], 'the hour is given back, in the picture too');
+  assert.match(clock.at('answer').textContent, /fewer deaths/);
+
+  const power = onStage(POWER);
+  power.scroll(power.beats.at(-1) - 0.41);
+  power.at('hours').value = '18'; power.at('hours').on.input();
+  power.at('days').value = '0'; power.at('days').on.input();
+  const evening = power.rest();
+  assert.deepEqual([evening.h, evening.F, evening.sel, evening.hand], [18, 0, 0, 1], 'the sun and the Tuesday are the reader’s');
+});
+
 test('the picture’s pile and the slider count the same springs', () => {
   const { lines, springs, facts } = json('data/dst-crashes/story.json');
   const kept = (k) => k === 1 || (k <= 48 ? k % 2 === 0 : k % 8 === 0);

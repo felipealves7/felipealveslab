@@ -45,10 +45,10 @@
     const [a, b] = [PACE[i], PACE[i + 1]];
     return mix(a[1], b[1], (q - a[0]) / (b[0] - a[0]));
   }
-  function follow(s, p, k) {
+  function follow(s, p, k, mine) {
     if (k >= 8) { if (k < EXPLORE) s.F = front(p); s.line = p > ROLL[0] ? 1 : 0; }
     s.sel = THE_DAY;
-    if (p > BEATS[EXPLORE] - 0.3) { s.F = s.sel = yours.day; s.h = yours.h; }
+    if (mine) { s.F = s.sel = yours.day; s.h = yours.h; }
   }
 
   // ---------- Fitting the screen ----------
@@ -261,7 +261,7 @@
     yearNote.textContent = y === D.rows.at(-1)[0].slice(0, 4) ? `So far, only ${flat} of its ${all} Tuesdays cost the same all day.` : `${flat} of its ${all} Tuesdays cost the same all day.`;
   }
 
-  const tale = stage({ beats: BEATS, end: END, lead: { 3: 0.3, 8: 0 }, keys: KEYS, explore: EXPLORE, still: { F: 0.03 }, jump: ['sel'], size, follow, words, draw });
+  const tale = stage({ beats: BEATS, end: END, lead: { 3: 0.3, 8: 0 }, keys: KEYS, explore: EXPLORE, yours, still: { F: 0.03 }, jump: ['sel'], size, follow, words, draw });
 
   // ---------- The reader's handles: the sun on the picture, and a slider for the Tuesdays ----------
   const days = $('days'), hours = $('hours');
