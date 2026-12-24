@@ -146,7 +146,7 @@ The 12 misses come from four questions, each missed three times:
 - **Regional economic activity (6).** Two questions ask for the activity index of the Northeast and the South. This lab holds only the national index, so the box declines.
 - **Questions with two readings (6).** "What was the profit in 2025?" and "Revenue in March" could each mean two things. The box states the reading it chose and shows the other one's figure; the benchmark wants it to decline.
 
-I tuned the instructions on these same questions, from 60 of 81 on 9 December to 69 on 24 December, so read 69 as its score on familiar ground. Another 13 questions are held back and have not been asked yet. Every request and score is in `data/ask-the-lab/test-run.json`.
+I tuned its instructions on these same questions, so read 69 as its score on familiar ground. Another 13 questions are held back and have not been asked yet. Every request and score is in `data/ask-the-lab/test-run.json`.
 
 ### Tests
 
