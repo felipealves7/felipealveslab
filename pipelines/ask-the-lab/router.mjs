@@ -76,12 +76,17 @@ const EXAMPLES = {
     ['Which state had the strictest lockdown on 1 May 2020?', { metric: 'state_stringency', period: '2020-05-01', by: 'state', sort: 'desc', top: 1 }],
     ['Did Northeast grid demand drop more than the economy in June to August 2020, against the same months of 2019?',
       { metric: 'average_load_mwmed', subsystem: 'NE', calc: 'change', base: ['2019-06', '2019-08'], compared: ['2020-06', '2020-08'], with: { metric: 'ibcbr' } }],
+    ['How far apart are Brazil\'s activity growth rates from January to February 2021 with and without seasonal adjustment?',
+      { metric: 'ibcbr_sa', calc: 'change', base: '2021-01', compared: '2021-02', with: { metric: 'ibcbr' } }],
     ['How closely did Bahia\'s restrictions track Northeast grid demand, month by month in 2021?',
       { metric: 'state_stringency', state: 'BA', calc: 'correlation', with: { metric: 'average_load_mwmed', subsystem: 'NE' }, by: 'month', from: '2021', to: '2021' }],
     ['Did the slowdown make the South grid use less power in 2020?', { kind: 'why', metric: 'load_yoy_pct', subsystem: 'S', period: '2020' }],
     ['What was Brazil\'s unemployment rate in 2020?', { kind: 'decline', closest: 'ibcbr' }],
   ],
 };
+
+/** The metrics change and growth can take: levels a visitor would ask about, not changes or building blocks. */
+const levels = (dataset) => Object.keys(P.metrics).filter((m) => P.metrics[m].dataset === dataset && !P.metrics[m].is_change && !P.metrics[m].building_block);
 
 /** The system prompt for one question: the published lists of the datasets it is about. */
 export function buildPrompt(sections = ['ledger', 'power']) {
@@ -120,6 +125,9 @@ export function buildPrompt(sections = ['ledger', 'power']) {
   L.push('by: an area field, hour, day, week, month, quarter or year, to list figures; sort "asc"/"desc" and top n rank them.');
   L.push('calc: growth (each period against the last; needs by); change (base to compared, each a period or [first, last]; with a second series it gives the gap between the changes); correlation (metric against with; needs by and a span); before_after (split: first period after; with: a control).');
   L.push('with: the second series, {"metric": ..., plus its area}.');
+  if (has('power')) {
+    L.push(`change and growth take levels (${levels('power').join(', ')}), never a metric that is already a % change or a gap. To compare how two series moved, use calc change with both as levels.`);
+  }
   L.push('reading: if a word fits two readings, use one and give the other: {"word": ..., "metric": ...} or {"word": ..., "period": ...}.');
   L.push('closest: with "decline", the nearest metric, if any.');
   L.push('');
@@ -344,8 +352,7 @@ export function plan(raw) {
       // A metric that is already a change would give a change of a change: refused, with what to ask instead.
       for (const m of [metric, ...(other ? [other.metric] : [])]) {
         if (P.metrics[m].is_change) {
-          const levels = Object.keys(P.metrics).filter((x) => P.metrics[x].dataset === P.metrics[m].dataset && !P.metrics[x].is_change && !P.metrics[x].building_block);
-          refuse(`${m} is already a change, so ${req.calc} would give a change of a change. Ask for ${m} for one period, or use ${req.calc} on a level: ${list(levels)}.`);
+          refuse(`${m} is already a change, so ${req.calc} would give a change of a change. Ask for ${m} for one period, or use ${req.calc} on a level: ${list(levels(P.metrics[m].dataset))}.`);
         }
       }
     }
