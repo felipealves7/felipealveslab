@@ -6,8 +6,8 @@ comes from MetricFlow, or from SQL over the rows MetricFlow computed. The model 
 never types a figure. On the benchmark's 27 development questions, asked three times each, v1 gave
 69 of 81 right answers, and the same answer to each question every time. With requests written by
 hand instead of the model's, the answer side gives 23 of 27, and each of the four misses is by design.
-Visitors meet it as "Ask this lab" on `/lab/brazil-lockdown-power-load`: five recorded answers in the
-page, and a live box.
+Visitors meet it as "Ask this lab" on `/lab/brazil-lockdown-power-load`: four starter questions, a state
+picker, a live box, and five recorded answers to harder questions.
 
 It is the live version of the benchmark's setup D (semantic layer plus approved calculations) on the
 free path: GitHub Actions computes the governed answers, D1 serves them, and a Worker that cannot run
@@ -28,12 +28,15 @@ flowchart LR
 ```
 
 1. A visitor sends a question to `POST /ask-the-lab` on the `ledger-api` Worker. The live Ask the
-   Ledger box's origin check and caps apply (2 questions per visitor, 50 a day for everyone), counted
-   apart under keys that start with `lab:`.
+   Ledger box's origin check applies, with caps of 5 questions per visitor and 50 a day for everyone,
+   counted apart under keys that start with `lab:`. A starter question, or a general question about a
+   place ("How was Balneário Camboriú?"), is answered here from `overviews.json`: no model, nothing
+   counted.
 2. The Worker sends the question to the router model (Qwen 3.8 27B on Workers AI, switchable to Claude
    Haiku with `MODEL_PROVIDER`, as the live box is) with the published lists: the metrics, the areas,
    the periods and the approved calculations. To keep each call small, a question about the ledger
-   gets the ledger's lists, a question about Brazil's data gets those, and anything else gets both.
+   gets the ledger's lists, a question about Brazil's data gets those, and anything else gets both. A
+   city's name adds one line: the state and grid region that stand in for it.
 3. The model returns a JSON request such as
    `{"metric":"average_load_mwmed","subsystem":"S","period":"2020-04-15"}`. The Worker checks every
    field against the lists and refuses anything else with the valid names, as
@@ -44,7 +47,8 @@ flowchart LR
    and what the figure cannot show. A question that asks why gets the figure with the caveat that the
    data cannot prove the cause, naming another factor. A question that fits two readings ("profit")
    gets one stated reading and the other reading's figure. A question outside v1's data is declined,
-   saying what v1 holds.
+   saying what v1 holds, with the overview of the place it named or questions to try next. An answer
+   for a city says which state or region it is for.
 
 ## What is in it
 
@@ -57,6 +61,8 @@ flowchart LR
 | `sql/*.sql` | The approved calculations, as SQL over the governed rows: growth, change (with the gap to a second series), correlation, and before and after (with a control). |
 | `router.mjs` | The router's prompt, written from the published lists, and the check every request must pass. |
 | `answer.mjs` | Reads the governed rows (or runs a calculation) and writes the answer from templates. |
+| `places.mjs` | Finds the city, state or grid region in a question, and gives the answers that need no model. A city name shared by several states is asked about, never guessed. |
+| `overview.mjs` | Writes `overviews.json` (2020 for Brazil, each state and each grid region, and the starter answers, from the governed rows) and `cities.json` (from `data/reference/cities.csv`). |
 | `route.mjs` | The `/ask-the-lab` route, built with the live box's own helpers (`pipelines/ledger-api/worker.mjs`). |
 | `load_d1.py` | Loads a build into D1, all of it or none of it. |
 | `test_run.mjs`, `export_questions.py`, `report.py` | The test run: the development questions through the Worker's code, scored by the benchmark's `score.py`, with every miss put down to its cause. |
@@ -202,6 +208,7 @@ python pipelines/ask-the-lab/build_governed.py --check    # exit 1 if a file is 
 python -m unittest discover -s pipelines/ask-the-lab      # calculations against compute; the D1 load
 node --test pipelines/ask-the-lab/ask-the-lab.test.mjs    # prompt, checks, answers, the route
 node pipelines/ask-the-lab/panel.mjs                      # the page's recorded answers; --check exits 1 if stale
+node pipelines/ask-the-lab/overview.mjs                   # the overviews and cities; --check exits 1 if stale
 python pipelines/ask-the-lab/load_d1.py --dry-run         # the load plan, no network
 ```
 

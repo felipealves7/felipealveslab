@@ -64,8 +64,8 @@ def cause(rec: dict, why: str, gold: dict, oracle_right: bool | None) -> tuple[s
     a = rec.get("answer") or {}
     if rec.get("error"):
         return "router", f"no answer: {rec['error']}"
-    if a.get("outcome") == "decline" and str(a.get("explanation", "")).startswith("Ask the Lab could not answer that from its published lists"):
-        msg = a["explanation"].split("published lists. ", 1)[-1].split(" Definition:")[0]
+    if a.get("outcome") == "decline" and str(a.get("explanation", "")).startswith("This lab could not match that question to its figures"):
+        msg = a.get("detail") or a["explanation"].split(" Definition:")[0]
         return "router", f"request refused: {msg}"
     want = gold.get(rec["question"])
     diff = differences(rec.get("request"), want) if want is not None else []

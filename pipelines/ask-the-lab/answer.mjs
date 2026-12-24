@@ -6,7 +6,7 @@
 // with what the figure cannot show. Every number comes from a governed row, or from an approved
 // calculation's SQL (sql/*.sql) run over governed rows. None comes from the model.
 
-import { PUBLISHED as P, parsePeriod, covered } from './router.mjs';
+import { PUBLISHED as P, parsePeriod, covered, sectionsFor } from './router.mjs';
 
 const VIEW = /^lab_rows_[0-9a-f]{12}$/.test(P.view) ? P.view : null;
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -154,7 +154,10 @@ function finish(out, { metrics, lastDay, why = false, extra = [] }) {
   return out;
 }
 
-const SCOPE = () => `Ask the Lab answers from ${P.datasets.ledger.name} (${P.datasets.ledger.about}) and from ${P.datasets.power.about}.`;
+/** What there is to ask about, in plain words: the ledger when the question is about it, Brazil otherwise. */
+const holds = (question) => (sectionsFor(question).join() === 'ledger'
+  ? `It holds ${P.datasets.ledger.name}: ${P.datasets.ledger.about}.`
+  : "It holds three things: how strict the lockdown rules were in each Brazilian state (2020 and 2021), how much power each region of the grid used (2018 to 2021), and how Brazil's economy moved (2017 to 2021).");
 
 /** A decline that says which figures there are: at the level of detail asked when it has one. */
 function outside(series, start, end, request, grain = null, label = '') {
@@ -434,18 +437,19 @@ async function calc(db, plan, request) {
 export async function answer(db, plan, request, question = '') {
   if (!VIEW) throw new Error('published.json names no valid view');
   if (plan.type === 'decline') {
-    if (!plan.closest) return decline(`Ask the Lab has no governed figure for that. ${SCOPE()}`, { request });
+    if (!plan.closest) return decline(`This lab has no figure for that. ${holds(question)}`, { request });
     const c = P.metrics[plan.closest];
-    return decline(`Ask the Lab has no governed figure for that. The nearest it holds is ${c.label}: ${c.definition}`, { request, metrics: [plan.closest] });
+    return { ...decline(`This lab has no figure for that. The closest it has is ${c.say}.`, { request, metrics: [plan.closest] }), definition: definition(plan.closest) };
   }
   if (plan.type === 'figure') return figure(db, plan, request, question);
   if (plan.type === 'list') return list(db, plan, request);
   return calc(db, plan, request);
 }
 
-/** A refused request, as an answer: what was wrong, with the limits of any metric it named. */
+/** A refused request, as an answer: what to change in plain words, with the check's own message as the detail. */
 export function refused(message, request) {
   const named = [request?.metric, request?.with?.metric].filter((m) => typeof m === 'string' && P.metrics[m]);
   const extra = request?.kind === 'why' && named.length ? [whyCaveat(named[0])] : [];
-  return decline(`Ask the Lab could not answer that from its published lists. ${message}`, { request, metrics: named, extra });
+  const hint = /^Name a period|needs a span/.test(message) ? 'Say when, such as April 2020.' : 'Try one place, one thing to measure and one month or year.';
+  return { ...decline(`This lab could not match that question to its figures. ${hint}`, { request, metrics: named, extra }), detail: message };
 }

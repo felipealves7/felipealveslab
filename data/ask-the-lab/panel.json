@@ -94,11 +94,11 @@
    "id": "D09",
    "question": "Can we fairly compare Brazil's electricity demand in April 2019 and April 2022?",
    "outcome": "decline",
-   "text": "Ask the Lab has no governed figure for that. The nearest it holds is Average power load (MWmed): The energy drawn over the period divided by its hours: the average power, in MWmed, the unit ONS publishes. For Brazil, the four subsystems summed. Only full days count.",
+   "text": "This lab has no figure for that. The closest it has is electricity demand.",
    "value": null,
    "unit": null,
    "period": null,
-   "definition": null,
+   "definition": "Average power load (MWmed): The energy drawn over the period divided by its hours: the average power, in MWmed, the unit ONS publishes. For Brazil, the four subsystems summed. Only full days count.",
    "source": null,
    "caveat": "From March 2021 ONS's load also counts the forecast output of plants it does not dispatch, so months from March 2021 on are not measured exactly like earlier ones.",
    "request": {

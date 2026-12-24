@@ -1,9 +1,9 @@
 # reference
 
 The reference tables behind the Lab's shared dimensions (`pipelines/semantic-layer/models/shared/`):
-Brazil's states, regions and grid subsystems, and the currencies the Lab's data and costs come in.
-Downloaded 5 Dec 2026 by `pipelines/semantic-layer/reference.py fetch`; `sources.json` records each
-file's address, date, size and SHA-256. `reference.py build` writes the four tables from the saved
+Brazil's states, regions, cities and grid subsystems, and the currencies the Lab's data and costs come in.
+Downloaded 24 Dec 2026 by `pipelines/semantic-layer/reference.py fetch`; `sources.json` records each
+file's address, date, size and SHA-256. `reference.py build` writes the five tables from the saved
 files with no network, and `test_shared_dimensions.py` checks that the tables here are exactly what
 it writes.
 
@@ -13,10 +13,11 @@ it writes.
 | --- | --- | --- |
 | `states.csv` | federative unit: 26 states and the Federal District | `state` (two-letter code), `state_name`, `ibge_code`, `iso_3166_2`, `region` |
 | `regions.csv` | IBGE region | `region`, `region_name` (English), `region_name_pt`, `ibge_code` |
+| `cities.csv` | municipality: 5,571, the Federal District's Brasília included | `ibge_code`, `city`, `state` (from the code's first two digits) |
 | `subsystems.csv` | ONS subsystem of the national grid | `subsystem_id`, `subsystem_name` (English), `name_pt` |
 | `currencies.csv` | currency the Lab uses | `currency_code`, `numeric_code`, `currency_name`, `minor_units` |
 
-`pipelines/semantic-layer/build_parquet.py` also writes each table as typed Parquet to `parquet/`,
+`pipelines/semantic-layer/build_parquet.py` also writes each table but `cities.csv` as typed Parquet to `parquet/`,
 with `parquet/manifest.json`; the shared dimensions in dbt read those copies.
 
 The same two letters can mean three things: SE is Sergipe in `states.csv`, the Southeast region in
@@ -28,6 +29,9 @@ dimension with its own key, so no column mixes them.
 - **IBGE, Localidades API**, states (`raw/ibge-states.json`) and regions (`raw/ibge-regions.json`),
   https://servicodados.ibge.gov.br/api/v1/localidades/estados and
   https://servicodados.ibge.gov.br/api/v1/localidades/regioes, kept as downloaded. Licence: not verified.
+- **IBGE, Localidades API**, municipalities, https://servicodados.ibge.gov.br/api/v1/localidades/municipios,
+  reduced to each one's code and name (`raw/ibge-cities.json`); the hash of the whole file is recorded.
+  Licence: not verified. Ask the Lab reads them to tell which state a city is in.
 - **ISO 3166-2 codes**, from the Debian iso-codes project,
   https://salsa.debian.org/iso-codes-team/iso-codes (`data/iso_3166-2.json`). LGPL-2.1-or-later, as
   stated in the project's `REUSE.toml`. Reduced to Brazil's 27 entries (`raw/iso-3166-2-br.json`);

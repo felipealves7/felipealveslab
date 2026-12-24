@@ -52,17 +52,19 @@ Each subsystem's daily load against the same weekdays of 2018 and 2019, and its 
 
 ### Ask this lab
 
-Ask for a figure in everyday words. A language model reads the question and picks from the Lab's published metrics. It never writes a number: every figure comes from the same definitions as the rest of this page.
+Start with the questions most people ask first. Open one to read its answer.
+
+<div data-lab-chart="ask-start"></div>
+
+Picking a state, or asking about a place in general, is always free. A city works too: the answer says which state and grid region stand in for it, because the data stops there. Other questions go to a language model, which picks from the Lab's published metrics and never writes a number. It takes 5 of those a day from each visitor and 50 a day in all.
+
+**Harder questions, with recorded answers.** These come from the test set below, in its own words.
 
 <div data-lab-chart="ask"></div>
 
-**The second and third questions differ by one detail.** Set São Paulo's lockdown score beside the Southeast/Centre-West's power use day by day, and the two move in opposite directions with a score of −0.50, where −1 would be perfect opposites and 0 no link. Set the same two side by side as monthly averages and the score is −0.71. A monthly average smooths out weekends, holidays and hot days, so the link looks tighter, and it rests on 12 points instead of 366. Neither score shows that the lockdown caused the fall.
+**The second and third of these differ by one detail.** Set São Paulo's lockdown score beside the Southeast/Centre-West's power use day by day, and the two move in opposite directions with a score of −0.50, where −1 would be perfect opposites and 0 no link. Set the same two side by side as monthly averages and the score is −0.71. A monthly average smooths out weekends, holidays and hot days, so the link looks tighter, and it rests on 12 points instead of 366. Neither score shows that the lockdown caused the fall.
 
-**The first answer is not the headline of this page.** It compares April 2020 with April 2019 alone and gives −12.71%. The headline, −11.63%, uses the average of 2018 and 2019.
-
-Now try your own. The box takes 2 questions a day from each visitor and 50 a day in all.
-
-<div id="ask-lab-live" class="ledger-demo" data-api="https://ledger-api.felipe-s-alves7.workers.dev/ask-the-lab"><p>The live box needs JavaScript. The recorded answers above are in <code>data/ask-the-lab/panel.json</code>.</p></div>
+**The first of these is not the headline of this page.** It compares April 2020 with April 2019 alone and gives −12.71%. The headline, −11.63%, uses the average of 2018 and 2019.
 
 ## How I know
 

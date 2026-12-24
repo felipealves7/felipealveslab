@@ -1,7 +1,7 @@
 // Ask the Lab v1: its route on the ledger-api Worker, POST /ask-the-lab with {"question": "..."}.
 //
-// The same origin check and the same daily caps as the live Ask the Ledger box (2 questions per
-// visitor, 50 a day for everyone), counted apart, under keys that start with "lab:". worker.mjs passes
+// The same origin check and the same 50 questions a day for everyone as the live Ask the Ledger box,
+// with 5 per visitor, counted apart, under keys that start with "lab:". worker.mjs passes
 // its own helpers in, so the live box's code is reused, not copied, and the two modules never import
 // each other.
 //
@@ -10,12 +10,19 @@
 // names, if it names anything else; answer.mjs reads the governed rows from D1, runs an approved
 // calculation's SQL where one is asked for, and writes the answer from templates. The model never
 // writes SQL and never supplies a number.
+//
+// Before that, places.mjs looks for a place. A general question about one is answered from the saved
+// overviews, with no model call and nothing counted; a city's state and grid region go into the prompt,
+// and an answer says when a state or a region stands in for the city.
 
 import { buildPrompt, sectionsFor, readRequest, checkRequest, PUBLISHED } from './router.mjs';
 import { answer, refused, loaded, NotLoaded } from './answer.mjs';
+import { findPlace, placeHint, placeNote, withoutModel, nextSteps } from './places.mjs';
 
 export const LAB_PATH = '/ask-the-lab';
 export const ROUTER_MAX_TOKENS = 300;
+// Questions a visitor may ask the model in a day; the day's total for everyone is the live box's.
+export const LAB_PER_VISITOR = 5;
 const PREFIX = 'lab:';
 
 const json = (body, status, headers = {}) =>
@@ -51,12 +58,19 @@ export async function callRouter(env, question, system, { shared, fetchFn = fetc
  * `db` is D1, or a local SQLite copy of it in the test run. Returns {answer} or {unusable: true}.
  */
 export async function askLab(question, { env, db, shared, fetchFn, timing }) {
-  const sections = sectionsFor(question);
-  const call = await callRouter(env, question, buildPrompt(sections), { shared, fetchFn, timing });
+  const place = findPlace(question);
+  let sections = sectionsFor(question);
+  if (place?.kind === 'city' && sections.length > 1) sections = ['power']; // the ledger has no cities
+  const aboutBrazil = sections.includes('power');
+  const call = await callRouter(env, question, buildPrompt(sections) + (aboutBrazil ? placeHint(place) : ''), { shared, fetchFn, timing });
   const request = readRequest(call.reply);
   if (!request) return { unusable: true, call, sections };
   const checked = checkRequest(request);
   const body = checked.ok ? await answer(db, checked.plan, request, question) : refused(checked.message, request);
+  if (aboutBrazil) {
+    if (body.outcome === 'answer') body.note = placeNote(place, request);
+    else Object.assign(body, nextSteps(question));
+  }
   return { answer: body, call, sections, request };
 }
 
@@ -85,10 +99,14 @@ export function makeLabHandler(shared) {
       return json({ error: 'too_long', message: `Keep the question under ${LIMITS.questionChars} characters.` }, 400, cors);
     }
 
+    // A general question about a place needs no model, so it is answered here and not counted.
+    const known = withoutModel(question);
+    if (known) return json(known, 200, cors);
+
     // 2. The caps, on v1's own counters
     const vKey = PREFIX + (await visitorKey(request, day));
-    if ((await readCount(env.COUNTERS, vKey)) >= LIMITS.perVisitor) {
-      return json({ error: 'visitor_limit', message: `That is ${LIMITS.perVisitor} questions today. Come back tomorrow.` }, 429, cors);
+    if ((await readCount(env.COUNTERS, vKey)) >= LAB_PER_VISITOR) {
+      return json({ error: 'visitor_limit', message: `That is ${LAB_PER_VISITOR} questions today. Come back tomorrow.` }, 429, cors);
     }
     const gKey = `${PREFIX}g:${day}`;
     if ((await readCount(env.COUNTERS, gKey)) >= LIMITS.perDay) {

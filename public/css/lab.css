@@ -266,6 +266,12 @@
 .ask-lab dd,#ask-lab-live dd{margin:0 0 8px;color:var(--color-muted);overflow-wrap:anywhere}
 #ask-lab-live [aria-live]{margin-top:16px}
 #ask-lab-live [aria-live]:empty{margin-top:0}
+#ask-lab-live .ask-pick{margin-bottom:18px}
+#ask-lab-live select{flex:1 1 200px}
+#ask-lab-live h4{margin:0 0 8px;font-size:1em}
+#ask-lab-live .ask-next{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;padding:0;list-style:none}
+#ask-lab-live .ask-next button{min-width:0;padding:8px 14px;font-size:var(--fs-small);line-height:1.3;text-align:left;background:var(--color-paper);color:var(--color-ink)}
+#ask-lab-live .ask-next button:hover{background:var(--color-lab-tint)}
 #ledger-live table{display:block;overflow-x:auto}
 
 /* ---------- A venture (/case-studies/sinalvo): its own sections, in the Lab's type ---------- */

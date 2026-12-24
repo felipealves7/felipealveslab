@@ -16,6 +16,17 @@
     "sha256": "7a92480f1e5948b60d184fd11672f6d4e0842c906213f1b57c75db1ed12eb45a"
   },
   {
+    "file": "raw/ibge-cities.json",
+    "url": "https://servicodados.ibge.gov.br/api/v1/localidades/municipios",
+    "retrieved": "2026-12-24",
+    "licence": "not verified",
+    "whole_bytes": 2470039,
+    "whole_sha256": "cf005d0277172793bc3c3409a926aeae307dff6a3468d75c7edf8ffb7b49cf7a",
+    "note": "Each city's code and name from the whole file; whole_sha256 is the downloaded file's hash.",
+    "bytes": 229097,
+    "sha256": "8bf6f78ff7c8d578d6c6347e471045449ed7aff72d6854f6ae30a211bed0e5e0"
+  },
+  {
     "file": "raw/iso-3166-2-br.json",
     "url": "https://salsa.debian.org/iso-codes-team/iso-codes/-/raw/main/data/iso_3166-2.json",
     "retrieved": "2026-12-05",

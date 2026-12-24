@@ -1,13 +1,14 @@
-"""Reference tables for the shared dimensions: Brazil's states, regions and grid subsystems, and
-the currencies the Lab's data comes in.
+"""Reference tables for the shared dimensions: Brazil's states, regions, cities and grid subsystems,
+and the currencies the Lab's data comes in.
 
     python pipelines/semantic-layer/reference.py fetch   # download the sources into data/reference/raw/
+    python pipelines/semantic-layer/reference.py fetch ibge-cities.json   # one source, the others kept
     python pipelines/semantic-layer/reference.py build   # write the tables from the saved sources
 
 `fetch` saves each source as downloaded and records its address, date, size and SHA-256 in
 data/reference/sources.json. The ISO 3166-2 file is reduced to Brazil's 27 entries; the hash of the
-whole file is recorded too. `build` needs no network: it writes states.csv, regions.csv,
-subsystems.csv and currencies.csv from the saved files, and test_shared_dimensions.py checks that
+whole file is recorded too, and so for IBGE's cities, reduced to their codes and names. `build` needs
+no network: it writes states.csv, regions.csv, cities.csv, subsystems.csv and currencies.csv from the saved files, and test_shared_dimensions.py checks that
 the tables on disk are exactly what it writes.
 """
 
@@ -38,6 +39,11 @@ SOURCES = {
         "url": "https://servicodados.ibge.gov.br/api/v1/localidades/regioes",
         "licence": "not verified",
     },
+    "ibge-cities.json": {
+        "url": "https://servicodados.ibge.gov.br/api/v1/localidades/municipios",
+        "licence": "not verified",
+        "note": "Each city's code and name from the whole file; whole_sha256 is the downloaded file's hash.",
+    },
     "iso-3166-2-br.json": {
         "url": "https://salsa.debian.org/iso-codes-team/iso-codes/-/raw/main/data/iso_3166-2.json",
         "licence": "LGPL-2.1-or-later (Debian iso-codes)",
@@ -67,19 +73,36 @@ def _sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def fetch(today: str | None = None) -> list[dict]:
-    """Download every source into data/reference/raw/ and write sources.json."""
+def _reduced(name: str, data: bytes) -> bytes | None:
+    """The part of a large source the tables use, or None when the whole file is kept."""
+    if name == "iso-3166-2-br.json":
+        entries = [e for e in json.loads(data)["3166-2"] if e["code"].startswith("BR-")]
+        return (json.dumps({"3166-2": entries}, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
+    if name == "ibge-cities.json":
+        cities = sorted(({"id": c["id"], "nome": c["nome"]} for c in json.loads(data)), key=lambda c: c["id"])
+        return ("[\n" + ",\n".join(json.dumps(c, ensure_ascii=False) for c in cities) + "\n]\n").encode("utf-8")
+    return None
+
+
+def fetch(today: str | None = None, only: str | None = None) -> list[dict]:
+    """Download every source (or one) into data/reference/raw/ and write sources.json."""
+    if only and only not in SOURCES:
+        raise ValueError(f"{only} is not a source; they are {', '.join(SOURCES)}")
     RAW.mkdir(parents=True, exist_ok=True)
     retrieved = today or dt.date.today().isoformat()
+    saved = {r["file"]: r for r in json.loads((OUT / "sources.json").read_text(encoding="utf-8"))} if only else {}
     records = []
     for name, source in SOURCES.items():
+        if only and name != only:
+            records.append(saved[f"raw/{name}"])
+            continue
         data = _download(source["url"])
         record = {"file": f"raw/{name}", "url": source["url"], "retrieved": retrieved, "licence": source["licence"]}
-        if name == "iso-3166-2-br.json":
+        reduced = _reduced(name, data)
+        if reduced is not None:
             record["whole_bytes"], record["whole_sha256"] = len(data), _sha256(data)
-            entries = [e for e in json.loads(data)["3166-2"] if e["code"].startswith("BR-")]
-            data = (json.dumps({"3166-2": entries}, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
             record["note"] = source["note"]
+            data = reduced
         (RAW / name).write_bytes(data)
         record["bytes"], record["sha256"] = len(data), _sha256(data)
         records.append(record)
@@ -100,7 +123,7 @@ def _ons_subsystem_names() -> dict[str, str]:
 
 
 def build_tables(raw: Path = RAW) -> dict[str, list[list]]:
-    """The four tables, header first, from the saved sources alone."""
+    """The five tables, header first, from the saved sources alone."""
     states = json.loads((raw / "ibge-states.json").read_text(encoding="utf-8"))
     regions = json.loads((raw / "ibge-regions.json").read_text(encoding="utf-8"))
     iso = {e["code"]: e for e in json.loads((raw / "iso-3166-2-br.json").read_text(encoding="utf-8"))["3166-2"]}
@@ -117,6 +140,12 @@ def build_tables(raw: Path = RAW) -> dict[str, list[list]]:
     region_rows = [["region", "region_name", "region_name_pt", "ibge_code"]]
     for r in sorted(regions, key=lambda r: r["id"]):
         region_rows.append([r["sigla"], REGION_NAMES[r["sigla"]], r["nome"], r["id"]])
+
+    # A city's code starts with its state's two digits.
+    state_of = {s["id"]: s["sigla"] for s in states}
+    city_rows = [["ibge_code", "city", "state"]]
+    for c in sorted(json.loads((raw / "ibge-cities.json").read_text(encoding="utf-8")), key=lambda c: c["id"]):
+        city_rows.append([c["id"], c["nome"], state_of[c["id"] // 100000]])
 
     ons = _ons_subsystem_names()
     if set(ons) != set(SUBSYSTEM_NAMES):
@@ -140,7 +169,7 @@ def build_tables(raw: Path = RAW) -> dict[str, list[list]]:
     currency_rows = [["currency_code", "numeric_code", "currency_name", "minor_units"]]
     currency_rows += [list(found[c]) for c in CURRENCIES]
 
-    return {"states": state_rows, "regions": region_rows, "subsystems": subsystem_rows, "currencies": currency_rows}
+    return {"states": state_rows, "regions": region_rows, "cities": city_rows, "subsystems": subsystem_rows, "currencies": currency_rows}
 
 
 def to_csv(rows: list[list]) -> str:
@@ -150,7 +179,7 @@ def to_csv(rows: list[list]) -> str:
 
 
 def build(raw: Path = RAW, out: Path = OUT) -> dict[str, int]:
-    """Write the four tables; returns each one's row count, header excluded."""
+    """Write the five tables; returns each one's row count, header excluded."""
     counts = {}
     for name, rows in build_tables(raw).items():
         (out / f"{name}.csv").write_text(to_csv(rows), encoding="utf-8")
@@ -161,7 +190,7 @@ def build(raw: Path = RAW, out: Path = OUT) -> dict[str, int]:
 if __name__ == "__main__":
     command = sys.argv[1] if len(sys.argv) > 1 else ""
     if command == "fetch":
-        for r in fetch():
+        for r in fetch(only=sys.argv[2] if len(sys.argv) > 2 else None):
             print(f"{r['file']}: {r['bytes']:,} bytes, sha256 {r['sha256'][:12]}")
     elif command == "build":
         print(", ".join(f"{name} {n}" for name, n in build().items()))
