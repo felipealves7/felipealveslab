@@ -3,7 +3,7 @@ title: "Which demands bend? Brazil's power load in the 2020 lockdowns"
 type: "research study"
 lane: "data engineering"
 field: "Energy"
-status: "building"
+status: "live"
 question: "When Brazil's states locked down in March 2020, how much did power use fall, did the states that locked down harder cut more, and how does the answer change between hours, days, months and quarters?"
 finding: "When Brazil locked down in 2020, power use fell less than the economy: 11.63% below normal in April against 13.93% for economic activity. Stricter states are not shown to have cut more."
 answer:
@@ -15,7 +15,7 @@ dataLicence: "ONS: Creative Commons Attribution, as stated on each dataset page.
 dataFreshness: 2026-11-28
 synthetic: false
 limits: "Four subsystems carry the whole cross-sectional comparison, and after weighting their stringency differed by 6.1 points on an average day, so the same-day estimate cannot tell a dose effect from zero. Weather is not modelled. The bridge weights use transformer capacity as a stand-in for each state's load. Months and quarters are calendar periods, not weekday-aligned."
-runningCost: "US$0 a month. No scheduled job and no live service; the page and the embedded dbt docs are files served with this site."
+runningCost: "US$0 a month. The page, the dbt docs and the recorded answers are files served with this site. The live question box runs on free tiers and stops at 50 questions a day."
 builtBy: "https://github.com/felipealves7/felipealveslab/pull/88"
 published: 2026-11-28
 ---
@@ -34,7 +34,7 @@ Power data arrives every hour, months before the economy's own figures. In a sho
 
 ## See it
 
-Two things to look at: the model behind every number, and one chart.
+Three things to look at: the model behind every number, one chart, and a box that answers questions.
 
 ### The model behind every figure: dbt docs
 
@@ -49,6 +49,20 @@ Two things to look at: the model behind every number, and one chart.
 Each subsystem's daily load against the same weekdays of 2018 and 2019, and its lockdown stringency underneath. Everything is read from `data/power-lockdown/results.json`, saved with the page.
 
 <div data-lab-chart="power"></div>
+
+### Ask this lab
+
+Ask for a figure in everyday words. A language model reads the question and picks from the Lab's published metrics. It never writes a number: every figure comes from the same definitions as the rest of this page.
+
+<div data-lab-chart="ask"></div>
+
+**The second and third questions differ by one detail.** Set São Paulo's lockdown score beside the Southeast/Centre-West's power use day by day, and the two move in opposite directions with a score of −0.50, where −1 would be perfect opposites and 0 no link. Set the same two side by side as monthly averages and the score is −0.71. A monthly average smooths out weekends, holidays and hot days, so the link looks tighter, and it rests on 12 points instead of 366. Neither score shows that the lockdown caused the fall.
+
+**The first answer is not the headline of this page.** It compares April 2020 with April 2019 alone and gives −12.71%. The headline, −11.63%, uses the average of 2018 and 2019.
+
+Now try your own. The box takes 2 questions a day from each visitor and 50 a day in all.
+
+<div id="ask-lab-live" class="ledger-demo" data-api="https://ledger-api.felipe-s-alves7.workers.dev/ask-the-lab"><p>The live box needs JavaScript. The recorded answers above are in <code>data/ask-the-lab/panel.json</code>.</p></div>
 
 ## How I know
 
@@ -116,12 +130,30 @@ For each subsystem and comparable day, y is the log of the day's load over the m
 
 The metrics are defined once in dbt and read by MetricFlow on DuckDB (`pipelines/semantic-layer/models/power_lockdown/`). `load_change_pct` sums the compared load and the reference load first and divides after, so a month is never an average of daily changes. Asked through MetricFlow, it gives the same April figures by subsystem and the same −6.88% for the whole period as the Node pipeline, to the hundredth; the stringency means agree to the tenth.
 
+### How often Ask this lab is right
+
+I asked it 27 questions with known answers, three times each. It got **69 of 81** right, and gave the same answer to a question all three times. On the 16 questions about this lab's data it got 42 of 48; the other 11 are about the Lab's synthetic ledger.
+
+| Kind of question | Right |
+| --- | --- |
+| Figures from the synthetic ledger | 21 of 21 |
+| Public facts, such as the load on one day | 12 of 18 |
+| Relationships, such as which fell more | 21 of 21 |
+| Questions it should decline | 15 of 21 |
+
+The 12 misses come from four questions, each missed three times:
+
+- **Regional economic activity (6).** Two questions ask for the activity index of the Northeast and the South. This lab holds only the national index, so the box declines.
+- **Questions with two readings (6).** "What was the profit in 2025?" and "Revenue in March" could each mean two things. The box states the reading it chose and shows the other one's figure; the benchmark wants it to decline.
+
+I tuned the instructions on these same questions, from 60 of 81 on 9 December to 69 on 24 December, so read 69 as its score on familiar ground. Another 13 questions are held back and have not been asked yet. Every request and score is in `data/ask-the-lab/test-run.json`.
+
 ### Tests
 
 - 14 tests in `pipelines/power-lockdown/power.test.mjs`: the calendar (Easter, Carnival, bridge days, aligned reference days, ISO weeks), every load, policy and activity check on small synthetic files, the clock-change hour, the OxCGRT extract, the bridge and its weights, renormalised stringency, the estimator on a panel with a known slope, and the real files: all 41 checks pass, the saved results and tables are exactly what the code makes, and every raw file matches its recorded hash.
 - dbt: 33 data tests in the semantic layer's build, 22 of them on this lab's models, among them that the bridge weights sum to one for every subsystem and day, that every subsystem has a stringency value every day, and that no hour of load is counted twice between the hourly and daily tables.
 - 4 tests in `pipelines/semantic-layer/test_power_lockdown.py` compare MetricFlow's answers with the Node results and check that the week, month and whole-period answers differ.
-- `scripts/power-page.test.mjs` pins every figure on this page to the saved results.
+- `scripts/power-page.test.mjs` pins every figure on this page to the saved results, and checks that the recorded answers are what the Lab's code gives today.
 
 ### How to rerun
 
@@ -139,12 +171,13 @@ The metrics are defined once in dbt and read by MetricFlow on DuckDB (`pipelines
 - **The deepest hour is the minimum of 2,064.** The lowest single value of many comparisons is partly chance; the table shows it to make the level-of-detail point, not as a typical hour.
 - **IBC-Br is national and monthly.** It cannot be split by subsystem, so it is set beside the national load only.
 - **ONS revises published values.** This page uses one download, 28 November 2026; its hashes are in `data/power-lockdown/sources.json`.
-- **Still to come on this page:** Ask this lab, a question panel on these metrics with its own benchmark.
+- **Ask this lab can misread a question.** Each answer states the period, the measure and the source it used, so check that they match what you meant. It holds national and regional load, national activity and lockdown scores, and nothing on prices, weather or health.
 
 ## How it was built
 
 - Pull request: https://github.com/felipealves7/felipealveslab/pull/88. Brief: https://github.com/felipealves7/felipealveslab/issues/86
 - Pipeline: `pipelines/power-lockdown/` in plain Node. Semantic layer: `pipelines/semantic-layer/models/power_lockdown/` in dbt with MetricFlow on DuckDB. Chart: `charts/power_lockdown.py` in Altair, drawn by `src/lib/charts/power.mjs`. Data and results: `data/power-lockdown/`.
-- Running cost: US$0 a month. No scheduled job and no live service.
+- Ask this lab: `pipelines/ask-the-lab/`, Qwen 3.8 27B on Cloudflare Workers AI for reading the question, and Cloudflare D1 for the figures.
+- Running cost: US$0 a month. The page, the dbt docs and the recorded answers are files served with the site. The live box runs on free tiers and stops at 50 questions a day.
 
 Data: Operador Nacional do Sistema Elétrico (ONS), Curva de Carga Horária, Subestações and Capacidade de Transformação, Creative Commons Attribution. Oxford COVID-19 Government Response Tracker, Blavatnik School of Government, University of Oxford, CC BY 4.0. Banco Central do Brasil, IBC-Br, ODbL. Every comparison, weight and estimate computed by this Lab.
