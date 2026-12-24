@@ -1,0 +1,91 @@
+---
+// Part of the baggage case: planning which ULDs a departing flight needs, before any of them arrives. The hub,
+// /work/aviation-platform, lists this page among its parts, and CaseLayout links back to it.
+// The explainer is built in this page's own HTML (UldMixPlanner, with public/js/uld-mix.js), on one synthetic flight.
+import CaseLayout from '../../layouts/CaseLayout.astro';
+import UldMixPlanner from '../../components/UldMixPlanner.astro';
+---
+<CaseLayout
+  slug="uld-planning"
+  title={'Planning a flight’s ULDs before they arrive — Felipe Alves'}
+  description={'I designed how a departing flight gets the right mix of baggage containers (ULDs): the requirement sits on the flight, and its slots are filled in before the first one arrives. Signed off, built and demoed.'}
+  heading="Planning a flight’s ULDs before they arrive."
+  facts={[
+    ['Signed off', 'Oct 2024, with Load Control and the operations control centre'],
+    ['Rollout', 'Depended on one format for airlines’ requirements'],
+  ]}
+  css={['case-uld']}
+  script="uld-mix"
+>
+<p slot="lede">Bags fly in ULDs (unit load devices, the containers loaded into the aircraft), and every departing flight needs its own mix of them. I owned ULD planning in the rebuild of dnata’s baggage reconciliation system. The plan used to arrive by email, and the ULDs were registered one by one on the floor. In the new design, the plan sits on the flight, with a slot ready for each ULD before it arrives. It was signed off in October 2024, then built and demoed in August 2025.</p>
+
+<section class="case-section" id="problem">
+  <p class="case-label">The problem</p>
+  <h2>The plan and the ULDs never met in the system.</h2>
+  <p>Load Control works out what a flight needs: how many ULDs, and what each one is for. That requirement came by email, and its layout changed from airline to airline. On the floor, the team leader walked to each ULD that arrived, read its number and registered it. Then came a second trip, to scan it and say what it would carry. Only then could the first bag go in.</p>
+  <p>Nothing linked the two, so the system could not say whether a flight had what it had asked for.</p>
+</section>
+
+<section class="case-section" id="mix">
+  <p class="case-label">Try it</p>
+  <h2>The right number of ULDs can still be the wrong ULDs.</h2>
+  <p>This flight needs 4 economy ULDs and 2 mixed. Six are registered, so the total looks fine. By class, it has 3 economy and 3 mixed: an economy bag has one ULD fewer to go in, and nobody sees it in the total.</p>
+  <UldMixPlanner />
+  <p>So the design counts the gap class by class and never lets an extra in one hide a shortage in another. When Load Control changes the plan, the earlier version stays, and the gap is worked out against the new one.</p>
+</section>
+
+<section class="case-section" id="design">
+  <p class="case-label">The design</p>
+  <h2>Fill in the slots first. Match the ULDs later.</h2>
+  <div class="case-table-scroll">
+    <table class="decision-table">
+      <thead>
+        <tr><th>Step</th><th>Before</th><th>In the design</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>The requirement</td><td>An email, laid out differently by each airline</td><td>Sits on its flight, with every version kept</td></tr>
+        <tr><td>Before a ULD arrives</td><td>Nothing to prepare</td><td>One slot per ULD needed, with the flight and the class already filled in</td></tr>
+        <tr><td>A ULD arrives</td><td>Two trips: one to register it, one to say what it is for</td><td>One scan to confirm it is there, then place it in a slot</td></tr>
+        <tr><td>Plan against actual</td><td>In two different places</td><td>Side by side, by class</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>ULDs that no flight has claimed wait in a shared pool, open to every flight. One step stays manual: a slot is a plan, and a plan can’t tell you which ULD is standing on the floor. Someone still scans each one before it counts.</p>
+  <p>The shared pool and the slots filled in ahead of time were my ideas. Dragging a ULD onto its slot was the business’s. Engineers built it.</p>
+</section>
+
+<section class="case-section" id="story">
+  <p class="case-label">How I wrote it down</p>
+  <h2>One user story, with the checks that prove it.</h2>
+  <p>Much of my work reached the teams as stories. This one is written for the flight above.</p>
+  <div class="work-frame us-card">
+    <p class="illustration-label"><strong>A sample user story, on the synthetic flight.</strong></p>
+    <p>As a <strong>team leader at make-up</strong>, I want <strong>each flight’s slots filled in from its requirement</strong>, so that <strong>registering a ULD takes one scan and one placement</strong>.</p>
+    <h4>It is done when</h4>
+    <ol>
+      <li>ZZ 301 needs 4 economy and 2 mixed ULDs, so it shows six open slots, each with its class, before any ULD arrives.</li>
+      <li>An open slot counts as planned. It never counts as a ULD that is there.</li>
+      <li>A ULD holds one slot at a time. Placing it twice changes nothing.</li>
+      <li>With 3 economy and 3 mixed registered, the flight shows economy 1 short and mixed 1 extra, though the total matches.</li>
+      <li>When the plan changes, the slots follow the new version and the earlier one can still be opened.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="case-section" id="outcome">
+  <p class="case-label">What came of it</p>
+  <h2>Built and demoed, with the rollout waiting on its input.</h2>
+  <ol class="case-timeline">
+    <li><span class="case-when">Oct 2024</span><strong>The design, signed off</strong><span>With Load Control and the operations control centre.</span></li>
+    <li><span class="case-when">Aug 2025</span><strong>ULD registration, built and demoed</strong><span>Shown to the people who would use it, with flight monitoring.</span></li>
+    <li><span class="case-when">By Mar 2026</span><strong>Core reconciliation live first</strong><span>ULD planning was next, once requirements came in one format. <a href="/work/aviation-platform">The whole programme <span aria-hidden="true">→</span></a></span></li>
+  </ol>
+  <p>dnata serves many airlines, and each sends its ULD requirements in its own way. Getting them into one format was still under way when I moved to Group Finance in March 2026.</p>
+</section>
+
+<section class="case-section" id="reflection">
+  <p class="case-label">Reflection</p>
+  <h2>The input is part of the product.</h2>
+  <p>A slot can only fill itself in if every airline’s requirement can be read the same way. If I ran this again, I would start on that format before the first screen, and give it an owner and a date like any other feature.</p>
+</section>
+</CaseLayout>

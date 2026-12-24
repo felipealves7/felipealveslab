@@ -403,7 +403,7 @@ test('a case told in parts: each part has a whole case of the same employer as i
     assert.equal(p.organisation, hub.organisation, `${p.slug}: same employer as its hub`);
   }
   const card = (slug) => workCards(cards).find((c) => c.slug === slug);
-  assert.deepEqual(partsOf('aviation-platform', cards).map((c) => c.slug), ['baggage-discovery']);
+  assert.deepEqual(partsOf('aviation-platform', cards).map((c) => c.slug), ['baggage-discovery', 'uld-planning', 'bags-at-risk']);
   assert.deepEqual(partsOf('baggage-discovery', cards), [], 'a part has no parts');
   assert.equal(hubOf(card('baggage-discovery'), cards).slug, 'aviation-platform');
   assert.equal(hubOf(card('aviation-platform'), cards), null);

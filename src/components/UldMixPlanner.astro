@@ -1,0 +1,78 @@
+---
+// "Six ULDs, and the wrong six" on /work/uld-planning: one synthetic flight whose ULDs match the plan in total and
+// miss it by class. Without a script the page shows the plan, the slots, the gap by class and how it is closed.
+// public/js/uld-mix.js shows the buttons and moves the same ULDs between the flight and the pool.
+import { CLASSES, FLIGHT, START, checkStart, classAt, countMix, gapText, mixLine, slotsFor } from '../lib/case-studies/uld-mix.mjs';
+
+checkStart(CLASSES, START);
+interface Row { id: string; name: string; needed: number; registered: number; short: number; extra: number }
+const mix: { rows: Row[]; needed: number; registered: number } = countMix(CLASSES, START);
+const slots: { id: string; cls: string; name: string }[] = slotsFor(CLASSES);
+const inSlot = (id: string) => START.find((u) => u.at === id);
+const extras = START.filter((u) => u.at.startsWith('extra:'));
+const className = (id: string | null) => CLASSES.find((c) => c.id === id)?.name ?? '';
+---
+<div class="work-frame um-frame" data-um>
+  <p class="illustration-label"><strong>One synthetic flight, six ULDs.</strong> {FLIGHT.number}, departing {FLIGHT.departs}, needs {CLASSES.map((c) => `${c.needed} ${c.name.toLowerCase()}`).join(' and ')} ULDs. A mixed ULD carries more than one class.</p>
+  <p class="um-line" aria-live="polite" data-um-line>{mixLine(mix)}</p>
+  <table class="um-table">
+    <thead><tr><th scope="col">Class</th><th scope="col">Needed</th><th scope="col">Registered</th><th scope="col">Gap</th></tr></thead>
+    <tbody>
+      {mix.rows.map((r) => (
+        <tr data-um-class={r.id} data-um-needed={r.needed} data-um-name={r.name}>
+          <th scope="row">{r.name}</th><td>{r.needed}</td><td data-um-registered>{r.registered}</td>
+          <td data-um-gap data-um-off={r.short || r.extra ? 'true' : 'false'}>{gapText(r)}</td>
+        </tr>
+      ))}
+      <tr><th scope="row">Total</th><td>{mix.needed}</td><td data-um-total>{mix.registered}</td><td></td></tr>
+    </tbody>
+  </table>
+  <div class="um-areas">
+    <section class="um-area" aria-label="Slots on the flight">
+      <h4>Slots on the flight</h4>
+      <ol class="um-slots">
+        {slots.map((s) => {
+          const unit = inSlot(s.id);
+          return (
+            <li class="um-slot" data-um-place={s.id}>
+              <span class="um-slot-name">{s.name}</span>
+              <span class="um-open" data-um-open hidden={Boolean(unit)}>Open, waiting for a ULD</span>
+              <button type="button" class="um-put" data-um-put hidden aria-label={`Register the chosen ULD as ${s.name}`}>Register here</button>
+              {unit && (
+                <span class="um-unit" data-um-unit>
+                  <b data-um-id>{unit.id}</b>
+                  <button type="button" data-um-act hidden aria-pressed="false">Release</button>
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+    <div class="um-side">
+      <section class="um-area" aria-label="Registered beyond the plan">
+        <h4>Beyond the plan</h4>
+        <div class="um-bin">
+          {extras.map((u) => (
+            <div class="um-slot" data-um-place={u.at}>
+              <span class="um-slot-name">{className(classAt(u.at))}</span>
+              <span class="um-open" data-um-open hidden>None</span>
+              <span class="um-unit" data-um-unit>
+                <b data-um-id>{u.id}</b>
+                <button type="button" data-um-act hidden aria-pressed="false">Release</button>
+              </span>
+            </div>
+          ))}
+        </div>
+      </section>
+      <section class="um-area" aria-label="The pool">
+        <h4>The pool</h4>
+        <div class="um-bin um-pool" data-um-place="pool">
+          <span class="um-open" data-um-open>Empty. ULDs no flight has claimed wait here.</span>
+        </div>
+      </section>
+    </div>
+  </div>
+  <p class="um-help" data-um-help>To fix it, the extra mixed ULD goes back to the pool, then takes the open economy slot. Same six ULDs, right mix.</p>
+  <button type="button" class="um-reset" data-um-reset hidden>Start again</button>
+</div>

@@ -217,6 +217,80 @@ export const RECORDS: readonly SiteRecord[] = [
     },
   },
   {
+    slug: 'uld-planning',
+    href: '/work/uld-planning',
+    world: 'work',
+    kind: 'Case',
+    parent: 'aviation-platform',
+    title: 'Planning a flight’s ULDs before they arrive',
+    summary: 'A flight’s bags travel in ULDs, the containers loaded into the aircraft, and each flight needs its own mix. I designed how that plan sits on the flight, with a slot ready for each ULD before it arrives.',
+    organisation: 'Emirates / dnata, Dubai International Airport',
+    role: 'Technical Product Owner',
+    years: '2024–25',
+    tools: 'Product design · User stories',
+    result: { value: 'Built and demoed', label: 'in August 2025, after sign-off with Load Control and operations' },
+    field: 'Aviation',
+    related: ['airport-data-contract'],
+    row: {
+      summary: 'Each flight needs its own mix of ULDs, the containers bags fly in. In my design the plan sits on the flight, with a slot ready for each ULD before it arrives.',
+      part: 'Owned ULD planning, from the idea to the user stories',
+    },
+    artifact: {
+      label: 'A synthetic flight with six ULDs: the total matches the plan, and the mix doesn’t.',
+      panel: {
+        heading: 'Six ULDs needed, six registered',
+        rows: [
+          { label: 'Economy: 4 needed', value: '3' },
+          { label: 'Mixed: 2 needed', value: '3' },
+        ],
+      },
+      thumb: {
+        rows: [
+          { label: 'Economy, of 4', value: '3' },
+          { label: 'Mixed, of 2', value: '3' },
+        ],
+        label: 'Right total, wrong mix · synthetic flight',
+      },
+    },
+  },
+  {
+    slug: 'bags-at-risk',
+    href: '/work/bags-at-risk',
+    world: 'work',
+    kind: 'Case',
+    parent: 'aviation-platform',
+    title: 'Showing 40 flights by where the problem is',
+    summary: 'Some coordinators watch up to 40 flights at once. I designed a home screen that groups them by the stage of work where bags are at risk of missing their flight, with rules from an analysis of bag travel times.',
+    organisation: 'Emirates / dnata, Dubai International Airport',
+    role: 'Technical Product Owner',
+    years: '2025',
+    tools: 'Excel analysis · Product design',
+    result: { value: 'Approved', label: 'by the business, then demoed in September 2025' },
+    field: 'Aviation',
+    related: ['aviation-reliability'],
+    row: {
+      summary: 'A home screen for coordinators who watch up to 40 flights at once: it starts from the stage of work where bags are at risk.',
+      part: 'Designed the screen, and its rules with a dnata analyst',
+    },
+    artifact: {
+      label: 'The same 40 synthetic flights, as a list and by stage of work.',
+      panel: {
+        heading: 'Where to look first',
+        rows: [
+          { label: 'As a list', value: '40 rows' },
+          { label: 'By stage of work', value: '4 stages' },
+        ],
+      },
+      thumb: {
+        rows: [
+          { label: 'As a list', value: '40 rows' },
+          { label: 'By stage', value: '4 stages' },
+        ],
+        label: '40 flights, two ways · synthetic data',
+      },
+    },
+  },
+  {
     slug: 'risk-analysis',
     href: '/work/risk-analysis',
     world: 'work',
