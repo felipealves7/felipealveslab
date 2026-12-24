@@ -36,7 +36,7 @@ const className = (id: string | null) => CLASSES.find((c) => c.id === id)?.name 
           return (
             <li class="um-slot" data-um-place={s.id}>
               <span class="um-slot-name">{s.name}</span>
-              <span class="um-open" data-um-open hidden={Boolean(unit)}>Open, waiting for a ULD</span>
+              <span class="um-open" data-um-open hidden={Boolean(unit)}>Filled in, needs a ULD</span>
               <button type="button" class="um-put" data-um-put hidden aria-label={`Register the chosen ULD as ${s.name}`}>Register here</button>
               {unit && (
                 <span class="um-unit" data-um-unit>
