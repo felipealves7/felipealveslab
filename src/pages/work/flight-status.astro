@@ -1,0 +1,80 @@
+---
+// Part of the baggage case: Departure Flight Status (DFS), the screen that accounts for every bag of one departing
+// flight. The hub, /work/aviation-platform, lists this page among its parts, and CaseLayout links back to it.
+// The explainer is built in this page's own HTML (FlightBags, with public/js/flight-bags.js), on one synthetic flight.
+import CaseLayout from '../../layouts/CaseLayout.astro';
+import FlightBags from '../../components/FlightBags.astro';
+---
+<CaseLayout
+  slug="flight-status"
+  title={'Where is every bag that isn’t loaded yet? — Felipe Alves'}
+  description={'I owned Departure Flight Status, the screen that accounts for every bag of one departing flight. It places each bag not yet loaded from the messages and scans it leaves behind. Built and demoed in August 2025.'}
+  heading="Where is every bag that isn’t loaded yet?"
+  facts={[
+    ['Screen', 'Departure Flight Status (DFS): one flight, every bag'],
+    ['I wrote', 'The specification and the user stories'],
+  ]}
+  css={['case-flight']}
+  script="flight-bags"
+>
+<p slot="lede">Before a flight leaves, someone has to account for every bag that isn’t loaded. In the rebuild of dnata’s baggage reconciliation system, I owned the screen that does it: Departure Flight Status (DFS). It shows one flight at a time and says where each of those bags is, worked out from the messages and scans the bag leaves behind. It was built and demoed in August 2025.</p>
+
+<section class="case-section" id="question">
+  <p class="case-label">The question</p>
+  <h2>“Six bags to go” is four different situations.</h2>
+  <p>A count of bags not loaded says how much work is left. It doesn’t say whose work it is. A connecting bag still in the air needs nobody yet. A bag waiting at the carousel needs a loader now. A bag that went into the baggage system a while ago and hasn’t come out needs someone to ask why.</p>
+  <p>So the screen starts from what is checked in, takes away what is loaded, and splits the rest by where each bag is.</p>
+</section>
+
+<section class="case-section" id="flight">
+  <p class="case-label">Try it</p>
+  <h2>Twelve bags, four moments, one departure.</h2>
+  <p>At 14:35, 6 of the 12 bags are loaded. Of the other 6, 2 are on the ground, 2 are in the baggage system and 2 are at the carousel. Pick another moment to see the flight fill up, or a state to see the bags in it.</p>
+  <FlightBags />
+  <p>Every bag is in one state at a time, so the numbers always add up. When flight ZZ 142 lands, its two bags move from “in the air” to “on the ground”, and nobody has to update anything. By 15:05 one bag is still in the baggage system, 20 minutes before departure. That is the bag to ask about, and the screen has already found it.</p>
+</section>
+
+<section class="case-section" id="states">
+  <p class="case-label">The rules</p>
+  <h2>No one types in where a bag is. The system works it out.</h2>
+  <p>A bag never reports its own position. What the system has is a trail: the airline’s message that the bag exists, its inbound flight landing, a scan going into the baggage system, a scan coming out, a loader’s scan. I wrote the rule that turns that trail into one answer.</p>
+  <div class="case-table-scroll">
+    <table class="decision-table">
+      <thead>
+        <tr><th>State</th><th>What puts a bag there</th><th>What it tells the team</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>In the air</td><td>It is connecting, and its first flight hasn’t landed</td><td>Nothing to do yet</td></tr>
+        <tr><td>On the ground</td><td>Its first flight has landed, and the baggage system hasn’t seen it</td><td>It is somewhere between the aircraft and the baggage system</td></tr>
+        <tr><td>In the baggage system</td><td>Scanned going in, and not yet coming out</td><td>It is on its way to the carousel</td></tr>
+        <tr><td>At the carousel</td><td>Scanned coming out, and not loaded</td><td>Someone can load it now</td></tr>
+        <tr><td>Loaded</td><td>Scanned into a ULD, the container it flies in</td><td>Done, unless its passenger doesn’t fly</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p>That last line matters most. If a passenger drops out, their bag has to come off, so a loaded bag isn’t finished until the flight is. The screen keeps that alert in view until someone acts on it. The state also decides what can be done: only a loaded bag can be taken off, and only a bag that isn’t loaded can be loaded.</p>
+</section>
+
+<section class="case-section" id="order">
+  <p class="case-label">The choice</p>
+  <h2>It was planned for the second phase. It moved into the first.</h2>
+  <p>Core reconciliation, the part that went live first, answers one bag at a time: load it, or don’t. That is enough for a loader. To know whether a whole flight came out right, someone has to see what was loaded, what wasn’t, and where the rest is. Without this screen there was no good way to check that reconciliation was doing its job, so it came forward.</p>
+  <p>It also became the place other screens lead to. The <a href="/work/bags-at-risk">coordinators’ home screen</a> says which of 40 flights needs attention, and opening one lands here. The flight’s <a href="/work/uld-planning">ULD plan</a> shows here too, planned against registered.</p>
+</section>
+
+<section class="case-section" id="outcome">
+  <p class="case-label">What came of it</p>
+  <h2>Specified, built and demoed within the year.</h2>
+  <ol class="case-timeline">
+    <li><span class="case-when">Early 2025</span><strong>Specified</strong><span>Every count, state and rule, reviewed with the people who would use the screen.</span></li>
+    <li><span class="case-when">Aug 2025</span><strong>Built and demoed</strong><span>Alongside ULD registration.</span></li>
+    <li><span class="case-when">By Mar 2026</span><strong>Core reconciliation live first</strong><span>The loader’s check this screen was built around. <a href="/work/aviation-platform">The whole programme <span aria-hidden="true">→</span></a></span></li>
+  </ol>
+</section>
+
+<section class="case-section" id="reflection">
+  <p class="case-label">Reflection</p>
+  <h2>A state is only as fresh as the last scan.</h2>
+  <p>A bag that nobody has scanned for a while keeps its last state, and in the counts it looks the same as one that got there a minute ago. If I ran this again, I would put a time beside every count: how long its oldest bag has been there. A stuck bag would show there first.</p>
+</section>
+</CaseLayout>

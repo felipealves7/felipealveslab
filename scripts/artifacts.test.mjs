@@ -10,7 +10,6 @@ import {
   payrollIllustration,
 } from '../src/lib/artifacts/payroll-rule.mjs';
 import { buildRows, normalise, statusIllustration, STATES, MAPPINGS } from '../src/lib/artifacts/status-mapping.mjs';
-import { buildJourneys, checkChain, custodyIllustration, scopeCut, CHECKPOINTS } from '../src/lib/artifacts/bag-custody.mjs';
 import { scaledRanks, integratedScores, riskIllustration, buildParticipants, SIGNALS } from '../src/lib/artifacts/risk-signals.mjs';
 
 // ---------- prng ----------
@@ -97,30 +96,6 @@ test('status counts add up to the number of applications and fewer labels remain
   assert.equal(Object.values(s.counts).reduce((a, b) => a + b, 0), s.applications);
   assert.ok(s.rawLabelCount > s.sharedStateCount);
   assert.equal(s.counts.unclassified, s.unclassified);
-});
-
-// ---------- bag custody ----------
-test('checkChain classifies journeys', () => {
-  assert.equal(checkChain([true, true, true, true]).status, 'complete');
-  assert.deepEqual(checkChain([true, false, true, true]), { status: 'gap', gapAt: [1] });
-  assert.equal(checkChain([false, true, true, true]).status, 'late_start');
-  assert.equal(checkChain([true, true, false, false]).status, 'open_end');
-  assert.equal(checkChain([false, false, false, false]).status, 'no_scans');
-});
-
-test('custody counts add up and gaps only appear at interior checkpoints', () => {
-  const c = custodyIllustration({ bags: 2000 });
-  assert.equal(Object.values(c.status).reduce((a, b) => a + b, 0), 2000);
-  assert.equal(c.gapByCheckpoint[0].bags, 0);
-  assert.equal(c.gapByCheckpoint[CHECKPOINTS.length - 1].bags, 0);
-  assert.deepEqual(buildJourneys({ bags: 10 }), buildJourneys({ bags: 10 }));
-});
-
-test('scope cut follows the score and the cut-off', () => {
-  const cut = scopeCut(undefined, 7);
-  for (const c of cut) assert.equal(c.scope, c.score >= 7 ? 'MVP' : 'Horizon');
-  const stricter = scopeCut(undefined, 11).filter((c) => c.scope === 'MVP').length;
-  assert.ok(stricter < cut.filter((c) => c.scope === 'MVP').length);
 });
 
 // ---------- risk signals ----------

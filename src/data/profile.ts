@@ -60,6 +60,27 @@ export const TIMELINE: readonly Milestone[] = [
     short: 'Mentoring Product Owners, leading Scrum',
   },
   {
+    years: '2025',
+    title: 'Gave coordinators a view of 40 flights by where the problem is.',
+    detail: 'A home screen the business approved, and rules that flag connecting bags at risk.',
+    case: 'bags-at-risk',
+    caseLink: 'The bags-at-risk case',
+  },
+  {
+    years: '2025',
+    title: 'Accounted for every bag of a departing flight on one screen.',
+    detail: 'Specified Departure Flight Status, then saw it built and demoed.',
+    case: 'flight-status',
+    caseLink: 'The flight status case',
+  },
+  {
+    years: '2024–25',
+    title: 'Designed how a flight’s ULDs are planned before they arrive.',
+    detail: 'Signed off with Load Control and operations, then built and demoed.',
+    case: 'uld-planning',
+    caseLink: 'The ULD planning case',
+  },
+  {
     years: '2023–26',
     title: 'Took a baggage-system rebuild from discovery to first release.',
     detail: 'Discovery, a five-year roadmap, then the product work with engineers, designers and architects.',

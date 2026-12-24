@@ -1,0 +1,91 @@
+---
+// Part of the baggage case: the coordinators' home screen, which groups flights by handling stage, says what is
+// late on each one and flags connecting bags at risk. The hub, /work/aviation-platform, lists this page among its parts, and CaseLayout links back to it.
+// The explainer is built in this page's own HTML (FlightsByStage, with public/js/flights-by-stage.js), on 40
+// synthetic flights.
+import CaseLayout from '../../layouts/CaseLayout.astro';
+import FlightsByStage from '../../components/FlightsByStage.astro';
+import { BAGS, TRAVEL } from '../../lib/case-studies/flights-by-stage.mjs';
+---
+<CaseLayout
+  slug="bags-at-risk"
+  title={'Showing 40 flights by where the problem is — Felipe Alves'}
+  description={'A coordinator can watch up to 40 flights at once. I designed a home screen that groups them by handling stage, says what is late on each one and flags connecting bags at risk. Approved in July 2025, demoed in September.'}
+  heading="Showing 40 flights by where the problem is."
+  facts={[
+    ['For', 'Coordinators who watch many flights at once'],
+    ['Analysis', 'Bag travel times, in Excel, with a dnata analyst'],
+  ]}
+  css={['case-bags']}
+  script="flights-by-stage"
+>
+<p slot="lede">Some coordinators in dnata’s baggage operation watch up to 40 flights at once. A list of 40 rows tells them everything except where to start. I designed a home screen that groups the flights by handling stage and says what is late on each one. Beside it, a count shows how many connecting bags may miss their next flight. The business approved it in July 2025, and it was demoed in September.</p>
+
+<section class="case-section" id="question">
+  <p class="case-label">The question</p>
+  <h2>Where should I send people now?</h2>
+  <p>The aim was to leave fewer bags behind, and to know where people would make the most difference. One decision taken differently can connect a dozen bags that would have missed their flight. To take it, a coordinator has to see those bags among thousands that are doing fine, and know which team can still reach them.</p>
+</section>
+
+<section class="case-section" id="views">
+  <p class="case-label">Try it</p>
+  <h2>The same 40 flights, by stage and as a list.</h2>
+  <p>Both views hold the same facts, at the same moment. The list answers “how is this flight doing?” The stages answer “what is going wrong, and where?”</p>
+  <FlightsByStage />
+  <p>Each stage has its own checks. In planning, has the flight’s ULD requirement arrived? In execution, are its ULDs registered, and are bags waiting at the carousel? In close-out, are the ULDs closed? After departure, was a bag left behind? A check that runs late turns the flight to attention, then to critical.</p>
+</section>
+
+<section class="case-section" id="choice">
+  <p class="case-label">The choice</p>
+  <h2>We showed both views, and the stages became the home screen.</h2>
+  <p>People who had used the old system for years thought in flights, so a list felt natural to them. We proposed both, and they liked the stages. The flight stayed one step away: opening one leads to <a href="/work/flight-status">its own status screen</a>.</p>
+  <div class="case-table-scroll">
+    <table class="decision-table">
+      <thead>
+        <tr><th></th><th>As a list</th><th>By stage</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Starts from</td><td>A flight you already have in mind</td><td>What is late, and at which stage</td></tr>
+        <tr><td>With 40 flights</td><td>40 rows to read</td><td>4 stages to compare</td></tr>
+        <tr><td>Leads to</td><td>One flight’s details</td><td>The flights to act on first</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="case-section" id="rule">
+  <p class="case-label">Connecting bags</p>
+  <h2>A flag is there to change what someone does next.</h2>
+  <p>Connecting bags get a count of their own, because they arrive on one flight and have to catch another. The rule compares two times: how long the bag has between its flights, and how long a bag usually takes to get from one to the other through the baggage handling system.</p>
+  <div class="case-table-scroll">
+    <table class="decision-table">
+      <thead>
+        <tr><th>Synthetic bag</th><th>Between flights</th><th>Usual travel time</th><th>To spare</th><th>Flag</th></tr>
+      </thead>
+      <tbody>
+        {BAGS.map((b) => (
+          <tr><td>{b.name}</td><td>{b.connection} min</td><td>{TRAVEL.usual} min</td><td>{b.margin < 0 ? `${-b.margin} min too few` : `${b.margin} min`}</td><td>{b.flag}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <p>Bag C would miss its flight through the system. Taken by the short-connection route instead, which needs {TRAVEL.short} minutes in this example, it makes it with {BAGS[2].short} minutes to spare. So the team can choose to handle that bag differently, and the flag is what tells them in time.</p>
+  <p>It is a simplification: a usual time says nothing about today’s queue. A dnata analyst pulled a sample of bag journeys, and we worked through the travel times together in Excel. I turned what we found into the rules for the screen. Senior baggage leaders then went through what the rules flagged and judged whether each made sense to them. That was the check we had, and the business approved the screen on it.</p>
+</section>
+
+<section class="case-section" id="outcome">
+  <p class="case-label">What came of it</p>
+  <h2>Approved, then demoed.</h2>
+  <ol class="case-timeline">
+    <li><span class="case-when">Jul 2025</span><strong>Approved by the business</strong><span>The home screen by stage, and the rules behind it.</span></li>
+    <li><span class="case-when">Sep 2025</span><strong>Demoed</strong><span>To good feedback, above all on the view by stage.</span></li>
+    <li><span class="case-when">By Mar 2026</span><strong>Core reconciliation live first</strong><span>The first part of the rebuild to reach the floor. <a href="/work/aviation-platform">The whole programme <span aria-hidden="true">→</span></a></span></li>
+  </ol>
+</section>
+
+<section class="case-section" id="reflection">
+  <p class="case-label">Reflection</p>
+  <h2>A good alert is one you can check afterwards.</h2>
+  <p>Expert judgement was enough to approve a design. Once a screen like this is in use, I would keep score from the first day: of the bags it flagged, how many would have missed their flight, and how many missed it that it never flagged. The second number matters more.</p>
+</section>
+</CaseLayout>

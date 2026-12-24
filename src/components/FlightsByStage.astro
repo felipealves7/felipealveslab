@@ -1,0 +1,53 @@
+---
+// "The same 40 flights, two ways" on /work/bags-at-risk: 40 synthetic departures grouped by handling stage, with
+// what is late on each, and the same flights as a list. Without a script both views show, one under the other.
+// public/js/flights-by-stage.js adds the switch between them. Every figure comes from
+// src/lib/case-studies/flights-by-stage.mjs.
+import { NOW, STAGES, buildFlights, checkFlights, groupByStage, isLate, summary } from '../lib/case-studies/flights-by-stage.mjs';
+
+const flights = buildFlights();
+checkFlights(flights);
+interface Flight { flight: string; departs: string; stage: string; status: string; why: string }
+interface Stage { id: string; name: string; about: string; flights: number; onTrack: number; critical: number; late: Flight[] }
+const stages: Stage[] = groupByStage(flights);
+const s = summary(flights);
+const stageName = (id: string) => STAGES.find((x) => x.id === id)?.name ?? '';
+---
+<div class="work-frame fs-frame" data-fs>
+  <p class="illustration-label"><strong>{s.flights} synthetic flights at {NOW}, two ways.</strong> {s.late} of them have something late.</p>
+  <div class="fs-switch" role="group" aria-label="Show the flights" data-fs-switch hidden>
+    <button type="button" data-fs-by="stage" aria-pressed="true">By stage</button>
+    <button type="button" data-fs-by="list" aria-pressed="false">As a list</button>
+  </div>
+  <section class="fs-view" data-fs-view="stage" aria-label="By stage">
+    <p class="fs-line">{s.stageLine}</p>
+    <ol class="fs-stages">
+      {stages.map((g) => (
+        <li class="fs-stage">
+          <h4>{g.name}</h4>
+          <p class="fs-small">{g.about}</p>
+          <p class="fs-count"><b>{g.late.length}</b> of {g.flights} late</p>
+          <ul>
+            {g.late.map((f) => (
+              <li><strong>{f.flight}</strong> <span>{f.departs}</span> <span class="fs-status" data-fs-status={f.status.toLowerCase()}>{f.status}</span> <span class="fs-why">{f.why}</span></li>
+            ))}
+          </ul>
+        </li>
+      ))}
+    </ol>
+    <p class="fs-small">The other {s.onTrack} flights are on track.</p>
+  </section>
+  <section class="fs-view" data-fs-view="list" aria-label="As a list">
+    <p class="fs-line">{s.listLine}</p>
+    <div class="fs-scroll" tabindex="0" role="region" aria-label="The 40 flights, scrollable">
+      <table>
+        <thead><tr><th scope="col">Flight</th><th scope="col">Departs</th><th scope="col">Stage</th><th scope="col">Status</th><th scope="col">What is late</th></tr></thead>
+        <tbody>
+          {flights.map((f) => (
+            <tr data-fs-flag={isLate(f) ? 'true' : 'false'}><th scope="row">{f.flight}</th><td>{f.departs}</td><td>{stageName(f.stage)}</td><td>{f.status}</td><td>{f.why}</td></tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

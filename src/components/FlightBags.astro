@@ -1,0 +1,61 @@
+---
+// "Twelve bags, four moments" on /work/flight-status: one synthetic departure, the count of its bags in each state at
+// four moments, and the bags behind the counts. Without a script the page shows every count, and the bags at one
+// moment. public/js/flight-bags.js adds the buttons that change the moment and the state. Every figure comes from
+// src/lib/case-studies/flight-bags.mjs.
+import { BAGS, FLIGHT, MOMENTS, START, WAITING, checkBags, countAt, lineAt, placeAt, rowsFor } from '../lib/case-studies/flight-bags.mjs';
+
+checkBags(BAGS);
+interface Row { id: string; name: string; part: boolean; counts: number[] }
+const rows: Row[] = rowsFor(BAGS);
+const lines = MOMENTS.map((m) => lineAt(countAt(BAGS, m)));
+const NAMES: Record<string, string> = { ...Object.fromEntries(WAITING.map((s) => [s.id, s.name])), loaded: 'Loaded', off: 'Off the flight' };
+const bags = BAGS.map((b) => {
+  const at = MOMENTS.map((m) => placeAt(b, m));
+  return {
+    tag: b.tag,
+    from: b.from ? `Connecting from ${b.from}` : 'Checked in here',
+    states: at.map((p) => p.state),
+    names: at.map((p) => (p.mustComeOff ? 'Must come off' : NAMES[p.state])),
+    lasts: at.map((p) => p.last),
+  };
+});
+const filters = [{ id: 'all', name: 'All bags' }, ...WAITING, { id: 'loaded', name: 'Loaded' }];
+---
+<div class="work-frame fb-frame" data-fb>
+  <p class="illustration-label"><strong>One synthetic flight, {BAGS.length} bags.</strong> {FLIGHT.number}, departing {FLIGHT.departs}.</p>
+  <div class="fb-buttons" role="group" aria-label="Choose the moment" data-fb-buttons hidden>
+    {MOMENTS.map((m, i) => (
+      <button type="button" data-fb-moment={i} data-fb-text={lines[i]} aria-pressed={i === START ? 'true' : 'false'}>{m}</button>
+    ))}
+  </div>
+  <p class="fb-line" aria-live="polite" data-fb-line>{lines[START]}</p>
+  <table class="fb-table">
+    <thead><tr><th scope="col">Bags</th>{MOMENTS.map((m, i) => <th scope="col" data-fb-col={i} data-fb-on={i === START ? 'true' : 'false'}>{m}</th>)}</tr></thead>
+    <tbody>
+      {rows.map((r) => (
+        <tr class={r.part ? 'fb-part' : undefined}>
+          <th scope="row">{r.name}</th>
+          {r.counts.map((c, i) => <td data-fb-col={i} data-fb-on={i === START ? 'true' : 'false'}>{c}</td>)}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+  <h4 class="fb-title">The bags behind the numbers, at <span data-fb-now>{MOMENTS[START]}</span></h4>
+  <div class="fb-buttons" role="group" aria-label="Choose the bags to show" data-fb-buttons hidden>
+    {filters.map((f) => (
+      <button type="button" data-fb-filter={f.id} aria-pressed={f.id === 'all' ? 'true' : 'false'}>{f.name}</button>
+    ))}
+  </div>
+  <ul class="fb-bags">
+    {bags.map((b) => (
+      <li data-fb-bag data-fb-states={b.states.join('|')} data-fb-names={b.names.join('|')} data-fb-lasts={b.lasts.join('|')} data-fb-alert={b.names[START] === 'Must come off' ? 'true' : 'false'}>
+        <strong>{b.tag}</strong>
+        <span class="fb-from">{b.from}</span>
+        <span class="fb-state" data-fb-state>{b.names[START]}</span>
+        <span class="fb-last" data-fb-last>{b.lasts[START]}</span>
+      </li>
+    ))}
+  </ul>
+  <p class="fb-none" data-fb-none hidden>No bags in this state at this moment.</p>
+</div>
