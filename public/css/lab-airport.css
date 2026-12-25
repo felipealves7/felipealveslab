@@ -20,8 +20,8 @@
 .ar-button:hover{transform:translateY(-1px)}
 .ar-button:disabled{opacity:.5;cursor:progress;transform:none}
 .ar-button.is-primary{background:var(--color-paper);color:var(--color-ink);border-color:var(--color-paper)}
-.airport-replay .ar-source{font-size:12.5px;color:rgba(26,26,23,.6);margin:10px 0 0}
-.airport-replay .ar-note{font-size:13px;color:rgba(26,26,23,.62);margin:10px 0 0}
+.airport-replay .ar-source{font-size:12.5px;color:var(--color-muted);margin:10px 0 0}
+.airport-replay .ar-note{font-size:13px;color:var(--color-muted);margin:10px 0 0}
 .ar-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
 /* rail */
@@ -46,7 +46,7 @@
 .ar-step-n{width:36px;height:36px;border-radius:50%;border:1px solid var(--color-ink);display:grid;place-items:center;font-family:var(--font-sans);font-size:18px;line-height:1}
 .ar-step.is-fail .ar-step-n{border-color:var(--fail);color:var(--fail)}
 .ar-step-head h3{font-size:var(--fs-title);line-height:1.2;margin:2px 0 8px}
-.airport-replay .ar-step-lede{margin:0;font-size:15px;line-height:1.5;color:rgba(26,26,23,.68);max-width:760px}
+.airport-replay .ar-step-lede{margin:0;font-size:15px;line-height:1.5;color:var(--color-muted);max-width:760px}
 .ar-step-body{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
 .ar-step-body.is-wide{grid-template-columns:minmax(0,1fr)}
 .ar-step-in{display:grid;gap:12px;min-width:0}
@@ -61,7 +61,7 @@
 .ar-chip{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap;background:var(--pass-bg);color:var(--pass)}
 .ar-chip.is-warn{background:var(--warn-bg);color:var(--warn)}
 .ar-chip.is-fail{background:var(--fail-bg);color:var(--fail)}
-.ar-chip.is-idle{background:rgba(26,26,23,.07);color:rgba(26,26,23,.6)}
+.ar-chip.is-idle{background:rgba(26,26,23,.07);color:var(--color-muted)}
 
 /* cells: the code on ink, the output on paper */
 .ar-cell{margin:0;border-radius:8px;overflow:hidden;min-width:0}
@@ -105,7 +105,7 @@
 .ar-files{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .ar-file{padding:12px 12px 14px;border:1px solid var(--color-rule);border-radius:6px;background:var(--color-lab-tint);display:grid;gap:6px;align-content:start}
 .ar-file strong{font-family:var(--font-code);font-size:12.5px}
-.ar-file p{margin:0;font-size:12.5px;line-height:1.45;color:rgba(26,26,23,.68)}
+.ar-file p{margin:0;font-size:12.5px;line-height:1.45;color:var(--color-muted)}
 .ar-file-facts{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;font-weight:700;margin-top:auto}
 
 /* meter */
@@ -115,7 +115,7 @@
 .ar-meter.is-warn .ar-meter-fill{background:#b08028}
 .ar-meter.is-fail .ar-meter-fill{background:var(--fail)}
 .ar-meter-limit{position:absolute;top:-5px;bottom:-5px;width:2px;margin-left:-1px;background:var(--color-ink)}
-.ar-meter-labels{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:rgba(26,26,23,.62)}
+.ar-meter-labels{display:flex;justify-content:space-between;gap:12px;font-size:12px;color:var(--color-muted)}
 .ar-meter-top{position:relative;height:1.35em;font-size:12px;color:var(--color-ink);font-weight:700}
 .ar-meter-top span{position:absolute;bottom:0;white-space:nowrap}
 .ar-fresh{display:grid;gap:12px}
@@ -130,7 +130,7 @@
 .ar-bar-track{height:14px;background:rgba(26,26,23,.06);border-radius:3px;overflow:hidden}
 .ar-bar-fill{display:block;height:100%;background:var(--color-ink);border-radius:3px;transform-origin:left}
 .ar-bar-value{font-family:var(--font-sans);font-size:22px;letter-spacing:var(--tight);text-align:right;min-width:4.4em}
-.ar-bar-sub{grid-column:2/4;font-size:12px;color:rgba(26,26,23,.6)}
+.ar-bar-sub{grid-column:2/4;font-size:12px;color:var(--color-muted)}
 .airport-replay.is-replaying .ar-step.is-shown .ar-bar-fill{animation:ar-grow .7s ease-out}
 @keyframes ar-grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 
@@ -147,7 +147,7 @@
 .ar-rule.is-fail{background:linear-gradient(90deg,var(--fail-bg),transparent 70%)}
 .airport-replay .ar-rule-says{margin:0;font-size:13px;line-height:1.4}
 .ar-rule.is-warn,.ar-rule.is-fail{padding:9px 6px 10px 0}
-.airport-replay .ar-rule-detail{margin:2px 0 0;font-size:12px;line-height:1.45;color:rgba(26,26,23,.62);word-break:break-word}
+.airport-replay .ar-rule-detail{margin:2px 0 0;font-size:12px;line-height:1.45;color:var(--color-muted);word-break:break-word}
 .ar-rule.is-fail .ar-rule-detail{color:var(--fail)}
 .airport-replay .ar-rule-tol{margin:2px 0 0;font-size:12px;color:var(--color-muted)}
 .ar-rule .ar-meter{margin-top:7px;max-width:340px}
@@ -164,11 +164,12 @@
 .ar-fork.is-fail .ar-fork-path.is-taken{stroke:var(--fail)}
 @keyframes ar-flow{to{stroke-dashoffset:-26}}
 .ar-fork-branches{display:grid;gap:10px}
-.ar-branch{padding:12px 14px;border:1px dashed rgba(26,26,23,.25);border-radius:8px;opacity:.5;display:grid;gap:3px}
-.ar-branch strong{font-size:14px}
-.ar-branch p{margin:0;font-size:12px;line-height:1.45;color:rgba(26,26,23,.66)}
+.ar-branch{padding:12px 14px;border:1px dashed rgba(26,26,23,.25);border-radius:8px;display:grid;gap:3px}
+.ar-branch strong{font-size:14px;font-weight:400;color:var(--color-muted)}
+.ar-branch p{margin:0;font-size:12px;line-height:1.45;color:var(--color-muted)}
 .ar-branch-label{font-size:12px;text-transform:uppercase;letter-spacing:.03em;font-weight:700;color:var(--color-muted)}
-.ar-branch.is-taken{opacity:1;border-style:solid;border-width:1.5px}
+.ar-branch.is-taken{border-style:solid;border-width:1.5px}
+.ar-branch.is-taken strong{font-weight:700;color:var(--color-ink)}
 .ar-branch.is-yes.is-taken{border-color:var(--pass);background:var(--pass-bg)}
 .ar-branch.is-yes.is-taken .ar-branch-label{color:var(--pass)}
 .ar-branch.is-no.is-taken{border-color:var(--fail);background:var(--fail-bg)}
@@ -186,7 +187,7 @@
 .ar-square.is-fail{background:var(--fail)}
 .ar-square.is-rehearsal{background:repeating-linear-gradient(135deg,var(--fail) 0 3px,rgba(160,60,40,.25) 3px 6px)}
 .ar-square.is-on{outline:2px solid var(--color-ink);outline-offset:2px}
-.airport-replay .ar-legend{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:rgba(26,26,23,.62)}
+.airport-replay .ar-legend{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--color-muted)}
 .ar-legend li{display:flex;align-items:center;gap:6px}
 .ar-legend .ar-square{width:12px;height:12px;cursor:default}
 

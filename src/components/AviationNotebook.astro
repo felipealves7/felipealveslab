@@ -55,7 +55,7 @@ const rebuildProved = inc.passed === true && inc.update_delete_insert_verified =
             {stage.shown.map((cell) => (
               <div class="lab-notebook-cell">
                 <div class="lab-notebook-file"><code>{cell.file}</code><span>{cell.lines}</span><a href={cell.url} target="_blank" rel="noreferrer">View file ↗</a></div>
-                <pre><code>{cell.code}</code></pre>
+                <pre tabindex="0" role="region" aria-label={`${cell.file}, ${cell.lines}`}><code>{cell.code}</code></pre>
               </div>
             ))}
           </div>

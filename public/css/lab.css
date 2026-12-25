@@ -248,7 +248,7 @@
    chart, keys and terms. The frame of every chart is in base.css. ---------- */
 .altair-caption{display:grid;gap:2px;margin:0 0 8px}
 .altair-caption strong{font-size:15px;line-height:1.3;color:var(--color-ink)}
-.altair-caption span{font-size:12px;line-height:1.45;color:rgba(26,26,23,.66)}
+.altair-caption span{font-size:12px;line-height:1.45;color:var(--color-muted)}
 .altair-figure--compact .altair-caption strong{font-size:14px}
 .altair-controls{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
 .altair-controls button{cursor:pointer;border:1px solid var(--color-rule);background:var(--color-paper);color:var(--color-ink);padding:7px 13px;min-height:36px;font:700 12px/1.2 var(--font-sans)}
@@ -260,19 +260,19 @@
 .altair-tip{position:absolute;top:34px;left:0;display:grid;gap:2px;max-width:min(300px,calc(100% - 8px));width:max-content;padding:8px 10px;background:var(--color-ink);color:rgba(255,255,255,.74);border-radius:6px;font-size:12px;line-height:1.35;font-variant-numeric:tabular-nums;pointer-events:none;z-index:2}
 .altair-tip strong,.altair-tip b{color:var(--color-paper);font-weight:700}
 .altair-tip strong{margin-bottom:2px;white-space:normal;max-width:260px}
-.altair-figure .altair-hint,.altair-figure .altair-note,.altair-figure .altair-source{font-size:12px;line-height:1.45;color:rgba(26,26,23,.62);margin:8px 0 0}
-.altair-figure .altair-note{color:rgba(26,26,23,.72)}
+.altair-figure .altair-hint,.altair-figure .altair-note,.altair-figure .altair-source{font-size:12px;line-height:1.45;color:var(--color-muted);margin:8px 0 0}
+.altair-figure .altair-note{color:var(--color-muted)}
 .altair-table{margin:10px 0 0;overflow-x:auto}
 .altair-table summary{padding:6px 0;cursor:pointer;font-size:12px;font-weight:700;color:var(--color-mark)}
 .altair-table table{width:100%;border-collapse:collapse;margin:8px 0;font-size:13px;font-variant-numeric:tabular-nums}
 .altair-table th,.altair-table td{text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid var(--color-rule);vertical-align:top}
-.altair-table p{font-size:12px;margin:0;color:rgba(26,26,23,.62)}
+.altair-table p{font-size:12px;margin:0;color:var(--color-muted)}
 .altair-figure code{font-size:max(12px,.92em)}
 .altair-figure--section{max-width:900px;margin:0}
 .altair-terms{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px 22px;margin:14px 0 0;font-size:12px;line-height:1.45}
 .altair-terms dt{font-weight:700;color:var(--color-ink)}
-.altair-terms dd{margin:2px 0 0;color:rgba(26,26,23,.66)}
-.altair-keys{list-style:none;display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0 0;padding:0;font-size:12px;line-height:1.4;color:rgba(26,26,23,.72)}
+.altair-terms dd{margin:2px 0 0;color:var(--color-muted)}
+.altair-keys{list-style:none;display:flex;flex-wrap:wrap;gap:6px 18px;margin:10px 0 0;padding:0;font-size:12px;line-height:1.4;color:var(--color-muted)}
 .altair-keys li{display:inline-flex;align-items:center;gap:7px}
 .altair-key{display:inline-block;width:12px;height:12px;border-radius:2px;flex:none}
 .altair-key--ink{background:var(--color-ink)}
@@ -283,7 +283,7 @@
 .pld-live{margin:18px 0 8px}
 .pld-block{margin:34px 0 0}
 .pld-block h3{font-size:var(--fs-title);margin:0 0 6px}
-.pld-intro,.pld-empty,.pld-fresh-note{font-size:13px;line-height:1.5;color:rgba(26,26,23,.68);margin:0 0 12px}
+.pld-intro,.pld-empty,.pld-fresh-note{font-size:13px;line-height:1.5;color:var(--color-muted);margin:0 0 12px}
 .pld-empty{padding:12px 14px;border:1px dashed var(--color-rule);border-radius:6px}
 .pld-label{font-size:12px;text-transform:uppercase;letter-spacing:.03em;font-weight:700;color:var(--color-mark);margin:12px 0 4px}
 .pld-fresh{display:grid;gap:6px;padding:14px 16px;border:1px solid var(--color-rule);border-radius:8px;background:var(--color-paper)}
@@ -292,7 +292,7 @@
 .pld-badge--pass{color:#2f6b2f}
 .pld-badge--fail{color:#a3302b}
 .pld-badge--warn{color:#8a5a00}
-.pld-badge--skip{color:rgba(26,26,23,.62)}
+.pld-badge--skip{color:var(--color-muted)}
 .pld-switch{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
 .pld-switch button{cursor:pointer;border:1px solid var(--color-rule);background:var(--color-paper);color:var(--color-ink);border-radius:999px;padding:7px 13px;font:700 12px/1.2 var(--font-sans)}
 .pld-switch button:hover{border-color:rgba(26,26,23,.4)}
@@ -302,7 +302,7 @@
 .pld-causes{margin:0 0 8px;padding-left:18px;font-size:14px}
 .pld-table-wrap{overflow-x:auto}
 .lab-prose .pld-table-wrap table{font-size:13px;margin:8px 0}
-.lab-prose .pld-table-wrap td small{color:rgba(26,26,23,.62)}
+.lab-prose .pld-table-wrap td small{color:var(--color-muted)}
 .pld-years td:nth-child(n+3),.pld-years th:nth-child(n+3){text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pld-checks td:nth-child(3),.pld-checks td:nth-child(4){white-space:nowrap}
 

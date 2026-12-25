@@ -18,6 +18,9 @@ test('wrapTables puts every table in a labelled box that scrolls sideways, conte
   const out = wrapTables(html);
   assert.equal(count(out, new RegExp(`<div class="${TABLE_SCROLL_CLASS}" role="region" aria-label="[^"]+" tabindex="0"><table`, 'g')), 2);
   assert.equal(count(out, /<\/table><\/div>/g), 2);
+  // Someone who hears the page can tell the boxes apart.
+  const names = [...out.matchAll(/aria-label="([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(new Set(names).size, names.length);
   assert.equal(out.replace(/<div class="lab-table-scroll"[^>]*>|<\/div>/g, ''), html);
   assert.equal(wrapTables('<p>no tables</p>'), '<p>no tables</p>');
 });

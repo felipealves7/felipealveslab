@@ -118,3 +118,10 @@ test('no text is set under 12 px, on any page', () => {
   // The charts are drawn at their own size, with words of 12 px too (charts/theme.py).
   assert.match(read('charts/theme.py'), /^SIZE = 12$/m);
 });
+
+test('text is ink or the one quieter colour, never see-through ink, so it always stands out from the paper', () => {
+  for (const f of readdirSync(new URL('../public/css/', import.meta.url)).filter((x) => x.endsWith('.css'))) {
+    const css = read(`public/css/${f}`).replace(/\/\*[^]*?\*\//g, '');
+    assert.doesNotMatch(css, /[;{]color:rgba\(26,26,23/, f);
+  }
+});
