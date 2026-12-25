@@ -15,7 +15,7 @@
 .fb-table tbody tr:not(.fb-part)>*{font-weight:700}
 .fb-table tbody .fb-part th{padding-left:14px}
 .fb-table [data-fb-on="true"]{color:var(--color-ink);background:var(--color-paper)}
-.fb-title{margin:6px 0 0;font-size:var(--fs-small);font-weight:700;line-height:1.3}
+.case .fb-frame>.fb-title{margin:6px 0 0;font-size:var(--fs-small);font-weight:700;line-height:1.3}
 .fb-bags{display:grid;grid-template-columns:minmax(0,1fr);gap:0 20px;margin:0;padding:0;list-style:none;font-size:var(--fs-small);line-height:1.45}
 .fb-bags li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0 12px;align-items:baseline;padding:8px 10px;background:var(--color-paper);border-bottom:1px solid var(--frame-rule);font-variant-numeric:tabular-nums}
 .fb-bags li[data-fb-alert="true"]{box-shadow:inset 4px 0 0 var(--color-ink)}
