@@ -119,6 +119,7 @@ test('the numbers quoted in the prose are the computed ones', () => {
   assert.equal(Math.round((perQuestion * 50) / 100) * 100, 3000);
   assert.match(page, /about 60 neurons a question/);
   assert.match(page, /would use about 3,000/);
+  assert.ok(page.includes(`about 60 neurons a question for the live box's model and prompt (${runs.get(23).usage.neurons.toLocaleString('en-US')} neurons over 47 questions, at list rates)`));
   // Gains of the candidate prompt over the baseline.
   assert.equal(runs.get(4).rightOnAllFour - runs.get(3).rightOnAllFour, 4);
   assert.equal(runs.get(7).rightOnAllFour - runs.get(6).rightOnAllFour, 3);

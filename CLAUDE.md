@@ -109,20 +109,21 @@ calls for. The work is shown where a professional would do it, not rebuilt as a 
   services. A line under the embed names the service it loads from.
 - Where the tool's phone layout does not work yet, phones show the still and a link until it is
   fixed, and the pull request says so.
-- Beyond the one build-time chart (below) and the picture that opens a Work case, visuals live in the
-  main artifact, not in hand-built HTML. Pages built before this rule keep their extra charts until
-  Felipe asks to move them.
+- Beyond the one build-time chart (below) and the picture that opens a Work case or a short Lab page,
+  visuals live in the main artifact, not in hand-built HTML. Pages built before this rule keep their
+  extra charts until Felipe asks to move them.
 - **Every Work case is a short page**, laid out by `src/layouts/CaseLayout.astro` in this order: the
   work's professional name, the employer and the years on one small line; a title anyone could repeat
   at dinner; one picture under it that shows what the title says; three short paragraphs in Felipe's
   voice, held to the same check as a Lab page's opening; the facts, ending with the tools and methods
   really used; the live artifact, where the case has one; and everything else folded, with nothing
   lost. A fold's title says what is inside it.
-- **That picture shows data, never decoration.** It is drawn at build time in `src/lib/pictures/`, once
-  for a phone and once for a wide screen, from the same data the page explains, and its caption says
-  when the data is synthetic. It reads without a legend: ink for what is ordinary, one orange for the
-  one thing the page is about, and a few labels in everyday words. `scripts/work.test.mjs` checks the
-  page and `scripts/pictures.test.mjs` the pictures.
+- **That picture shows data, never decoration**, on a Work case and on a short Lab page alike. It is
+  drawn at build time in `src/lib/pictures/`, once for a phone and once for a wide screen, from the
+  same data the page explains, and its caption says when the data is synthetic. It reads without a
+  legend: ink for what is ordinary, one orange for the one thing the page is about, and a few labels
+  in everyday words. `scripts/work.test.mjs` checks the page and `scripts/pictures.test.mjs` the
+  pictures.
 - **Work case pages may add interactive explainers.** A Work case page may carry up to two small
   explainers built in the page's own HTML, CSS and JavaScript: one idea the reader can try, such as
   sorting, switching a view or stepping through a rule, on synthetic data kept in the repository and
@@ -175,20 +176,41 @@ headings instead, in this order:
 5. `## The Return`: what the result changes for the people it touches
 6. `## How it was built`: the link to the pull request and the running cost (rule 8 applies)
 
+**Short pages** (front matter `format: short`). The standard for a result that one still picture can
+show. A short page is laid out like a Work case (`src/components/ShortPage.astro`): what the work is
+called and the month of its data on one small line; a title anyone could repeat at dinner; one picture
+under it that shows what the title says; a few short paragraphs beside the facts; one piece the reader
+can use, where there is one; and everything else folded, with nothing lost. Its Markdown has these
+parts, in this order, and `scripts/check-content.mjs` enforces them:
+
+1. `## What I found`: the words, as plain paragraphs, held to the check on the opening. One `###`
+   heading may follow them: the piece that stays open
+2. Folds, each a `##` heading of the page's own that says what is inside: often the question a reader
+   would ask next, or the main artifact
+3. `## How I know`, `## What could make this wrong` and `## How it was built`, also folded: last, in this
+   order, holding what those sections hold on other pages
+
+Its front matter adds `subject` (the work's professional name), `caption` (what a mark in the picture
+stands for, its source and date), `facts` (two to four, the running cost among them), `skills` (the
+tools and methods really used) and `code` (the folder of its pipeline). `scripts/short-pages.test.mjs`
+checks the layout and that every short page has its picture.
+
 **Story pages** (front matter `format: story`, in either series). A result whose data has one shape
 that surprises at first sight can be told as a story: one picture stays on the screen, the scroll
 moves it one short sentence at a time, and the last step hands it to the reader to drag. Every other
-result keeps the sections above. A story page has these parts, in this order, and
+result is a short page or keeps the sections above. A story page has these parts, in this order, and
 `scripts/check-content.mjs` enforces them and their lengths (`STORY_LIMITS`):
 
 1. `## The story`: the picture's caption, then 5 to 12 steps, each a `###` line and one short
    paragraph. The words follow one day, one place or one person before they widen, and the last step
    is the reader's turn
 2. Two to four questions a reader would ask next, each a `##` heading that ends in a question mark,
-   answered in everyday words: could it be something else, does it reach me, what changes
+   answered in everyday words: could it be something else, does it reach me, what changes. An answer
+   may end with a panel the page fills in, such as the first questions of Ask this lab
 3. `## If you want to check my work`: everything technical, folded. How I know, What could make this
    wrong and How it was built, in this order, hold what those sections hold on other pages; other
-   folds may sit between them
+   folds may sit between them. The front matter's `skills`, the tools and methods really used, show
+   beside them
 
 The picture shows the real data, with nothing on it that isn't needed: readable without a legend, each
 colour with one meaning, labels in everyday words. It is drawn in plain JavaScript with no library and
@@ -206,8 +228,8 @@ this variant with the first Human Variable lab.
 
 **Every lab page shows one chart in its HTML at build time**: an SVG drawn from cached data, with
 no JavaScript needed, readable at 375 px wide, in `## See it` or `## The Experiment`; on a story
-page, the picture's still. Other visuals come from the main artifact. Each brief names the main
-artifact's tool and the reason.
+page, the picture's still; on a short page, the picture under its title. Other visuals come from the
+main artifact. Each brief names the main artifact's tool and the reason.
 
 Front matter must state `type` (`production-like demo`, `research study` or `experiment`), the data
 source, its licence, its freshness date, and whether the data is synthetic. Synthetic data is

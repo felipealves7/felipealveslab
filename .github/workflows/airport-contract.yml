@@ -77,6 +77,14 @@ jobs:
           echo "The contract failed. The run was recorded with its causes; see the log above."
           exit 1
 
+      # The lengths behind the picture on the page, from the day's list. Printed, not saved: the copy in
+      # the repository changes only when someone commits a newer one.
+      - name: Print the runway lengths for the page's picture
+        if: github.event_name == 'pull_request'
+        run: |
+          node pipelines/airport-contract/lengths.mjs
+          cat data/airport-contract/runway-lengths.json
+
   save:
     needs: check
     # Runs after a passed or a failed contract, never on pull requests, never when nothing was recorded.

@@ -2,8 +2,6 @@
    (charts/theme.py), framed here in the page's type, with the page's timeline, check list and boxes.
    lab.css sets the venture's labels in the Lab's mono. Colours from tokens.css. */
 
-.cs-subhead{font-family:var(--font-sans);font-weight:400;font-size:30px;line-height:1.08;letter-spacing:-.03em;margin:46px 0 12px}
-
 /* Figure frame for the Altair charts (src/lib/charts/sinalvo.mjs) */
 .cs-figure.altair-figure{margin:30px 0 26px;max-width:760px}
 .cs-figure .altair-caption{gap:6px;margin:0 0 14px}
@@ -48,5 +46,4 @@
   .cs-check{grid-template-columns:40px minmax(0,1fr);column-gap:12px}
   .cs-check-n{font-size:24px}
   .cs-verdict{grid-column:2;justify-self:start}
-  .cs-subhead{font-size:27px;margin-top:38px}
 }

@@ -1,4 +1,5 @@
-// The lockdown and power-load page: every figure on it comes from data/power-lockdown/results.json.
+// The lockdown and power-load page: every figure in its story comes from data/power-lockdown/story.json, and every
+// other one from results.json. The picture and the story's shape are in scripts/story-pages.test.mjs.
 // Run: node --test scripts/power-page.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -16,6 +17,82 @@ const page = read('src/content/lab/brazil-lockdown-power-load.md');
 const pct = (v) => `${v < 0 ? '−' : '+'}${Math.abs(v).toFixed(2)}%`;
 const int = (n) => new Intl.NumberFormat('en-GB').format(n);
 
+// ---------- The story ----------
+const s = JSON.parse(read('data/power-lockdown/story.json'));
+const has = (text) => assert.ok(page.includes(text), `the page should say: ${text}`);
+const front = (key) => new RegExp(`^${key}: "(.*)"$`, 'm').exec(page)[1];
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July'];
+const day = (iso) => `${Number(iso.slice(8))} ${MONTHS[Number(iso.slice(5, 7)) - 1]}`;
+
+test('the title, the finding and the answer quote the saved weekend', () => {
+  const { weekend: w } = s, about = (x) => Math.round(Math.abs(x));
+  assert.equal(front('title'), `In 2020, Brazil had a weekend that lasted ${w.days} days.`);
+  assert.equal(front('finding'), `From ${day(w.from)} to ${day(w.to)} 2020, the power Brazil used looked like a weekend every single day. It still fell less than the economy: about ${about(r.levels.BR.month.fall_pct)}% in April, against ${about(r.activity.months[1].fall_pct)}%.`);
+  assert.equal(front('  value'), `${w.days} days`);
+  assert.ok(front('  label').endsWith(`from ${day(w.from)} to ${day(w.to)} 2020`));
+  has(`Overall, April ran about ${about(r.levels.BR.month.fall_pct)}% below normal on the grid and ${about(r.activity.months[1].fall_pct)}% in the economy.`);
+});
+
+test('every number in the story is the saved one', () => {
+  const { weekend: w, ordinary, days, april } = s, first = days.findIndex(([d]) => d === w.from);
+  has(`These are ${ordinary['03'].workday.length} of them, from March 2018 and 2019.`);
+  // The blackout: one of those lines loses a fifth of its power between three and four in the afternoon.
+  const cliff = ordinary['03'].workday.filter((v) => v[16] < v[15] * 0.85);
+  assert.equal(cliff.length, 1);
+  assert.ok(ordinary['03'].saturday.concat(ordinary['03'].sunday).every((v) => v.indexOf(Math.max(...v)) === 19), 'March weekends are busiest from seven, after dark');
+  has(`From ${day(w.from)} to ${day(w.to)}, not one day looked like a workday. ${w.workdays} of those ${w.days} should have been.`);
+  assert.ok(days.slice(first, first + w.days).every(([, looks]) => looks !== 'workday'));
+  has(`Brazil used ${Math.round(100 + april.fallPct)}% of its normal power.`);
+  assert.equal(Math.round(100 + r.levels.BR.month.fall_pct), Math.round(100 + april.fallPct), 'the whole month says the same');
+});
+
+test('the answers under the story: its hours, the trial on ordinary days and the strike', () => {
+  const { byHoursAlone: h, test: { typical: t } } = s;
+  has(`${h.asWeekend} of the ${h.workdays} workdays from ${day(h.from)} to ${day(h.to)} still pass for a weekend. After that, ${h.after.asWeekend} of ${h.after.workdays} do.`);
+  const late = s.days.filter(([d, looks]) => d >= '2020-04-22' && d <= s.weekend.to && looks === 'saturday').length;
+  assert.ok(late > 0.8 * h.after.workdays, 'most of those days had a Saturday’s power');
+  // Back to normal: the first month at or above the same month of the two years before.
+  has("It was August before power use was back to normal.");
+  assert.match(overviews.starters.map((x) => x.text).join(' '), /In August 2020, when Brazil's power use was 0\.51% above normal/);
+  has(`I took ${t.days} ordinary days of 2018 and 2019 and hid their names. It told a workday from a weekend ${t.workOrWeekend} times.`);
+  const misses = t.workdaysAsWeekend, strike = misses.filter((d) => d >= '2018-05-21' && d <= '2018-05-30');
+  assert.equal(t.days - t.workOrWeekend, misses.length, 'every miss is a workday taken for a weekend');
+  assert.equal(strike.length * 2, misses.length);
+  has(`Half of the ${misses.length} misses sit in ten days of May 2018`);
+});
+
+test('the checks quote the saved reading: the trial, the yardsticks, April and what would move it', () => {
+  const { test: t, yardsticks, after, before, byHoursAlone: h, april: a, scaled } = s, sum = (o, ...hours) => hours.reduce((x, k) => x + (o[k] ?? 0), 0);
+  for (const [name, key] of [['The amount and the hours (used here)', 'typical'], ['The amount alone', 'amount'], ['The hours alone, each day divided by its own average', 'hours']]) {
+    has(`| ${name} | ${t[key].right} of ${t[key].days} | ${t[key].workOrWeekend} of ${t[key].days} | ${t[key].workdaysAsWeekend.length} of ${t[key].workdays} |`);
+  }
+  has(`none of the ${before.workdays} workdays from 2 to 20 March reads as a weekend`);
+  assert.equal(before.asWeekend, 0);
+  has(`${after.asWeekend.length} of the ${after.workdays} to the end of October do: 8, 15 to 19 and 30 June`);
+  assert.deepEqual(after.asWeekend.map((d) => d.slice(5)), ['06-08', '06-15', '06-16', '06-17', '06-18', '06-19', '06-30']);
+  assert.deepEqual(t.typical.workdaysAsWeekend.map((d) => d.slice(2)), ['18-04-16', '18-04-17', '18-04-18', ...[21, 22, 23, 24, 25, 28, 29, 30].map((x) => `18-05-${x}`), '18-09-05', '18-09-06', '19-03-22', '19-07-08', '19-07-09']);
+  has('The others are 16 to 18 April and 5 and 6 September 2018, and 22 March and 8 and 9 July 2019.');
+  const [y18, y19] = [t.typical.longest['2018'], t.typical.longest['2019']];
+  has(`**The longest false weekend** is ${y18.days} days, from ${day(y18.from)} to ${day(y18.to)} 2018, around that strike. In 2019 it's ${y19.days} days, at Carnival.`);
+  assert.deepEqual([y19.from, y19.to], ['2019-03-02', '2019-03-05']);
+  const count = (n) => yardsticks.filter((y) => y.days === n).length;
+  assert.deepEqual([yardsticks.length, count(74), count(75), count(80)], [15, 10, 4, 1]);
+  has(`The weekend starts on 21 March in all 15. It lasts 74 days in ten of them, 75 in four and 80 in one.`);
+  has(`From ${day(h.from)} to ${day(h.to)}, ${h.asWeekend} of ${h.workdays} workdays read as a weekend; from 22 April to 2 June, ${h.after.asWeekend} of ${h.after.workdays}.`);
+  has(`April has ${s.ordinary['04'].workday.length} workdays, ${s.ordinary['04'].saturday.length} Saturdays and ${s.ordinary['04'].sunday.length} Sundays`);
+  const b = a.busiestHour;
+  has(`On ${sum(b.normalWorkdays, 14, 15)} of ${a.normalWorkdays} ordinary April workdays it's 2 or 3 pm. On all ${sum(b.workdays, 18, 19)} workdays of April 2020 it was 6 or 7 pm, as on all ${sum(b.saturdays, 18, 19)} ordinary April Saturdays.`);
+  assert.equal(sum(b.workdays, 18, 19), a.workdays);
+  has(`**${a.underAnAverageSaturday} of those ${a.workdays} workdays used less power than an average April Saturday.**`);
+  const [deepest, mildest] = [Math.min(...a.fallByHourPct), Math.max(...a.fallByHourPct)];
+  has(`was ${Math.abs(a.fallPct)}% below the average April workday of 2018 and 2019: ${Math.abs(deepest)}% at 11 am, ${Math.abs(mildest)}% at midnight`);
+  assert.deepEqual([a.fallByHourPct.indexOf(deepest), a.fallByHourPct.indexOf(mildest)], [11, 0]);
+  const at = (scale) => scaled.find((x) => x.scale === scale).days;
+  has(`going to use 3% less power in 2020 anyway, the unbroken run would be ${at(1.03)} days. If it had been going to use 3% more, it would be ${at(0.97)}. A percentage point either way makes it ${at(1.01)} to ${at(0.99)}.`);
+  assert.match(read('public/js/story-weekend.js'), /cut: 46,[^]*cut: 40 \}/);
+});
+
+// ---------- The checks ----------
 test('the level-of-detail table matches the saved results', () => {
   const L = r.levels.BR;
   assert.ok(page.includes(`| Hour | ${pct(L.hour.fall_pct)} | 9 Apr 2020, ${String(L.hour.hour).padStart(2, '0')}:00 | ${int(L.hour.of)} comparable hours |`));
@@ -107,7 +184,7 @@ test('the figures around the panel match its answers', () => {
   assert.match(by.R04.text, /over 366 days/);
   assert.match(by.R05.text, /over 12 months/);
   assert.ok(by.R01.text.includes('−12.71%'));
-  assert.ok(page.includes(`The headline, ${pct(r.levels.BR.month.fall_pct)}, uses the average of 2018 and 2019`));
+  assert.ok(page.includes(`Everywhere else on this page April is ${pct(r.levels.BR.month.fall_pct)}, because normal is the average of 2018 and 2019`));
 });
 
 test("the panel's score matches the saved test run", () => {

@@ -16,6 +16,7 @@ dataLicence: "CC BY 4.0 for CCEE and Creative Commons Attribution for ONS, as na
 dataFreshness: 2026-11-14
 synthetic: false
 limits: "One of Brazil's four price regions, the southeast. 1 September 2026 is an extreme day: the price touched its ceiling on 3 of 318 days. On a normal day of 2026 the most expensive hour cost 4.3 times the cheapest, and in October and November the price was mostly flat again."
+skills: "Three public sources joined hour by hour, a data contract on the prices, and JavaScript for the pipeline and the picture"
 runningCost: "US$0 a month. The page reads saved data. No scheduled job and no live service."
 builtBy: "https://github.com/felipealves7/felipealveslab/pull/131"
 published: 2026-12-24

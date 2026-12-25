@@ -12,6 +12,7 @@ import { makeRun } from '../../../pipelines/airport-contract/record.mjs';
 import { FAULTS, applyFaults } from '../../../pipelines/airport-contract/faults.mjs';
 import { readsById, REQUIRED_COLUMNS, MAX_AGE_DAYS } from '../../../pipelines/airport-contract/contract.mjs';
 import * as S from './summary.mjs';
+import { logRows, logAge } from './log.mjs';
 import { tokens } from './highlight.mjs';
 
 export const RUNS_URL = 'https://raw.githubusercontent.com/felipealves7/felipealveslab/airport-runs/results.json';
@@ -239,11 +240,11 @@ function fork(run) {
       h('div', { class: `ar-branch is-yes${pass ? ' is-taken' : ''}` },
         h('span', { class: 'ar-branch-label', text: 'Yes' }),
         h('strong', { text: 'Recorded as passed' }),
-        h('p', { text: 'Exit code 0. The freshness badge counts from this run.' })),
+        h('p', { text: 'Exit code 0. The log above counts its days from this run.' })),
       h('div', { class: `ar-branch is-no${pass ? '' : ' is-taken'}` },
         h('span', { class: 'ar-branch-label', text: 'No' }),
         h('strong', { text: 'Recorded as failed, with its causes' }),
-        h('p', { text: 'Exit code 1, so the weekly job shows red on GitHub. The badge keeps counting from the last pass.' }))));
+        h('p', { text: 'Exit code 1, so the weekly job shows red on GitHub. The log keeps counting from the last pass.' }))));
 }
 
 function causeList(run) {
@@ -270,7 +271,7 @@ export async function mountAirportReplay({ root = document.getElementById('airpo
     return;
   }
   const { data, source } = loaded;
-  updateHero(data);
+  updateLog(data);
 
   const realRun = S.latest(data, false);
   const rehearsal = S.latest(data, true);
@@ -577,17 +578,6 @@ export async function mountAirportReplay({ root = document.getElementById('airpo
   renderSteps();
   renderLive();
 
-  // Links elsewhere on the page, such as the hero's "Replay it", can open a given run.
-  document.querySelectorAll('[data-airport-run]').forEach((a) => a.addEventListener('click', (ev) => {
-    const key = a.getAttribute('data-airport-run') === 'rehearsal' ? 'rehearsal' : 'latest';
-    const run = key === 'rehearsal' ? rehearsal : realRun;
-    if (!run) return;
-    ev.preventDefault();
-    select(key, run, { animate: false });
-    root.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' });
-    replay();
-  }));
-
   // Play once when the replay first comes into view.
   if (typeof IntersectionObserver === 'function' && !reduceMotion()) {
     const io = new IntersectionObserver((entries) => {
@@ -597,35 +587,15 @@ export async function mountAirportReplay({ root = document.getElementById('airpo
   }
 }
 
-// ---------- the hero ----------
+// ---------- the log ----------
 
-// The hero is rendered at build time from the saved runs. When the weekly branch has a newer run,
-// the same functions fill it again here; the freshness badge is always worked out in the browser.
-export function updateHero(data, nowMs = Date.now()) {
-  const hero = document.querySelector('[data-airport-hero]');
-  if (!hero) return;
-  const set = (field, text) => hero.querySelectorAll(`[data-field="${field}"]`).forEach((n) => { n.textContent = text; });
-  const run = S.latest(data, false);
-  if (run) {
-    const n = S.counts(run);
-    set('status', run.status === 'pass' ? 'Pass' : 'Fail');
-    set('date', S.fmtDate(run.runDate));
-    set('headline', S.headline(run, READS));
-    set('rows', S.fmtInt(S.rowsChecked(run)));
-    set('rules', S.fmtInt(n.rules));
-    set('rules-split', `${n.tableRules} on whole files, ${n.rowRules} on every row`);
-    set('age', String(run.freshness.ageDays));
-    hero.querySelector('.ah-hero')?.classList.toggle('is-fail', run.status !== 'pass');
-  }
-  const rehearsal = S.latest(data, true);
-  if (rehearsal) set('rehearsal', S.headline(rehearsal, READS));
-  const badge = S.freshnessBadge(data, nowMs);
-  const badgeEl = hero.querySelector('[data-field="badge"]');
-  if (badgeEl) {
-    badgeEl.hidden = false;
-    badgeEl.className = `ah-badge is-${badge.state}`;
-    badgeEl.textContent = badge.state === 'none' ? 'No passed run saved'
-      : badge.state === 'stale' ? `Stale: last pass ${S.fmtDays(badge.days)} ago`
-        : `Fresh: last pass ${badge.days === 0 ? 'today' : `${S.fmtDays(badge.days)} ago`}`;
-  }
+// The log is written at build time from the runs saved with the page. When the weekly branch has newer ones, its rows
+// are filled again here; how long ago the last pass was is always worked out in the browser.
+export function updateLog(data, nowMs = Date.now()) {
+  const log = document.querySelector('[data-airport-log]');
+  if (!log) return;
+  log.querySelector('tbody').replaceChildren(...logRows(data).map((row) => h('tr', {}, row.map((text) => h('td', { text })))));
+  const age = log.querySelector('.run-log-age');
+  age.textContent = logAge(data, nowMs);
+  age.hidden = false;
 }

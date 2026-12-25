@@ -12,35 +12,16 @@ import {
   LEAD, benchOrder, benchSizes, metaParts, metaText, splitTitle, firstSentence, pullNumber, dayLabel,
   pldChecks, airportRuns, ledgerScores, benchArtifacts, kindId,
 } from '../src/lib/lab/bench.mjs';
+import { publicScore } from '../src/lib/pictures/exam.mjs';
 import { DEFAULT_WORKERS_AI_MODEL } from '../pipelines/ledger-api/worker.mjs';
+import { frontMatter } from './front-matter.mjs';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const json = (p) => JSON.parse(read(p));
 
-// The Lab pages as the content collection gives them to a page: { id, data }, with the fields the
-// cards read. Dates become UTC dates, as the schema's z.coerce.date() makes them.
-function frontMatter(markdown) {
-  const fm = /^---\r?\n([\s\S]*?)\r?\n---/.exec(markdown)?.[1] ?? '';
-  const data = {};
-  let parent = null;
-  const value = (raw) => {
-    const s = raw.trim().replace(/\s+#.*$/, '');
-    if (/^".*"$/.test(s)) return JSON.parse(s);
-    if (s === 'true' || s === 'false') return s === 'true';
-    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return new Date(`${s}T00:00:00Z`);
-    return s;
-  };
-  for (const line of fm.split(/\r?\n/)) {
-    if (!line.trim() || /^\s*#/.test(line)) continue;
-    const nested = /^\s+([\w-]+):\s*(.*)$/.exec(line);
-    if (nested && parent) { data[parent][nested[1]] = value(nested[2]); continue; }
-    const top = /^([\w-]+):\s*(.*)$/.exec(line);
-    if (top[2].trim() === '') { data[top[1]] = {}; parent = top[1]; } else { data[top[1]] = value(top[2]); parent = null; }
-  }
-  return data;
-}
+// The Lab pages as the content collection gives them to a page: { id, data }.
 const ids = readdirSync(new URL('../src/content/lab/', import.meta.url)).filter((f) => f.endsWith('.md') && !f.startsWith('_')).map((f) => f.replace(/\.md$/, ''));
-const entries = ids.map((id) => ({ id, data: frontMatter(read(`src/content/lab/${id}.md`)) }));
+const entries = ids.map((id) => ({ id, data: frontMatter(read(`src/content/lab/${id}.md`)).data }));
 const cards = siteCards(entries);
 const lab = labCards(cards);
 const by = Object.fromEntries(lab.map((c) => [c.slug, c]));
@@ -50,9 +31,10 @@ const saved = {
   airport: json('data/airport-contract/results.json'),
   ledgerEval: json('data/ledger-eval/results.json'),
   ledgerKeyword: json('data/ask-the-ledger/results.json'),
-  benchmark: { scored: json('data/ask-benchmark/2026-12/run.scores.json'), rescored: json('data/ask-benchmark/2026-12/run.rescored.json') },
+  benchmark: json('data/ask-benchmark/2026-12/run.scores.json'),
   aviationExternal: json('data/aviation-reliability/external.json'),
   power: json('data/power-by-hour/story.json'),
+  weekend: json('data/power-lockdown/story.json'),
 };
 const artifacts = benchArtifacts({ ...saved, records: RECORDS });
 
@@ -111,7 +93,7 @@ test('headlines: a "Name: question?" title shows its name above the question; an
   assert.deepEqual(splitTitle('The lost hour: does the spring clock change cost lives on the road?'), { name: 'The lost hour', headline: 'Does the spring clock change cost lives on the road?' });
   assert.deepEqual(splitTitle(by[LEAD].title), { name: null, headline: by[LEAD].title });
   assert.deepEqual(splitTitle('Flight reliability: what an average delay hides'), { name: null, headline: 'Flight reliability: what an average delay hides' });
-  assert.equal(splitTitle("Which demands bend? Brazil's power load in the 2020 lockdowns").name, null);
+  assert.equal(splitTitle('A question? And its answer').name, null);
   for (const c of lab) {
     const { name, headline } = splitTitle(c.title);
     assert.equal(name ? `${name}: ${headline[0].toLowerCase()}${headline.slice(1)}` : headline, c.title, `${c.slug}: the headline is the title's own words`);
@@ -137,14 +119,10 @@ test('Lab notes: the type, the data and its licence, the first sentence of the r
   assert.match(page, /\['Licence', d\.dataLicence\]/);
   assert.match(page, /\{ label: 'Cost', value: firstSentence\(d\.runningCost\) \}/);
   assert.match(page, /\{ label: 'Built in', value: `Pull request #\$\{pullNumber\(d\.builtBy\)\}`, href: d\.builtBy \}/);
-  // The airport and flight pages keep the facts their result pieces listed, now in Lab notes only.
-  assert.match(page, /\['Runs', 'Mondays, and after each change to the pipeline'\]/);
-  assert.match(page, /\['Limit', 'It checks shape, ranges and links, not whether a name or a coordinate is right'\]/);
+  // The flight page keeps the facts its result pieces listed, now in Lab notes only.
   assert.match(page, /\['Flights', flights \? `\$\{fmtInt\(flights\.flights\)\} scheduled, \$\{flights\.from\} to \$\{flights\.to\}` : ''\]/);
   assert.match(page, /\['Limit', 'It shows what changed, not why\. No airport or airline is blamed'\]/);
-  for (const hero of ['AirportHero', 'AviationHero']) {
-    assert.doesNotMatch(read(`src/components/${hero}.astro`), /<h1>|class="eyebrow"|class="a[hv]-facts"/, `${hero}: the Lab header has the title, Lab notes the facts`);
-  }
+  assert.doesNotMatch(read('src/components/AviationHero.astro'), /<h1>|class="eyebrow"|class="av-facts"/, 'the Lab header has the title, Lab notes the facts');
   const notes = read('src/components/LabNotes.astro');
   assert.match(notes, /<aside class="lab-notes" aria-labelledby="lab-notes-title">/);
   assert.match(notes, /<div><dt>\{r\.label\}<\/dt><dd>/);
@@ -160,13 +138,13 @@ test('each card shows an artifact from its piece’s saved results, and the numb
   assert.equal(squares.cells.length, saved.pld.contract.length);
   assert.equal(`${squares.cells.filter((x) => x.status === 'pass').length}/${squares.cells.length}`, by['brazil-power-price-contract'].answer.value);
   assert.equal(squares.text, `${squares.cells.filter((x) => x.status === 'pass').length} of ${squares.cells.length} checks passed`);
-  // Ask the Ledger: the December benchmark's governed data scores the answer; the open web scores its label's figure.
+  // Ask the Ledger: the 60 answers on public numbers, as the page's title and picture count them.
   const bars = artifacts['ask-the-ledger'];
-  const ledger = by['ask-the-ledger'];
-  assert.equal(`${bars.rows[0].right}/${bars.total}`, ledger.answer.value);
-  assert.equal(bars.rows[0].right, saved.benchmark.scored.setups.D.right);
-  assert.equal(bars.rows[1].right, saved.benchmark.scored.setups.B.right);
-  assert.match(ledger.answer.label, new RegExp(`With the open web: ${bars.rows[1].right}\\.`));
+  const [web, files] = [publicScore(saved.benchmark, 'B'), publicScore(saved.benchmark, 'D')];
+  assert.deepEqual(bars.rows.map((r) => [r.key, r.right]), [['web', web.right], ['files', files.right]]);
+  assert.deepEqual([bars.total, files.of], [web.of, web.of], 'both sat the same exam');
+  assert.equal(`${web.right} of ${bars.total}`, by['ask-the-ledger'].answer.value);
+  assert.ok(by['ask-the-ledger'].title.includes(`${web.right} answers out of ${web.of}`));
   assert.equal(ledgerScores(saved.ledgerEval, saved.ledgerKeyword).model.id, DEFAULT_WORKERS_AI_MODEL, 'the run scored is the live box’s model');
   assert.equal(bars.link.href, '/lab/ask-the-ledger#ask-your-own-question-live-box');
   assert.match(read('src/content/lab/ask-the-ledger.md'), /^### Ask your own question \(live box\)$/m, 'the link lands on the live box');
@@ -184,6 +162,12 @@ test('each card shows an artifact from its piece’s saved results, and the numb
   assert.match(drawing.svg, /^<svg class="story-drawing" viewBox="0 0 400 200" role="img" aria-label="A landscape made of 306 lines/);
   assert.equal(drawing.svg.split('stroke="#D64224"').length, 2, 'one orange line');
   assert.doesNotMatch(drawing.svg, /<text|<script/);
+  const calendar = artifacts['brazil-lockdown-power-load'];
+  assert.equal(calendar.type, 'drawing');
+  assert.match(calendar.svg, /^<svg class="story-drawing" viewBox="0 0 400 200" role="img" aria-label="A calendar made of 147 lines/);
+  // Of its 17 weeks, 12 have a stretch of the long weekend, each drawn as one orange line.
+  assert.equal(calendar.svg.split('stroke="#D64224"').length - 1, 12);
+  assert.doesNotMatch(calendar.svg, /<text|<script/);
   // A venture shows the line its record gives its artifact.
   for (const r of RECORDS.filter((x) => x.world === 'lab')) assert.deepEqual(artifacts[r.slug], { type: 'lines', lines: [r.artifact.label] });
   // Broken results are refused, not drawn.
@@ -236,10 +220,16 @@ test('every Lab page ends with the Work cases in its field and the next piece, n
   const page = read('src/pages/lab/[slug].astro');
   assert.match(page, /<LabHeader card=\{card\} answer=\{d\.answer\} finding=\{d\.finding \?\? d\.question\} notes=\{notes\} \/>/);
   assert.match(page, /const cases: \{ title: string; href: string \}\[\] = casesFor\(entry\.id\);/);
-  assert.match(page, /<h2 id="lab-related-title">From my work in the same field<\/h2>/);
-  assert.match(page, /\{cases\.map\(\(c\) => <li><a href=\{c\.href\}>\{c\.title\}<\/a><\/li>\)\}/, 'the case title only');
   assert.match(page, /const next = nextPiece\(entry\.id, cards\);/);
-  assert.match(page, /\{next && <NextPiece card=\{next\} \/>\}/);
+  // One ending, whatever the layout.
+  for (const [name, source] of [['a page with the Lab header', page], ...['StoryPage', 'ShortPage'].map((c) => [c, read(`src/components/${c}.astro`)])]) {
+    assert.equal(source.split('<LabEnd cases={cases} next={next} />').length, 2, `${name} ends with LabEnd, once`);
+    assert.doesNotMatch(source, /class="lab-end"|<NextPiece/, `${name} keeps no ending of its own`);
+  }
+  const end = read('src/components/LabEnd.astro');
+  assert.match(end, /<h2 id="lab-related-title">From my work in the same field<\/h2>/);
+  assert.match(end, /\{cases\.map\(\(c\) => <li><a href=\{c\.href\}>\{c\.title\}<\/a><\/li>\)\}/, 'the case title only');
+  assert.match(end, /\{next && <NextPiece card=\{next\} \/>\}/);
   const order = lab.map((c) => c.slug);
   order.forEach((slug, i) => assert.equal(nextPiece(slug, cards).slug, order[(i + 1) % order.length], `after ${slug}`));
   assert.equal(nextPiece('no-such-piece', cards), null);
@@ -259,21 +249,20 @@ test('Lab pages load the Lab’s styles, not the old design’s, and no page scr
   }
 });
 
-test('the venture: the Lab header with its Venture label, its facts as Lab notes, its own sections kept', () => {
+test('the venture: one short page like the others, with its facts, and its kind on its card', () => {
   const page = read('src/pages/case-studies/sinalvo.astro');
   assert.equal(by.sinalvo.kind, 'Venture');
   assert.equal(metaText(by.sinalvo), `Venture · Tenders · ${by.sinalvo.date} · Stopped`);
-  assert.match(page, /<LabHeader card=\{card\} title="Testing a data product in a week, and deciding not to build it\." notes=\{notes\}>/);
-  assert.match(page, /<p class="cs-wordmark" slot="kicker">sinalvo<span>\.<\/span><\/p>/);
-  for (const [label, value] of [['Role', 'Product lead, directing AI agents'], ['Data', '360,217 public notices · 3 public finance sources'], ['Effort', 'About 20 hours in one week · no money spent'], ['Outcome', 'Stopped before build']]) {
+  assert.equal(by.sinalvo.role, 'Product lead, directing AI agents');
+  assert.match(page, /\{ label: 'Role', value: card\.role \}/);
+  for (const [label, value] of [['Data', '360,217 public notices and 3 public finance sources'], ['Effort', 'About 20 hours in one week, no money spent'], ['Outcome', 'Stopped before build']]) {
     assert.ok(page.includes(`{ label: '${label}', value: '${value}' }`), `${label}: ${value}`);
   }
+  assert.match(page, /\{ label: 'Skills', value: '[^']{40,140}' \}/);
   assert.match(page, /css=\{\['lab', 'case-charts'\]\}/);
   assert.match(page, /bodyClass="lab-page lab-piece lab-venture"/);
-  assert.doesNotMatch(page, /class="case-hero|class="case-facts/);
-  for (const id of ['context', 'idea', 'approach', 'evidence', 'decision', 'what-changed', 'ownership', 'public-context', 'reflection']) {
-    assert.match(page, new RegExp(`<section class="case-section[^"]*" id="${id}">`), `the ${id} section is kept`);
-  }
+  assert.match(page, /cases=\{casesFor\('sinalvo'\)\}\s+next=\{nextPiece\('sinalvo', cards\)\}/);
+  assert.doesNotMatch(page, /<LabHeader|class="case-hero|class="case-facts/);
 });
 
 test('lab.css: only ink on the Lab orange, the check states point at the tokens, and no olive or beige', () => {

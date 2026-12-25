@@ -18,7 +18,7 @@ The benchmark behind the December result on `/lab/ask-the-ledger`: one model, Cl
 - **Licence of the files:** the answers, scores and code are this repository's (MIT), apart from the
   ODbL values above.
 - **Synthetic:** the ledger is; the public series are real.
-- **Cadence:** one saved folder per run of the whole set. The next is the rerun of 21 December 2026.
+- **Cadence:** one saved folder per run of the whole set. A rerun adds its own.
 
 ## Files
 
@@ -34,6 +34,10 @@ The benchmark behind the December result on `/lab/ask-the-ledger`: one model, Cl
   `questions.yaml`. The page reports these.
 - `run.rescored.json`: the same answers marked with the D07 and D09 word lists from pull request #114.
   `pipelines/ask-benchmark/test_saved_runs.py` marks the answers again and checks these totals.
+- `pairs.json`: the 13 practice questions on public numbers with what setups B and D answered, each three
+  times, for "Same question, two answers" on the page. Written by `pipelines/ask-benchmark/export_pairs.py`,
+  which leaves the sealed questions out. The right answers come from `run.references.json` and carry its
+  licences.
 
 To mark the answers again, copy `run.jsonl` and `run.references.json` to another folder first:
 `score.py` writes `run.scores.json` next to the file it reads.
