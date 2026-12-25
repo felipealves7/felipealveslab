@@ -23,6 +23,9 @@ export function monthLabel(date) {
   return `${MONTHS[date.getUTCMonth()]} ${date.getUTCFullYear()}`;
 }
 
+/** "November 2026": the same month as a sentence says it. */
+export const monthWords = (date) => new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(date);
+
 const day = (iso) => new Date(`${iso}T00:00:00Z`);
 
 /** The card for a Lab experiment page, from its collection entry ({ id, data }). */
@@ -251,6 +254,9 @@ export function nextPiece(slug, cards) {
   const i = lab.findIndex((c) => c.slug === slug);
   return i === -1 || lab.length < 2 ? null : lab[(i + 1) % lab.length];
 }
+
+/** A title as a heading shows it: one sentence goes without its full stop, and two or more keep theirs. */
+export const headline = (title) => (/[.!?]\s/.test(title) ? title : title.replace(/\.$/, ''));
 
 /** A figure in words: its value and what it measures ("−32% trading-agent leverage"), or the value alone. */
 export const figureText = (f) => (f.label ? `${f.value} ${f.label}` : f.value);

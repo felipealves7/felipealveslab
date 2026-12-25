@@ -1,6 +1,7 @@
 // The home page's subjects with their pieces, and the two ways on at the end of every piece's own page. The words come
 // from src/data/home.ts, titles and addresses from the pieces' records (siteCards() in src/lib/records.mjs).
 import { LINKED_FROM, MOST_PIECES, SHORTCUTS, SUBJECTS } from '../../data/home.ts';
+import { headline } from '../records.mjs';
 
 /** What would leave a piece out or show it twice. An empty list when the home page holds together. */
 export function homeProblems(cards, { subjects = SUBJECTS, linkedFrom = LINKED_FROM, shortcuts = SHORTCUTS } = {}) {
@@ -28,7 +29,7 @@ export function homeProblems(cards, { subjects = SUBJECTS, linkedFrom = LINKED_F
 const entry = (piece, card) => ({
   slug: card.slug,
   href: card.href,
-  title: piece?.title ?? card.title,
+  title: headline(piece?.title ?? card.title),
   own: card.world === 'lab',
   parent: card.parent ?? null,
   how: piece?.how ?? null,

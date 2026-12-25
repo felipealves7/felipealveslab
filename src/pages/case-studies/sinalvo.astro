@@ -9,7 +9,7 @@ import figures from '../../../data/sinalvo/figures.json';
 import AltairCharts from '../../components/AltairCharts.astro';
 import { sectorFigure, zoomFigure, paymentFigure } from '../../lib/charts/sinalvo.mjs';
 import { notices } from '../../lib/pictures/notices.mjs';
-import { siteCards, labCards, casesFor, nextPiece } from '../../lib/records.mjs';
+import { siteCards, labCards } from '../../lib/records.mjs';
 
 // The exhibits are Altair charts (charts/), drawn at build time from data/sinalvo/figures.json by
 // src/lib/charts/sinalvo.mjs and run in the browser by AltairCharts.
@@ -17,8 +17,7 @@ import { siteCards, labCards, casesFor, nextPiece } from '../../lib/records.mjs'
 const sectors = await sectorFigure(figures);
 const funnel = await zoomFigure(figures);
 const payment = await paymentFigure(figures);
-const cards = siteCards(await getCollection('lab'));
-const card = labCards(cards).find((c: { slug: string }) => c.slug === 'sinalvo');
+const card = labCards(siteCards(await getCollection('lab'))).find((c: { slug: string }) => c.slug === 'sinalvo');
 const facts = [
   { label: 'Role', value: card.role },
   { label: 'Data', value: '360,217 public notices and 3 public finance sources' },
@@ -37,14 +36,13 @@ const facts = [
   world="lab"
 >
 <ShortPage
+  slug="sinalvo"
   title={card.title}
   subject="Product test"
-  date={card.date}
+  date={card.published}
   picture={notices(figures)}
   caption="Every public notice in Brazil from 1 to 7 November 2026, one dot each"
   facts={facts}
-  cases={casesFor('sinalvo')}
-  next={nextPiece('sinalvo', cards)}
 >
   <Fragment slot="words">
     <p>The idea was a morning email. Brazil’s town halls, hospitals and ministries have to publish what they want to buy on one national website. I’d send each energy supplier the tenders worth bidding on, with a warning about the buyers who pay late. I even gave it a name: sinalvo.</p>

@@ -10,6 +10,8 @@ import { forty } from '../pictures/forty.mjs';
 import { stuck } from '../pictures/stuck.mjs';
 import { lists } from '../pictures/lists.mjs';
 import { payday } from '../pictures/payday.mjs';
+import { publicScore } from '../pictures/exam.mjs';
+import { drawnAs } from '../stories/weekend.mjs';
 import { days, outline } from './land.mjs';
 import { homeData } from './data.mjs';
 
@@ -46,8 +48,7 @@ export function reliability({ delay, cancelled }) {
 /** Runways: fifteen lengths drawn to one scale, the longest first, and a dot for each one listed as zero feet long. */
 export function runways({ lengths, zero }) {
   const n = 15;
-  const sorted = [...lengths].sort((a, b) => b - a);
-  const shown = range(n).map((i) => sorted[Math.floor(((i + 0.5) / n) * sorted.length)]);
+  const shown = range(n).map((i) => lengths[Math.floor(((i + 0.5) / n) * lengths.length)]);
   return small(shown.map((ft, i) => `<path class="d-line" d="M7 ${f1(6 + i * 3.6)}h${f1((ft / shown[0]) * 106)}"/>`).join('') + range(zero).map((i) => dot(7.6, 60.5 + i * 5, 1.9, 'd-one-dot')).join(''));
 }
 
@@ -67,21 +68,18 @@ export function lunch(story) {
   }).join('')}`);
 }
 
-/** April's working days, 2019 in ink and 2020 in orange, against the average Saturday of April 2018 and 2019. */
-export function saturday(load) {
-  const byDay = new Map();
-  for (const r of load) byDay.set(r.date, (byDay.get(r.date) ?? 0) + Number(r.mwh) / 1e3);
-  const holidays = ['2018-04-21', '2019-04-19', '2019-04-20', '2019-04-22', '2020-04-10', '2020-04-20', '2020-04-21'];
-  const april = (year, keep) => range(30).map((k) => `${year}-04-${String(k + 1).padStart(2, '0')}`)
-    .filter((d) => !holidays.includes(d) && keep(new Date(`${d}T00:00:00Z`).getUTCDay())).map((d) => byDay.get(d));
-  const saturdays = [2018, 2019].flatMap((y) => april(y, (day) => day === 6));
-  const level = saturdays.reduce((a, b) => a + b) / saturdays.length;
-  const [before, during] = [2019, 2020].map((y) => april(y, (day) => day % 6 !== 0));
-  const all = [...before, ...during];
-  const [low, high] = [Math.min(...all), Math.max(...all)];
-  const y = (v) => 82 - ((v - low) / (high - low)) * 74;
-  const row = (list, cls) => list.map((v, i) => dot(7 + (i * 106) / (list.length - 1), y(v), 2.5, cls)).join('');
-  return { under: during.filter((v) => v < level).length, of: during.length, svg: small(`<path class="d-line" d="M2 ${f1(y(level))}H118"/>${row(before, 'd-dot')}${row(during, 'd-one-dot')}`) };
+/** The long weekend: a dot for each day, a week to a column with Monday at the top. Open dots are days that looked like
+ *  a working day, full ones like a weekend, and the days in a row that did are orange. It ends with their last week. */
+export function weekend({ weekend: run, days: all }) {
+  const end = all.findIndex(([date]) => date === run.to);
+  const shown = all.slice(0, Math.ceil((end + 1) / 7) * 7);
+  const pitch = 120 / (shown.length / 7);
+  const wears = { work: 'd-line', rest: 'd-dot', long: 'd-one-dot' };
+  const dots = shown.map((day, i) => {
+    const as = drawnAs(day, run);
+    return dot((Math.floor(i / 7) + 0.5) * pitch, ((i % 7) + 0.5) * pitch, as === 'work' ? 2.7 : 3.3, wears[as]);
+  });
+  return svg(120, Math.ceil(7 * pitch), dots.join(''));
 }
 
 /** The exam: a circle for each answer, the right ones filled in. */
@@ -121,7 +119,7 @@ export function clock(story, { small = false } = {}) {
 }
 
 /** The large drawing of a subject's first piece, and the small one every piece has, by slug. */
-export function drawings({ power, crashes, load, lengths, flights, benchmark, figures }) {
+export function drawings({ power, crashes, lockdown, lengths, flights, scores, figures }) {
   return {
     large: {
       'aviation-platform': crop(permission, 'wide', '0 14 1000 466'),
@@ -141,8 +139,8 @@ export function drawings({ power, crashes, load, lengths, flights, benchmark, fi
       'aviation-reliability': reliability(flights),
       'airport-data-contract': runways(lengths),
       'brazil-power-lunch-and-dinner': lunch(power),
-      'brazil-lockdown-power-load': saturday(load).svg,
-      'ask-the-ledger': exam(benchmark),
+      'brazil-lockdown-power-load': weekend(lockdown),
+      'ask-the-ledger': exam(publicScore(scores, 'B')),
       sinalvo: ideas(figures),
     },
   };

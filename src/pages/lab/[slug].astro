@@ -2,13 +2,12 @@
 // A Lab page, in one of three layouts. With format: story it is told on a stage (StoryPage.astro). With
 // format: short it is one short page laid out like a Work case (ShortPage.astro), with its picture from
 // src/lib/pictures/. Any other page has the Lab header (the line of facts, the title, the answer's number with the
-// finding, and Lab notes), its own result pieces and its Markdown, then the Work cases in the same field and the next
-// piece. The card behind the header comes from src/lib/records.mjs, so the Lab, the home page and the page state the
-// same facts.
+// finding, and Lab notes), its own result pieces and its Markdown. Every page ends with two ways on (WaysOn.astro). The
+// card behind the header comes from src/lib/records.mjs, so the home page and the page state the same facts.
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import LabHeader from '../../components/LabHeader.astro';
-import LabEnd from '../../components/LabEnd.astro';
+import WaysOn from '../../components/WaysOn.astro';
 import AirportReplay from '../../components/AirportReplay.astro';
 import AviationHero from '../../components/AviationHero.astro';
 import AviationExplorer from '../../components/AviationExplorer.astro';
@@ -48,8 +47,8 @@ import { logHtml } from '../../lib/airport/log.mjs';
 import { exam } from '../../lib/pictures/exam.mjs';
 import { runways } from '../../lib/pictures/runways.mjs';
 import { zero } from '../../lib/pictures/zero.mjs';
-import { siteCards, labCards, casesFor, nextPiece, monthLabel } from '../../lib/records.mjs';
-import { dayLabel, firstSentence, pullNumber } from '../../lib/lab/bench.mjs';
+import { siteCards, labCards } from '../../lib/records.mjs';
+import { dayLabel, firstSentence, pullNumber } from '../../lib/lab/facts.mjs';
 import { parseMonths, overview, fmtInt } from '../../lib/aviation/metrics.mjs';
 
 export async function getStaticPaths() {
@@ -106,11 +105,7 @@ const PAGE_CSS: Record<string, string> = {
 };
 const css = ['lab', ...(PAGE_CSS[entry.id] ? [PAGE_CSS[entry.id]] : [])];
 
-// The piece's card, the Work cases in its field and the piece after it on the Lab.
-const cards = siteCards(await getCollection('lab'));
-const card = labCards(cards).find((c: { slug: string }) => c.slug === entry.id);
-const cases: { title: string; href: string }[] = casesFor(entry.id);
-const next = nextPiece(entry.id, cards);
+const card = labCards(siteCards(await getCollection('lab'))).find((c: { slug: string }) => c.slug === entry.id);
 
 // The facts beside a short page's words: its own, the skills, and its code.
 const shortFacts = [
@@ -152,9 +147,9 @@ const notes = [
   world="lab"
 >
   {story ? (
-    <StoryPage title={d.title} script={story.script} description={story.description} still={story.still} story={story.story} skills={d.skills} cases={cases} next={next} />
+    <StoryPage slug={entry.id} title={d.title} script={story.script} description={story.description} still={story.still} story={story.story} skills={d.skills} />
   ) : short ? (
-    <ShortPage title={d.title} subject={d.subject ?? ''} date={monthLabel(d.dataFreshness)} picture={short.picture} caption={d.caption ?? ''} facts={shortFacts} cases={cases} next={next}>
+    <ShortPage slug={entry.id} title={d.title} subject={d.subject ?? ''} date={d.dataFreshness} picture={short.picture} caption={d.caption ?? ''} facts={shortFacts}>
       <Fragment slot="words" set:html={short.words} />
       {short.open && (
         <section class="short-piece" aria-labelledby={short.open.id}>
@@ -177,7 +172,7 @@ const notes = [
       <section class="section-shell lab-body">
         <div class="lab-prose"><Fragment set:html={body} /></div>
       </section>
-      <LabEnd cases={cases} next={next} />
+      <WaysOn slug={entry.id} />
     </main>
   )}
   {isAirport && <AirportReplay />}

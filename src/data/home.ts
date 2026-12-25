@@ -49,12 +49,7 @@ export const SUBJECTS: readonly Subject[] = [
         how: 'A pipeline and a dashboard on 11.7 million US flights.',
         skills: 'SQL, dbt, Tableau',
       },
-      {
-        slug: 'airport-data-contract',
-        title: 'Six runways are zero feet long',
-        how: '19 rules that check a public list of the world’s runways every week.',
-        skills: 'data contract, GitHub Actions',
-      },
+      { slug: 'airport-data-contract', how: '19 rules that check a public list of the world’s runways every week.', skills: 'data contract, GitHub Actions' },
     ],
   },
   {
@@ -70,12 +65,7 @@ export const SUBJECTS: readonly Subject[] = [
         skills: 'SQL, SAS, data modelling',
       },
       { slug: 'brazil-power-lunch-and-dinner', how: 'The picture at the top of this page, in full: six years of hourly prices.', skills: 'JavaScript, public data' },
-      {
-        slug: 'brazil-lockdown-power-load',
-        title: 'In April 2020, Brazil’s working days used less power than a Saturday',
-        how: 'What lockdown did to power use, hour by hour.',
-        skills: 'dbt, DuckDB',
-      },
+      { slug: 'brazil-lockdown-power-load', how: 'What lockdown did to power use, hour by hour.', skills: 'dbt, DuckDB' },
     ],
   },
   {
@@ -90,18 +80,8 @@ export const SUBJECTS: readonly Subject[] = [
         how: 'Finding why the group’s cash forecast was off.',
         skills: 'SQL, Python, Dataiku',
       },
-      {
-        slug: 'ask-the-ledger',
-        title: 'I gave an AI the whole internet. It got 6 answers out of 60.',
-        how: 'An assistant for finance questions, and the exam I set it.',
-        skills: 'LLM evaluation, Python, dbt',
-      },
-      {
-        slug: 'sinalvo',
-        title: 'I spent a week trying to kill my own idea. It worked.',
-        how: 'A week of tests on 360,217 public notices, before spending any money.',
-        skills: 'product discovery',
-      },
+      { slug: 'ask-the-ledger', how: 'An assistant for finance questions, and the exam I set it.', skills: 'LLM evaluation, Python, dbt' },
+      { slug: 'sinalvo', how: 'A week of tests on 360,217 public notices, before spending any money.', skills: 'product discovery' },
     ],
   },
   {

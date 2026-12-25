@@ -5,10 +5,10 @@
 /* Figure frame for the Altair charts (src/lib/charts/sinalvo.mjs) */
 .cs-figure.altair-figure{margin:30px 0 26px;max-width:760px}
 .cs-figure .altair-caption{gap:6px;margin:0 0 14px}
-.cs-figure .altair-caption strong{font-family:var(--font-sans);font-weight:400;font-size:25px;line-height:1.1;letter-spacing:-.02em}
+.cs-figure .altair-caption strong{font-family:var(--font-sans);font-weight:400;font-size:25px;line-height:1.1;letter-spacing:var(--tight)}
 .cs-figure .altair-caption span{line-height:1.5;color:rgba(26,26,23,.62)}
 .cs-figure .altair-table thead th{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--color-mark)}
-.cs-figure .altair-table tbody th{font-weight:600}
+.cs-figure .altair-table tbody th{font-weight:700}
 
 /* Timeline strip */
 .cs-timeline{list-style:none;margin:36px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border-top:2px solid var(--color-ink)}
@@ -25,7 +25,7 @@
 .cs-check-meta{display:grid;gap:5px}
 .cs-check-n{font-family:var(--font-sans);font-size:28px;line-height:1;color:var(--color-ink)}
 .cs-check-meta>time,.cs-check-meta>span:last-child:not(.cs-check-n){font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:rgba(26,26,23,.55)}
-.cs-check-body h3{margin:0 0 4px;font-family:var(--font-sans);font-weight:400;font-size:21px;line-height:1.15;letter-spacing:-.01em;color:var(--color-ink)}
+.cs-check-body h3{margin:0 0 4px;font-family:var(--font-sans);font-weight:400;font-size:21px;line-height:1.15;letter-spacing:-.012em;color:var(--color-ink)}
 .cs-check-body p{margin:0;font-size:14px;line-height:1.5}
 .cs-verdict{justify-self:end;white-space:nowrap;padding:6px 10px;border:1px solid var(--color-mark);border-radius:999px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--color-mark)}
 .cs-verdict--warn{background:var(--color-ink);border-color:var(--color-ink);color:var(--color-paper)}
