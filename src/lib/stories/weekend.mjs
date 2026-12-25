@@ -28,7 +28,7 @@ export function picture({ weekend, days, ordinary, april }) {
   };
 }
 
-const INK = '#191919', ORANGE = '#D64224', GROUND = '#FBFAF7';
+const INK = '#191919', ORANGE = '#D23E20', GROUND = '#FBFAF7';
 /** Each kind of day: its line's colour, strength and width, and the ground under it, a light wash of its colour. */
 const STYLE = { work: [INK, 0.42, 0.8, GROUND], rest: [INK, 1, 1.3, '#E9E8E5'], long: [ORANGE, 1, 1.4, '#F5DED7'] };
 
@@ -53,12 +53,13 @@ function drawing(story, { rows = story.days.length / 7, width = 400, height, lef
     if (words && begins) months += `<text x="4" y="${base(r) - 4}">${MONTHS[Number(begins[0].slice(5, 7)) - 1].slice(0, 3)}</text>`;
   }
   const letters = words ? WEEKDAYS.map((d, i) => `<text x="${Math.round(left + (i + 0.5) * cell)}" y="${height - 8}" text-anchor="middle">${d.slice(0, 3)}</text>`).join('') : '';
-  const said = words ? `<g font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600" fill="${INK}">${months}${letters}</g>` : '';
+  const said = words ? `<g font-family="B612, system-ui, sans-serif" font-size="12.5" font-weight="700" fill="${INK}">${months}${letters}</g>` : '';
   return `<svg class="story-drawing" viewBox="0 0 ${width} ${height}" role="img" aria-label="${describe(story)}" xmlns="http://www.w3.org/2000/svg"><rect width="${width}" height="${height}" fill="${GROUND}"/><g transform="scale(.1)" stroke-linejoin="round">${body}</g>${said}</svg>`;
 }
 
 /** The still the page shows with no JavaScript, and on paper: the whole calendar. */
 export const still = (story) => drawing(story, { height: Math.round(66 + 17.5 * (story.days.length / 7 - 1) + 34), left: 40, right: 7.2, top: 66, step: 17.5, tall: 1.55, words: true });
 
-/** The same calendar to the end of June, lower and without its words, for the story's card. */
-export const card = (story) => drawing(story, { rows: 17, height: 200, left: 0, right: 0, top: 36, step: 10, tall: 0.92, thin: 0.9 });
+/** The same calendar to the end of June, wider and without its words, for the picture a shared link shows
+ *  (scripts/share-images.mjs). */
+export const share = (story) => drawing(story, { rows: 17, height: 210, left: 0, right: 0, top: 112, step: 6, tall: 0.6, thin: 0.9 });

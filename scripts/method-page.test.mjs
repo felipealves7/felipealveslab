@@ -18,9 +18,9 @@ test('the page is a static route, not an experiment in the content collection', 
   assert.equal(existsSync(root + 'src/content/lab/how-its-built.md'), false);
 });
 
-test('the Lab hub and the footer link to it, and every internal reference resolves', () => {
-  assert.match(read('src/components/SiteFooter.astro'), /href="\/lab\/how-its-built"/);
-  assert.match(read('src/pages/lab/index.astro'), /href="\/lab\/how-its-built"/);
+test('About links to it, the footer of every page leads to About, and every internal reference resolves', () => {
+  assert.match(read('src/pages/about.astro'), /<a href="\/lab\/how-its-built">/);
+  assert.match(read('src/components/SiteFooter.astro'), /<a href="\/about">About me, and how this site is made<\/a>/);
   assert.deepEqual(checkLinks(root).filter((p) => p.includes('how-its-built') || p.includes('lab-methodology')), []);
 });
 
@@ -28,7 +28,7 @@ test('the footer keeps its contact links, and Behind the Scenes is linked from A
   const footer = read('src/components/SiteFooter.astro');
   assert.match(footer, /mailto:hello@felipealveslab\.com/);
   assert.match(footer, /linkedin\.com\/in\/felipealves7/);
-  assert.match(footer, /href="\/cv\/felipe-alves-cv\.pdf" download/);
+  assert.match(footer, /href="\/cv\/felipe-alves-cv\.pdf"/);
   assert.match(read('src/pages/about.astro'), /href="\/behind-the-scenes"/);
 });
 
@@ -121,10 +121,9 @@ test('the page adds no script of its own', () => {
   assert.doesNotMatch(body, /\bscript="/);
 });
 
-test('section 03 says how many exhibits the Lab has, counted from the content collection', () => {
-  assert.match(page, /import \{ getCollection \} from 'astro:content'/);
-  assert.match(page, /const exhibitCount = \(await getCollection\('lab'\)\)\.length;/);
-  assert.match(body, /03 \/ Three of \{inWords\(exhibitCount\)\} exhibits/);
-  assert.match(body, /href="\/lab">All \{inWords\(exhibitCount\)\} exhibits in the Lab →/);
-  assert.doesNotMatch(body, /03 \/ Three exhibits</, 'no count typed by hand');
+test('section 03 shows three exhibits, and the way on is the whole list of pieces', () => {
+  assert.match(body, /03 \/ Three exhibits</);
+  const section = body.slice(body.indexOf('03 / Three exhibits'));
+  assert.equal((section.slice(0, section.indexOf('</section>')).match(/<article\b/g) ?? []).length, 3);
+  assert.match(body, /<a [^>]*href="\/#work">All the work, by subject →<\/a>/);
 });

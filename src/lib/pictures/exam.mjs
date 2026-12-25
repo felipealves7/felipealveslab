@@ -17,7 +17,7 @@ function draw(scores, { width, height, columns, pitch, radius, blocks, size, dro
     const [left, top] = blocks[k];
     return [
       words(left, top, String(right), { is: one ? 'big one' : 'big' }),
-      words(left + String(right).length * size * 0.58 + size * 0.24, top - size * 0.06, label),
+      words(left + String(right).length * size * 0.63 + size * 0.24, top - size * 0.06, label),
       Array.from({ length: of }, (_, i) => el('circle', {
         class: i >= right ? 'p-blank' : one ? 'p-one-disc' : 'p-people',
         cx: left + radius + (i % columns) * pitch,

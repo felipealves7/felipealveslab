@@ -4,14 +4,14 @@
 // page's Markdown (src/lib/lab/story.mjs), the picture's still, data and description from src/lib/stories/, and
 // the moving picture from public/js/story.js and the story's own script. With no JavaScript the same page is
 // the title, the still and the steps as text.
-import type { ComponentProps } from 'astro/types';
-import LabEnd from './LabEnd.astro';
+import WaysOn from './WaysOn.astro';
 import StoryPower from './StoryPower.astro';
 import StoryClock from './StoryClock.astro';
 import StoryWeekend from './StoryWeekend.astro';
 import { sentenceLines } from '../lib/lab/story.mjs';
 
 interface Props {
+  slug: string;
   title: string;
   /** Which picture: the name of the story's script in public/js. */
   script: 'story-power' | 'story-clock' | 'story-weekend';
@@ -22,11 +22,9 @@ interface Props {
   story: { caption: string; steps: { line: string; note: string }[]; rows: { id: string; title: string; html: string }[] };
   /** The tools and methods used, beside the checks. */
   skills?: string;
-  cases: ComponentProps<typeof LabEnd>['cases'];
-  next: ComponentProps<typeof LabEnd>['next'];
 }
 
-const { title, script, description, still, story, skills, cases, next } = Astro.props;
+const { slug, title, script, description, still, story, skills } = Astro.props;
 const last = story.steps.length - 1;
 // Two steps change as the page moves: the year or the day, while they go by, and the reader's own, at the end.
 const steps = story.steps.map(({ line, note }, i) => ({
@@ -64,7 +62,7 @@ const steps = story.steps.map(({ line, note }, i) => ({
           </div>
         </section>
       ))}
-      <LabEnd cases={cases} next={next} />
+      <WaysOn slug={slug} />
     </div>
   </div>
 </main>

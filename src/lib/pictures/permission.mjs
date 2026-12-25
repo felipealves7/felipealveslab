@@ -27,7 +27,8 @@ function draw({ width, height, levels, band, gate, floor, pile, slope, edge, ref
     el('path', { class: 'p-line p-line--fine', d: rest.map(line).join('') }),
     el('path', { class: 'p-rule', d: `M0 ${gate}H${width}` }),
     el('path', { class: 'p-one-line p-draw', 'stroke-width': wide ? 6 : 4.5, pathLength: 1, d: line(one) }),
-    ['Handed over', 'On the belts', 'Waiting to be loaded'].map((w, i) => words(wide ? 0 : 20, levels[i] - (wide ? 10 : 6), w)),
+    [['Handed over'], ['On the belts'], wide ? ['Waiting to be loaded'] : ['Waiting to', 'be loaded']].map((lines, i) =>
+      words(wide ? 0 : 20, levels[i] - (wide ? 10 : 6) - 18 * (lines.length - 1), lines, { leading: 18 })),
     words(wide ? 0 : 20, gate + (wide ? 28 : 20), ['Scanned: load it,', 'or don’t'], { leading: wide ? 23 : 18 }),
     words(refused.x, refused.y, refused.lines, { is: 'one', anchor: 'end', leading: wide ? 23 : 18 }),
     words(width - 20, floor - pile * 0.45, 'On the plane', { is: 'on-ink', anchor: 'end' }),

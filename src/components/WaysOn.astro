@@ -1,0 +1,25 @@
+---
+// How every piece's own page ends: two ways on, drawn as on the home page. The first is the next piece in the same
+// subject, the second opens another subject (waysOn() in src/lib/home/subjects.mjs).
+import { getCollection } from 'astro:content';
+import Entry from './Entry.astro';
+import { siteCards } from '../lib/records.mjs';
+import { waysOn } from '../lib/home/subjects.mjs';
+import { homePictures } from '../lib/home/pictures.mjs';
+
+interface Props {
+  /** The page's own slug. */
+  slug: string;
+}
+
+const groups = waysOn(Astro.props.slug, siteCards(await getCollection('lab')));
+const { small } = homePictures();
+---
+<nav class="onward" aria-label="Read next">
+  {groups.map((g) => (
+    <div class:list={{ 'onward-both': g.pieces.length > 1 }}>
+      <h2>{g.title}</h2>
+      <div class="entries">{g.pieces.map((p) => <Entry piece={p} picture={small[p.slug]} />)}</div>
+    </div>
+  ))}
+</nav>

@@ -11,7 +11,6 @@ from pathlib import Path
 import altair as alt
 
 import build
-import dst_lead
 import theme
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -100,21 +99,9 @@ class Theme(unittest.TestCase):
             hi, lo = sorted([luminance(a), luminance(b)], reverse=True)
             return (hi + 0.05) / (lo + 0.05)
 
-        # Charts sit on paper and on the Lab tint.
-        for surface in (theme.PAPER, theme.TINT):
-            for colour in (theme.INK, theme.MUTED, theme.MARK, theme.DATA, theme.FOCUS):
-                self.assertGreaterEqual(ratio(colour, surface), 4.5, f"{colour} on {surface}")
-
-        # The lead piece's chart sits on the Lab orange: ink for its marks and its labels, and paper
-        # only as the fill inside an ink ring (a shape, at 3:1 or more).
-        spec = saved(dst_lead)
-        drawn = json.dumps({key: value for key, value in spec.items() if key != "config"})
-        self.assertGreaterEqual(ratio(theme.INK, theme.ORANGE), 4.5)
-        self.assertGreaterEqual(ratio(theme.PAPER, theme.ORANGE), 3)
-        colours = {c.lower() for c in re.findall(r'"(#[0-9a-fA-F]{6})"', drawn)}
-        self.assertEqual(colours - {theme.INK, theme.PAPER}, set())
-        self.assertEqual(drawn.count(f'"{theme.PAPER}"'), drawn.count(f'"fill": "{theme.PAPER}"'))
-        self.assertIn(f'"labelColor": "{theme.INK}"', drawn)
+        # Every chart sits in a frame of paper (.altair-frame in public/css/base.css).
+        for colour in (theme.INK, theme.MUTED, theme.MARK, theme.DATA, theme.FOCUS):
+            self.assertGreaterEqual(ratio(colour, theme.PAPER), 4.5, colour)
 
 
 class Live(unittest.TestCase):

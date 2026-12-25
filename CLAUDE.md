@@ -69,6 +69,8 @@ Everything an agent opens carries the label `agent-built`.
 ## Repository layout
 
 - `src/pages/`: Astro pages. `src/content/lab/`: one Markdown file per experiment.
+- `src/data/records.ts`: one record per hand-built page. `src/data/home.ts`: the home page's list,
+  by subject, with one line for each piece.
 - `src/content.config.ts`: the experiment schema. A page that breaks it fails the build.
 - `src/content/lab/_template.md`: copy this to start an experiment page.
 - `data/`: small datasets and pipeline outputs, each with a `README` stating source, licence and date.
@@ -117,7 +119,8 @@ calls for. The work is shown where a professional would do it, not rebuilt as a 
   at dinner; one picture under it that shows what the title says; three short paragraphs in Felipe's
   voice, held to the same check as a Lab page's opening; the facts, ending with the tools and methods
   really used; the live artifact, where the case has one; and everything else folded, with nothing
-  lost. A fold's title says what is inside it.
+  lost. A fold's title says what is inside it. Every case and every Lab page ends with two ways on
+  (`src/components/WaysOn.astro`): the next piece in its subject, and the first of another.
 - **That picture shows data, never decoration**, on a Work case and on a short Lab page alike. It is
   drawn at build time in `src/lib/pictures/`, once for a phone and once for a wide screen, from the
   same data the page explains, and its caption says when the data is synthetic. It reads without a
@@ -137,6 +140,29 @@ calls for. The work is shown where a professional would do it, not rebuilt as a 
   with him present. Agents prepare the tool-ready data, the design, the still and the steps; the
   pull request lists what waits for Felipe.
 - When a use case fits none of these, the brief names the closest professional tool and says why.
+
+## The home page is the site's order
+
+- **One page lists everything, by subject, in the order of Felipe's career**: Airports, Power, Money,
+  People. In each subject, the work done for an employer comes first, then what he made on his own.
+  The site has no other index: `/work` and `/lab` lead to this list, and every piece keeps its own
+  address.
+- **Fifteen pieces at most.** When a new one makes sixteen, one leaves the list, or is linked from
+  another piece's page. The four subjects and the layout stay as they are until July 2027, unless the
+  visitor numbers show a problem.
+- **A piece has one line on it**: its title, what the work was in one professional sentence, and two or
+  three skills its page shows (`src/data/home.ts`). A new page comes with that line, its small drawing
+  and its share picture. `scripts/home.test.mjs` holds every line to its page and its saved data.
+- **The drawings are the site's identity** (`src/lib/home/pictures.mjs`). Each is made from the piece's
+  own data: ink is everything there is, orange is what Felipe found, and nothing else is on it, words
+  included. No stock pictures, no icons, no decoration.
+- **It is alive through the reader's own clock.** The opening picture takes the light of their hour and
+  the price at that hour, and they can move it. The list never changes order by itself.
+- **The share picture** is what a link shows in a chat: 1200 by 630, the title and the drawing.
+  `node scripts/share-images.mjs` makes the ones that changed, with Chrome;
+  `scripts/share-images.test.mjs` fails when one is out of date.
+- One typeface everywhere, B612 in regular and bold, and only the colours in `public/css/tokens.css`.
+  The home page stays under 100 KB. Felipe's portrait, and who builds the site, are on About.
 
 ## Required on every experiment page
 
@@ -158,7 +184,7 @@ checks the opening:
    the chat or agent session (see rule 8)
 
 Pages use exactly these five sections, with `###` headings inside them. The front matter's `finding`
-is the answer in one or two plain sentences; the page's hero and the Lab cards show it.
+is the answer in one or two plain sentences; the page's header shows it.
 
 **The opening** is the text after the first heading, up to the first subheading, table, list or
 embed. The check holds it to 30 to 170 words, sentences of 18 words on average and none over 32, at
@@ -238,8 +264,8 @@ labelled as synthetic wherever it appears.
 ## Style
 
 Write so anyone can follow it the first time: simple words, adult tone. This holds for every public
-page: Lab pages, case studies, the home page and the pages about how the Lab is built. Each opens
-with what it found or what came of the work.
+page: Lab pages, case studies, the home page and the pages about how the Lab is built. The home page
+opens with who Felipe is; every other page with what it found or what came of the work.
 
 - **The answer first.** Say what was found before how. Then the test, in one everyday sentence,
   then the detail for specialists.

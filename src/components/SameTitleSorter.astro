@@ -27,7 +27,7 @@ const workName = (id: string) => WORK.find((w) => w.id === id)?.name ?? id;
   <div class="st-groups">
     {byWork.map((g) => (
       <section class="st-group" data-st-group={`work:${g.id}`} aria-label={g.name}>
-        <h4>{g.name}</h4>
+        <h3>{g.name}</h3>
         <p class="st-needs-label">Needs to see first</p>
         <ul class="st-needs">{g.needs.map((n) => <li>{n}</li>)}</ul>
         <ul class="st-people" data-st-people>
@@ -43,7 +43,7 @@ const workName = (id: string) => WORK.find((w) => w.id === id)?.name ?? id;
     ))}
     {byTitle.map((g) => (
       <section class="st-group" data-st-group={`title:${g.id}`} aria-label={g.name} hidden>
-        <h4>{g.name}</h4>
+        <h3>{g.name}</h3>
         <p class="st-needs-label">Need to see first</p>
         <ul class="st-needs">{g.needs.map((n) => <li>{n}</li>)}</ul>
         <ul class="st-people" data-st-people></ul>

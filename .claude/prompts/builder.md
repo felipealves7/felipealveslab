@@ -52,6 +52,10 @@ rule 6). The steps below apply, except the Lab page and data parts of step 4.
      as the fallback and a line naming the service it loads from. Where publishing needs
      Felipe's account, include the tool-ready files and the exact steps, and list them in the pull
      request as waiting for Felipe;
+   - its place on the home page: its line in `src/data/home.ts`, its small drawing in
+     `src/lib/home/pictures.mjs` and its share picture (`node scripts/share-images.mjs`), as
+     `CLAUDE.md` asks (The home page is the site's order). When the list already has fifteen
+     pieces, propose in the pull request which one leaves;
    - an Ask this lab panel only when the brief calls for it, on the Ask the Ledger engine and with
      its own benchmark;
    - an update to `stack-radar.yml`: the tools this lab used, with the pull request as evidence,

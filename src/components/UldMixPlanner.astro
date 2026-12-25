@@ -29,7 +29,7 @@ const className = (id: string | null) => CLASSES.find((c) => c.id === id)?.name 
   </table>
   <div class="um-areas">
     <section class="um-area" aria-label="Slots on the flight">
-      <h4>Slots on the flight</h4>
+      <h3>Slots on the flight</h3>
       <ol class="um-slots">
         {slots.map((s) => {
           const unit = inSlot(s.id);
@@ -51,7 +51,7 @@ const className = (id: string | null) => CLASSES.find((c) => c.id === id)?.name 
     </section>
     <div class="um-side">
       <section class="um-area" aria-label="Registered beyond the plan">
-        <h4>Beyond the plan</h4>
+        <h3>Beyond the plan</h3>
         <div class="um-bin">
           {extras.map((u) => (
             <div class="um-slot" data-um-place={u.at}>
@@ -66,7 +66,7 @@ const className = (id: string | null) => CLASSES.find((c) => c.id === id)?.name 
         </div>
       </section>
       <section class="um-area" aria-label="The pool">
-        <h4>The pool</h4>
+        <h3>The pool</h3>
         <div class="um-bin um-pool" data-um-place="pool">
           <span class="um-open" data-um-open>Empty. ULDs without a slot wait here.</span>
         </div>

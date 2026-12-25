@@ -6,8 +6,8 @@ import { PHONE, WIDE, at, drawing, el, words } from './draw.mjs';
 
 const count = (n) => n.toLocaleString('en-GB');
 
-/** About how wide a number is in the pictures' big type: a digit takes 0.575 of the size and a comma 0.24. */
-const textWidth = (text, size) => [...text].reduce((w, c) => w + (c === ',' ? 0.24 : 0.575), 0) * size;
+/** About how wide a number is in the pictures' big type: a digit takes 0.63 of the size and a comma 0.23. */
+const textWidth = (text, size) => [...text].reduce((w, c) => w + (c === ',' ? 0.23 : 0.63), 0) * size;
 
 /** All the notices of the week, and the energy ones open to bids. */
 export function week({ probe }) {

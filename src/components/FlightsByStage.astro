@@ -24,7 +24,7 @@ const stageName = (id: string) => STAGES.find((x) => x.id === id)?.name ?? '';
     <ol class="fs-stages">
       {stages.map((g) => (
         <li class="fs-stage">
-          <h4>{g.name}</h4>
+          <h3>{g.name}</h3>
           <p class="fs-small">{g.about}</p>
           <p class="fs-count"><b>{g.late.length}</b> of {g.flights} late</p>
           <ul>

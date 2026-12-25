@@ -51,13 +51,13 @@ def chart() -> alt.LayerChart:
     week = alt.Chart(one).mark_rect(color=theme.MARK, opacity=0.1, aria=False).encode(x=alt.datum(0.5), x2=alt.datum(5.5))
     week_label = (
         alt.Chart(one)
-        .mark_text(text="Work week after", baseline="bottom", dy=-4, fontWeight=600, color=theme.MUTED, aria=False)
+        .mark_text(text="Work week after", baseline="bottom", dy=-4, fontWeight=700, color=theme.MUTED, aria=False)
         .encode(x=alt.datum(3), y=alt.value(0))
     )
     change = alt.Chart(one).mark_rule(strokeDash=[3, 3], opacity=0.6, aria=False).encode(x=alt.datum(-0.5))
     change_label = (
         alt.Chart(one)
-        .mark_text(text="Clocks change", align="right", baseline="bottom", dx=-4, dy=-20, fontWeight=600, color=theme.MUTED, aria=False)
+        .mark_text(text="Clocks change", align="right", baseline="bottom", dx=-4, dy=-20, fontWeight=700, color=theme.MUTED, aria=False)
         .encode(x=alt.datum(-0.5), y=alt.value(0))
     )
     ordinary = alt.Chart(one).mark_rule(color=theme.INK, opacity=0.45, aria=False).encode(y=alt.datum(1.0))
@@ -72,7 +72,8 @@ def chart() -> alt.LayerChart:
     )
     # Under the chart, so the notes above the plot have the top to themselves.
     legend = alt.Legend(title=None, orient="bottom", direction="vertical", symbolType="stroke", symbolSize=260, labelLimit=0, offset=12)
-    colour = alt.Color("group:N", scale=alt.Scale(domain=LABELS, range=theme.SERIES), legend=legend)
+    # Orange is the springs the page is about; the two they are compared with are in ink and grey.
+    colour = alt.Color("group:N", scale=alt.Scale(domain=LABELS, range=[theme.MARK, theme.INK, theme.MUTED]), legend=legend)
     dash = alt.StrokeDash("group:N", scale=alt.Scale(domain=LABELS, range=[[1, 0], [1, 0], [5, 3]]), legend=legend)
     # Arizona and Hawaii have few crashes a day, so their line jumps about; it is drawn thinner.
     weight = alt.condition("datum.series === 'standard'", alt.value(1.5), alt.value(2))

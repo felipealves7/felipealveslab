@@ -18,6 +18,9 @@ test('wrapTables puts every table in a labelled box that scrolls sideways, conte
   const out = wrapTables(html);
   assert.equal(count(out, new RegExp(`<div class="${TABLE_SCROLL_CLASS}" role="region" aria-label="[^"]+" tabindex="0"><table`, 'g')), 2);
   assert.equal(count(out, /<\/table><\/div>/g), 2);
+  // Someone who hears the page can tell the boxes apart.
+  const names = [...out.matchAll(/aria-label="([^"]+)"/g)].map((m) => m[1]);
+  assert.equal(new Set(names).size, names.length);
   assert.equal(out.replace(/<div class="lab-table-scroll"[^>]*>|<\/div>/g, ''), html);
   assert.equal(wrapTables('<p>no tables</p>'), '<p>no tables</p>');
 });
@@ -61,9 +64,9 @@ test('the Lab stylesheet scrolls wrapped tables, wraps long links and sizes the 
 test('the hidden attribute always hides, on every page', () => {
   // base.css carries the rule, and the page frame loads base.css on every page.
   assert.match(read('public/css/base.css'), /\[hidden\]\{display:none!important\}/);
-  assert.match(read('src/layouts/Base.astro'), /<link rel="stylesheet" href="\/css\/base\.css" \/>/);
+  assert.match(read('src/layouts/Base.astro'), /\['tokens', 'base', \.\.\.css\]\.map\(/);
   assert.match(read('src/layouts/CaseLayout.astro'), /<Base\b/);
-  const pages = ['src/pages/index.astro', 'src/pages/about.astro', 'src/pages/behind-the-scenes.astro', 'src/pages/404.astro', 'src/pages/lab/index.astro', 'src/pages/lab/[slug].astro', 'src/pages/lab/how-its-built.astro',
+  const pages = ['src/pages/index.astro', 'src/pages/about.astro', 'src/pages/behind-the-scenes.astro', 'src/pages/404.astro', 'src/pages/lab/[slug].astro', 'src/pages/lab/how-its-built.astro',
     ...readdirSync(new URL('../src/pages/work/', import.meta.url)).map((f) => `src/pages/work/${f}`),
     ...readdirSync(new URL('../src/pages/case-studies/', import.meta.url)).map((f) => `src/pages/case-studies/${f}`)];
   for (const p of pages) assert.match(read(p), /<(Base|CaseLayout)\b/, `${p} is built on the page frame, which loads base.css`);

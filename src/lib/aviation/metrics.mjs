@@ -188,7 +188,7 @@ export function headline(m) {
   };
 }
 
-// Compact Lab card: each measure in the latest year as a % change from the year before.
+// Each measure in the latest year as a % change from the year before.
 export function changeBars(m) {
   const rows = m.metrics.map((x) => ({ key: x.key, label: x.short, change: (x.after / x.before - 1) * 100, text: fmtRelative(x.before, x.after) }));
   const max = Math.max(...rows.map((r) => Math.abs(r.change)));

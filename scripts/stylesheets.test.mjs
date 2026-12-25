@@ -1,12 +1,14 @@
-// Every page loads tokens.css and base.css, then at most two stylesheets of its own; every stylesheet in
-// public/css is loaded by a page; and no stylesheet keeps the colours or the variable names of the
-// design before Two Worlds (olive, beige and the older names). Reads the sources; does not build the site.
+// Every page loads tokens.css and base.css, then at most two stylesheets of its own; every stylesheet in public/css is
+// loaded by a page, and asked for with a mark of its content; one typeface and one scale of sizes for the whole site;
+// and no stylesheet keeps the colours or the variable names of an earlier design. Reads the sources; does not build the
+// site.
 // Run: node --test scripts/stylesheets.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { versioned } from '../src/lib/versioned.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -32,11 +34,11 @@ function ownSheets(path) {
 
 test('the page frame loads tokens.css and base.css on every page, then the page’s own, and nothing else', () => {
   const base = read('src/layouts/Base.astro');
-  assert.match(base, /<link rel="stylesheet" href="\/css\/tokens\.css" \/>\n\s*<link rel="stylesheet" href="\/css\/base\.css" \/>\n\s*\{css\.map\(\(name\) => <link rel="stylesheet" href=\{`\/css\/\$\{name\}\.css`\} \/>\)\}/);
-  assert.equal((base.match(/rel="stylesheet"/g) ?? []).length, 3);
+  assert.ok(base.includes("{['tokens', 'base', ...css].map((name) => <link rel=\"stylesheet\" href={versioned(`/css/${name}.css`)} />)}"));
+  assert.equal((base.match(/rel="stylesheet"/g) ?? []).length, 1);
   assert.doesNotMatch(base, /'styles'|legacy|identity/, 'no alias for the old stylesheets');
   assert.doesNotMatch(base, /noise/, 'no grain overlay');
-  assert.match(base, /<meta name="theme-color" content="#191919" \/>/, 'the browser bar takes the ink token');
+  assert.equal(/<meta name="theme-color" content="(#[0-9A-F]{6})" \/>/.exec(base)[1], /--color-paper: (#[0-9A-F]{6});/.exec(read('public/css/tokens.css'))[1], 'the browser’s bar takes the paper');
   assert.match(read('src/layouts/CaseLayout.astro'), /css=\{\['work', \.\.\.css\]\}/);
   assert.match(slug, /const css = \['lab', \.\.\.\(PAGE_CSS\[entry\.id\] \? \[PAGE_CSS\[entry\.id\]\] : \[\]\)\];/);
 });
@@ -55,6 +57,36 @@ test('every stylesheet in public/css is loaded by a page', () => {
   for (const name of sheets) assert.ok(loaded.has(name), `public/css/${name}.css is loaded by no page`);
 });
 
+test('every stylesheet and script is asked for with a mark of its content, so a browser never pairs a page with an older file', () => {
+  const [path, mark] = versioned('/css/base.css').split('?v=');
+  assert.equal(path, '/css/base.css');
+  assert.match(mark, /^[0-9a-f]{8}$/);
+  assert.notEqual(versioned('/css/tokens.css').split('?v=')[1], mark, 'the mark follows the content');
+  assert.throws(() => versioned('/css/no-such.css'), /ENOENT/, 'a file that is not there stops the build');
+  for (const file of walk('src').filter((p) => p.endsWith('.astro'))) {
+    assert.doesNotMatch(read(file), /(?:href|src)=(?:"|\{`)\/(?:css|js)\//, `${file}: use versioned()`);
+  }
+  const headers = read('public/_headers');
+  for (const folder of ['css', 'js']) assert.match(headers, new RegExp(`^/${folder}/\\*\\n  Cache-Control: public, max-age=604800$`, 'm'));
+});
+
+test('one typeface on every page, in two weights, and the code of a page in the reader’s own monospace', () => {
+  const tokens = read('public/css/tokens.css');
+  const base = read('public/css/base.css');
+  assert.match(tokens, /--font-sans: "B612", "B612 fallback", /);
+  const faces = [...base.matchAll(/@font-face\{([^}]+)\}/g)].map((m) => m[1]);
+  assert.deepEqual(faces.filter((f) => /url\(/.test(f)).map((f) => /url\("?([^")]+)"?\)/.exec(f)[1]), ['/fonts/b612-latin-400-normal.woff2', '/fonts/b612-latin-700-normal.woff2']);
+  const head = read('src/layouts/Base.astro');
+  for (const weight of [400, 700]) assert.ok(head.includes(`<link rel="preload" href="/fonts/b612-latin-${weight}-normal.woff2" as="font"`), `${weight} is on its way before the stylesheet asks for it`);
+  assert.ok(existsSync(join(root, 'public/fonts/LICENSE-b612.txt')));
+  for (const name of sheets) {
+    const css = read(`public/css/${name}.css`).replace(/\/\*[^]*?\*\//g, '').replace(/@font-face\{[^}]+\}/g, '');
+    for (const [, family] of css.matchAll(/font-family:\s*([^;}]+?)\s*(?=[;}])/g)) assert.match(family, /^(?:var\(--font-(?:sans|code)\)|inherit)$/, `${name}.css: ${family}`);
+    // The typeface has two weights: a browser would draw anything between them with the wrong one.
+    for (const [, weight] of css.matchAll(/font-weight:\s*([^;}]+?)\s*(?=[;}])/g)) assert.match(weight, /^(?:400|700|inherit|normal|bold)$/, `${name}.css: ${weight}`);
+  }
+});
+
 test('no stylesheet keeps the olive and beige of the old design, or its variable names', () => {
   const retiredNames = /var\(--(?:olive2?|paper2?|cream|soft|line|serif|sans|mono|ink)\)|(?<![\w-])--(?:olive2?|paper2?|cream|soft|line|serif|sans|mono|ink)\s*:/;
   // Olive, beige and sand, as hex values and as the channels of rgb() and rgba()
@@ -70,9 +102,26 @@ test('no stylesheet keeps the olive and beige of the old design, or its variable
   }
 });
 
-test('tokens.css keeps only the tokens: no older names for the typefaces', () => {
+test('tokens.css keeps only the tokens in use', () => {
   const tokens = read('public/css/tokens.css');
-  assert.doesNotMatch(tokens, /--(?:serif|sans|mono)\s*:/);
-  assert.match(tokens, /--font-sans:/);
-  assert.match(tokens, /--font-mono:/);
+  const everywhere = [...sheets.map((name) => read(`public/css/${name}.css`)), ...walk('src').filter((p) => /\.(astro|mjs|js|ts)$/.test(p)).map(read), ...walk('public/js').map(read)].join('\n');
+  const names = new Set([...tokens.matchAll(/^\s*(--[a-z-]+):/gm)].map((m) => m[1]));
+  assert.ok(names.size >= 20);
+  for (const name of names) assert.ok(everywhere.includes(`var(${name})`), `${name} is used`);
+});
+
+test('no text is set under 12 px, on any page', () => {
+  for (const f of readdirSync(new URL('../public/css/', import.meta.url)).filter((x) => x.endsWith('.css'))) {
+    const css = read(`public/css/${f}`).replace(/\/\*[^]*?\*\//g, '');
+    for (const [, size] of css.matchAll(/font(?:-size)?:\s*(?:\d{3} )?(\d+(?:\.\d+)?)px/g)) assert.ok(Number(size) >= 12, `${f}: ${size}px`);
+  }
+  // The charts are drawn at their own size, with words of 12 px too (charts/theme.py).
+  assert.match(read('charts/theme.py'), /^SIZE = 12$/m);
+});
+
+test('text is ink or the one quieter colour, never see-through ink, so it always stands out from the paper', () => {
+  for (const f of readdirSync(new URL('../public/css/', import.meta.url)).filter((x) => x.endsWith('.css'))) {
+    const css = read(`public/css/${f}`).replace(/\/\*[^]*?\*\//g, '');
+    assert.doesNotMatch(css, /[;{]color:rgba\(26,26,23/, f);
+  }
 });

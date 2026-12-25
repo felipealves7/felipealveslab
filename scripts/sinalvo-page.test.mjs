@@ -1,5 +1,5 @@
 // The sinalvo case study quotes data/sinalvo/figures.json: the figures agree with each other, the page
-// text and its card on the Lab bench quote them as recorded, and each chart draws every recorded value.
+// text and its record quote them as recorded, and each chart draws every recorded value.
 // They read the sources; they do not build the site.
 // Run: node --test scripts/sinalvo-page.test.mjs
 import { test } from 'node:test';
@@ -13,13 +13,14 @@ import { sectorFigure, zoomFigure, zoomRows, paymentFigure } from '../src/lib/ch
 import { notices, week } from '../src/lib/pictures/notices.mjs';
 import { SITE_PAGES } from '../src/lib/site-pages.mjs';
 import { RECORDS } from '../src/data/records.ts';
+import { SUBJECTS } from '../src/data/home.ts';
 import { openingProblems } from './check-content.mjs';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const figures = JSON.parse(read('data/sinalvo/figures.json'));
 const source = read('src/pages/case-studies/sinalvo.astro');
 const page = source.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
-// The record behind sinalvo's card on the Lab bench.
+// The record behind the page.
 const card = RECORDS.find((r) => r.slug === 'sinalvo');
 const copy = () => JSON.parse(JSON.stringify(figures));
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -109,14 +110,13 @@ test('the page text quotes the figures as recorded', () => {
   assert.match(page, /No buyer was asked at any point\./);
 });
 
-test('eight checks ran and one did not, as the heading and the Lab card say', () => {
+test('eight checks ran and one did not, as the heading says', () => {
   const checks = source.match(/<li class="cs-check[ "]/g) ?? [];
   const gaps = source.match(/<li class="cs-check cs-check--gap"/g) ?? [];
   assert.equal(checks.length, 9);
   assert.equal(gaps.length, 1);
   const ran = checks.length - gaps.length;
   assert.match(page, new RegExp(`${WORDS[ran][0].toUpperCase()}${WORDS[ran].slice(1)} checks ran\\.`));
-  assert.match(card.artifact.label, new RegExp(`\\b${ran} checks\\b`));
   const numbers = [...source.matchAll(/<span class="cs-check-n">(\d+)<\/span>/g)].map((m) => Number(m[1]));
   assert.deepEqual(numbers, [1, 2, 3, 4, 5, 6, 7, 8, 9]);
 });
@@ -137,7 +137,7 @@ test('date spans read naturally within and across months', () => {
   assert.equal(span('2026-08-05', '2026-11-02'), '5 Aug to 2 Nov');
 });
 
-test('the Lab card, the picture and the words give the same two numbers, as the probe recorded them', () => {
+test('the record, the picture and the words give the same two numbers, as the probe recorded them', () => {
   const { all, open } = week(figures);
   assert.deepEqual([all, open], [figures.probe.notices, openTenders(figures)]);
   assert.equal(card.result.value, `${open} of ${int(all)}`);
@@ -152,13 +152,13 @@ test('the Lab card, the picture and the words give the same two numbers, as the 
 test('the page opens on its words, in plain sentences and with its own title', () => {
   const words = source.slice(source.indexOf('<Fragment slot="words">'), source.indexOf('</Fragment>')).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
   assert.deepEqual(openingProblems(words), []);
-  assert.ok(source.includes(`title={'${card.title} — Felipe Alves Lab'}`), 'the tab shows the card’s title');
-  assert.match(source, /<ShortPage\s+title=\{card\.title\}\s+subject="Product test"/);
+  assert.ok(source.includes(`title={'${card.title} — Felipe Alves Lab'}`), 'the tab shows the piece’s title');
+  assert.match(source, /<ShortPage\s+slug="sinalvo"\s+title=\{card\.title\}\s+subject="Product test"/);
   const ids = [...source.matchAll(/<Fold title="[^"]+" id="([^"]+)">/g)].map((m) => m[1]);
   assert.deepEqual(ids, ['idea', 'approach', 'evidence', 'week', 'who-pays', 'decision', 'what-changed', 'ownership', 'public-context']);
 });
 
-test('the sector chart draws every sector, longest bar first, energy in the mark colour', async () => {
+test('the sector chart draws every sector, longest bar first, energy in orange', async () => {
   const rows = sectorChartData(figures);
   const html = await sectorFigure(figures);
   assert.equal(rows.length, figures.pncp90.sectors.length);
@@ -171,8 +171,8 @@ test('the sector chart draws every sector, longest bar first, energy in the mark
   // Every bar is ink and only the energy bar is in the mark colour, in each of the two drawings.
   const bars = [...html.matchAll(/<g class="mark-rect role-mark bars_marks"[^>]*>(.*?)<\/g>/g)].map((m) => [...m[1].matchAll(/fill="(#[0-9a-f]{6})"/g)].map((f) => f[1]));
   assert.equal(bars.length, 2);
-  for (const fills of bars) assert.deepEqual(fills, rows.map((r) => (r.focus ? '#a62c16' : '#191919')));
-  assert.match(html, /Energy &amp; lighting, in red: 1,618 formal tenders, third-highest median of 9 sectors\./);
+  for (const fills of bars) assert.deepEqual(fills, rows.map((r) => (r.focus ? '#d23e20' : '#191919')));
+  assert.match(html, /Energy &amp; lighting, in orange: 1,618 formal tenders, third-highest median of 9 sectors\./);
 });
 
 test('the zoom chart shows the week, the energy slice and what it was made of', async () => {
@@ -221,9 +221,9 @@ test('every chart is drawn at build time, with a table view and its source', asy
   assert.match(source, /<AltairCharts \/>/);
 });
 
-test('the case study is in the sitemap list and on the Lab bench, which lists every Lab record', () => {
+test('the page is in the sitemap list and on the home page, among the pieces about money', () => {
   assert.ok(SITE_PAGES.includes('/case-studies/sinalvo'));
   assert.equal(card.world, 'lab');
-  assert.equal(card.kind, 'Venture');
   assert.equal(card.href, '/case-studies/sinalvo');
+  assert.ok(SUBJECTS.find((s) => s.id === 'money').pieces.some((p) => p.slug === 'sinalvo'));
 });

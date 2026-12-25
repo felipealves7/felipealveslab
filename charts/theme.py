@@ -3,41 +3,36 @@
 Every chart on felipealveslab.com uses this one theme, so charts share their typefaces, text
 colours, gridlines and marks with the rest of the site (tokens in public/css/tokens.css).
 
-Type: Inter for words and IBM Plex Mono for the numbers on the axes, served by the site from
-/fonts, at 12 px, the smallest size on the site's type scale.
+Type: B612 for words and numbers alike, 400 and 700, served by the site from /fonts, at 12 px.
 
 The chart has no background of its own: it takes the surface of the frame it sits in. Colours, with
-their contrast on paper (#ffffff):
-- INK #191919, 17.6:1, for text, values and the data: one series, every bar, a passed check.
-- MUTED #5a5f5c, 6.5:1, for axis labels, axis lines and a series shown as context, such as the
+their contrast on paper (#fbfaf7):
+- INK #191919, 16.8:1, for text, values and the data: one series, every bar, a passed check.
+- MUTED #5a5f5c, 6.2:1, for axis labels, axis lines and a series shown as context, such as the
   earlier year.
-- MARK #a62c16, 7.0:1, for what the page or the reader picks out: a bar in focus, the item pointed
-  at, a failed check. At 10% it is the band behind a stretch of days, the Lab tint on paper.
+- MARK #d23e20, 4.5:1, the site's orange (--color-follow), for what the page or the reader picks out:
+  a bar in focus, the item pointed at, a failed check. At 10% it is the band behind a stretch of days.
 - Series in this order: INK, MARK, MUTED. The dataviz validator passes them on colour-blind
-  separation (worst pair 9.7) and normal vision (worst pair 16.7), all three at 3:1 or more on
+  separation (worst pair 8.4) and normal vision (worst pair 21.8), all three at 3:1 or more on
   paper. INK and MUTED are greys by design, so its lightness and chroma checks flag them: a chart
   with more than one series names each one in its legend or a label, and has a table view.
-- Gridlines and the rest of a whole in RULE #d5d8d6; the empty part of a bar in WORK_GREY #e7e9e7.
+- Gridlines and the rest of a whole in RULE #d8d8d3; the empty part of a bar in WORK_GREY #e7e9e7.
 - Check states: PASS (INK), TOLERATED (the Lab tint, TINT, with an ink edge), FAIL (MARK). A state
   always carries a word as well, never colour alone.
-- The Lab's lead piece on /lab sits on the Lab orange, ORANGE #e64d2e, where only ink reaches 4.5:1
-  (4.6:1): its chart (dst_lead.py) is drawn in INK, with PAPER only as the fill inside an ink ring.
 """
 
 import altair as alt
 
-SANS = 'Inter, "Helvetica Neue", Arial, sans-serif'
-MONO = '"IBM Plex Mono", Menlo, Consolas, monospace'
+SANS = 'B612, "Helvetica Neue", Arial, sans-serif'
 SIZE = 12
 BACKGROUND = "transparent"
-PAPER = "#ffffff"
+PAPER = "#fbfaf7"
 INK = "#191919"
 MUTED = "#5a5f5c"
-MARK = "#a62c16"
-RULE = "#d5d8d6"
+MARK = "#d23e20"
+RULE = "#d8d8d3"
 WORK_GREY = "#e7e9e7"
 TINT = "#f6ebe6"
-ORANGE = "#e64d2e"
 GRID = RULE
 BASELINE = MUTED
 TRACK = WORK_GREY  # the empty part of a bar
@@ -58,7 +53,7 @@ CONFIG = {
     "font": SANS,
     "view": {"stroke": None},
     "axis": {
-        "labelFont": MONO,
+        "labelFont": SANS,
         "labelFontSize": SIZE,
         "labelColor": MUTED,
         "titleFont": SANS,
@@ -83,7 +78,7 @@ CONFIG = {
     "header": {
         "labelFont": SANS,
         "labelFontSize": SIZE,
-        "labelFontWeight": 600,
+        "labelFontWeight": 700,
         "labelColor": INK,
         "labelAnchor": "start",
         "labelAngle": 0,
@@ -110,7 +105,7 @@ CONFIG = {
         "orient": "top",
         "symbolStrokeWidth": 2,
     },
-    "title": {"font": SANS, "fontSize": 15, "fontWeight": 600, "color": INK, "anchor": "start"},
+    "title": {"font": SANS, "fontSize": 15, "fontWeight": 700, "color": INK, "anchor": "start"},
 }
 
 
