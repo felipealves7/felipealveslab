@@ -40,6 +40,3 @@ function drawing(story, { height, horizon, base, tall, sun, words }) {
 
 /** The still the page shows with no JavaScript, and on paper. */
 export const still = (story) => drawing(story, { height: 300, horizon: 150, base: 268, tall: 170, sun: [46, 15], words: true });
-
-/** The same landscape, lower and without its words, for the story's card on /lab. */
-export const card = (story) => drawing(story, { height: 200, horizon: 88, base: 188, tall: 132, sun: [30, 12] });

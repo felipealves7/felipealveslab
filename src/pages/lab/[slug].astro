@@ -50,6 +50,7 @@ import { zero } from '../../lib/pictures/zero.mjs';
 import { siteCards, pieceOf } from '../../lib/records.mjs';
 import { dayLabel, firstSentence, pullNumber } from '../../lib/lab/facts.mjs';
 import { parseMonths, overview, fmtInt } from '../../lib/aviation/metrics.mjs';
+import { versioned } from '../../lib/versioned.mjs';
 
 export async function getStaticPaths() {
   const entries = await getCollection('lab');
@@ -89,10 +90,13 @@ const PICTURES: Record<string, () => { description: string; phone: () => string;
   'brazil-power-price-contract': () => zero(daysOf2025),
 };
 const short = d.format === 'short' ? { ...readShort(body), picture: PICTURES[entry.id]() } : null;
-const DEMOS: Record<string, string> = { 'ask-the-ledger': '/js/ledger-demo.js', 'brazil-power-price-contract': '/js/pld-explorer.js' };
-const demoScript = DEMOS[entry.id];
-const LIVE: Record<string, string> = { 'ask-the-ledger': '/js/ledger-live.js', 'brazil-lockdown-power-load': '/js/ask-this-lab.js' };
-const extraScript = LIVE[entry.id];
+// The scripts of the pages with something to use: the live box, the replay, the explorer.
+const PAGE_SCRIPTS: Record<string, string[]> = {
+  'ask-the-ledger': ['ledger-demo', 'ledger-live', 'ledger-pairs'],
+  'brazil-lockdown-power-load': ['ask-this-lab'],
+  'brazil-power-price-contract': ['pld-explorer'],
+};
+const scripts = PAGE_SCRIPTS[entry.id] ?? [];
 const isAirport = entry.id === 'airport-data-contract';
 const isAviation = entry.id === 'aviation-reliability';
 // Every Lab page loads lab.css; the stories, and the two pages with result pieces of their own, add one stylesheet.
@@ -145,6 +149,7 @@ const notes = [
   css={css}
   bodyClass={story ? 'lab-page lab-piece story-page' : 'lab-page lab-piece'}
   world="lab"
+  share={entry.id}
 >
   {story ? (
     <StoryPage slug={entry.id} title={d.title} script={story.script} description={story.description} still={story.still} story={story.story} skills={d.skills} />
@@ -177,14 +182,11 @@ const notes = [
   )}
   {isAirport && <AirportReplay />}
   <AltairCharts />
-  {demoScript && <script is:inline src={demoScript}></script>}
-  {extraScript && <script is:inline src={extraScript}></script>}
-  {entry.id === 'ask-the-ledger' && <script is:inline src="/js/ledger-pairs.js"></script>}
+  {scripts.map((name) => <script is:inline src={versioned(`/js/${name}.js`)}></script>)}
   {story && (
     <Fragment>
       <script is:inline type="application/json" id="story-data" set:html={inlineJson(story.data)}></script>
-      <script is:inline src="/js/story.js"></script>
-      <script is:inline src={`/js/${story.script}.js`}></script>
+      {['story', story.script].map((name) => <script is:inline src={versioned(`/js/${name}.js`)}></script>)}
       {/* If the picture did not start, the page shows its still and its words. */}
       <script is:inline>if (document.documentElement.dataset.story !== 'on') document.documentElement.classList.remove('js');</script>
     </Fragment>

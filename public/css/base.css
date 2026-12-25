@@ -19,6 +19,12 @@ p{text-wrap:pretty}
 code,kbd,pre,samp{font-family:var(--font-code);font-size:.94em;letter-spacing:0}
 code{overflow-wrap:anywhere}
 
+/* ---------- From one page to the next: the page fades, and the drawing that was tapped grows into the picture of the
+   page it opens, then goes back to its place on the way back. The head of every page asks for it, unless the reader
+   prefers less motion (Base.astro), and src/lib/home/turn.js names the two drawings. ---------- */
+::view-transition-group(*){animation-duration:.36s;animation-timing-function:cubic-bezier(.3,.1,.2,1)}
+::view-transition-old(picture),::view-transition-new(picture){height:100%;object-fit:contain}
+
 /* ---------- Links ---------- */
 a{color:inherit;text-decoration-thickness:1px;text-underline-offset:.2em}
 a:hover{text-decoration-thickness:2px}

@@ -86,7 +86,7 @@ export function weekend({ weekend: run, days: all }) {
 export const exam = ({ right, of }) => small(grid(of, 10, 3.7, (i) => (i < right ? 'd-one-dot' : 'd-line')));
 
 /** The ideas scored before one was picked, and that one crossed out at the end of the week. */
-export const ideas = ({ scored }) => small(`${grid(scored, 6, 6, (i) => (i === 9 ? 'd-none' : 'd-line'))}<path class="d-one d-mid" d="M56.5 38.5l13 13M69.5 38.5l-13 13"/>`);
+export const ideas = ({ scored }) => small(`${grid(scored, 6, 6, (i) => (i === 9 ? 'd-none' : 'd-line'))}<path class="d-one d-mid" d="M62.5 38.5l13 13M75.5 38.5l-13 13"/>`);
 
 // ---------- the clock change, large ----------
 
@@ -132,7 +132,7 @@ export function drawings({ power, crashes, lockdown, lengths, flights, scores, f
       'baggage-discovery': crop(people, 'phone', '14 0 362 350'),
       'uld-planning': crop(six, 'phone', '14 62 382 250'),
       'bags-at-risk': crop(forty, 'phone', '8 4 376 300'),
-      'flight-status': crop(stuck, 'phone', '0 40 390 370', ' d-few'),
+      'flight-status': crop(stuck, 'phone', '0 40 390 370', ' d-few').replace(/<circle class="p-dot"[^>]*\/>/, ''),
       'risk-analysis': crop(lists, 'phone', '14 52 340 346', ' d-few'),
       'finance-forecasting': crop(payday, 'phone', '0 50 390 200', ' d-few'),
       'spring-clock-change-road-deaths': clock(crashes, { small: true }),

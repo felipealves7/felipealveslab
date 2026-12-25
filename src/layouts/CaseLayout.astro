@@ -43,7 +43,7 @@ type Piece = ComponentProps<typeof Entry>['piece'] & { slug: string; parent: str
 const parts: Piece[] = homeSubjects(cards).flatMap((s: { pieces: Piece[] }) => s.pieces).filter((p: Piece) => p.parent === slug);
 const { small } = homePictures();
 ---
-<Base title={title} description={description} ogDescription={ogDescription} ogType="article" css={['work', ...css]} script={script} bodyClass="case-page" world="work">
+<Base title={title} description={description} ogDescription={ogDescription} ogType="article" css={['work', ...css]} script={script} bodyClass="case-page" world="work" share={slug}>
   <main class="work-shell case">
     <header class="short-head">
       <p class="short-where">{card.subject}{hub && <Fragment>, part of the <a href={hub.href}>{hub.subject.toLowerCase()}</a></Fragment>}. At {card.organisation}, {whenWords(card.years)}.</p>

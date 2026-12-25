@@ -60,5 +60,6 @@ function drawing(story, { rows = story.days.length / 7, width = 400, height, lef
 /** The still the page shows with no JavaScript, and on paper: the whole calendar. */
 export const still = (story) => drawing(story, { height: Math.round(66 + 17.5 * (story.days.length / 7 - 1) + 34), left: 40, right: 7.2, top: 66, step: 17.5, tall: 1.55, words: true });
 
-/** The same calendar to the end of June, lower and without its words, for the story's card. */
-export const card = (story) => drawing(story, { rows: 17, height: 200, left: 0, right: 0, top: 36, step: 10, tall: 0.92, thin: 0.9 });
+/** The same calendar to the end of June, wider and without its words, for the picture a shared link shows
+ *  (scripts/share-images.mjs). */
+export const share = (story) => drawing(story, { rows: 17, height: 210, left: 0, right: 0, top: 112, step: 6, tall: 0.6, thin: 0.9 });
