@@ -211,7 +211,7 @@ test('the live box states its caps, loads its script and falls back to the recor
   assert.ok(page.includes(`It takes ${LAB_PER_VISITOR} of those a day from each visitor and ${LIMITS.perDay} a day in all`));
   assert.match(page, /<div data-lab-chart="ask-start"><\/div>/);
   assert.match(read('src/pages/lab/[slug].astro'), new RegExp(`ASK_API = 'https://[^']+${LAB_PATH}'`));
-  assert.ok(read('src/pages/lab/[slug].astro').includes("'brazil-lockdown-power-load': '/js/ask-this-lab.js'"));
+  assert.ok(read('src/pages/lab/[slug].astro').includes("'brazil-lockdown-power-load': ['ask-this-lab']"));
 
   // The script against a small stand-in for the page: an answer, a refusal by the cap, and no connection.
   const node = (tag) => ({ tag, children: [], attrs: {}, on: {}, own: '', value: '',

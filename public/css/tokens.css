@@ -11,7 +11,6 @@
   --color-work-grey: #E7E9E7;  /* frames around examples and embeds */
   --color-frame-text: #3F4441; /* text inside grey frames */
   --color-mark: #A62C16;       /* LAB, labels and answer numbers on paper or tint */
-  --color-lab-orange: #E64D2E; /* a surface: ink text only, never a text colour */
   --color-lab-tint: #F6EBE6;   /* notes and small panels */
   --color-lab-on-ink: #FF7A5C; /* the orange on ink and at night: LAB in the footer, and the focus ring there */
   --color-follow: #D23E20;     /* the orange: the one thing a picture is about, as a line or in words, on paper */

@@ -26,11 +26,11 @@ const lab = defineCollection({
     code: z.url().optional(),
     status: z.enum(['building', 'live', 'retired']),
     question: z.string().min(15),
-    // The answer in one or two plain sentences: the page's hero and the Lab cards show it.
+    // The answer in one or two plain sentences: the page's header shows it, and so does a search result.
     finding: z.string().min(20).max(280).optional(),
-    // The label on its card. Work cases in the same field link to it (src/data/records.ts).
+    // The field on the line above the page's title.
     field: z.enum(FIELDS).optional(),
-    // The big number on its card and what it measures, both taken from the finding.
+    // The number that matters and what it measures, both taken from the finding.
     answer: z.object({ value: z.string().min(1).max(12), label: z.string().min(10).max(200) }).optional(),
     payer: z.string().min(5),
     dataSource: z.string().min(5),

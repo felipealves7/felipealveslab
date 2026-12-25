@@ -8,7 +8,7 @@ import { readdirSync } from 'node:fs';
 import { compileChart, renderStatic, siteLoader, relativePolyline, textWidth, withRows, loadSpec, widthSignal } from '../src/lib/charts/render.mjs';
 import { pldFigure, pldDaily, longDate, SUBMARKETS } from '../src/lib/charts/pld.mjs';
 import { WIDE, NARROW, CARD_NARROW } from '../src/lib/charts/figure.mjs';
-import { dstRows, dstFigure, dstLeadRows, dstLeadSummary, dstLeadFigure } from '../src/lib/charts/dst.mjs';
+import { dstRows, dstFigure } from '../src/lib/charts/dst.mjs';
 import { powerRows, powerFigure } from '../src/lib/charts/power.mjs';
 import { monthRows, delayRows, monthsFigure, delaysFigure } from '../src/lib/charts/aviation.mjs';
 import { barRows } from '../src/lib/charts/bars.mjs';
@@ -40,8 +40,7 @@ test('the saved spec is Altair output in the site theme, reading the results fil
   assert.deepEqual(spec.data, { url: '/data/ccee-pld/results.json', format: { property: 'summary.daily', type: 'json' } });
   assert.doesNotMatch(JSON.stringify(spec), /"values"/, 'no data is copied into the spec');
   assert.equal(spec.config.background, 'transparent', 'the chart takes the surface of its frame');
-  assert.match(spec.config.font, /^Inter,/);
-  assert.match(spec.config.axis.labelFont, /^"IBM Plex Mono",/, 'the numbers on the axes are in the mono');
+  assert.equal(spec.config.font, 'B612, "Helvetica Neue", Arial, sans-serif', 'the site\'s typeface, for words and numbers alike');
   assert.equal(spec.config.line.color, '#191919');
 });
 
@@ -149,13 +148,15 @@ test('relative paths put every point exactly where the rounded absolute path doe
   assert.equal(relativePolyline('M0,0L1,1'), 'M0,0L1,1', 'short paths stay as they are');
 });
 
-test('build-time text widths come from the site\'s own typefaces, not Vega\'s 0.8 em fallback', () => {
-  const w = textWidth({ fontSize: 12, fontWeight: 600 }, 'NORDESTE · peak 662 on 9 Oct 2024');
-  assert.ok(w > 180 && w < 240, String(w));
-  // Inter at 400 and 600, from the font file; IBM Plex Mono, 0.6 em a character.
-  assert.equal(Math.round(textWidth({ fontSize: 12 }, '2024')), 30);
-  assert.ok(textWidth({ fontSize: 12, fontWeight: 600 }, 'Mean') > textWidth({ fontSize: 12 }, 'Mean'));
-  assert.equal(Math.round(textWidth({ fontSize: 12, font: '"IBM Plex Mono", Menlo, Consolas, monospace' }, '1.20') * 10) / 10, 28.8);
+test('build-time text widths come from the site\'s own typeface, not Vega\'s 0.8 em fallback', () => {
+  const w = textWidth({ fontSize: 12, fontWeight: 700 }, 'NORDESTE · peak 662 on 9 Oct 2024');
+  assert.ok(w > 190 && w < 260, String(w));
+  // B612, from the font files. Its figures all have the same width, so columns of numbers line up, and bold takes
+  // the same room as regular.
+  assert.equal(Math.round(textWidth({ fontSize: 12 }, '2024')), 31);
+  assert.equal(Math.round(textWidth({ fontSize: 12 }, '1.20')), 27);
+  assert.equal(textWidth({ fontSize: 12 }, '1111'), textWidth({ fontSize: 12 }, '8888'));
+  assert.equal(textWidth({ fontSize: 12, fontWeight: 700 }, 'Mean'), textWidth({ fontSize: 12 }, 'Mean'));
 });
 
 test('the figure: a drawing for wide columns and one for a 375 px phone, the compiled chart, buttons and a table', async () => {
@@ -206,10 +207,7 @@ test('every page with a chart gets the chart styles, and the runtime when a char
   const lab = read('src/pages/lab/[slug].astro');
   assert.match(lab, /const css = \['lab', /);
   assert.match(lab, /\n {2}<AltairCharts \/>\n/);
-  const hub = read('src/pages/lab/index.astro');
-  assert.match(hub, /css=\{\['lab'\]\}/);
-  assert.doesNotMatch(hub, /AltairCharts/, 'the Lab hub: its card charts are drawn at build time only');
-  assert.match(read('src/pages/index.astro'), /css=\{\['front'\]\}/, 'the home page: its lead chart is framed by base.css');
+  assert.doesNotMatch(read('src/pages/index.astro'), /AltairCharts|altair/, 'the home page draws its own pictures');
   const sinalvo = read('src/pages/case-studies/sinalvo.astro');
   assert.match(sinalvo, /css=\{\['lab', 'case-charts'\]\}/);
   assert.match(sinalvo, /<AltairCharts \/>/);
@@ -225,7 +223,7 @@ test('every page with a chart gets the chart styles, and the runtime when a char
 
 test('every saved spec is Altair output in the site theme that compiles with no warning', () => {
   const names = readdirSync(new URL('../src/charts/', import.meta.url)).filter((f) => f.endsWith('.vl.json')).map((f) => f.replace('.vl.json', ''));
-  assert.deepEqual(names.sort(), ['aviation-delays', 'aviation-months', 'bars', 'bars-change', 'checks', 'dst-days', 'dst-lead', 'pld-daily', 'power-lockdown', 'zoom']);
+  assert.deepEqual(names.sort(), ['aviation-delays', 'aviation-months', 'bars', 'bars-change', 'checks', 'dst-days', 'pld-daily', 'power-lockdown', 'zoom']);
   for (const name of names) {
     const vl = loadSpec(name);
     assert.match(vl.usermeta.generator, /^charts\/[a-z_]+\.py$/, name);
@@ -274,37 +272,6 @@ test('the clock-change chart: three lines over the same days, from the saved res
   const broken = structuredClone(r);
   broken.chart.pre[3].offset += 1;
   assert.throws(() => dstRows(broken), /does not line up/);
-});
-
-test('the lead piece on /lab: each March day in ink on the Lab orange, the work week after the change in white rings', async () => {
-  const r = json('data/dst-crashes/results.json');
-  const rows = dstLeadRows(r);
-  assert.deepEqual(rows.map((x) => [x.offset, x.value]), r.chart.post.map((d) => [d.offset, d.index]), 'the March series of the lab page\'s chart');
-  assert.deepEqual(rows.filter((x) => x.part === 'week').map((x) => x.offset), r.design.treat, 'the work week is the study\'s own');
-  assert.deepEqual(rows.filter((x) => x.part === 'change').map((x) => x.offset), [0]);
-  const s = dstLeadSummary(r);
-  assert.deepEqual([s.before, s.after, s.days], [14, 13, 5]);
-  assert.equal(s.years, '2007 to 2024 without 2020');
-  const week = r.chart.post.filter((d) => r.design.treat.includes(d.offset)).map((d) => d.index);
-  const others = r.chart.post.filter((d) => !r.design.treat.includes(d.offset)).map((d) => d.index);
-  assert.deepEqual([s.low, s.high], [Math.min(...week), Math.max(...week)]);
-  assert.equal(s.aboveAll, Math.min(...week) > Math.max(...others));
-  const html = await dstLeadFigure(r);
-  assert.doesNotMatch(html, /data-altair|altair-spec/, 'drawn at build time only');
-  const svgs = [...html.matchAll(/<svg [^]*?<\/svg>/g)].map((m) => m[0]);
-  assert.deepEqual(svgs.map((svg) => Number(svg.match(/ width="([\d.]+)"/)[1])), [WIDE, NARROW], 'one drawing for a wide card, one for a 375 px phone');
-  for (const svg of svgs) {
-    const points = (layer) => (svg.match(new RegExp(`<g class="mark-symbol role-mark ${layer}_marks"[^>]*>([^]*?)</g>`))?.[1].match(/<path /g) ?? []).length;
-    assert.deepEqual([points('layer_1'), points('layer_2'), points('layer_3')], [rows.length - 6, 1, 5], 'every day drawn once: the days, the change Sunday, the work week');
-    const colours = new Set([...svg.matchAll(/(?:fill|stroke)="(#[0-9a-f]{6})"/gi)].map((m) => m[1].toLowerCase()));
-    assert.deepEqual([...colours].sort(), ['#191919', '#ffffff'], 'ink, and white only inside the rings');
-    assert.doesNotMatch(svg, /stroke="#ffffff"/);
-    assert.deepEqual(texts(svg), ['\u221214 days', '+13']);
-  }
-  assert.match(html, /aria-label="Fatal crashes on each day from 14 days before to 13 days after the March clock change, 2007 to 2024 without 2020, [^"]*The five work days after the change run from 1\.061 to 1\.103 times an ordinary day, above every other day\."/);
-  const broken = structuredClone(r);
-  delete broken.design.treat;
-  assert.throws(() => dstLeadRows(broken), /no work week/);
 });
 
 test('the lockdown chart: four panels over the same days, gaps on holidays, from the saved results', async () => {

@@ -257,10 +257,11 @@ test('a line behind a higher one is hidden, and one that stands above it shows',
   assert.deepEqual(draw([0, 0, 1, 0, 0], 95.5).filter(([, a]) => a === 2), [], 'and hides the smaller one behind it');
 });
 
-test('orange is one colour on a page: the same two values in the script, the stylesheet and the stills', () => {
+test('orange is one colour on a page, the site’s own by day: the same two values in the script, the stylesheet and the stills', () => {
   const hex = (c) => `#${c.map((v) => v.toString(16).padStart(2, '0')).join('')}`.toUpperCase();
   const { day, night } = plays[POWER].Story.ORANGE, css = read('public/css/lab-story.css');
-  assert.ok(css.includes(`.story-page{--story-orange:${hex(day)}}`));
+  assert.ok(css.includes('.story-page{--story-orange:var(--color-follow)}'));
+  assert.match(read('public/css/tokens.css'), new RegExp(`--color-follow: ${hex(day)};`));
   assert.ok(css.includes(`.story-page.story-night{--story-orange:${hex(night)}}`));
   assert.ok(scene(POWER).still.includes(`stroke="${hex(day)}"`), 'the power story is told by day');
   assert.ok(scene(CLOCK).still.includes(`stroke="${hex(night)}"`), 'the clock story by night');

@@ -5,7 +5,7 @@ import LabNotes from './LabNotes.astro';
 import { metaText, splitTitle } from '../lib/lab/facts.mjs';
 
 interface Props {
-  /** The piece's Lab card, from src/lib/records.mjs. */
+  /** The piece, from src/lib/records.mjs. */
   card: { kind: string; field: string; title: string; date: string | null; status: string; series: string | null; synthetic: boolean };
   /** The answer's number, shown with the finding. */
   answer?: { value: string } | null;

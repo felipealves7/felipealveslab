@@ -11,7 +11,7 @@ and the site build does the rest in Node:
    the drawing, so the chart reads with no JavaScript. A chart that keeps its own size (the check
    squares) is drawn once.
 2. `src/lib/charts/figure.mjs` adds the caption, the buttons, a table view and the source line.
-   Card charts (`compact`) are drawn at card sizes (520 and 305 px) and do not run live.
+   Small charts (`compact`) are drawn 520 and 305 px wide and do not run live.
 3. In the browser, `src/lib/charts/live.mjs` loads Vega from this site when a live chart comes
    within 400 px of the screen, draws the same spec at the frame's width, and wires the buttons, the
    pointer, touch and the arrow keys. Vega runs with its expression interpreter, so the site's
@@ -30,8 +30,8 @@ results change.
 | `dst_days.py` | `dst-days` | `/lab/spring-clock-change-road-deaths` | rows from `data/dst-crashes/results.json` |
 | `aviation_months.py` | `aviation-months` | `/lab/aviation-reliability` | rows from `mart_month.csv` |
 | `aviation_delays.py` | `aviation-delays` | `/lab/aviation-reliability` | rows from `delay_histogram.csv` |
-| `bars.py` | `bars`, `bars-change` | Ask the Ledger benchmark, the Lab evidence cards, the Sinalvo sectors, kinds of work and payment grades | rows built by each page |
-| `checks.py` | `checks` | `/lab/airport-data-contract` and its Lab card | rows from `data/airport-contract/results.json` |
+| `bars.py` | `bars`, `bars-change` | Ask the Ledger benchmark, the Sinalvo sectors, kinds of work and payment grades | rows built by each page |
+| `checks.py` | `checks` | `/lab/airport-data-contract` | rows from `data/airport-contract/results.json` |
 | `zoom.py` | `zoom` | `/case-studies/sinalvo` | rows from `data/sinalvo/figures.json` |
 
 The Node side of each chart is in `src/lib/charts/` (`pld.mjs`, `dst.mjs`, `aviation.mjs`,

@@ -34,8 +34,8 @@ test('every short page has its shape, a picture of its own, and the facts, skill
   }
 });
 
-test('the layout: the way back, the title, the picture, the words beside the facts, the open piece, the folds, the way on', () => {
-  const parts = ['<p class="lab-back">', '<h1 class="short-title">{title}</h1>', '<LeadPicture picture={picture} caption={caption} />', '<slot name="words" />', '<dl class="short-facts">', '<slot />', '<slot name="folds" />', '<LabEnd '];
+test('the layout: what the work was, the title, the picture, the words beside the facts, the open piece, the folds, two ways on', () => {
+  const parts = ['<p class="short-where">{subject}. On my own, {monthWords(date)}.</p>', '<h1 class="short-title">{headline(title)}</h1>', '<LeadPicture picture={picture} caption={caption} />', '<slot name="words" />', '<dl class="short-facts">', '<slot />', '<slot name="folds" />', '<WaysOn slug={slug} />'];
   parts.forEach((part, i) => assert.ok(layout.indexOf(part) > (i ? layout.indexOf(parts[i - 1]) : 0), `${part} is on the page, in this order`));
   assert.equal(layout.split('<h1').length, 2, 'one title');
   assert.doesNotMatch(layout, /<script/, 'the layout needs no script');
@@ -91,7 +91,7 @@ test('the pairs in the page: all of them, the first one open, and a line for rea
   const sly = { questions: [{ ...pairs.questions[0], question: '<img src=x>', web: { said: ['<b>1</b>'], marks: [false], words: '<script>' } }] };
   assert.match(pairsHtml(sly), /&lt;img src=x&gt;[^]*&lt;b&gt;1&lt;\/b&gt;[^]*&lt;script&gt;/);
   assert.doesNotMatch(pairsHtml(sly), /<img|<script/);
-  assert.match(route, /\{entry\.id === 'ask-the-ledger' && <script is:inline src="\/js\/ledger-pairs\.js"><\/script>\}/);
+  assert.match(route, /'ask-the-ledger': \['ledger-demo', 'ledger-live', 'ledger-pairs'\],/);
 });
 
 test('the script steps through the questions, round and round, one at a time', () => {

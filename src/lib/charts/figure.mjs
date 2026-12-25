@@ -7,7 +7,7 @@ import { compileChart, withRows, renderAtWidth, renderStatic } from './render.mj
 // Inside the chart frame: a wide Lab column, and a 375 px phone (the column less the frame border).
 export const WIDE = 718;
 export const NARROW = 349;
-// A compact chart on a card: a wide card, and the narrowest (a 375 px phone).
+// A compact chart: beside other things on a wide page, and on the narrowest phone (375 px).
 export const CARD_WIDE = 520;
 export const CARD_NARROW = 305;
 
@@ -28,7 +28,7 @@ function controlsHtml(controls) {
 }
 
 // vlSpec: the Vega-Lite spec written by charts/build.py; rows: the data sources it names in
-// usermeta.rows, built from the page's saved results. compact: a card chart, drawn at card sizes
+// usermeta.rows, built from the page's saved results. compact: a small chart, drawn at two fixed sizes
 // and not run live. extra: markup placed under the chart, already escaped. tag: "div" for a chart
 // that sits inside another figure. Returns the figure's HTML.
 export async function altairFigure({

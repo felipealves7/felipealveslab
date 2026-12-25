@@ -19,19 +19,19 @@
   const LIGHT = [
     [0, '#0E1115', '#161B23', '#0E1115'],
     [5.05, '#10141A', '#232A36', '#10141A'],
-    [5.499, '#141922', '#3A3440', '#11151B'],
-    [5.5, '#D3DDE8', '#FBE0BE', '#EEEFED'],
+    [SUNRISE, '#141922', '#3A3440', '#11151B'],
+    [SUNRISE, '#D3DDE8', '#FBE0BE', '#EEEFED'],
     [7.6, '#F8F7F3', '#FCF4E3', '#F9F8F4'],
     [9, '#FBFAF7', '#FBFAF7', '#FBFAF7'],
     [15.6, '#FBFAF7', '#FBFAF7', '#FBFAF7'],
-    [17.499, '#F2DEC6', '#F8C88F', '#F2E8DB'],
-    [17.5, '#191B22', '#573733', '#13151A'],
+    [SUNSET, '#F2DEC6', '#F8C88F', '#F2E8DB'],
+    [SUNSET, '#191B22', '#573733', '#13151A'],
     [19.2, '#0E1115', '#1A2029', '#0E1115'],
     [24, '#0E1115', '#161B23', '#0E1115'],
   ].map(([hour, ...colours]) => [hour, colours.map((c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)))]);
   function light(hour) {
     let i = 0;
-    while (i < LIGHT.length - 2 && hour > LIGHT[i + 1][0]) i += 1;
+    while (i < LIGHT.length - 2 && hour >= LIGHT[i + 1][0]) i += 1;
     const [[from, a], [to, b]] = [LIGHT[i], LIGHT[i + 1]];
     const t = clamp((hour - from) / (to - from));
     return a.map((c, k) => `rgb(${c.map((v, j) => Math.round(mix(v, b[k][j], t))).join(' ')})`);
@@ -75,7 +75,7 @@
     // Prices are for whole hours, so the light and the sun follow the middle of the hour.
     const hour = time - 0.5;
     const up = Math.sin((Math.PI * (hour - SUNRISE)) / (SUNSET - SUNRISE));
-    const night = up < 0;
+    const night = hour < SUNRISE || hour >= SUNSET;
     const [air, glow, ground] = light(hour);
     hero.style.setProperty('--air', air);
     hero.style.setProperty('--low', glow);

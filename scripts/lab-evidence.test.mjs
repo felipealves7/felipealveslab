@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { ledgerEvidence, airportEvidence, benchmarkEvidence, benchmarkScores } from '../src/lib/lab/evidence.mjs';
+import { ledgerEvidence, airportEvidence, benchmarkEvidence, benchmarkScores, pldEvidence, dstEvidence } from '../src/lib/lab/evidence.mjs';
 
 const json = (p) => JSON.parse(readFileSync(new URL(`../${p}`, import.meta.url), 'utf8'));
 const bench = { scored: json('data/ask-benchmark/2026-12/run.scores.json'), rescored: json('data/ask-benchmark/2026-12/run.rescored.json') };
@@ -74,4 +74,25 @@ test('Aviation chart: one diverging bar per measure, cancellations the largest',
   assert.equal(e.bars.find((b) => b.key === 'cancellation_rate').percent, 100);
   assert.match(e.subtitle, /11,730,351 US flights, 2025-01 to 2026-08/);
   assert.match(e.summary, /^Cancellations \+39\.8%, while the average arrival delay moved −0\.1%/);
+});
+
+test('the PLD evidence summary charts the saved SUDESTE yearly means', () => {
+  const r = json('data/ccee-pld/results.json');
+  const e = pldEvidence(r);
+  const saved = r.summary.yearly.filter((y) => y.submarket === 'SUDESTE').sort((a, b) => a.year - b.year);
+  assert.deepEqual(e.bars.map((b) => b.value), saved.map((y) => y.mean));
+  assert.equal(Math.max(...e.bars.map((b) => b.percent)), 100);
+  assert.match(e.bars.at(-1).label, /to date$/);
+});
+
+test('the clock-change evidence summary charts the saved rate ratios', () => {
+  const r = json('data/dst-crashes/results.json');
+  const e = dstEvidence(r);
+  const pct = (x) => Number(((x.rateRatio - 1) * 100).toFixed(1));
+  assert.deepEqual(e.bars.map((b) => Number(b.value.toFixed(1))), [r.eras[0], r.eras[1], r.standard].map(pct));
+  assert.ok(e.diverging);
+  assert.match(e.summary, new RegExp(`${((r.main.rateRatio - 1) * 100).toFixed(1)}% higher`));
+  const sign = (x) => { const v = (x - 1) * 100; return `${v < 0 ? '\u2212' : '\\+'}${Math.abs(v).toFixed(1)}%`; };
+  const [lo, hi] = r.standard.interval95;
+  assert.match(e.summary, new RegExp(`Arizona and Hawaii.*${sign(r.standard.rateRatio)} \\(95% interval ${sign(lo)} to ${sign(hi)}\\)`), 'the no-change states carry their interval');
 });

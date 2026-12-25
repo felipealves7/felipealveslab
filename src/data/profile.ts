@@ -1,5 +1,5 @@
 // Felipe's career as a timeline of milestones, for the About page. Each one links to the case that tells it in full,
-// where there is one. scripts/home-about.test.mjs checks this file against the records.
+// where there is one. scripts/about.test.mjs checks this file against the records.
 
 /** A milestone on the timeline. */
 export interface Milestone {

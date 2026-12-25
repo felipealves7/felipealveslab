@@ -87,7 +87,7 @@ test('change formatting uses points for rates and minutes for averages', () => {
   assert.equal(fmtRelative(2, 3), '+50.0%');
 });
 
-test('the Lab card bars show each measure as a change from the year before, scaled to the largest', () => {
+test('the change bars show each measure against the year before, scaled to the largest', () => {
   const bars = changeBars(matched(rows));
   assert.deepEqual(bars.map((b) => b.key), METRIC_ORDER);
   const canc = bars.find((b) => b.key === 'cancellation_rate');
@@ -274,6 +274,4 @@ test('the shutdown view recorded in the check shows the rates this repository co
 test('the page text links the checked platforms and drops the stale draft and private wording', () => {
   for (const url of [ext.tableau.url, ext.tableau.shutdownView.url, ext.kaggle.notebook.url, ext.kaggle.dataset.url]) assert.ok(md.includes(url), url);
   assert.ok(!/runs end to end but is private|Dashboard draft|published on 30 October 2026 as a draft/.test(md));
-  const index = readFileSync(fileURLToPath(new URL('../src/pages/lab/index.astro', import.meta.url)), 'utf8');
-  assert.ok(!/Tableau Public, draft|Kaggle, private/.test(index));
 });
