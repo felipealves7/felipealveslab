@@ -151,6 +151,43 @@ test('a story stays short and plain: every length and every word of jargon outsi
   assert.deepEqual(storyProblems(story()).filter((p) => /bootstrap/.test(p)), [], 'the checks may use the word');
 });
 
+test('an answer on a story page may end with one of the page’s panels, and with nothing else that isn’t prose', async () => {
+  const { storyProblems } = await import('./check-content.mjs');
+  const panel = '<div data-lab-chart="ask"></div>';
+  assert.deepEqual(storyProblems(story({ answer: `It is, as far as I can tell.\n\n${panel}` })), []);
+  for (const answer of [panel, `${panel}\n\nThen words.`, `Words.\n\n${panel}\n\n${panel}`, 'Words.\n\n<iframe src="x"></iframe>']) {
+    assert.ok(storyProblems(story({ answer })).some((p) => /is plain paragraphs, with one of the page's panels under them at most/.test(p)), answer);
+  }
+});
+
+const WORDS = 'I counted them twice, and 12 of the 40 were empty. Somebody had filled them in once and never looked again.\n\nSo I check them every Monday now. The catch: a full one can still be wrong.';
+const short = ({ words = WORDS, open = '### Try it\n\n| a | b |\n| --- | --- |', folds = ['## Did I look everywhere?'], checks = ['## How I know', '## What could make this wrong', '## How it was built'] } = {}) => [
+  '---\ntitle: "x"\nformat: "short"\nfinding: "x"\n---',
+  '## What I found', words, open,
+  ...[...folds, ...checks].map((h) => `${h}\n\n### Details\n\n- a bootstrap`),
+].filter(Boolean).join('\n\n');
+
+test('a short page has its words first, one open piece at most, folds of its own choosing, and the three checks last', async () => {
+  const { headingsFor, missingHeadings, shortProblems, SHORT_HEADINGS } = await import('./check-content.mjs');
+  assert.deepEqual(headingsFor(short()), SHORT_HEADINGS);
+  assert.deepEqual(missingHeadings(short()), []);
+  for (const page of [short(), short({ open: '' }), short({ folds: [] }), short({ folds: ['## The 19 things I check', '## Did I look everywhere?'] })]) assert.deepEqual(shortProblems(page), []);
+
+  const says = (page, re) => assert.ok(shortProblems(page).some((p) => re.test(p)), `${re} is not in: ${shortProblems(page).join(' / ')}`);
+  says(short().replace('## What I found', '## The story'), /starts with "## What I found"/);
+  says(short({ checks: ['## How I know', '## How it was built'] }), /last three folds are "## How I know", "## What could make this wrong", "## How it was built", in this order/);
+  says(short({ checks: ['## What could make this wrong', '## How I know', '## How it was built'] }), /in this order/);
+  says(`${short()}\n\n## Notes\n\ntext`, /in this order/);
+  says(short({ words: `${WORDS}\n\n- a list` }), /the words are plain paragraphs/);
+  says(short({ words: `${WORDS}\n\n<div data-lab-chart="x"></div>` }), /the words are plain paragraphs/);
+  says(short({ open: '### One\n\ntext\n\n### Two\n\ntext' }), /one piece at most stays open/);
+  says(short({ folds: ['## The `id` column'] }), /the title of the fold "## The `id` column" is plain text/);
+  // The words are held to the same measure as any opening.
+  says(short({ words: 'Too short, with 1 number.' }), /the opening has \d+ words; keep it between 30 and 170/);
+  says(short({ words: WORDS.replace('12 of the 40', 'most of them') }), /gives no number/);
+  says(short({ words: `${WORDS} The bootstrap agrees.` }), /uses "bootstrap"/);
+});
+
 test('the opening runs from the first heading to the first subheading, table, list or HTML, as plain text', async () => {
   const { opening } = await import('./check-content.mjs');
   const page = '## What I found\n\nFirst **bold** line with a [link](https://example.com).\nSame paragraph.\n\nSecond paragraph `code`.\n\n### What this changes\n\nNot in the opening.\n';

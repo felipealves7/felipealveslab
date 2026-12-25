@@ -14,12 +14,12 @@ Each exhibit is a page backed by code, saved output and tests in this repository
 | Exhibit | What it shows | Data |
 | --- | --- | --- |
 | [At lunch, Brazil throws power away. By dinner, it can cost 28 times more.](https://felipealveslab.com/lab/brazil-power-lunch-and-dinner) | Six years of Brazil's hourly power price beside what the country used, what the sun made and what was thrown away, told as a story in one picture you can drag | CCEE and ONS open data |
-| [Which demands bend? Brazil's power load in the 2020 lockdowns](https://felipealveslab.com/lab/brazil-lockdown-power-load) | Brazil's hourly power load by subsystem against the same weekdays of 2018 and 2019, joined to state lockdown stringency through a weighted bridge, at five levels of detail | ONS, OxCGRT, BCB IBC-Br |
+| [In 2020, Brazil had a weekend that lasted 74 days.](https://felipealveslab.com/lab/brazil-lockdown-power-load) | Every day of 2020 named after the ordinary day its power use looked like, hour by hour, told as a story; under it, the load by region against 2018 and 2019, the lockdown rules of each state, and the semantic layer's docs | ONS, OxCGRT, BCB IBC-Br |
 | [Every March, the US loses an hour. And about 30 lives.](https://felipealveslab.com/lab/spring-clock-change-road-deaths) | US road deaths in the work week after the spring clock change, piled up state by state until the pattern shows, and checked against springs without the change, Arizona and Hawaii and placebo dates | NHTSA FARS, IANA tz |
-| [Brazil hourly power price with a data contract](https://felipealveslab.com/lab/brazil-power-price-contract) | A 13-check data contract on Brazil's hourly spot price, with month fingerprints to catch restated months | CCEE open data |
+| [For 27 days, Brazil’s power prices had an extra zero. In the date.](https://felipealveslab.com/lab/brazil-power-price-contract) | A 13-check data contract on Brazil's hourly spot price, with month fingerprints to catch restated months | CCEE open data |
 | [Flight reliability: what an average delay hides](https://felipealveslab.com/lab/aviation-reliability) | 11.7 million US flights: a flat average delay next to rising cancellations, every figure checked against the raw counts | BTS on-time data |
-| [Airport data with a written contract](https://felipealveslab.com/lab/airport-data-contract) | A weekly pipeline that gates public reference data through a written contract, replayed step by step | OurAirports |
-| [Ask the Ledger](https://felipealveslab.com/lab/ask-the-ledger) | Conversational BI: a live, capped question box and a benchmark of four models on four ledgers | Synthetic |
+| [Six of the world’s runways are zero feet long.](https://felipealveslab.com/lab/airport-data-contract) | A weekly pipeline that gates public reference data through a written contract of 19 rules, replayed step by step | OurAirports |
+| [I gave an AI the whole internet. It got 6 answers out of 60.](https://felipealveslab.com/lab/ask-the-ledger) | An exam for AI answers on numbers: the whole web against five official files and a semantic layer, then a live, capped question box and a benchmark of four models on a company's ledger | ONS, OxCGRT, BCB; a synthetic ledger |
 
 ## How it is built
 
@@ -40,9 +40,10 @@ Tests and build checks run in GitHub Actions.
 - `src/content/lab/`: one Markdown page per exhibit; `src/content.config.ts` is their schema.
 - `src/data/records.ts`: the hand-built pages (the case studies and sinalvo) as records; `src/lib/records.mjs` merges them with the Lab pages into one list of cards for the home page, Work and the Lab. `src/data/profile.ts`: the career strip and the timeline of milestones that Work and About show.
 - `src/layouts/Base.astro`, `src/layouts/CaseLayout.astro`, `src/components/`: shared page frame, header and footer, the short page every Work case is (title, picture, a few sentences, the facts, the rest folded), the Work rows, the exhibits' charts and explorers, and the worked examples inside the cases.
+- `src/components/ShortPage.astro`, `src/lib/lab/short.mjs`: a Lab page on one short page (`format: short`), laid out like a Work case. sinalvo, the product test in `src/pages/case-studies/`, uses the same layout.
 - `src/components/StoryPage.astro`, `src/lib/stories/`, `public/js/story.js` and `public/css/lab-story.css`: a Lab page told as a story (`format: story`): one picture on a canvas that the scroll moves, its still and data made at build time, then the reader's own handles. Each story adds its picture, such as `public/js/story-power.js`.
 - `src/lib/`: build-time code behind the charts, the airport replay and the Work cases' examples. Those examples and the Work explainers use synthetic data, the same on every build; the sinalvo case study's charts (`src/lib/case-studies/`) read recorded results from `data/sinalvo/`.
-- `src/lib/pictures/`: the picture under each Work case's title, drawn to SVG at build time from the data the page explains, once for a phone and once for a wide screen. `scripts/pictures.test.mjs` checks what each one says.
+- `src/lib/pictures/`: the picture under the title of each Work case and each short Lab page, drawn to SVG at build time from the data the page explains, once for a phone and once for a wide screen. `scripts/pictures.test.mjs` checks what each one says.
 - `charts/`: charts made with Altair in Python, with the site's chart theme. `python3 charts/build.py` writes each chart's Vega-Lite spec to `src/charts/`; the build draws it to SVG (`src/lib/charts/`) and the page runs it with Vega.
 - `pipelines/`: each exhibit's pipeline, with its tests next to it.
 - `data/`: saved outputs and small datasets, each with a `README` stating source, licence and date.

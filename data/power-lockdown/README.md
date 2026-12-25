@@ -45,6 +45,14 @@ download with a different hash is a revision, not the same file.
   earlier), `comparable` (1 if none of the three days is a holiday-type day).
 - `ibcbr.csv`: `month`, `ibcbr` (24363), `ibcbr_sa` (24364).
 
+## File written by `pipelines/power-lockdown/story.mjs`
+
+- `story.json`: what the page's picture draws and the figures its words quote, from the same hourly files.
+  `days` has every day from 2 March to 26 July 2020 with the kind of ordinary day it is closest to and its
+  24 hours of load in gigawatts; `ordinary` the average workday, Saturday and Sunday of each month of 2018
+  and 2019; `weekend` the unbroken run of days that looked like a weekend; `april` the figures on April. The
+  other keys hold the days before and after, the test on 2019 and the same reading with other yardsticks.
+
 ## Parquet copies, in `parquet/`
 
 `pipelines/semantic-layer/build_parquet.py` writes every file above as typed Parquet, and the

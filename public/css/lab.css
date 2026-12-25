@@ -163,8 +163,6 @@
 .lab-answer-value{font-size:var(--fs-display);line-height:1;font-weight:750;letter-spacing:-.04em;color:var(--color-mark);white-space:nowrap}
 .lab-answer-text,.lab-lede{max-width:680px;font-size:var(--fs-body);line-height:1.55}
 .lab-lede{margin:0}
-.lab-head .cs-wordmark{margin:0;font-size:var(--fs-title);line-height:1;font-weight:650;letter-spacing:-.03em}
-.lab-head .cs-wordmark span{color:var(--color-mark)}
 @media (min-width:981px){
   .lab-back{margin-top:24px}
   .lab-head{gap:32px 56px;padding:24px 0 48px}
@@ -240,6 +238,55 @@
 .lab-shell .button.primary:hover{color:var(--color-paper);background:var(--color-ink);text-decoration:underline}
 .lab-page .text-link{display:inline-block;min-height:24px;font-size:var(--fs-small);font-weight:600;line-height:24px}
 
+/* ---------- A short page (ShortPage.astro): the piece left open under the words, and the text of its folds. The
+   head, the picture, the words and the folds are in base.css, shared with Work. ---------- */
+.short-piece{margin-top:36px}
+.short-piece>h2{margin:0 0 12px;font-size:var(--fs-title);line-height:1.2;font-weight:650;letter-spacing:-.02em}
+.short .lab-prose h3{font-size:18px;font-weight:650}
+.short .lab-prose>:first-child{margin-top:0}
+.short .lab-prose>:last-child{margin-bottom:0}
+/* In a table, a name in code stays whole, and the first of many columns keeps room for its words: the table scrolls. */
+.short .lab-prose td>code:only-child{white-space:nowrap}
+.short .lab-prose tr:has(>:nth-child(5))>:first-child{min-width:9.5em}
+@media (min-width:981px){
+  .short-piece{margin-top:56px}
+  .short .lab-prose h3{font-size:20px}
+}
+/* The airport list's Mondays, newest first */
+.short .run-log table{max-width:680px;margin:0;font-size:var(--fs-body)}
+.run-log td:first-child{white-space:nowrap}
+.run-log td:nth-child(3){font-weight:700;color:var(--color-follow)}
+.lab-prose .run-log-age{margin-top:10px;font-size:var(--fs-small);color:var(--color-muted)}
+
+/* ---------- Ask the Ledger: one question, two answers. A full dot is a right answer, as in the picture ---------- */
+.pairs{margin:18px 0 0}
+.pairs p{margin:0}
+.pairs-step{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:44px}
+.lab-prose .pairs-step{font-size:var(--fs-small);color:var(--color-muted)}
+.pairs-step>span{margin-right:auto;font-variant-numeric:tabular-nums}
+.pairs-step .button{cursor:pointer;font-family:inherit}
+.pair{margin-top:12px;padding-top:16px;border-top:2px solid var(--color-ink)}
+.pair[hidden]{display:none}
+.lab-prose .pair-question{max-width:30em;font-size:19px;line-height:1.35;font-weight:650;letter-spacing:-.015em;text-wrap:pretty}
+.lab-prose .pair-key{margin-top:10px}
+.lab-prose .pair-help{margin-top:4px;font-size:var(--fs-small);color:var(--color-muted)}
+.pair-sides{display:grid;gap:22px;margin-top:20px}
+.lab-prose .pair-name{font-size:var(--fs-small);color:var(--color-muted)}
+.lab-prose .pair-said{display:grid;gap:6px;margin:8px 0 0;padding:0;list-style:none}
+.lab-prose .pair-said li{display:flex;align-items:center;gap:10px;margin:0;font-size:18px;line-height:1.3;font-weight:650;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.pair-said li::before{content:"";flex:none;box-sizing:border-box;width:16px;height:16px;border:1.4px solid rgba(25,25,25,.34);border-radius:50%}
+.pair-said .pair-right::before{border-color:var(--color-ink);background:var(--color-ink)}
+.pair-side--web .pair-right::before{border-color:var(--color-follow);background:var(--color-follow)}
+.lab-prose .pair-said .pair-wrong{font-weight:500;color:var(--color-muted)}
+.lab-prose .pair-words{margin:10px 0 0;font-size:var(--fs-small)}
+.pair-words summary{min-height:32px;line-height:32px}
+.lab-prose .pair-words blockquote{margin:4px 0 0;border-color:var(--color-rule);line-height:1.5}
+.lab-prose .pairs .pairs-note{margin-top:20px;font-size:var(--fs-small);line-height:1.5;color:var(--color-muted)}
+@media (min-width:720px){
+  .pair-sides{grid-template-columns:repeat(2,minmax(0,1fr));gap:40px}
+  .lab-prose .pair-question{font-size:24px}
+}
+
 /* ---------- Ask the Ledger: the scripted demo and the live box ---------- */
 .ledger-demo{border:1px solid var(--color-rule);padding:18px 20px;margin:22px 0;background:var(--color-paper)}
 .ledger-demo label{display:block;font-weight:600;font-size:var(--fs-small);margin-bottom:6px}
@@ -276,22 +323,7 @@
 #ask-lab-live .ask-next button:hover{background:var(--color-lab-tint)}
 #ledger-live table{display:block;overflow-x:auto}
 
-/* ---------- A venture (/case-studies/sinalvo): its own sections, in the Lab's type ---------- */
-.lab-venture .case-body{display:grid;gap:24px}
-.lab-venture .case-nav{display:flex;gap:16px;overflow-x:auto;padding:0 0 12px;border-bottom:1px solid var(--color-rule);font-size:var(--fs-small);white-space:nowrap;-webkit-overflow-scrolling:touch}
-.lab-venture .case-nav a{display:inline-block;min-height:24px;line-height:24px;color:var(--color-muted);text-decoration:none}
-.lab-venture .case-nav a:hover{color:var(--color-ink);text-decoration:underline}
-.lab-venture .case-nav .back-link{color:var(--color-ink);font-weight:600}
-@media (min-width:981px){
-  .lab-venture .case-body{grid-template-columns:180px minmax(0,1fr);gap:56px}
-  .lab-venture .case-nav{position:sticky;top:24px;align-self:start;flex-direction:column;gap:8px;overflow:visible;padding:0;border-bottom:0;white-space:normal}
-  .lab-venture .case-nav .back-link{margin-top:10px}
-}
-.lab-venture .case-section{margin:0 0 32px;padding:0 0 32px;border-bottom:1px solid var(--color-rule)}
-.lab-venture .case-section:last-child{border-bottom:0}
-.lab-venture .case-section>.eyebrow{margin:0 0 6px}
-.lab-venture .case-section>h2{margin:0 0 12px;font-size:var(--fs-section);line-height:1.12;font-weight:650;letter-spacing:-.03em;text-wrap:balance}
-.lab-venture .case-section>p{margin:0 0 14px;max-width:760px;font-size:var(--fs-body);line-height:1.6}
+/* ---------- A venture (/case-studies/sinalvo): what its folds hold, in the Lab's type ---------- */
 .lab-venture .decision-grid{display:grid;gap:12px;margin:18px 0}
 .lab-venture .decision-card{padding:16px;background:var(--color-lab-tint)}
 .lab-venture .decision-card>span{display:block;font-family:var(--font-mono);font-size:var(--fs-label);font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--color-mark)}
@@ -302,8 +334,6 @@
 .lab-venture .ownership-box ul{margin:0;padding-left:18px;font-size:var(--fs-body);line-height:1.6}
 .lab-venture .ownership-box>div+div h3,.lab-venture .ownership-box>div+div ul{color:var(--color-muted)}
 .lab-venture .cs-rules>div:last-child h3,.lab-venture .cs-rules>div:last-child ul{color:var(--color-ink)}
-.lab-venture .evidence-strip{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
-.lab-venture .evidence-pill{padding:6px 10px;background:var(--color-lab-tint);font-family:var(--font-mono);font-size:var(--fs-label);font-weight:500;line-height:1.4}
 .lab-venture .context-intro{margin:0 0 12px;max-width:760px;font-size:var(--fs-body);line-height:1.6}
 .lab-venture .source-grid{display:grid;gap:8px;margin-top:14px}
 .lab-venture .source-card{display:flex;flex-direction:column;gap:4px;padding:14px;background:var(--color-lab-tint);color:var(--color-ink);font-size:var(--fs-small);line-height:1.45;text-decoration:none}
@@ -311,12 +341,7 @@
 .lab-shell .source-card:hover{color:var(--color-ink)}
 .lab-venture .source-card:hover strong{text-decoration:underline}
 .lab-venture .source-type{font-family:var(--font-mono);font-size:var(--fs-label);font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--color-mark)}
-.lab-venture .case-cta{margin-top:8px;padding-top:16px;border-top:2px solid var(--color-ink)}
-.lab-venture .case-section:has(+.case-cta){border-bottom:0}
-.lab-venture .case-cta h2{margin:6px 0 14px;font-size:var(--fs-title);line-height:1.25;font-weight:600}
-.lab-venture .closing-actions{display:flex;flex-wrap:wrap;gap:10px}
 /* The venture's own pieces (case-charts.css), in the Lab's weights and its mono for labels */
-.lab-venture .cs-subhead{margin:32px 0 10px;font-size:var(--fs-title);line-height:1.25;font-weight:600;letter-spacing:-.015em}
 .lab-venture .cs-figure .altair-caption strong{font-size:var(--fs-title);line-height:1.25;font-weight:600;letter-spacing:-.015em}
 .lab-venture .cs-timeline time,.lab-venture .cs-check-meta>time,.lab-venture .cs-check-meta>span:last-child:not(.cs-check-n),.lab-venture .cs-verdict{font-family:var(--font-mono);font-size:var(--fs-label);font-weight:500;letter-spacing:.06em}
 .lab-venture .cs-check-meta>time,.lab-venture .cs-check-meta>span:last-child:not(.cs-check-n){color:var(--color-muted)}
@@ -329,24 +354,12 @@
   .lab-venture .source-grid{grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
 }
 @media (min-width:981px){
-  .lab-venture .case-section{margin-bottom:48px;padding-bottom:48px}
   .lab-venture .decision-card,.lab-venture .source-card{padding:18px}
 }
 
-/* ---------- Evidence charts and pipeline notebooks (the airport contract, Ask the Ledger and flight
-   reliability): built at build time from checked-in files, with their provenance ---------- */
+/* ---------- The pipeline notebook (flight reliability): built at build time from checked-in files, with its
+   provenance ---------- */
 .lab-provenance{flex:0 0 auto;display:inline-block;border:1px solid var(--color-rule);background:var(--color-paper);padding:5px 9px;color:var(--color-mark);text-transform:uppercase;font:500 var(--fs-label)/1.2 var(--font-mono);letter-spacing:.06em}
-.lab-evidence-chart{min-width:0;margin:0;padding:24px;border:1px solid var(--color-rule);background:var(--color-paper)}
-.lab-evidence-top{display:flex;justify-content:space-between;align-items:start;gap:12px;margin-bottom:22px}
-.lab-evidence-top>span:first-child{min-width:0}
-.lab-evidence-top strong{display:block;font-size:14px;font-weight:700}
-.lab-evidence-top small{display:block;color:var(--color-muted);font-size:11px;margin-top:5px}
-.lab-chart-interpretation{font-size:13px;color:var(--color-muted);border-top:1px solid var(--color-rule);margin:19px 0 0;padding-top:15px}
-.lab-chart-source{margin:15px 0 0;font-size:10px;color:var(--color-muted);overflow-wrap:anywhere}
-.lab-chart-source code{font-size:10px}
-.lab-evidence-detail{padding:32px 0 24px;border-top:1px solid var(--color-rule)}
-.lab-evidence-intro h2{margin:8px 0 14px;font:650 var(--fs-section)/1.12 var(--font-sans);letter-spacing:-.03em}
-.lab-evidence-detail .lab-evidence-chart{max-width:900px}
 /* The notebooks are HTML only: details and summary, no script. */
 .lab-notebook{border-top:1px solid var(--color-rule);padding:65px 0 42px}
 .lab-notebook-heading{display:flex;justify-content:space-between;align-items:start;gap:25px;margin-bottom:30px}
@@ -373,17 +386,12 @@
 .lab-notebook-note{font-size:12px;color:var(--color-muted);margin:20px 0 0}
 @media (max-width:720px){
   .lab-notebook-heading{flex-direction:column;align-items:flex-start;gap:17px}
-  .lab-evidence-chart{padding:16px}
   .lab-notebook{padding-top:45px}
   .lab-notebook-steps summary{grid-template-columns:37px 1fr 18px;gap:12px;padding:20px 2px}
   .lab-notebook-steps summary strong{font-size:22px}
   .lab-notebook-index{font-size:28px}
   .lab-notebook-cells{padding-left:0}
   .lab-notebook-file a{margin-left:0}
-}
-@media (max-width:420px){
-  .lab-evidence-top{flex-direction:column}
-  .lab-evidence-chart{padding:13px}
 }
 
 /* ---------- Charts on Lab pages: captions, the live chart's controls and readout, the table under a

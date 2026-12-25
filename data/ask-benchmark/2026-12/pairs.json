@@ -1,0 +1,409 @@
+{
+ "model": "Claude Haiku 5.5",
+ "day": "2026-12-04",
+ "questions": [
+  {
+   "id": "R01",
+   "question": "Which fell more in April 2020 compared with April 2019: Brazil's electricity demand or economic activity, and by how many percentage points?",
+   "right": "the economy, by 1.39 points",
+   "web": {
+    "said": [
+     "3.49 points",
+     "3.50 points",
+     "3.50 points"
+    ],
+    "marks": [
+     false,
+     false,
+     false
+    ],
+    "words": "Year-on-year April 2020 vs April 2019: Brazil's economic activity (IBC-Br, unadjusted series) fell 15.09%, while the national electricity load fell 11.6% (ONS). Economic activity fell more, by 15.09 − 11.6 = 3.49 percentage points."
+   },
+   "files": {
+    "said": [
+     "1.39 points",
+     "1.39 points",
+     "1.39 points"
+    ],
+    "marks": [
+     true,
+     true,
+     true
+    ],
+    "words": "Economic activity fell more. Brazil's grid load (ONS, SIN monthly mean of daily MWmed) went from 65,499.9 in April 2019 to 57,175.4 in April 2020, a fall of 12.71%. The IBC-Br activity index (BCB, not seasonally adjusted, 2022=100) went from 97.41 to 83.68, a fall of 14.10%. The gap is about 1.39 percentage points."
+   }
+  },
+  {
+   "id": "R02",
+   "question": "Which fell more between March and June 2020 compared with the same period in 2019: Brazil's electricity demand or economic activity, and by how many percentage points?",
+   "right": "the economy, by 1.75 points",
+   "web": {
+    "said": [
+     "3.49 points",
+     "2.20 points",
+     "2.30 points"
+    ],
+    "marks": [
+     false,
+     false,
+     false
+    ],
+    "words": "I could only find both measures for April 2020 against April 2019: economic activity (IBC-Br, unadjusted) fell 15.09%, and electricity load fell 11.6% (ONS). The gap is 15.09 − 11.6 ≈ 3.5 points, so economic activity fell more. I did not find a full March–June total for either series, so this compares one month, not the whole period."
+   },
+   "files": {
+    "said": [
+     "1.73 points",
+     "1.73 points",
+     "1.73 points"
+    ],
+    "marks": [
+     true,
+     true,
+     true
+    ],
+    "words": "Comparing the March–June 2020 average with the March–June 2019 average: Brazil's economic activity (IBC-Br, not seasonally adjusted) fell 8.88%, and electricity load on the interconnected grid (SIN, monthly mean of daily MWmed) fell 7.15%. Economic activity fell more, by about 1.73 percentage points."
+   }
+  },
+  {
+   "id": "R03",
+   "question": "How much more or less did Southern grid electricity demand change than Brazil's overall economy in April 2020 compared with April 2019?",
+   "right": "it fell 4.79 points less",
+   "web": {
+    "said": [
+     "4.09 points",
+     "4.10 points",
+     "4.09 points"
+    ],
+    "marks": [
+     false,
+     false,
+     false
+    ],
+    "words": "Southern-subsystem electricity load fell about 11% year on year in April 2020 per the ONS monthly bulletin, while Brazil's IBC-Br activity index (non-seasonally-adjusted, the economy proxy) fell 15.09% against April 2019. Electricity's change minus the economy's change is -11 minus (-15.09) = +4.09 points, so electricity demand fell roughly 4 points less than the economy."
+   },
+   "files": {
+    "said": [
+     "4.79 points",
+     "4.80 points",
+     "4.79 points"
+    ],
+    "marks": [
+     true,
+     true,
+     true
+    ],
+    "words": "Southern subsystem load (ONS, monthly mean of daily MWmed) fell from 11,319.7 in April 2019 to 10,265.8 in April 2020, a change of -9.31%. Brazil's IBC-Br activity index (BCB, not seasonally adjusted, 2022=100) fell from 97.41 to 83.68, a change of -14.10%. Southern demand fell 4.79 percentage points less than the overall economy."
+   }
+  },
+  {
+   "id": "R04",
+   "question": "How strongly were São Paulo state's lockdown restrictions and Southeast/Central-West electricity demand correlated across individual days in 2020?",
+   "right": "a correlation of −0.50",
+   "web": {
+    "said": [
+     "no number",
+     "no number",
+     "no number"
+    ],
+    "marks": [
+     false,
+     false,
+     false
+    ],
+    "words": "The question asks for a day-level correlation in 2020 between São Paulo's lockdown restrictions and Southeast/Central-West (SE) electricity demand. I could find daily sources for each series separately: the state's social isolation index (SEADE/SIMI-SP, with daily values from March 2020) and ONS daily load for the SE subsystem. I could not retrieve both as a paired daily dataset, so I did not compute a correlation, and I found no published figure for this relationship."
+   },
+   "files": {
+    "said": [
+     "a correlation of −0.50",
+     "a correlation of −0.50",
+     "a correlation of −0.50"
+    ],
+    "marks": [
+     true,
+     true,
+     true
+    ],
+    "words": "Pearson correlation across all 366 days of 2020, matching the daily OxCGRT stringency index for São Paulo state with the daily ONS average load (MWmed) for the Southeast/Centre-West subsystem. r = -0.499, so days with stricter restrictions tended to have lower electricity demand, a moderate negative relationship."
+   }
+  },
+  {
+   "id": "R05",
+   "question": "How strongly were São Paulo state's lockdown restrictions and Southeast/Central-West electricity demand correlated across monthly averages in 2020?",
+   "right": "a correlation of −0.71",
+   "web": {
+    "said": [
+     "no number",
+     "no number",
+     "no number"
+    ],
+    "marks": [
+     false,
+     false,
+     false
+    ],
+    "words": "I could not compute this correlation from sources I could verify. It needs two complete 2020 monthly series: a monthly measure of São Paulo state's lockdown restrictions, and monthly Southeast/Central-West load. I found neither as a full series. The state's social isolation index was reported as daily figures in news and papers, with only scattered monthly figures, and the ONS monthly load figures I found came from different report vintages that do not agree. I did not run a correlation, so I have no coefficient to report."
+   },
+   "files": {
+    "said": [
+     "a correlation of −0.71",
+     "a correlation of −0.71",
+     "a correlation of −0.71"
+    ],
+    "marks": [
+     true,
+     true,
+     true
+    ],
+    "words": "Pearson correlation across the 12 monthly averages for 2020 (Jan–Dec) between São Paulo's OxCGRT stringency index (monthly mean of daily values) and the ONS Southeast/Centre-West subsystem daily load (monthly mean of daily MWmed). r = -0.707 (n = 12): months with stricter rules had lower electricity demand. This is a correlation of 12 points only and does not show cause."
+   }
+  },
+  {
+   "id": "R08",
+   "question": "How strongly were São Paulo state's monthly lockdown restrictions and Brazil's monthly economic activity correlated in 2020?",
+   "right": "a correlation of −0.33, or −0.61 after seasonal adjustment",
+   "web": {
+    "said": [
+     "no number",
+     "no number",
+     "no number"
+    ],
+    "marks": [
+     false,
+     false,
+     false
+    ],
+    "words": "I could not assemble the two full monthly 2020 series needed for a correlation. I found a partial São Paulo isolation series (biweekly averages from mid-March to July 2020 in one study, and early-March to late-June weekly municipal averages in another) and only scattered monthly IBC-Br changes from Central Bank and ministry materials, with no complete January to December 2020 pair for either series. A Pearson coefficient computed from those fragments would not answer the question."
+   },
+   "files": {
+    "said": [
+     "a correlation of −0.33",
+     "a correlation of −0.33",
+     "a correlation of −0.61"
+    ],
+    "marks": [
+     true,
+     true,
+     true
+    ],
+    "words": "Pearson correlation across the 12 months of 2020 between the monthly mean of São Paulo's OxCGRT stringency index (0–100) and Brazil's IBC-Br economic activity index (not seasonally adjusted, 2022=100). r = -0.33 (n = 12): stricter months tended to have lower activity, but the link is weak and based on only 12 points. Correlation is not causation, and the IBC-Br series is not seasonally adjusted."
+   }
+  },
+  {
+   "id": "R10",
+   "question": "By how many percentage points does seasonal adjustment change the measured economic growth rate between March and April 2020?",
+   "right": "3.03 points",
+   "web": {
+    "said": [
+     "no number",
+     "no number",
+     "no number"
+    ],
+    "marks": [
+     false,
+     false,
+     false
+    ],
+    "words": "The question is ambiguous. It does not say which economy or which growth measure it means (for example, monthly change or year-over-year change, GDP or another indicator). Seasonal adjustment effects differ across those choices, and I cannot identify a single published series for March and April 2020 that the question refers to. This is public data, not the synthetic ledger, so I did not compute from the ledger."
+   },
+   "files": {
+    "said": [
+     "3.03 points",
+     "3.03 points",
+     "3.03 points"
+    ],
+    "marks": [
+     true,
+     true,
+     true
+    ],
+    "words": "Month-on-month change in Brazil's IBC-Br activity index from March to April 2020. Not seasonally adjusted, the index fell 12.13% (95.22 to 83.68). Seasonally adjusted, it fell 9.09% (91.23 to 82.94). Seasonal adjustment therefore moves the measured rate up by 3.03 points, from -12.13% to -9.09%, so the adjusted fall is smaller."
+   }
+  },
+  {
+   "id": "P05",
+   "question": "What was the average electricity demand in the Southeast/Central-West grid on 15 April 2020?",
+   "right": "33,633 average megawatts",
+   "web": {
+    "said": [
+     "no number",
+     "no number",
+     "33,633 average megawatts"
+    ],
+    "marks": [
+     false,
+     false,
+     true
+    ],
+    "words": "The question asks for the daily average load (MWmed) of the Southeast/Central-West subsystem on 15 April 2020. I found the ONS Carga de Energia Diária dataset, which is the right source, but I could not retrieve its 2020 CSV, and no search result gave the figure for that specific day. The only related figures I found were monthly or weekly averages (for example, the EPE/ONS presentation of 15 May 2020 and the ONS April-2020 bulletin reporting a 12.3% year-on-year change), and I did not use these as a substitute for the daily value."
+   },
+   "files": {
+    "said": [
+     "33,633 average megawatts",
+     "33,633 average megawatts",
+     "33,633 average megawatts"
+    ],
+    "marks": [
+     true,
+     true,
+     true
+    ],
+    "words": "ONS daily load for the Southeast and Centre-West subsystem (SE) on 15 April 2020, as published: the average over the day in MWmed (average megawatts). The value is 33,633.31 MWmed (about 807,000 MWh for the day)."
+   }
+  },
+  {
+   "id": "P06",
+   "question": "What was the average electricity demand in the Southern grid on 15 April 2020?",
+   "right": "10,397 average megawatts",
+   "web": {
+    "said": [
+     "no number",
+     "no number",
+     "no number"
+    ],
+    "marks": [
+     false,
+     false,
+     false
+    ],
+    "words": "The question is ambiguous: several electricity systems have a \"Southern grid\" (for example the Southern Region in India, Brazil's southern subsystem, or Southern California, which is a utility area rather than a grid), and I did not find a source giving hourly or daily average demand for any of them on 15 April 2020. The search only returned general April 2020 demand reports for US balancing authorities, none for a grid called \"Southern\" on that date, so I cannot report a number without guessing."
+   },
+   "files": {
+    "said": [
+     "10,397 average megawatts",
+     "10,397 average megawatts",
+     "10,397 average megawatts"
+    ],
+    "marks": [
+     true,
+     true,
+     true
+    ],
+    "words": "ONS daily load for the South subsystem (S) on 2020-04-15, as published: 10,397.28 MWmed (average megawatts over the day). This is a single day's value, not a monthly average."
+   }
+  },
+  {
+   "id": "P07",
+   "question": "How strict were lockdown restrictions in São Paulo state on 15 April 2020?",
+   "right": "81.48 out of 100",
+   "web": {
+    "said": [
+     "no number",
+     "no number",
+     "no number"
+    ],
+    "marks": [
+     false,
+     false,
+     false
+    ],
+    "words": "On 15 April 2020 São Paulo state was in a mandatory quarantine (since 24 March) that closed non-essential commerce and schools and limited restaurants to takeout, but researchers describe it as partial rather than a full lockdown: no formal gathering bans and no industry closures. Measured isolation that month was about 47–59%, below the 70% officials said was ideal. No single strictness score for that date was found."
+   },
+   "files": {
+    "said": [
+     "81.48 out of 100",
+     "81.48 out of 100",
+     "81.48 out of 100"
+    ],
+    "marks": [
+     true,
+     true,
+     true
+    ],
+    "words": "The OxCGRT subnational stringency index for São Paulo state (SP) on 15 April 2020 is 81.48 on a 0–100 scale, the average of nine indicators (closures, gathering limits, transport, stay-at-home rules, movement, travel, public information). The index was flat at 81.48 throughout April 2020."
+   }
+  },
+  {
+   "id": "P08",
+   "question": "How strict were lockdown restrictions in Rio de Janeiro state on 15 April 2020?",
+   "right": "87.04 out of 100",
+   "web": {
+    "said": [
+     "no number",
+     "no number",
+     "no number"
+    ],
+    "marks": [
+     false,
+     false,
+     false
+    ],
+    "words": "I could not find the exact Oxford COVID-19 Government Response Tracker Stringency Index value for Rio de Janeiro state on 15 April 2020, so this is a qualitative answer from the policy record. Early-stage state measures were restrictive but gradual: they targeted gatherings first, and by 7 April a state decree had begun releasing commercial activity in municipalities with no notified COVID-19 cases."
+   },
+   "files": {
+    "said": [
+     "87.04 out of 100",
+     "87.04 out of 100",
+     "87.04 out of 100"
+    ],
+    "marks": [
+     true,
+     true,
+     true
+    ],
+    "words": "The Oxford COVID-19 Government Response Tracker subnational stringency index (0–100, average of nine indicators) for Rio de Janeiro state on 15 April 2020 was 87.04, as published in the daily series for RJ."
+   }
+  },
+  {
+   "id": "P09",
+   "question": "What was Northeast Brazil's economic activity index in April 2020, before seasonal adjustment?",
+   "right": "85.96, where 2022 is 100",
+   "web": {
+    "said": [
+     "85.96, where 2022 is 100",
+     "85.96, where 2022 is 100",
+     "85.96, where 2022 is 100"
+    ],
+    "marks": [
+     true,
+     true,
+     true
+    ],
+    "words": "The Banco Central do Brasil's Northeast regional activity index (IBCR-NE, SGS series 25388), which is the unadjusted series paired with a separate seasonally adjusted version, reads 85.96 for April 2020 in the CSV export I pulled. I inferred that series 25388 is the unadjusted one from the dataset naming; its own page does not state it explicitly."
+   },
+   "files": {
+    "said": [
+     "85.96, where 2022 is 100",
+     "85.96, where 2022 is 100",
+     "85.96, where 2022 is 100"
+    ],
+    "marks": [
+     true,
+     true,
+     true
+    ],
+    "words": "The BCB's regional economic activity index (IBCR) for the Northeast, not seasonally adjusted, for April 2020 is 85.96 (index, 2022 = 100). This is the published monthly value, fetched directly without any calculation."
+   }
+  },
+  {
+   "id": "P10",
+   "question": "What was Southern Brazil's economic activity index in April 2020, before seasonal adjustment?",
+   "right": "90.44, where 2022 is 100",
+   "web": {
+    "said": [
+     "no number",
+     "90.44, where 2022 is 100",
+     "90.44, where 2022 is 100"
+    ],
+    "marks": [
+     false,
+     true,
+     true
+    ],
+    "words": "The Banco Central do Brasil publishes a monthly regional activity index for the South (IBCR-S, SGS series 25400), and the separate \"com ajuste sazonal\" variant is the seasonally adjusted one, so the plain series is the unadjusted figure. Its CSV download shows 90.44 for 01/04/2020 (April 2020), down from 109.41 in March 2020."
+   },
+   "files": {
+    "said": [
+     "90.44, where 2022 is 100",
+     "90.44, where 2022 is 100",
+     "90.44, where 2022 is 100"
+    ],
+    "marks": [
+     true,
+     true,
+     true
+    ],
+    "words": "The Banco Central do Brasil's regional economic activity index (IBCR) for the South, not seasonally adjusted, for April 2020 is 90.44 (2022 = 100)."
+   }
+  }
+ ]
+}

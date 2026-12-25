@@ -16,42 +16,13 @@ import {
 } from '../src/lib/records.mjs';
 import { EMPLOYER_TERMS, findingOf } from './check-content.mjs';
 import { SITE_PAGES } from '../src/lib/site-pages.mjs';
+import { frontMatter } from './front-matter.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = (p) => readFileSync(join(root, p), 'utf8');
 const labDir = 'src/content/lab';
 
 // --- The Lab pages, read as the content collection gives them to a page: { id, data } ---------------
-
-// A double-quoted, single-quoted or plain value, as the Lab pages write them. Dates become UTC dates,
-// as the schema's z.coerce.date() makes them.
-function scalar(raw) {
-  const s = raw.trim();
-  let m;
-  if ((m = /^"((?:[^"\\]|\\.)*)"\s*(#.*)?$/.exec(s))) return JSON.parse(`"${m[1]}"`);
-  if ((m = /^'((?:[^']|'')*)'\s*(#.*)?$/.exec(s))) return m[1].replace(/''/g, "'");
-  const v = s.replace(/\s+#.*$/, '');
-  if (v === 'true' || v === 'false') return v === 'true';
-  if (/^\d{4}-\d{2}-\d{2}$/.test(v)) return new Date(`${v}T00:00:00Z`);
-  return v;
-}
-
-/** The front matter of a Lab page (top-level keys and one level of nesting) and its body. */
-function frontMatter(markdown) {
-  const m = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/.exec(markdown);
-  if (!m) throw new Error('no front matter');
-  const data = {};
-  let parent = null;
-  for (const line of m[1].split(/\r?\n/)) {
-    if (!line.trim() || /^\s*#/.test(line)) continue;
-    const nested = /^\s+([A-Za-z][\w-]*):\s*(.*)$/.exec(line);
-    if (nested && parent) { data[parent][nested[1]] = scalar(nested[2]); continue; }
-    const top = /^([A-Za-z][\w-]*):\s*(.*)$/.exec(line);
-    if (!top) throw new Error(`cannot read the front matter line "${line}"`);
-    if (top[2].trim() === '') { data[top[1]] = {}; parent = top[1]; } else { data[top[1]] = scalar(top[2]); parent = null; }
-  }
-  return { data, body: m[2] };
-}
 
 const labIds = readdirSync(join(root, labDir)).filter((f) => f.endsWith('.md') && !f.startsWith('_')).map((f) => f.replace(/\.md$/, ''));
 const entries = labIds.map((id) => ({ id, ...frontMatter(read(`${labDir}/${id}.md`)) }));
@@ -160,6 +131,9 @@ test('the front matter reader gives the same values the content checks read', ()
   }
   const { data } = frontMatter('---\ntitle: "A \\"quoted\\" title"\nanswer:\n  value: "+7.4%"\n  label: \'it\'\'s\'\nok: true # note\n---\nBody');
   assert.deepEqual(data, { title: 'A "quoted" title', answer: { value: '+7.4%', label: "it's" }, ok: true });
+  const facts = frontMatter('---\nfacts:\n  - ["Cost", "US$0 a month"]\n  - ["Data", "Its rows, to 2026"]\nskills: "SQL"\n---\n').data;
+  assert.deepEqual(facts, { facts: [['Cost', 'US$0 a month'], ['Data', 'Its rows, to 2026']], skills: 'SQL' });
+  assert.throws(() => frontMatter('---\nfacts: |\n    loose words\n---\n'), /cannot read the front matter line/);
 });
 
 test('every Lab page states its field and its answer', () => {

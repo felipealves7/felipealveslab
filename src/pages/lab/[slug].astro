@@ -1,16 +1,15 @@
 ---
-// A Lab page: the Lab header (the line of facts, the title, the answer's number with the finding, and
-// Lab notes), the page's own result pieces and its Markdown, then the Work cases in the same field and
-// the next piece. The card behind the header comes from src/lib/records.mjs, so the Lab, the home page
-// and the page state the same facts. A page with format: story is told on a stage instead (StoryPage.astro).
+// A Lab page, in one of three layouts. With format: story it is told on a stage (StoryPage.astro). With
+// format: short it is one short page laid out like a Work case (ShortPage.astro), with its picture from
+// src/lib/pictures/. Any other page has the Lab header (the line of facts, the title, the answer's number with the
+// finding, and Lab notes), its own result pieces and its Markdown, then the Work cases in the same field and the next
+// piece. The card behind the header comes from src/lib/records.mjs, so the Lab, the home page and the page state the
+// same facts.
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import LabHeader from '../../components/LabHeader.astro';
-import NextPiece from '../../components/NextPiece.astro';
-import AirportHero from '../../components/AirportHero.astro';
+import LabEnd from '../../components/LabEnd.astro';
 import AirportReplay from '../../components/AirportReplay.astro';
-import LabEvidenceChart from '../../components/LabEvidenceChart.astro';
-import AirportNotebook from '../../components/AirportNotebook.astro';
 import AviationHero from '../../components/AviationHero.astro';
 import AviationExplorer from '../../components/AviationExplorer.astro';
 import AviationDistribution from '../../components/AviationDistribution.astro';
@@ -18,9 +17,16 @@ import AviationNotebook from '../../components/AviationNotebook.astro';
 import AviationElsewhere from '../../components/AviationElsewhere.astro';
 import AltairCharts from '../../components/AltairCharts.astro';
 import StoryPage from '../../components/StoryPage.astro';
+import ShortPage from '../../components/ShortPage.astro';
+import Fold from '../../components/Fold.astro';
 import pldResults from '../../../data/ccee-pld/results.json';
+import daysOf2025 from '../../../data/ccee-pld/days-2025.json';
 import airportResults from '../../../data/airport-contract/results.json';
+import runwayLengths from '../../../data/airport-contract/runway-lengths.json';
 import ledgerEvalResults from '../../../data/ledger-eval/results.json';
+import benchmarkScored from '../../../data/ask-benchmark/2026-12/run.scores.json';
+import benchmarkRescored from '../../../data/ask-benchmark/2026-12/run.rescored.json';
+import benchmarkPairs from '../../../data/ask-benchmark/2026-12/pairs.json';
 import aviationMonths from '../../../data/aviation-reliability/mart_month.csv?raw';
 import { fillLabCharts } from '../../lib/lab/charts.mjs';
 import { ledgerFigure, airportFigure } from '../../lib/charts/lab.mjs';
@@ -28,6 +34,7 @@ import { pldFigure } from '../../lib/charts/pld.mjs';
 import { dstFigure } from '../../lib/charts/dst.mjs';
 import dstResults from '../../../data/dst-crashes/results.json';
 import { powerFigure } from '../../lib/charts/power.mjs';
+import { evidenceChart } from '../../lib/charts/evidence.mjs';
 import powerResults from '../../../data/power-lockdown/results.json';
 import { askPanel, startPanel } from '../../lib/lab/ask-panel.mjs';
 import askOverviews from '../../../pipelines/ask-the-lab/overviews.json';
@@ -35,7 +42,13 @@ import askAnswers from '../../../data/ask-the-lab/panel.json';
 import { wrapTables } from '../../lib/lab/prose.mjs';
 import { readStory, inlineJson } from '../../lib/lab/story.mjs';
 import { scene } from '../../lib/stories/index.mjs';
-import { siteCards, labCards, casesFor, nextPiece } from '../../lib/records.mjs';
+import { readShort } from '../../lib/lab/short.mjs';
+import { pairsHtml } from '../../lib/lab/pairs.mjs';
+import { logHtml } from '../../lib/airport/log.mjs';
+import { exam } from '../../lib/pictures/exam.mjs';
+import { runways } from '../../lib/pictures/runways.mjs';
+import { zero } from '../../lib/pictures/zero.mjs';
+import { siteCards, labCards, casesFor, nextPiece, monthLabel } from '../../lib/records.mjs';
 import { dayLabel, firstSentence, pullNumber } from '../../lib/lab/bench.mjs';
 import { parseMonths, overview, fmtInt } from '../../lib/aviation/metrics.mjs';
 
@@ -53,6 +66,7 @@ const dstHtml = entry.id === 'spring-clock-change-road-deaths' ? await dstFigure
 const powerHtml = entry.id === 'brazil-lockdown-power-load' ? await powerFigure(powerResults) : '';
 const airportHtml = entry.id === 'airport-data-contract' ? await airportFigure(airportResults) : '';
 const ledgerHtml = entry.id === 'ask-the-ledger' ? await ledgerFigure(ledgerEvalResults) : '';
+const benchmark = entry.id === 'ask-the-ledger' ? await evidenceChart('benchmark', { scored: benchmarkScored, rescored: benchmarkRescored }) : null;
 const ASK_API = 'https://ledger-api.felipe-s-alves7.workers.dev/ask-the-lab';
 const body = wrapTables(fillLabCharts(entry.rendered?.html ?? '', {
   pld: () => pldHtml,
@@ -61,22 +75,32 @@ const body = wrapTables(fillLabCharts(entry.rendered?.html ?? '', {
   'ask-start': () => startPanel(askOverviews, ASK_API),
   ask: () => askPanel(askAnswers),
   airport: () => airportHtml,
+  'airport-log': () => logHtml(airportResults),
   ledger: () => ledgerHtml,
+  benchmark: () => (benchmark ? `<div class="altair-caption"><strong>${benchmark.evidence.title}</strong><span>${benchmark.evidence.subtitle}</span></div>${benchmark.html}` : ''),
+  pairs: () => pairsHtml(benchmarkPairs),
 }));
 const d = entry.data;
 // A story's words come from its Markdown, its picture from src/lib/stories/.
 const story = d.format === 'story' ? { ...scene(entry.id), story: readStory(body) } : null;
+// A short page's parts come from its Markdown too, and its picture from the page's own data.
+const PICTURES: Record<string, () => { description: string; phone: () => string; wide: () => string }> = {
+  'airport-data-contract': () => runways(runwayLengths),
+  'ask-the-ledger': () => exam(benchmarkScored),
+  'brazil-power-price-contract': () => zero(daysOf2025),
+};
+const short = d.format === 'short' ? { ...readShort(body), picture: PICTURES[entry.id]() } : null;
 const DEMOS: Record<string, string> = { 'ask-the-ledger': '/js/ledger-demo.js', 'brazil-power-price-contract': '/js/pld-explorer.js' };
 const demoScript = DEMOS[entry.id];
 const LIVE: Record<string, string> = { 'ask-the-ledger': '/js/ledger-live.js', 'brazil-lockdown-power-load': '/js/ask-this-lab.js' };
 const extraScript = LIVE[entry.id];
 const isAirport = entry.id === 'airport-data-contract';
-const isLedger = entry.id === 'ask-the-ledger';
 const isAviation = entry.id === 'aviation-reliability';
 // Every Lab page loads lab.css; the stories, and the two pages with result pieces of their own, add one stylesheet.
 const PAGE_CSS: Record<string, string> = {
   'airport-data-contract': 'lab-airport',
   'aviation-reliability': 'lab-aviation',
+  'brazil-lockdown-power-load': 'lab-story',
   'brazil-power-lunch-and-dinner': 'lab-story',
   'spring-clock-change-road-deaths': 'lab-story',
 };
@@ -88,17 +112,18 @@ const card = labCards(cards).find((c: { slug: string }) => c.slug === entry.id);
 const cases: { title: string; href: string }[] = casesFor(entry.id);
 const next = nextPiece(entry.id, cards);
 
-// Lab notes. The airport and flight pages keep the facts their result pieces listed; every other page
-// gives its type, its data and its licence. Then the running cost's first sentence (the whole of it is
-// in "How it was built") and the pull request that built the page.
+// The facts beside a short page's words: its own, the skills, and its code.
+const shortFacts = [
+  ...(d.facts ?? []).map(([label, value]) => ({ label, value })),
+  { label: 'Skills', value: d.skills ?? '' },
+  { label: 'Code', value: (d.code ?? '').replace(/^.*\/tree\/main\//, ''), href: d.code },
+];
+
+// Lab notes, on the pages with a Lab header. The flight page keeps the facts its result pieces listed; every other
+// page gives its type, its data and its licence. Then the running cost's first sentence (the whole of it is in "How
+// it was built") and the pull request that built the page.
 const flights = isAviation ? overview(parseMonths(aviationMonths)) : null;
 const OWN_FACTS: Record<string, [string, string][]> = {
-  'airport-data-contract': [
-    ['Type', d.type],
-    ['Data', 'Real: OurAirports, Public Domain'],
-    ['Runs', 'Mondays, and after each change to the pipeline'],
-    ['Limit', 'It checks shape, ranges and links, not whether a name or a coordinate is right'],
-  ],
   'aviation-reliability': [
     ['Type', d.type],
     ['Data', 'Real: US Bureau of Transportation Statistics, reported on-time records'],
@@ -113,6 +138,7 @@ const facts = OWN_FACTS[entry.id] ?? [
 ];
 const notes = [
   ...facts.map(([label, value]) => ({ label, value })),
+  ...(d.skills ? [{ label: 'Skills', value: d.skills }] : []),
   { label: 'Cost', value: firstSentence(d.runningCost) },
   { label: 'Built in', value: `Pull request #${pullNumber(d.builtBy)}`, href: d.builtBy },
 ];
@@ -126,19 +152,24 @@ const notes = [
   world="lab"
 >
   {story ? (
-    <StoryPage title={d.title} script={story.script} description={story.description} still={story.still} story={story.story} cases={cases} next={next} />
+    <StoryPage title={d.title} script={story.script} description={story.description} still={story.still} story={story.story} skills={d.skills} cases={cases} next={next} />
+  ) : short ? (
+    <ShortPage title={d.title} subject={d.subject ?? ''} date={monthLabel(d.dataFreshness)} picture={short.picture} caption={d.caption ?? ''} facts={shortFacts} cases={cases} next={next}>
+      <Fragment slot="words" set:html={short.words} />
+      {short.open && (
+        <section class="short-piece" aria-labelledby={short.open.id}>
+          <h2 id={short.open.id}>{short.open.title}</h2>
+          <div class="lab-prose"><Fragment set:html={short.open.html} /></div>
+        </section>
+      )}
+      <Fragment slot="folds">
+        {short.folds.map((fold) => <Fold title={fold.title} id={fold.id}><div class="lab-prose"><Fragment set:html={fold.html} /></div></Fold>)}
+      </Fragment>
+    </ShortPage>
   ) : (
     <main class="lab-shell lab-study">
       <LabHeader card={card} answer={d.answer} finding={d.finding ?? d.question} notes={notes} />
-      {isAirport && <AirportHero />}
       {isAviation && <AviationHero />}
-      {(isAirport || isLedger) && (
-        <section class="section-shell lab-evidence-detail" aria-label="Recorded evidence chart">
-          <div class="lab-evidence-intro"><span class="eyebrow">Evidence / chart</span><h2>Read the result before the explanation.</h2></div>
-          <LabEvidenceChart exhibit={isAirport ? 'airport' : 'benchmark'} />
-        </section>
-      )}
-      {isAirport && <div class="section-shell"><AirportNotebook /></div>}
       {isAviation && <AviationExplorer />}
       {isAviation && <AviationDistribution />}
       {isAviation && <AviationElsewhere />}
@@ -146,25 +177,14 @@ const notes = [
       <section class="section-shell lab-body">
         <div class="lab-prose"><Fragment set:html={body} /></div>
       </section>
-      {(cases.length > 0 || next) && (
-        <div class="lab-end">
-          {cases.length > 0 && (
-            <section class="lab-related" aria-labelledby="lab-related-title">
-              <h2 id="lab-related-title">From my work in the same field</h2>
-              <ul>
-                {cases.map((c) => <li><a href={c.href}>{c.title}</a></li>)}
-              </ul>
-            </section>
-          )}
-          {next && <NextPiece card={next} />}
-        </div>
-      )}
+      <LabEnd cases={cases} next={next} />
     </main>
   )}
   {isAirport && <AirportReplay />}
   <AltairCharts />
   {demoScript && <script is:inline src={demoScript}></script>}
   {extraScript && <script is:inline src={extraScript}></script>}
+  {entry.id === 'ask-the-ledger' && <script is:inline src="/js/ledger-pairs.js"></script>}
   {story && (
     <Fragment>
       <script is:inline type="application/json" id="story-data" set:html={inlineJson(story.data)}></script>

@@ -9,6 +9,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
+import export_pairs  # noqa: E402
 import score  # noqa: E402
 from run import apply_references, load_questions  # noqa: E402
 
@@ -37,6 +38,32 @@ class SavedRunTest(unittest.TestCase):
         self.assertTrue(changed)
         self.assertEqual({k[1] for k in changed}, {"D07", "D09"})
         self.assertTrue(all(before[k] and not after[k] for k in changed))
+
+
+class SavedPairsTest(unittest.TestCase):
+    """The piece "Same question, two answers" on /lab/ask-the-ledger shows the practice questions only."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.saved = json.loads((RUN.parent / "pairs.json").read_text())
+
+    def test_the_saved_pairs_are_the_runs(self):
+        self.assertEqual(self.saved, export_pairs.pairs(RUN))
+
+    def test_no_held_out_question_is_in_the_file(self):
+        shown = {q["id"] for q in self.saved["questions"]}
+        questions = [q for q in load_questions() if q["kind"] in export_pairs.PUBLIC]
+        self.assertEqual(shown, {q["id"] for q in questions if q["split"] == "dev"})
+        for sealed in (q for q in questions if q["split"] != "dev"):
+            self.assertNotIn(sealed["text"], (RUN.parent / "pairs.json").read_text())
+
+    def test_each_question_is_shown_as_the_december_run_asked_it(self):
+        texts = {q["id"]: q["text"] for q in load_questions()}
+        reworded = {q["id"] for q in self.saved["questions"] if q["question"] != texts[q["id"]]}
+        self.assertEqual(reworded, set(export_pairs.ASKED))
+        for id_ in reworded:
+            self.assertNotIn("Brazil", export_pairs.ASKED[id_])
+            self.assertIn("Brazil", texts[id_])
 
 
 if __name__ == "__main__":

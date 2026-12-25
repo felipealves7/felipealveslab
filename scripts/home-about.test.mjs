@@ -13,6 +13,7 @@ import { TIMELINE } from '../src/data/profile.ts';
 import { siteCards, workCards, labCards, homeCases, HOME_CASES, kindCounts, labCountLine, KIND_NOUNS, LAB_KINDS } from '../src/lib/records.mjs';
 import { homePieces, HOME_PIECES, LEAD, benchOrder } from '../src/lib/lab/bench.mjs';
 import { SITE_PAGES } from '../src/lib/site-pages.mjs';
+import { frontMatter } from './front-matter.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = (p) => readFileSync(join(root, p), 'utf8');
@@ -21,30 +22,9 @@ const home = read('src/pages/index.astro');
 const about = read('src/pages/about.astro');
 const text = (source) => source.replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
 
-// The Lab pages as the content collection gives them to a page: { id, data }, with the fields the cards
-// read. Dates become UTC dates, as the schema's z.coerce.date() makes them.
-function frontMatter(markdown) {
-  const fm = /^---\r?\n([\s\S]*?)\r?\n---/.exec(markdown)?.[1] ?? '';
-  const data = {};
-  let parent = null;
-  const value = (raw) => {
-    const s = raw.trim().replace(/\s+#.*$/, '');
-    if (/^".*"$/.test(s)) return JSON.parse(s);
-    if (s === 'true' || s === 'false') return s === 'true';
-    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return new Date(`${s}T00:00:00Z`);
-    return s;
-  };
-  for (const line of fm.split(/\r?\n/)) {
-    if (!line.trim() || /^\s*#/.test(line)) continue;
-    const nested = /^\s+([\w-]+):\s*(.*)$/.exec(line);
-    if (nested && parent) { data[parent][nested[1]] = value(nested[2]); continue; }
-    const top = /^([\w-]+):\s*(.*)$/.exec(line);
-    if (top[2].trim() === '') { data[top[1]] = {}; parent = top[1]; } else { data[top[1]] = value(top[2]); parent = null; }
-  }
-  return data;
-}
+// The Lab pages as the content collection gives them to a page: { id, data }.
 const ids = readdirSync(join(root, 'src/content/lab')).filter((f) => f.endsWith('.md') && !f.startsWith('_')).map((f) => f.replace(/\.md$/, ''));
-const entries = ids.map((id) => ({ id, data: frontMatter(read(`src/content/lab/${id}.md`)) }));
+const entries = ids.map((id) => ({ id, data: frontMatter(read(`src/content/lab/${id}.md`)).data }));
 const cards = siteCards(entries);
 const lab = labCards(cards);
 const order = (source, parts) => {
