@@ -36,4 +36,3 @@
 .st-shift{font-size:var(--fs-small);line-height:1.4}
 .st-other{margin:0;font-size:var(--fs-small);line-height:1.5;color:var(--color-frame-text)}
 @media (prefers-reduced-motion:reduce){.st-person{transition:none}}
-.case-section > .work-frame + p:not([class]),.case-section > .case-timeline + p:not([class]){margin-top:16px}

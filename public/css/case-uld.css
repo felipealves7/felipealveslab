@@ -32,4 +32,3 @@
 .us-card p{margin:0;font-size:var(--fs-body);line-height:1.5}
 .us-card h4{margin:0;font-size:var(--fs-small);font-weight:650}
 .us-card ol{display:flex;flex-direction:column;gap:8px;margin:0;padding-left:22px;font-size:var(--fs-small);line-height:1.5}
-.case-section > .work-frame + p:not([class]),.case-section > .case-timeline + p:not([class]),.case-section > .case-table-scroll + p:not([class]){margin-top:16px}

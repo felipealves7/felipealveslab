@@ -1,8 +1,8 @@
 ---
 // One case on the Work page, with the same facts in the same places for every case: role (or my part) and
-// years on the left; the title, what I did and what came of it in the middle; the case's artifact in a grey
-// frame on the right. The employer is the heading of the group the row sits in, and a part of a larger case
-// names that case above its title. Everything comes from the case's record in src/data/records.ts, so a new
+// years on the left; the work's name, the title, what I did and what came of it in the middle; the case's
+// artifact in a grey frame on the right. The employer is the heading of the group the row sits in, and a part of
+// a larger case names that case beside its own name. Everything comes from the case's record in src/data/records.ts, so a new
 // case is one more record. Below 720 px the facts become one line and the frame comes before the link;
 // phones show each fact up to its first comma.
 import { figureText } from '../lib/records.mjs';
@@ -13,6 +13,7 @@ interface Props {
   card: {
     href: string;
     title: string;
+    subject: string;
     summary: string;
     organisation: string;
     role: string;
@@ -29,7 +30,7 @@ interface Props {
       label: string;
     };
   };
-  /** For a part of a larger case: the larger case's short title, shown above the part's own. */
+  /** For a part of a larger case: the larger case's subject, shown beside the part's own. */
   partOf?: string | null;
 }
 
@@ -60,7 +61,7 @@ const panel = artifact.panel;
     ))}
   </dl>
   <div class="work-row-main">
-    {partOf && <p class="work-row-part-of">Part of: {partOf}</p>}
+    <p class="work-row-subject">{card.subject}{partOf && <span> · part of: {partOf}</span>}</p>
     <h3><a href={card.href}>{card.title}</a></h3>
     <p>{row.summary ?? card.summary}</p>
     <p class="work-row-result">{result}{afterParts.length > 0 && <Fragment>{joiner}{afterParts.map(([head, tail], i) => (

@@ -1,25 +1,22 @@
 ---
-// An illustration on a Work case page, in a grey frame: synthetic data that shows how an idea works.
-// The label inside the frame names the data as synthetic. Styles: public/css/work.css.
+// A worked example inside a fold of a Work case, in a grey frame: synthetic data that shows how an idea works.
+// The line at the top of the frame names the data as synthetic. Styles: public/css/work.css.
 interface Props {
   title: string;
-  /** One sentence on what the illustration does. */
+  /** One sentence on what the example does. */
   purpose: string;
 }
 const { title, purpose } = Astro.props;
 ---
-<section class="case-section illustration" id="illustration">
-  <p class="case-label">Illustration · synthetic data</p>
-  <h2>{title}</h2>
-  <div class="work-frame">
-    <p class="illustration-label">
-      {purpose} The numbers below are computed at build time from synthetic data with a fixed random seed.
-      They show how the idea works, not the project’s own figures.
-    </p>
-    <slot />
-    <details class="illustration-method">
-      <summary>How this was computed</summary>
-      <slot name="method" />
-    </details>
-  </div>
-</section>
+<h3>{title}</h3>
+<div class="work-frame">
+  <p class="illustration-label">
+    <strong>Synthetic data.</strong> {purpose} The numbers are computed when the site is built, with a fixed random
+    seed. They show how the idea works and are not the project’s own figures.
+  </p>
+  <slot />
+  <details class="illustration-method">
+    <summary>How this was computed</summary>
+    <slot name="method" />
+  </details>
+</div>

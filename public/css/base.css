@@ -110,3 +110,101 @@ a:hover{text-decoration-thickness:2px}
   .altair-figure--compact .altair-static--wide{display:none}
   .altair-figure--compact .altair-static--narrow{display:block}
 }
+
+/* ---------- Short pages: a title, one picture that shows it, a few sentences beside the facts, and everything else
+   folded. Work cases use them (src/layouts/CaseLayout.astro). ---------- */
+.short-head{padding-top:14px}
+.short-where{margin:0 0 10px;font-size:var(--fs-small);line-height:1.4;color:var(--color-muted)}
+.short-where b{font-weight:600;color:var(--color-ink)}
+.short-years{white-space:nowrap}
+.short-title{margin:0;max-width:17em;font-size:clamp(28px,8.4vw,42px);line-height:1.05;font-weight:720;letter-spacing:-.04em;text-wrap:balance}
+.short-body{display:grid;gap:24px;margin-top:22px}
+.short-words p{margin:0 0 14px;max-width:34em;font-size:19px;line-height:1.48;letter-spacing:-.008em;text-wrap:pretty}
+.short-words p:last-child{margin-bottom:0}
+.short-facts{align-self:start;margin:0;border-top:2px solid var(--color-ink);font-size:var(--fs-small);line-height:1.45}
+.short-facts div{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;padding:10px 0;border-bottom:1px solid var(--color-rule)}
+.short-facts dt{color:var(--color-muted)}
+.short-facts dd{margin:0;font-weight:550}
+@media (min-width:720px){.short-title{font-size:48px}}
+@media (min-width:981px){
+  .short-head{padding-top:22px}
+  .short-where{margin-bottom:14px}
+  .short-title{font-size:clamp(52px,5vw,64px);line-height:1.02}
+  .short-body{grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:64px;margin-top:36px}
+  .short-words p{margin-bottom:18px;font-size:21px}
+}
+
+/* What is folded: one line each, open or closed with a tap. Paper has no taps, so it prints every fold open. */
+.folds{margin-top:30px;border-top:1px solid var(--color-rule)}
+.fold{border-bottom:1px solid var(--color-rule)}
+.fold>summary{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;padding:12px 0;cursor:pointer;list-style:none}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary h2{margin:0;font-size:18px;line-height:1.3;font-weight:650;letter-spacing:-.015em}
+.fold>summary::after{content:"+";content:"+" / "";flex:none;color:var(--color-muted);font-size:25px;line-height:1;font-weight:400}
+.fold[open]>summary::after{content:"−";content:"−" / ""}
+.fold-text{padding:2px 0 26px;scroll-margin-top:84px}
+.fold-text>:first-child{margin-top:0}
+.fold-text>p{margin:0 0 12px;max-width:760px;line-height:1.6}
+.fold-text>h3{margin:26px 0 8px;font-size:var(--fs-body);line-height:1.35;font-weight:650}
+.fold-text>:is(div,ol,ul,table)+p{margin-top:16px}
+.fold-text>p:last-child{margin-bottom:0}
+@media (min-width:981px){
+  .folds{margin-top:52px}
+  .fold>summary{min-height:68px}
+  .fold>summary h2{font-size:22px}
+  .fold-text{padding-bottom:38px}
+}
+@media print{.fold::details-content{content-visibility:visible;block-size:auto}.fold>summary::after{content:none}}
+
+/* The picture under the title (src/lib/pictures/), drawn once for a phone and once for a wide screen. Ink is what is
+   ordinary, grey stays behind, and the orange is the one thing the page is about. */
+.lead-picture{margin:16px calc(-1*var(--page-pad)) 0}
+.lead-picture svg{display:block;width:100%;height:auto;font-family:var(--font-sans)}
+.lead-picture-wide{display:none}
+.lead-picture figcaption{margin:8px var(--page-pad) 0;font-size:var(--fs-small);line-height:1.4;color:var(--color-muted)}
+.p-words{fill:var(--color-ink);font-size:15.5px;font-weight:650;letter-spacing:-.01em;paint-order:stroke;stroke:var(--color-paper);stroke-width:5px;stroke-linejoin:round}
+.p-quiet{fill:var(--color-muted);font-size:14px;font-weight:500}
+.p-head{font-size:20px;font-weight:720;letter-spacing:-.03em}
+.p-big{font-size:30px;font-weight:750;letter-spacing:-.05em}
+.p-one{fill:var(--color-follow)}
+.p-on-one,.p-on-ink{fill:var(--color-paper);stroke:none}
+.p-line,.p-thread,.p-rule,.p-stem,.p-one-line,.p-one-stem,.p-one-miss{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.p-line{stroke:var(--color-ink);stroke-width:1.6}
+.p-line--fine{stroke-width:.9;stroke-opacity:.72}
+.p-thread{stroke:var(--color-ink);stroke-width:1.2;stroke-opacity:.22}
+.p-rule{stroke:var(--color-ink);stroke-width:1.5}
+.p-stem{stroke:var(--color-ink);stroke-width:1.8}
+.p-dot{fill:var(--color-ink);stroke:var(--color-paper);stroke-width:2}
+.p-dot--far{fill:var(--color-ink);fill-opacity:.32;stroke:none}
+.p-box{fill:var(--color-work-grey)}
+.p-people{fill:var(--color-ink)}
+.p-one-line,.p-one-stem,.p-one-miss{stroke:var(--color-follow)}
+.p-one-stem{stroke-width:3}
+.p-one-miss{stroke-width:1.2;stroke-opacity:.4}
+.p-one-wash{fill:var(--color-follow);fill-opacity:.1}
+.p-one-dot{fill:var(--color-follow);stroke:var(--color-paper);stroke-width:2}
+.p-one-disc{fill:var(--color-follow)}
+.p-uld>path{stroke:var(--color-ink);stroke-width:2;stroke-linejoin:round}
+.p-uld--economy>path:first-child{fill:var(--color-ink)}
+.p-uld--mixed>path:first-child{fill:var(--color-paper)}
+.p-uld--wrong>path:first-child{fill:var(--color-follow);stroke:var(--color-follow)}
+.p-uld>.p-uld-door{fill:none;stroke-width:1.2}
+.p-uld--economy>.p-uld-door{stroke:var(--color-paper);stroke-opacity:.45}
+.p-uld--wrong>.p-uld-door{stroke:var(--color-paper)}
+@media (min-width:480px) and (max-width:819px){.lead-picture{max-width:520px;margin-inline:auto}}
+@media (min-width:820px){
+  .lead-picture{margin:28px 0 0}
+  .lead-picture-phone{display:none}
+  .lead-picture-wide{display:block}
+  .lead-picture figcaption{margin:12px 0 0}
+  .p-words{font-size:18px}
+  .p-quiet{font-size:17px}
+  .p-head{font-size:26px}
+  .p-big{font-size:44px}
+  .p-on-one{font-size:22px}
+}
+/* The orange line draws itself once, as the page opens, for readers who don't mind motion. */
+@media screen and (prefers-reduced-motion:no-preference){
+  .p-draw{stroke-dasharray:1;animation:p-draw 1.7s .3s cubic-bezier(.35,.05,.3,1) backwards}
+  @keyframes p-draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+}

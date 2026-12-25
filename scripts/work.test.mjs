@@ -1,6 +1,7 @@
 // The Work pages: /work and the case pages. The index is built from the records and the timeline,
-// the header's Work link goes to it, every case page shares one layout, and the Work stylesheet keeps to the
-// design's tokens: Inter only, grey frames, no retired colours. They read the sources; they do not build the site.
+// the header's Work link goes to it, every case is a short page on one layout (a picture, a few sentences and the
+// facts, the rest folded), and the Work stylesheet keeps to the design's tokens: Inter only, grey frames, no retired
+// colours. They read the sources; they do not build the site.
 // Run: node --test scripts/work.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -8,13 +9,13 @@ import { readFileSync, existsSync } from 'node:fs';
 import { RECORDS } from '../src/data/records.ts';
 import { CAREER, TIMELINE, otherMilestones } from '../src/data/profile.ts';
 import { SITE_PAGES } from '../src/lib/site-pages.mjs';
+import { openingProblems } from './check-content.mjs';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const works = RECORDS.filter((r) => r.world === 'work');
 const index = read('src/pages/work/index.astro');
 const row = read('src/components/WorkRow.astro');
 const layout = read('src/layouts/CaseLayout.astro');
-const header = read('src/components/CaseHeader.astro');
 const css = read('public/css/work.css').replace(/\/\*[^]*?\*\//g, '');
 const cases = works.map((r) => ({ r, source: read(`src/pages${r.href}.astro`) }));
 
@@ -61,7 +62,7 @@ test('the Work index is built from the records: one row per case, the count in w
   assert.match(index, /<h2 id=\{g\.id\}>\{g\.employer\}<\/h2>\s*<p>\{g\.years\} · \{g\.count\}<\/p>/);
   // One row per case; a part names its hub.
   assert.match(index, /\{g\.cases\.map\(\(c\) => <WorkRow card=\{c\} partOf=\{partOf\(c\)\} \/>\)\}/);
-  assert.match(index, /return hub \? shortTitle\(hub\.title\) : null;/);
+  assert.match(index, /hubOf\(c, cards\)\?\.subject \?\? null/);
   for (const stage of CAREER) assert.ok(stage.employer, `${stage.place}: the career stage names its employer`);
   for (const r of works) {
     const employer = r.organisation.split(', ')[0];
@@ -83,16 +84,17 @@ test('a Work row shows the same facts in the same places for every case', () => 
   }
   assert.ok(!row.includes("['Organisation', card.organisation]"), 'the group heading names the employer');
   assert.match(row, /<h3><a href=\{card\.href\}>\{card\.title\}<\/a><\/h3>/);
-  assert.match(row, /\{partOf && <p class="work-row-part-of">Part of: \{partOf\}<\/p>\}/, 'a part names its hub');
+  assert.match(row, /<p class="work-row-subject">\{card\.subject\}\{partOf && <span> · part of: \{partOf\}<\/span>\}<\/p>/, 'the work’s name, and a part names its hub');
   assert.match(row, /<figure class="work-frame work-row-art">/);
   assert.match(row, /<figcaption>\{artifact\.label\}<\/figcaption>/);
   assert.match(row, /loading="lazy"/);
   assert.match(row, /Read the case<span class="visually-hidden">: \{card\.title\}<\/span>/, 'each link names its case for screen readers');
 });
 
-test('every case page shares the layout: the way back to Work, the header from its record, the Lab in its field and the next case', () => {
+test('every case page shares the layout: the way back to Work, the title and facts from its record, the Lab in its field and the next case', () => {
   assert.match(layout, /<a href="\/work"><span aria-hidden="true">← <\/span>Work<\/a>/);
-  assert.match(layout, /<CaseHeader card=\{card\}/);
+  // The work's professional name, the employer and the years stand above the title, so the title is free to be a story.
+  assert.match(layout, /<p class="short-where"><b>\{card\.subject\}<\/b>&nbsp;· \{employer\}&nbsp;· <span class="short-years">\{card\.years\}<\/span><\/p>\s*<h1 class="short-title">\{sentence\(card\.title\)\}<\/h1>/);
   assert.match(layout, /From the Lab, also on \{card\.field\.toLowerCase\(\)\}/);
   assert.match(layout, /relatedLabs\(slug, cards\)/);
   assert.match(layout, /Next case: \{next\.title\}/);
@@ -104,8 +106,9 @@ test('every case page shares the layout: the way back to Work, the header from i
   }
   assert.ok(note.replace(/<[^>]+>/g, '').split(/\s+/).length <= 45, 'one or two short sentences');
   assert.ok(layout.indexOf('<slot />') < layout.indexOf('class="case-note"') && layout.indexOf('class="case-note"') < layout.indexOf('class="case-end"'), 'after the case, before the links out');
-  assert.match(header, /<dt>Role<\/dt><dd>\{card\.role\}<\/dd>/);
-  assert.match(header, /<dt>Result<\/dt><dd>\{figureText\(card\.result\)\}<\/dd>/);
+  assert.match(layout, /<dt>Role<\/dt><dd>\{card\.role\}<\/dd>/);
+  assert.match(layout, /<dt>Result<\/dt><dd>\{figureText\(card\.result\)\}<\/dd>/);
+  assert.match(layout, /<dt>Skills<\/dt><dd set:html=\{skills\} \/>/, 'the tools and methods really used');
   for (const { r, source } of cases) {
     assert.match(source, new RegExp(`<CaseLayout\\s+slug="${r.slug}"`), `${r.href} is built on CaseLayout`);
     assert.doesNotMatch(source, /class="case-nav"|Want to talk this through|href="\/#work"/, `${r.href} ends with the Lab and the next case`);
@@ -113,18 +116,51 @@ test('every case page shares the layout: the way back to Work, the header from i
   }
 });
 
+test('every case is a short page: one picture under the title, a few plain sentences beside the facts, and the rest folded', () => {
+  // The order of the page is the layout's, so no case can differ.
+  const order = ['<h1 class="short-title">', '<LeadPicture picture={picture} caption={caption} />', '<slot name="words" />', '<dl class="short-facts">', '<slot />', '<slot name="folds" />', 'class="case-note"'].map((s) => layout.indexOf(s));
+  assert.ok(order.every((at, i) => at > (order[i - 1] ?? -1)), `the parts come in order: ${order}`);
+  for (const { r, source } of cases) {
+    const body = source.replace(/^---[^]*?\n---\n/, '');
+    // One picture, from its own file in src/lib/pictures/, and a caption that says what its data is.
+    const picture = /import \{ (\w+) \} from '\.\.\/\.\.\/lib\/pictures\/(\w+)\.mjs';/.exec(source);
+    assert.ok(picture, `${r.slug}: a picture from src/lib/pictures/`);
+    assert.match(body, new RegExp(`\\n  picture=\\{${picture[1]}\\}\\n`), `${r.slug}: the layout gets it`);
+    const caption = /\n  caption="([^"]+)"/.exec(body)?.[1] ?? '';
+    if (r.slug === 'baggage-discovery') assert.match(caption, /^116 interviews, April to June 2023$/, 'the interviews are real, and counted');
+    else assert.match(caption, /\bsynthetic\b/i, `${r.slug}: "${caption}" says the data is synthetic`);
+    assert.match(body, /\n  skills="[^"]{10,120}"\n/, `${r.slug}: one line of tools and methods`);
+    // The words under the picture read like an opening: short, plain, with a number and no jargon.
+    const words = /<Fragment slot="words">([^]*?)<\/Fragment>/.exec(body)?.[1] ?? '';
+    const paragraphs = [...words.matchAll(/<p>([^]*?)<\/p>/g)].map((m) => m[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim());
+    assert.equal(paragraphs.length, 3, `${r.slug}: three paragraphs`);
+    assert.deepEqual(openingProblems(paragraphs.join('\n')), [], r.slug);
+    // Everything else waits in folds, each with its own id. Only a live Figma or FigJam artifact stays in sight.
+    const folds = [...body.matchAll(/<Fold title="([^"]+)" id="([^"]+)">/g)];
+    assert.ok(folds.length >= 4 && folds.length <= 6, `${r.slug}: ${folds.length} folds`);
+    assert.equal(new Set(folds.map((f) => f[2])).size, folds.length, `${r.slug}: no id twice`);
+    assert.equal((body.match(/<Fold\b/g) ?? []).length, (body.match(/<\/Fold>/g) ?? []).length);
+    const between = body.slice(body.indexOf('</Fragment>') + '</Fragment>'.length, body.indexOf('<Fragment slot="folds">')).replace(/<[^>]+>/g, ' ').trim();
+    if (!/<(?:LoaderScanPrototype|DiscoveryBoard) \/>/.test(body)) assert.equal(between, '', `${r.slug}: nothing between the words and the folds`);
+  }
+  assert.equal(new Set(cases.map(({ source }) => /lib\/pictures\/(\w+)\.mjs/.exec(source)[1])).size, cases.length, 'each case has its own picture');
+  // A fold works with no script, a link to its id opens it, and it prints open.
+  const fold = read('src/components/Fold.astro');
+  assert.match(fold, /<details class="fold">\s*<summary><h2>\{title\}<\/h2><\/summary>\s*<div class="fold-text" id=\{id\}><slot \/><\/div>\s*<\/details>/);
+  assert.match(read('public/css/base.css'), /@media print\{\.fold::details-content\{content-visibility:visible;block-size:auto\}/);
+});
+
 test('the baggage case states its first release and roadmap, cites the operation figure, and counts no features', () => {
   const page = cases.find((c) => c.r.slug === 'aviation-platform').source;
-  assert.match(page, /heading="Rebuilding an airport baggage system, from discovery to first release\."/);
   // The scale is the airport's own count for the year the first release went live, and its source is on the page.
   assert.match(page, /\['Scale', '86\.75M bags through DXB in 2025 \(Dubai Airports\)'\]/);
   assert.match(page, /href="https:\/\/www\.mediaoffice\.ae\/en\/news\/2026\/february\/11-02\/dxb-sets-new-global"/);
   // The airline's on-time rate describes its whole operation, not this release, so the case does not state it.
   assert.doesNotMatch(page, /99\.9%|\['Operation'/);
-  // It lists its parts under the header, and each part links back to it.
+  // It lists its parts after its live prototype, and each part links back to it.
   assert.match(layout, /partsOf\(slug, cards\)/);
-  assert.match(layout, /<h2 id="case-parts-title">The parts, in full<\/h2>/);
-  assert.match(layout, /<a href=\{hub\.href\}>\{shortTitle\(hub\.title\)\}<\/a>/);
+  assert.match(layout, /<slot \/>\s*\{parts\.length > 0 && \(\s*<nav class="case-parts" aria-labelledby="case-parts-title">\s*<h2 id="case-parts-title">The stories inside it<\/h2>/);
+  assert.match(layout, /<a href=\{hub\.href\}>\{hub\.subject\}<\/a>/);
   for (const text of [page, index, JSON.stringify(RECORDS), JSON.stringify(TIMELINE)]) {
     assert.doesNotMatch(text, /\b\d+\s+(?:product\s+)?features\b/, 'no count of features');
     assert.doesNotMatch(text, /\b(?:accuracy|accurate)\b[^.]*\b\d/i, 'no accuracy figure for the release');

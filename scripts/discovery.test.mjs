@@ -299,7 +299,8 @@ test('the page: a part of the baggage case, built on the case layout, with one b
   assert.equal((page.match(/<DiscoveryBoard \/>/g) ?? []).length, 1);
   assert.equal((page.match(/<SameTitleSorter \/>/g) ?? []).length, 1, 'one explainer; a Work page may carry two at most');
   const at = (s) => page.indexOf(s);
-  for (const [a, b] of [['id="floor"', 'id="map"'], ['id="map"', '<DiscoveryBoard />'], ['<DiscoveryBoard />', 'id="scope"'], ['id="scope"', 'id="people"'], ['id="people"', '<SameTitleSorter />'], ['<SameTitleSorter />', 'id="outcome"'], ['id="outcome"', 'id="reflection"']]) {
+  // The board is the live artifact, in sight on the page; the rest is folded, and the explainer sits in its own fold.
+  for (const [a, b] of [['id="map"', '<DiscoveryBoard />'], ['<DiscoveryBoard />', '<Fragment slot="folds">'], ['<Fragment slot="folds">', 'id="ownership"'], ['id="ownership"', 'id="work"'], ['id="work"', 'id="people"'], ['id="people"', '<SameTitleSorter />'], ['<SameTitleSorter />', 'id="scope"'], ['id="scope"', 'id="outcome"']]) {
     assert.ok(at(a) > -1 && at(a) < at(b), `${a} comes before ${b}`);
   }
   const record = RECORDS.find((r) => r.slug === 'baggage-discovery');

@@ -6,7 +6,7 @@ import { getCollection } from 'astro:content';
 import type { ComponentProps } from 'astro/types';
 import Base from '../../layouts/Base.astro';
 import WorkRow from '../../components/WorkRow.astro';
-import { siteCards, workCards, workGroups, hubOf, shortTitle, countPhrase } from '../../lib/records.mjs';
+import { siteCards, workCards, workGroups, hubOf, countPhrase } from '../../lib/records.mjs';
 import { CAREER, stageYears, otherMilestones } from '../../data/profile.ts';
 
 type Card = ComponentProps<typeof WorkRow>['card'];
@@ -21,10 +21,7 @@ const groups = workGroups(cards).map((g: { employer: string; cases: Card[] }) =>
   return { ...g, id, years: stageYears(stage), count: countPhrase(g.cases.length, 'case') };
 });
 // A part names its hub above its title.
-const partOf = (c: Card) => {
-  const hub = hubOf(c, cards);
-  return hub ? shortTitle(hub.title) : null;
-};
+const partOf = (c: Card): string | null => hubOf(c, cards)?.subject ?? null;
 // Each stage is as wide as the years it lasted; the last runs to now.
 const columns = CAREER.map((s, i) => (i < CAREER.length - 1 ? `${CAREER[i + 1].from - s.from}fr` : 'auto')).join(' ');
 const stages = CAREER.map((s, i) => {

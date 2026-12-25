@@ -10,6 +10,7 @@
 .fb-table{width:100%;max-width:640px;border-collapse:collapse;font-size:var(--fs-small);line-height:1.4;font-variant-numeric:tabular-nums}
 .fb-table th,.fb-table td{padding:7px 8px;text-align:right;font-weight:400;border-bottom:1px solid var(--frame-rule)}
 .fb-table th:first-child{padding-left:0;text-align:left}
+@media (max-width:359px){.fb-table th,.fb-table td{padding-inline:5px}}
 .fb-table thead th{font-size:var(--fs-label);font-weight:600;color:var(--color-frame-text)}
 .fb-table tbody tr:not(.fb-part)>*{font-weight:600}
 .fb-table tbody .fb-part th{padding-left:14px}
@@ -22,4 +23,3 @@
 .fb-from,.fb-last{grid-column:1/-1;color:var(--color-frame-text)}
 .fb-none{margin:0;font-size:var(--fs-small)}
 @media (min-width:760px){.fb-bags{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.case-section > .work-frame + p:not([class]),.case-section > .case-timeline + p:not([class]),.case-section > .case-table-scroll + p:not([class]){margin-top:16px}

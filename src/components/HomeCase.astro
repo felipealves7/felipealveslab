@@ -1,5 +1,5 @@
 ---
-// One Work case on the home page: where and when, the title, what I did and what came of it, beside a
+// One Work case on the home page: the work's name, where and when, the title, what I did and what came of it, beside a
 // small grey frame with the case's artifact in fewer words (its record's thumb). Everything comes from the
 // case's record in src/data/records.ts, so a new case needs no new markup. Phones put the frame beside the
 // result line and show each part after the result up to its first comma; from 720 px the frame stands to
@@ -13,6 +13,7 @@ interface Props {
   card: {
     href: string;
     title: string;
+    subject: string;
     summary: string;
     organisation: string;
     years: string;
@@ -40,7 +41,7 @@ const after = card.tools ?? card.context;
 const parts = after ? after.split(' · ').map(cut) : [];
 ---
 <article class="home-case">
-  <p class="home-case-meta">{place.replaceAll(' · ', dot)}{dot}<span class="home-nowrap">{years}</span></p>
+  <p class="home-case-meta">{card.subject}{dot}{place.replaceAll(' · ', dot)}{dot}<span class="home-nowrap">{years}</span></p>
   <h3><a href={card.href}>{card.title}</a></h3>
   <p class="home-case-summary">{card.summary}</p>
   <p class="home-case-result">{figureText(card.result).replaceAll(' · ', dot)}{parts.map(([head, tail]) => (

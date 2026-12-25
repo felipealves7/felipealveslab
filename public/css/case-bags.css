@@ -26,4 +26,3 @@
 .fs-scroll thead th{position:sticky;top:0;font-size:var(--fs-label);font-weight:600;color:var(--color-frame-text);background:var(--color-paper)}
 @media (min-width:600px){.fs-stages{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (min-width:981px){.fs-stages{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.case-section > .work-frame + p:not([class]),.case-section > .case-timeline + p:not([class]),.case-section > .case-table-scroll + p:not([class]){margin-top:16px}

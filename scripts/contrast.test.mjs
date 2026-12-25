@@ -46,6 +46,8 @@ const TEXT_PAIRS = [
   ['ink', 'lab-tint', 'text on the Lab tint'],
   ['lab-on-ink', 'ink', 'LAB in the footer'],
   ['paper', 'ink', 'text and links in the footer'],
+  ['follow', 'paper', 'the words that name what a picture follows'],
+  ['paper', 'follow', 'words on an orange disc in a picture'],
 ];
 const CONTROL_PAIRS = [
   ['ink', 'paper', 'the focus ring and the current-page underline on paper'],
@@ -63,7 +65,7 @@ const NEVER = [['paper', 'lab-orange'], ['muted', 'lab-orange']];
 const TABLE = {
   'ink/paper': 17.58, 'ink/work-grey': 14.41, 'muted/paper': 6.51, 'muted/work-grey': 5.33,
   'muted/lab-tint': 5.56, 'frame-text/work-grey': 8.14, 'ink/lab-orange': 4.58, 'paper/lab-orange': 3.84,
-  'mark/paper': 7.02, 'mark/lab-tint': 5.99, 'ink/lab-tint': 15.02, 'lab-on-ink/ink': 6.86,
+  'follow/paper': 4.50, 'mark/paper': 7.02, 'mark/lab-tint': 5.99, 'ink/lab-tint': 15.02, 'lab-on-ink/ink': 6.86,
 };
 
 const colours = colourTokens(read('public/css/tokens.css'));

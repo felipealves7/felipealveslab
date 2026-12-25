@@ -109,8 +109,20 @@ calls for. The work is shown where a professional would do it, not rebuilt as a 
   services. A line under the embed names the service it loads from.
 - Where the tool's phone layout does not work yet, phones show the still and a link until it is
   fixed, and the pull request says so.
-- Beyond the one build-time chart (below), visuals live in the main artifact, not in hand-built
-  HTML. Pages built before this rule keep their extra charts until Felipe asks to move them.
+- Beyond the one build-time chart (below) and the picture that opens a Work case, visuals live in the
+  main artifact, not in hand-built HTML. Pages built before this rule keep their extra charts until
+  Felipe asks to move them.
+- **Every Work case is a short page**, laid out by `src/layouts/CaseLayout.astro` in this order: the
+  work's professional name, the employer and the years on one small line; a title anyone could repeat
+  at dinner; one picture under it that shows what the title says; three short paragraphs in Felipe's
+  voice, held to the same check as a Lab page's opening; the facts, ending with the tools and methods
+  really used; the live artifact, where the case has one; and everything else folded, with nothing
+  lost. A fold's title says what is inside it.
+- **That picture shows data, never decoration.** It is drawn at build time in `src/lib/pictures/`, once
+  for a phone and once for a wide screen, from the same data the page explains, and its caption says
+  when the data is synthetic. It reads without a legend: ink for what is ordinary, one orange for the
+  one thing the page is about, and a few labels in everyday words. `scripts/work.test.mjs` checks the
+  page and `scripts/pictures.test.mjs` the pictures.
 - **Work case pages may add interactive explainers.** A Work case page may carry up to two small
   explainers built in the page's own HTML, CSS and JavaScript: one idea the reader can try, such as
   sorting, switching a view or stepping through a rule, on synthetic data kept in the repository and

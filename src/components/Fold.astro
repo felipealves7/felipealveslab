@@ -1,0 +1,13 @@
+---
+// One fold of a short page: a heading that opens and closes what is under it. It works with no JavaScript and prints
+// open (base.css). The id sits on the text rather than on the fold, so a link to it opens the fold on the way.
+interface Props {
+  title: string;
+  id: string;
+}
+const { title, id } = Astro.props;
+---
+<details class="fold">
+  <summary><h2>{title}</h2></summary>
+  <div class="fold-text" id={id}><slot /></div>
+</details>

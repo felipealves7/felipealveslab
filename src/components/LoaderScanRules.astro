@@ -1,0 +1,54 @@
+---
+// The loader's check in full, inside a fold of /work/aviation-platform: the prototype's four screens as stills, which
+// are also its fallback, the rule behind each colour and the acceptance criteria. Everything comes from
+// data/aviation-platform/prototype.json, and the stills are in public/assets/case-studies/aviation/.
+import proto from '../../data/aviation-platform/prototype.json';
+import { checkPrototype, contrastFacts } from '../lib/case-studies/loader-prototype.mjs';
+
+checkPrototype(proto);
+const c = contrastFacts(proto);
+---
+<p>
+  The MVP centred on one decision in the loader’s hand. The loader scans the ULD, then the bag tag, and the handheld
+  answers at once: green, load it; red, don’t. It came first because this is where a mistake costs the most. A bag in
+  the wrong ULD ends up in the wrong place, and an offloaded bag must not fly. The business wanted it first.
+</p>
+<div class="work-frame lp-frame">
+  <div class="lp-screens">
+    {proto.screens.map((s) => (
+      <figure>
+        <img src={s.src} alt={s.alt} width="360" height="640" loading="lazy" decoding="async" />
+        <figcaption>{s.caption}</figcaption>
+      </figure>
+    ))}
+  </div>
+</div>
+<p>
+  The app is used indoors at the carousels and outdoors on the ramp, so the screens are drawn for both: a small
+  handheld, big type, big buttons and contrast that holds up in bright sun. White text on the green screen has a
+  contrast ratio of {c.green}, and on the red screen {c.red}. Every result also carries a word and a shape, so colour
+  is never the only signal.
+</p>
+<h3>The rules behind the colours</h3>
+<p>Any failed check turns the screen red.</p>
+<table class="decision-table lp-rules">
+  <thead>
+    <tr><th>When the scan finds</th><th>The loader sees</th></tr>
+  </thead>
+  <tbody>
+    {proto.rules.map((r) => (
+      <tr>
+        <td>{r.finds}</td>
+        <td><span class:list={['lp-pill', r.verdict === 'LOAD' ? 'lp-go' : 'lp-stop']}>{r.verdict}</span> {r.sees}</td>
+      </tr>
+    ))}
+  </tbody>
+</table>
+<h3>Acceptance criteria, as examples</h3>
+{proto.criteria.map((k) => (
+  <p class="lp-criterion"><strong>Given</strong> {k.given}<br /><strong>when</strong> {k.when}<br /><strong>then</strong> {k.then}</p>
+))}
+<p class="lp-file">
+  The Figma file also holds every screen, this table and the design notes.
+  <a href={proto.figma.designUrl} target="_blank" rel="noreferrer">Open the file ↗</a>
+</p>
