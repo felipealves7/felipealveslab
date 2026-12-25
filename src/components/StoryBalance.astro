@@ -1,0 +1,13 @@
+---
+// On the picture of /lab/aviation-reliability: which flight has just landed, or which months the pile holds, the
+// average under the point the ruler rests on, the number of cancelled flights, and the reader's handle, which
+// slides along the ruler. public/js/story-balance.js moves them.
+---
+<div class="story-when" id="story-when" aria-hidden="true"><b></b><i></i></div>
+<div class="story-average" id="story-average" aria-hidden="true"><b></b><i>on average</i></div>
+<div class="story-cancelled" id="story-cancelled" aria-hidden="true"></div>
+<div class="story-controls" id="story-controls">
+  <div class="story-slider">
+    <input type="range" id="story-cut" min="15" max="185" step="5" value="185" aria-label="Cancel every flight at least this many minutes late" />
+  </div>
+</div>

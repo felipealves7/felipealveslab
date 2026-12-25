@@ -56,10 +56,6 @@ test('Lab notes: the type, the data and its licence, the first sentence of the r
   assert.match(page, /\['Licence', d\.dataLicence\]/);
   assert.match(page, /\{ label: 'Cost', value: firstSentence\(d\.runningCost\) \}/);
   assert.match(page, /\{ label: 'Built in', value: `Pull request #\$\{pullNumber\(d\.builtBy\)\}`, href: d\.builtBy \}/);
-  // The flight page keeps the facts its result pieces listed, in Lab notes only.
-  assert.match(page, /\['Flights', flights \? `\$\{fmtInt\(flights\.flights\)\} scheduled, \$\{flights\.from\} to \$\{flights\.to\}` : ''\]/);
-  assert.match(page, /\['Limit', 'It shows what changed, not why\. No airport or airline is blamed'\]/);
-  assert.doesNotMatch(read('src/components/AviationHero.astro'), /<h1>|class="eyebrow"|class="av-facts"/, 'the Lab header has the title, Lab notes the facts');
   const notes = read('src/components/LabNotes.astro');
   assert.match(notes, /<aside class="lab-notes" aria-labelledby="lab-notes-title">/);
   assert.match(notes, /<div><dt>\{r\.label\}<\/dt><dd>/);

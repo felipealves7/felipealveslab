@@ -209,40 +209,28 @@
   .lab-venture .decision-card,.lab-venture .source-card{padding:18px}
 }
 
-/* ---------- The pipeline notebook (flight reliability): built at build time from checked-in files, with its
-   provenance ---------- */
-.lab-provenance{flex:0 0 auto;display:inline-block;border:1px solid var(--color-rule);background:var(--color-paper);padding:5px 9px;color:var(--color-mark);text-transform:uppercase;font:400 var(--fs-label)/1.2 var(--font-sans);letter-spacing:.06em}
-/* The notebooks are HTML only: details and summary, no script. */
-.lab-notebook{border-top:1px solid var(--color-rule);padding:65px 0 42px}
-.lab-notebook-heading{display:flex;justify-content:space-between;align-items:start;gap:25px;margin-bottom:30px}
-.lab-notebook-heading h2{max-width:850px;margin:12px 0 14px;font-size:var(--fs-section);line-height:1.15}
-.lab-notebook-heading p{max-width:750px;font-size:15px;color:var(--color-muted)}
-.lab-notebook-steps{list-style:none;padding:0;margin:0;border-top:1px solid var(--color-rule)}
-.lab-notebook-steps>li{border-bottom:1px solid var(--color-rule)}
-.lab-notebook-steps summary{display:grid;grid-template-columns:50px 1fr 22px;align-items:center;gap:18px;padding:24px 4px;cursor:pointer;list-style:none}
+/* ---------- The pipeline, step by step, in a fold (flight reliability): details and summary, no script ---------- */
+.lab-prose .lab-notebook-steps{list-style:none;padding:0;margin:18px 0;border-top:1px solid var(--color-rule)}
+.lab-prose .lab-notebook-steps>li{margin:0;border-bottom:1px solid var(--color-rule)}
+.lab-notebook-steps summary{display:grid;grid-template-columns:28px minmax(0,1fr) 20px;align-items:start;gap:12px;padding:16px 0;cursor:pointer;list-style:none}
 .lab-notebook-steps summary::-webkit-details-marker{display:none}
 .lab-notebook-steps summary:focus-visible{outline:2px solid var(--color-mark);outline-offset:2px}
-.lab-notebook-index{font:400 var(--fs-title)/1 var(--font-sans);color:var(--color-mark)}
-.lab-notebook-steps summary strong{display:block;font-size:var(--fs-title);line-height:1.25}
-.lab-notebook-steps summary small{display:block;font-size:12px;color:var(--color-muted);margin-top:7px}
-.lab-notebook-cue{font:400 24px/1 var(--font-sans);color:var(--color-mark)}
+.lab-notebook-index,.lab-notebook-cue{font-size:20px;line-height:1.3;color:var(--color-muted)}
+.lab-notebook-steps summary strong{display:block;font-size:var(--fs-body);line-height:1.5}
+.lab-notebook-steps summary small{display:block;margin-top:4px;font-size:var(--fs-small);line-height:1.5;font-weight:400;color:var(--color-muted)}
 .lab-notebook-steps details[open] .lab-notebook-cue{transform:rotate(45deg)}
-.lab-notebook-cells{padding:0 0 24px 68px;display:grid;gap:14px}
+.lab-notebook-cells{display:grid;gap:14px;padding:0 0 20px}
 .lab-notebook-cell{min-width:0;border:1px solid var(--color-rule);background:var(--color-paper);border-radius:6px;overflow:hidden}
-.lab-notebook-file{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--color-rule);font-size:12px}
+.lab-notebook-file{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--color-rule);font-size:var(--fs-small)}
 .lab-notebook-file>span{color:var(--color-muted)}
-.lab-notebook-file a{margin-left:auto;text-decoration:none;font-weight:700}
-.lab-notebook-file a:hover{text-decoration:underline}
-.lab-notebook-cell pre{margin:0;padding:18px;overflow-x:auto;white-space:pre;background:var(--color-paper);color:var(--color-ink);font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}
-.lab-notebook-cell code{font-family:inherit;font-size:inherit}
-.lab-notebook-note{font-size:12px;color:var(--color-muted);margin:20px 0 0}
-@media (max-width:720px){
-  .lab-notebook-heading{flex-direction:column;align-items:flex-start;gap:17px}
-  .lab-notebook{padding-top:45px}
-  .lab-notebook-steps summary{grid-template-columns:37px 1fr 18px;gap:12px;padding:20px 2px}
-  .lab-notebook-cells{padding-left:0}
-  .lab-notebook-file a{margin-left:0}
+.lab-notebook-file a{font-weight:700}
+.lab-notebook-cell pre{margin:0;padding:14px;overflow-x:auto;white-space:pre;background:var(--color-paper);color:var(--color-ink);font:13px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}
+.lab-notebook-cell code{font-family:inherit}
+@media (min-width:721px){
+  .lab-notebook-cells{padding-left:40px}
+  .lab-notebook-file a{margin-left:auto}
 }
+.flight-dashboard{overflow-x:auto}
 
 /* ---------- Charts on Lab pages: captions, the live chart's controls and readout, the table under a
    chart, keys and terms. The frame of every chart is in base.css. ---------- */

@@ -12,8 +12,6 @@ export interface HomePiece {
   skills: string;
   /** For the large piece of a subject: what its picture shows. */
   text?: string;
-  /** Shown in place of the page's title, where that title names the work instead of what I found. */
-  title?: string;
 }
 
 export interface Subject {
@@ -43,12 +41,7 @@ export const SUBJECTS: readonly Subject[] = [
       { slug: 'uld-planning', how: 'Planning the containers a flight needs.', skills: 'product design, user stories' },
       { slug: 'bags-at-risk', how: 'A home screen for people who watch 40 flights at once.', skills: 'product design, Excel analysis' },
       { slug: 'flight-status', how: 'The screen that finds every bag not loaded yet.', skills: 'specification, user stories' },
-      {
-        slug: 'aviation-reliability',
-        title: 'The average delay didn’t move. 30,335 more flights were cancelled.',
-        how: 'A pipeline and a dashboard on 11.7 million US flights.',
-        skills: 'SQL, dbt, Tableau',
-      },
+      { slug: 'aviation-reliability', how: 'A pipeline and a dashboard on 11.7 million US flights.', skills: 'SQL, dbt, Tableau' },
       { slug: 'airport-data-contract', how: '19 rules that check a public list of the world’s runways every week.', skills: 'data contract, GitHub Actions' },
     ],
   },

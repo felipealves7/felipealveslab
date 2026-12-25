@@ -4,9 +4,9 @@
 // rendered page apart so StoryPage.astro can put the steps on the stage. scripts/check-content.mjs checks the
 // same structure in the Markdown.
 
-/** A title or a step's line, one sentence per line.
+/** A title or a step's line, one sentence per line. A number stays on the same line as the word after it.
  *  @param {string} text */
-export const sentenceLines = (text) => text.split(/(?<=[.!?])\s+/);
+export const sentenceLines = (text) => text.replace(/(?<=\d) (?=[a-z])/g, '\u00a0').split(/(?<=[.!?])\s+/);
 
 const one = (html, what) => {
   const m = /^<p>([^]*?)<\/p>\s*$/.exec(html.trim());

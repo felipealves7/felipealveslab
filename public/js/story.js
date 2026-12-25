@@ -89,11 +89,13 @@ window.Story = (() => {
   // other. `follow` lets the scroll drive a number directly, `words` a text, `size` fits the scene to the screen
   // and `draw` draws it. `explore` is the step where the reader's own handles appear, and `yours` what they have
   // set with them. From the first touch of a handle the picture is theirs (`mine`), wherever in that step they are.
-  function stage({ beats, end, lead = {}, keys, explore, yours, still = {}, jump = [], size, follow, words, draw }) {
+  // `pace` gives a number its own time to follow, in thousandths of a second, where 85 would be too quick to see.
+  // A picture with something still in the air says so: `draw` returns true, and is called again.
+  function stage({ beats, end, lead = {}, keys, explore, yours, still = {}, jump = [], pace = {}, size, follow, words, draw }) {
     const tale = document.getElementById('story'), el = $('stage'), cv = $('canvas'), x = cv.getContext('2d'), page = document.body.classList;
     const steps = [...el.querySelectorAll('.story-step')];
     if (steps.length !== beats.length || keys.length !== beats.length) throw new Error('The picture and the words have different steps');
-    const view = { W: 0, H: 0, wide: false, hair: 1, intro: calm ? 1 : 0, x, el, cv, steps, bottom: (b) => b.offsetTop + b.offsetHeight, night: (on) => page.toggle('story-night', on) };
+    const view = { W: 0, H: 0, wide: false, hair: 1, intro: calm ? 1 : 0, calm, dt: 16, x, el, cv, steps, bottom: (b) => b.offsetTop + b.offsetHeight, night: (on) => page.toggle('story-night', on) };
     const reader = { on: false };
     let U = 1, now = null, last = 0, busy = false, shown = -1;
 
@@ -135,17 +137,16 @@ window.Story = (() => {
       page.toggle('story-over', box.bottom < 1);
       say(p);
       if (!now) now = { ...to };
-      const k = calm ? 1 : 1 - Math.exp(-dt / 85);
       let far = 0;
       for (const n in to) {
         if (jump.includes(n)) { now[n] = to[n]; continue; }
-        const d = to[n] - now[n];
+        const d = to[n] - now[n], k = calm ? 1 : 1 - Math.exp(-dt / (pace[n] ?? 85));
         now[n] = Math.abs(d) < (still[n] ?? 0.0006) ? to[n] : now[n] + d * k;
         far += Math.abs(to[n] - now[n]);
       }
       if (view.intro < 1) { view.intro = Math.min(1, view.intro + dt / 2600); far = 1; }
-      draw(now, view);
-      if (far > 0) requestAnimationFrame(frame); else busy = false;
+      view.dt = dt;
+      if (draw(now, view) || far > 0) requestAnimationFrame(frame); else busy = false;
     }
     const wake = () => { if (!busy) { busy = true; last = 0; requestAnimationFrame(frame); } };
     function resize() {

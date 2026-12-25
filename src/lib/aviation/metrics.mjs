@@ -46,13 +46,6 @@ export function fmtValue(key, v, digits = 2) {
   if (v === null || v === undefined) return 'n/a';
   return METRICS[key].unit === '%' ? `${(v * 100).toFixed(digits)}%` : `${v.toFixed(digits)} min`;
 }
-// Change between two values of one metric: percentage points for rates, minutes for averages.
-export function fmtChange(key, before, after, digits = 2) {
-  const d = METRICS[key].unit === '%' ? (after - before) * 100 : after - before;
-  const r = Number(Math.abs(d).toFixed(digits));
-  const text = METRICS[key].unit === '%' ? `${r.toFixed(digits)} pts` : `${r.toFixed(digits)} min`;
-  return r === 0 ? `no change at ${digits} decimals` : signed(text, d);
-}
 export function fmtRelative(before, after, digits = 1) {
   const pct = (after / before - 1) * 100;
   const r = Number(Math.abs(pct).toFixed(digits));
@@ -167,25 +160,6 @@ export function reconcile(rows, independent) {
   }
   if (byPeriod.size !== rows.length) mismatches.push('The independent counts cover different months');
   return { comparisons, matched: comparisons - mismatches.length, mismatches };
-}
-
-// ---------- the headline ----------
-export function headline(m) {
-  const get = (k) => m.metrics.find((x) => x.key === k);
-  const delay = get('mean_signed_delay');
-  const canc = get('cancellation_rate');
-  const succ = get('scheduled_on_time_success');
-  const span = monthSpan(m.months);
-  return {
-    span,
-    delayBefore: fmtValue('mean_signed_delay', delay.before),
-    delayAfter: fmtValue('mean_signed_delay', delay.after),
-    delayChange: fmtChange('mean_signed_delay', delay.before, delay.after),
-    cancBefore: fmtValue('cancellation_rate', canc.before),
-    cancAfter: fmtValue('cancellation_rate', canc.after),
-    cancRelative: fmtRelative(canc.before, canc.after, 0),
-    succChange: fmtChange('scheduled_on_time_success', succ.before, succ.after),
-  };
 }
 
 // Each measure in the latest year as a % change from the year before.

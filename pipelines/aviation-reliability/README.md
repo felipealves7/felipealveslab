@@ -7,6 +7,7 @@ the saved files the page reads, in `data/aviation-reliability/`, and its monthly
   export step (see `project/README.md`).
 - `fetch_package.py`: downloads the public package from Kaggle and checks it against the saved files.
 - `compare_rebuild.py`: checks a rebuild of the project, from the original BTS archives, against them.
+- `minutes.py`: counts the rebuilt flights by the minute they landed, for the page's picture.
 - `refresh.py`: runs the project through the latest month BTS publishes, checks the result and stages
   the files the `flight-runs` branch keeps.
 
@@ -57,14 +58,30 @@ Python tests and the incremental-load check. `compare_rebuild.py` then checks fo
   and `analysis-results.json`.
 
 If BTS revises a month, that archive's hash changes and the comparison names the month. The workflow
-runs on pull requests and merges that change the project, the comparison or the workflow, and by hand
-from the Actions tab or the GitHub app. Locally:
+runs on pull requests and merges that change the project, the comparison, the counts below or the
+workflow, and by hand from the Actions tab or the GitHub app. Locally:
 
 ```sh
 pip install -r pipelines/aviation-reliability/project/requirements.txt
 python pipelines/aviation-reliability/project/scripts/reproduce.py --download --skip-notebook
 python pipelines/aviation-reliability/compare_rebuild.py
+python pipelines/aviation-reliability/minutes.py
 ```
+
+## The counts behind the picture
+
+The page opens with a picture: every flight at the minute it landed, on a ruler that balances at the
+average. `minutes.py` counts those flights from the months the rebuild has just read:
+
+- January to August of 2025 and of 2026: how many flights landed at each minute, early or late, with the
+  project's own definitions (`data/aviation-reliability/metric-contract.json`);
+- one airport's day, flight by flight: every flight due to leave Seattle on 11 November 2025.
+
+It stops unless both years add up to `data/aviation-reliability/mart_month.csv`. Then it compares the counts
+with the saved ones, `data/aviation-minutes/story.json`: exit code 0 when they are the same; 1 when they
+differ, with the new counts and their SHA-256 in the log. `--write` saves them. The `flight-rebuild`
+workflow runs it after the comparison. `test_minutes.py` checks the counting rules and the two queries on a
+few synthetic flights.
 
 ## The monthly refresh
 

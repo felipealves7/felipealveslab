@@ -12,6 +12,7 @@ import { lists } from '../pictures/lists.mjs';
 import { payday } from '../pictures/payday.mjs';
 import { publicScore } from '../pictures/exam.mjs';
 import { drawnAs } from '../stories/weekend.mjs';
+import { columns, latest, meanOf, RULER } from '../stories/balance.mjs';
 import { days, outline } from './land.mjs';
 import { homeData } from './data.mjs';
 
@@ -37,12 +38,20 @@ const grid = (n, columns, r, cls) => {
   return range(n).map((i) => dot(6 + ((i % columns) + 0.5) * (108 / columns), 6 + (Math.floor(i / columns) + 0.5) * (78 / rows), r, cls(i))).join('');
 };
 
-/** Flights: both years as lines from one point, the average delay flat and the cancellations climbing, on one scale. */
-export function reliability({ delay, cancelled }) {
-  const y = ([before, after]) => 66 - (after / before - 1) * 126;
-  const [flat, up] = [y(delay), y(cancelled)];
-  if (Math.abs(flat - 66) > 1 || up > 40) throw new Error('The average delay moved, or cancellations did not climb: the drawing no longer says what the page says');
-  return small(`<path class="d-line d-mid" d="M8 66L112 ${f1(flat)}"/><path class="d-one d-mid" d="M8 66L112 ${f1(up)}"/>${dot(8, 66, 4, 'd-dot')}${dot(112, flat, 4, 'd-dot')}${dot(112, up, 4.6, 'd-one-dot')}`);
+/** Flights: a dot for every 40,000 that landed, piled on a ruler at the minute they did. It balances on one point, the average
+ *  delay. The cancelled ones, as many dots for as many flights, lie under it: they have no minute to stand at. */
+export function balance(story, each = 40000) {
+  const year = latest(story);
+  const minute = 112 / (RULER.end - RULER.from);
+  const [rule, tallest] = [63, 58];
+  // The biggest dots that leave the pile inside the drawing.
+  let pitch = 5;
+  let pile;
+  do { pitch -= 0.05; pile = columns(year, pitch / minute, each); } while (Math.max(...pile) * pitch > tallest);
+  const at = f1(4 + (meanOf(year) - RULER.from) * minute);
+  const landed = pile.flatMap((n, c) => range(n).map((r) => dot(4 + (c + 0.5) * pitch, rule - 1.6 - (r + 0.5) * pitch, f1(pitch * 0.42), 'd-dot')));
+  const cancelled = range(Math.round(year.cancelled / each)).map((i) => dot(7 + i * 8, 84, 2.8, 'd-one-dot'));
+  return small(`${landed.join('')}<path class="d-line d-mid" d="M3 ${rule}H117"/><path class="d-dot" d="M${at} ${rule + 1}l6 9h-12z"/>${cancelled.join('')}`);
 }
 
 /** Runways: fifteen lengths drawn to one scale, the longest first, and a dot for each one listed as zero feet long. */
@@ -136,7 +145,7 @@ export function drawings({ power, crashes, lockdown, lengths, flights, scores, f
       'risk-analysis': crop(lists, 'phone', '14 52 340 346', ' d-few'),
       'finance-forecasting': crop(payday, 'phone', '0 50 390 200', ' d-few'),
       'spring-clock-change-road-deaths': clock(crashes, { small: true }),
-      'aviation-reliability': reliability(flights),
+      'aviation-reliability': balance(flights),
       'airport-data-contract': runways(lengths),
       'brazil-power-lunch-and-dinner': lunch(power),
       'brazil-lockdown-power-load': weekend(lockdown),
