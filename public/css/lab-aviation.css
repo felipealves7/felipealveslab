@@ -30,7 +30,7 @@
 .av-gate { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 26px; border-top: 1px solid var(--color-rule); }
 .av-gate div { padding: 20px 18px 0 0; display: grid; gap: 6px; align-content: start; }
 .av-gate div + div { padding-left: 18px; border-left: 1px solid var(--color-rule); }
-.av-gate strong { font:400 40px/1 var(--font-sans); letter-spacing:var(--tight); }
+.av-gate strong { font-size: var(--fs-number); line-height: 1.1; letter-spacing: var(--tight); }
 .av-gate span { font-size: 12px; line-height: 1.45; color: var(--color-muted); }
 
 @media (max-width: 980px) {
@@ -48,7 +48,7 @@
 .av-elsewhere-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .av-ext-card { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--color-rule); border-radius: 8px; padding: 22px; background: var(--color-paper); }
 .av-ext-kicker { font-size: 10px; text-transform: uppercase; letter-spacing: .12em; font-weight:700; color: var(--color-mark); }
-.av-ext-card h3 { font:400 26px/1.08 var(--font-sans); margin: 12px 0 8px; }
+.av-ext-card h3 { font-size: var(--fs-title); line-height: 1.2; margin: 12px 0 8px; }
 .av-ext-meta { font-size: 11px; color: var(--av-muted); margin: 0 0 12px; }
 .av-ext-card > p:not(.av-ext-meta) { font-size: 14px; line-height: 1.5; color: var(--color-muted); margin: 0 0 18px; }
 .av-ext-actions { margin-top: auto; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }

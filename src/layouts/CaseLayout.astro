@@ -11,7 +11,7 @@ import Base from './Base.astro';
 import Entry from '../components/Entry.astro';
 import LeadPicture from '../components/LeadPicture.astro';
 import WaysOn from '../components/WaysOn.astro';
-import { siteCards, workCards, hubOf, figureText, whenWords, whereWords } from '../lib/records.mjs';
+import { siteCards, pieceOf, hubOf, figureText, whenWords } from '../lib/records.mjs';
 import { homeSubjects } from '../lib/home/subjects.mjs';
 import { homePictures } from '../lib/home/pictures.mjs';
 
@@ -37,8 +37,7 @@ interface Props {
 const { slug, title, description, ogDescription, picture, caption, facts = [], skills, css = [], script } = Astro.props;
 
 const cards = siteCards(await getCollection('lab'));
-const card = workCards(cards).find((c: { slug: string }) => c.slug === slug);
-if (!card) throw new Error(`src/data/records.ts has no Work case "${slug}"`);
+const card = pieceOf(slug, cards);
 const hub = hubOf(card, cards);
 type Piece = ComponentProps<typeof Entry>['piece'] & { slug: string; parent: string | null };
 const parts: Piece[] = homeSubjects(cards).flatMap((s: { pieces: Piece[] }) => s.pieces).filter((p: Piece) => p.parent === slug);
@@ -47,7 +46,7 @@ const { small } = homePictures();
 <Base title={title} description={description} ogDescription={ogDescription} ogType="article" css={['work', ...css]} script={script} bodyClass="case-page" world="work">
   <main class="work-shell case">
     <header class="short-head">
-      <p class="short-where">{card.subject}{hub && <Fragment>, part of the <a href={hub.href}>{hub.subject.toLowerCase()}</a></Fragment>}. At {whereWords(card)}, {whenWords(card.years)}.</p>
+      <p class="short-where">{card.subject}{hub && <Fragment>, part of the <a href={hub.href}>{hub.subject.toLowerCase()}</a></Fragment>}. At {card.organisation}, {whenWords(card.years)}.</p>
       <h1 class="short-title">{card.title}</h1>
     </header>
     <LeadPicture picture={picture} caption={caption} />

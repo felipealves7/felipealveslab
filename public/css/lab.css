@@ -1,11 +1,8 @@
-/* The Lab, the bench: /lab, the Lab pages (/lab/<slug>), /lab/how-its-built and the ventures
-   (/case-studies/sinalvo), loaded after tokens.css and base.css. One lead finding on the Lab orange with
-   its chart, then pieces in mixed sizes: the Lab's metadata, data and labels in IBM Plex Mono, questions
-   as headlines, answer numbers large. Only ink goes on the Lab orange. Phones first; 720 px brings two
-   columns, 981 px the desktop type sizes and the bench's twelve columns.
-   Lab pages carry the class lab-page. This file also holds what several Lab pages share: the live
-   charts, the evidence charts and notebooks, and the small pieces of single pages. The airport
-   contract, flight reliability, how-its-built and the venture add their own stylesheet. */
+/* The Lab pages (/lab/<slug>), /lab/how-its-built and the venture (/case-studies/sinalvo), loaded after tokens.css and
+   base.css. Phones first; 720 px brings two columns, 981 px the desktop type sizes. Lab pages carry the class lab-page.
+   This file also holds what several Lab pages share: the live charts, the evidence charts and notebooks, and the small
+   pieces of single pages. The airport contract, flight reliability, how-its-built and the venture add their own
+   stylesheet. */
 
 /* ---------- Check states and code, as the charts draw them (charts/theme.py): passed in ink, failed
    in the mark colour ---------- */
@@ -24,135 +21,12 @@
 .lab-page .section-shell{width:auto;margin-inline:0}
 @media (min-width:981px){.lab-shell{padding-bottom:80px}}
 
-/* The Lab's label: mono capitals in the mark colour. Older pieces call it the eyebrow. */
-.lab-page .eyebrow,.piece-meta,.lab-meta,.lab-notes-title,.lab-next-meta{font-size:var(--fs-label);font-weight:400;line-height:1.5;letter-spacing:.08em;text-transform:uppercase;color:var(--color-mark)
-}
+/* The Lab's label: capitals in the mark colour. Older pieces call it the eyebrow. */
+.lab-page .eyebrow,.lab-meta,.lab-notes-title{font-size:var(--fs-label);font-weight:400;line-height:1.5;letter-spacing:.08em;text-transform:uppercase;color:var(--color-mark)}
 .lab-page .eyebrow{display:inline-block}
-/* The line of facts: "Research · Roads · Nov 2026 · Live". A space in the markup parts the facts for
-   screen readers; the dots are drawn here and not read out. */
-.piece-meta>span+span::before,.lab-meta>span+span::before{content:"· ";content:"· " / ""}
-.piece-meta,.lab-meta{margin:0}
 
-/* ---------- The bench: title, filter and the series line ---------- */
-.bench-hero{display:flex;flex-direction:column;gap:20px;padding:24px 0}
-.bench-hero-text{display:flex;flex-direction:column;gap:10px;min-width:0}
-.bench-tag{margin:0;font-size:var(--fs-display);line-height:1;font-weight:700;letter-spacing:.12em;color:var(--color-mark)}
-.bench-hero h1{margin:0;font-size:var(--fs-section);line-height:1.15}
-.bench-hero-text>p:last-child{margin:0;max-width:700px;font-size:var(--fs-body);line-height:1.55}
-.bench-hero-side{display:flex;flex-direction:column;gap:12px}
-.bench-series{margin:0;font-size:var(--fs-small);line-height:1.5;color:var(--color-muted)}
-@media (min-width:981px){
-  .bench-hero{flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:32px 56px;padding:56px 0 40px}
-  .bench-hero-text{flex:999 1 560px}
-  .bench-hero-side{flex:1 1 320px}
-}
-
-/* The filter by kind: radio buttons drawn as square buttons. CSS shows the pieces of the kind picked,
-   so it works with no JavaScript; a browser without :has() keeps every piece in view. */
-.bench-filter{display:flex;flex-wrap:wrap;gap:6px;min-width:0;margin:0;padding:0;border:0;font-size:var(--fs-label);font-weight:400;letter-spacing:.04em;text-transform:uppercase}
-.bench-filter input{position:absolute;width:1px;height:1px;margin:0;opacity:0}
-.bench-filter label{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;border:1px solid var(--color-ink);background:var(--color-paper);color:var(--color-ink);line-height:1;cursor:pointer}
-.bench-filter label:hover{background:var(--color-lab-tint)}
-.bench-filter input:checked+label{background:var(--color-ink);color:var(--color-paper)}
-.bench-filter input:focus-visible+label{outline:2px solid var(--color-ink);outline-offset:2px}
-@media (min-width:981px){
-  .bench-filter{gap:8px;letter-spacing:.06em}
-  .bench-filter label{min-height:36px;padding:0 12px}
-}
-.lab-bench:has(#kind-research:checked) .piece:not([data-kind="Research"]),
-.lab-bench:has(#kind-build:checked) .piece:not([data-kind="Build"]),
-.lab-bench:has(#kind-experiment:checked) .piece:not([data-kind="Experiment"]),
-.lab-bench:has(#kind-venture:checked) .piece:not([data-kind="Venture"]){display:none}
-
-/* ---------- The bench: pieces in mixed sizes ---------- */
-.bench-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
-@media (min-width:720px){
-  .bench-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 24px}
-  .bench-grid .piece--lead{grid-column:1 / -1}
-}
-@media (min-width:981px){
-  .bench-grid{grid-template-columns:repeat(12,minmax(0,1fr));gap:32px 20px}
-  .bench-grid .piece,.bench-grid .piece--lead{grid-column:span var(--span,4)}
-}
-
-.piece{display:flex;flex-direction:column;gap:8px;min-width:0}
-/* On a phone the line of facts keeps the kind, the field and what stands out: Building, Stopped or synthetic data. */
-@media (max-width:719px){.piece-meta-wide,.lab-meta-wide{display:none}}
-.piece-title{margin:0;font-size:var(--fs-title);line-height:1.25;font-weight:700;letter-spacing:-.012em}
-.piece-title a{text-decoration:none}
-.piece-title a:hover{text-decoration:underline;text-decoration-thickness:2px}
-.piece-answer{margin:0;font-size:var(--fs-small);line-height:1.5}
-.piece-value{font-size:var(--fs-title);line-height:1.1;font-weight:700;letter-spacing:var(--tight);white-space:nowrap}
-@media (min-width:981px){.piece{gap:10px}}
-
-/* Standard: under an ink rule */
-.piece--standard{padding-top:14px;border-top:2px solid var(--color-ink)}
-@media (min-width:981px){.piece--standard{padding-top:16px}}
-
-/* Small: on the Lab tint, beside the lead */
-.piece--small{padding:18px;background:var(--color-lab-tint)}
-@media (min-width:981px){
-  .piece--small{gap:12px;padding:24px}
-  .piece--small .piece-value{display:block;margin-bottom:6px;font-size:var(--fs-number);font-weight:700;letter-spacing:var(--tight)}
-}
-
-/* Lead: the Lab orange, ink only */
-.piece--lead{gap:10px;padding:20px;background:var(--color-lab-orange);color:var(--color-ink)}
-.piece--lead .piece-meta{color:var(--color-ink)}
-.piece--lead .piece-title{font-weight:700}
-.piece--lead .piece-value{display:block;font-size:var(--fs-display);line-height:1;font-weight:700;letter-spacing:var(--tight)}
-.piece--lead .piece-label{display:block;margin-top:8px}
-.lab-shell .piece--lead a:hover{color:var(--color-ink)}
-.piece--lead :focus-visible{outline-color:var(--color-ink)}
-@media (min-width:981px){
-  .piece--lead{gap:14px;padding:28px}
-  .piece--lead .piece-title{font-size:var(--fs-section);line-height:1.12;letter-spacing:var(--tight)}
-  .piece--lead .piece-answer{display:flex;align-items:baseline;gap:16px;font-size:var(--fs-body);line-height:1.45}
-  .piece--lead .piece-label{max-width:460px;margin-top:0}
-}
-/* The lead's chart (charts/dst_lead.py) takes the orange as its ground. */
-.piece-chart{margin:6px 0 0}
-.piece-chart .altair-figure{margin:0;max-width:none}
-.piece-chart .altair-frame{border:0;border-radius:0;background:transparent}
-.piece-chart figcaption{margin-top:6px;font-size:var(--fs-label);font-weight:400;line-height:1.5}
-
-/* A piece's artifact, under its answer */
-.piece-art{display:flex;flex-direction:column;gap:6px;margin:2px 0 0}
-.piece-art-line,.piece-lines{margin:0;font-size:var(--fs-label);font-weight:400;line-height:1.6;color:var(--color-muted)}
-.piece-lines{list-style:none;padding:0}
-.piece-lines a{display:inline-block;min-height:24px;line-height:24px;color:inherit}
-.piece-squares{display:grid;grid-template-columns:repeat(var(--count),minmax(0,1fr));gap:3px}
-.piece-square{height:14px;background:var(--color-ink)}
-.piece-square--fail{background:transparent;box-shadow:inset 0 0 0 2px var(--color-mark)}
-.piece-bars{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;align-items:center;font-size:var(--fs-label);font-weight:400;line-height:1.4;color:var(--color-muted)}
-.piece-bar{height:10px;background:linear-gradient(90deg,var(--color-ink) 0 var(--share),var(--color-work-grey) var(--share) 100%)}
-.piece-link{margin:4px 0 0;font-size:var(--fs-small);font-weight:700}
-.piece-link a,.lab-back a,.lab-notes dd a,.bench-agents-link a{display:inline-block;min-height:24px;line-height:24px}
-.piece-note{margin:auto 0 0;padding-top:12px;border-top:1px solid var(--lab-rule);font-size:var(--fs-label);font-weight:400;line-height:1.5;color:var(--color-mark)}
-@media (max-width:719px){.piece--small .piece-note{display:none}}
-.piece-drawing{margin-top:auto;padding-top:8px}
-.piece-drawing svg{display:block;width:100%;height:auto}
-@media (min-width:981px){
-  .piece-squares{gap:4px}
-  .piece-square{height:18px}
-}
-
-/* ---------- The bench: who builds it, and the Lab on other platforms ---------- */
-.bench-agents{display:flex;flex-direction:column;gap:12px;margin-top:28px;padding:20px;background:var(--color-ink);color:var(--color-paper)}
-.bench-agents>div{display:flex;flex-direction:column;gap:8px;max-width:760px}
-.bench-agents h2{margin:0;font-size:var(--fs-title);line-height:1.25;letter-spacing:-.012em;color:var(--color-paper)}
-.bench-agents p{margin:0;font-size:var(--fs-small);line-height:1.5}
-.bench-agents-link{font-weight:700}
-.lab-shell .bench-agents a,.lab-shell .bench-agents a:hover{color:var(--color-paper)}
-.bench-agents :focus-visible{outline-color:var(--color-lab-on-ink)}
-.bench-outside{margin:28px 0 0;font-size:var(--fs-small);line-height:1.5;color:var(--color-muted)}
-@media (min-width:981px){
-  .bench-agents{flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px 40px;margin-top:40px;padding:28px}
-  .bench-outside{margin-top:32px}
-}
-
-/* ---------- A Lab page: the way back, the header and Lab notes ---------- */
-.lab-back{margin:16px 0 0;font-size:var(--fs-small)}
+/* ---------- A Lab page: the header and Lab notes ---------- */
+.lab-meta{margin:0}
 .lab-head{display:flex;flex-wrap:wrap;align-items:flex-start;gap:18px 56px;padding:16px 0 28px}
 .lab-head-text{flex:999 1 560px;min-width:0;display:flex;flex-direction:column;gap:10px}
 .lab-title{margin:0;font-size:var(--fs-number);line-height:1.1;font-weight:700;letter-spacing:var(--tight);text-wrap:balance}
@@ -160,10 +34,8 @@
 .lab-answer{display:flex;flex-direction:column;gap:6px;margin-top:6px;padding:14px 0;border-top:2px solid var(--color-ink);border-bottom:1px solid var(--color-rule)}
 .lab-answer p{margin:0}
 .lab-answer-value{font-size:var(--fs-display);line-height:1;font-weight:700;letter-spacing:var(--tight);color:var(--color-mark);white-space:nowrap}
-.lab-answer-text,.lab-lede{max-width:680px;font-size:var(--fs-body);line-height:1.55}
-.lab-lede{margin:0}
+.lab-answer-text{max-width:680px;font-size:var(--fs-body);line-height:1.55}
 @media (min-width:981px){
-  .lab-back{margin-top:24px}
   .lab-head{gap:32px 56px;padding:24px 0 48px}
   .lab-head-text{gap:14px}
   .lab-title{font-size:var(--fs-display);line-height:1.04;letter-spacing:var(--tight)}
@@ -177,29 +49,10 @@
 .lab-notes dl>div{display:grid;grid-template-columns:70px minmax(0,1fr);gap:10px;padding:7px 0;border-top:1px solid var(--lab-rule)}
 .lab-notes dt{padding-top:1px;font-size:var(--fs-label);font-weight:400;color:var(--color-muted)}
 .lab-notes dd{margin:0;overflow-wrap:anywhere}
+.lab-notes dd a{display:inline-block;min-height:24px;line-height:24px}
 @media (min-width:981px){
   .lab-notes{flex-basis:340px;padding:20px 22px}
   .lab-notes dl>div{grid-template-columns:82px minmax(0,1fr);padding:8px 0}
-}
-
-/* ---------- A Lab page: the end, with Work in the same field and the next piece ---------- */
-.lab-end{display:flex;flex-direction:column;gap:32px;margin-top:32px}
-.lab-related h2{margin:0 0 10px;font-size:var(--fs-body);line-height:1.35}
-.lab-related ul{list-style:none;display:grid;gap:10px;margin:0;padding:0}
-/* A Work case shown on a Lab page keeps Work's look: a grey frame, Inter only. */
-.lab-related a{display:block;height:100%;padding:14px;background:var(--color-work-grey);color:var(--color-ink);font-size:var(--fs-body);font-weight:700;line-height:1.3;text-decoration:none}
-.lab-shell .lab-related a:hover{color:var(--color-ink);text-decoration:underline}
-.lab-next a{display:flex;flex-direction:column;gap:6px;padding-top:12px;border-top:2px solid var(--color-ink);color:var(--color-ink);text-decoration:none}
-.lab-shell .lab-next a:hover{color:var(--color-ink)}
-.lab-next a:hover .lab-next-title{text-decoration:underline}
-.lab-next-text{display:flex;flex-direction:column;gap:4px}
-.lab-next-title,.lab-next-value{font-size:var(--fs-title);line-height:1.25;font-weight:700;letter-spacing:-.012em}
-.lab-next-value{font-weight:700;white-space:nowrap}
-@media (min-width:720px){.lab-related ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
-@media (min-width:981px){
-  .lab-end{gap:44px;margin-top:56px}
-  .lab-related a{padding:18px}
-  .lab-next a{flex-direction:row;justify-content:space-between;align-items:flex-end;gap:24px;padding-top:16px}
 }
 
 /* ---------- A Lab page: the Markdown ---------- */
@@ -340,7 +193,7 @@
 .lab-shell .source-card:hover{color:var(--color-ink)}
 .lab-venture .source-card:hover strong{text-decoration:underline}
 .lab-venture .source-type{font-size:var(--fs-label);font-weight:400;letter-spacing:.06em;text-transform:uppercase;color:var(--color-mark)}
-/* The venture's own pieces (case-charts.css), in the Lab's weights and its mono for labels */
+/* The venture's own pieces (case-charts.css), in the Lab's sizes */
 .lab-venture .cs-figure .altair-caption strong{font-size:var(--fs-title);line-height:1.25;font-weight:700;letter-spacing:-.012em}
 .lab-venture .cs-timeline time,.lab-venture .cs-check-meta>time,.lab-venture .cs-check-meta>span:last-child:not(.cs-check-n),.lab-venture .cs-verdict{font-size:var(--fs-label);font-weight:400;letter-spacing:.06em}
 .lab-venture .cs-check-meta>time,.lab-venture .cs-check-meta>span:last-child:not(.cs-check-n){color:var(--color-muted)}
@@ -362,15 +215,15 @@
 /* The notebooks are HTML only: details and summary, no script. */
 .lab-notebook{border-top:1px solid var(--color-rule);padding:65px 0 42px}
 .lab-notebook-heading{display:flex;justify-content:space-between;align-items:start;gap:25px;margin-bottom:30px}
-.lab-notebook-heading h2{max-width:850px;margin:12px 0 14px;font:400 clamp(37px,4.1vw,58px)/1.03 var(--font-sans)}
+.lab-notebook-heading h2{max-width:850px;margin:12px 0 14px;font-size:var(--fs-section);line-height:1.15}
 .lab-notebook-heading p{max-width:750px;font-size:15px;color:var(--color-muted)}
 .lab-notebook-steps{list-style:none;padding:0;margin:0;border-top:1px solid var(--color-rule)}
 .lab-notebook-steps>li{border-bottom:1px solid var(--color-rule)}
 .lab-notebook-steps summary{display:grid;grid-template-columns:50px 1fr 22px;align-items:center;gap:18px;padding:24px 4px;cursor:pointer;list-style:none}
 .lab-notebook-steps summary::-webkit-details-marker{display:none}
 .lab-notebook-steps summary:focus-visible{outline:2px solid var(--color-mark);outline-offset:2px}
-.lab-notebook-index{font:400 32px/1 var(--font-sans);color:var(--color-mark)}
-.lab-notebook-steps summary strong{display:block;font:400 24px/1.05 var(--font-sans)}
+.lab-notebook-index{font:400 var(--fs-title)/1 var(--font-sans);color:var(--color-mark)}
+.lab-notebook-steps summary strong{display:block;font-size:var(--fs-title);line-height:1.25}
 .lab-notebook-steps summary small{display:block;font-size:12px;color:var(--color-muted);margin-top:7px}
 .lab-notebook-cue{font:400 24px/1 var(--font-sans);color:var(--color-mark)}
 .lab-notebook-steps details[open] .lab-notebook-cue{transform:rotate(45deg)}
@@ -387,8 +240,6 @@
   .lab-notebook-heading{flex-direction:column;align-items:flex-start;gap:17px}
   .lab-notebook{padding-top:45px}
   .lab-notebook-steps summary{grid-template-columns:37px 1fr 18px;gap:12px;padding:20px 2px}
-  .lab-notebook-steps summary strong{font-size:22px}
-  .lab-notebook-index{font-size:28px}
   .lab-notebook-cells{padding-left:0}
   .lab-notebook-file a{margin-left:0}
 }
@@ -431,7 +282,7 @@
    badges pair an icon and a word with the colour. ---------- */
 .pld-live{margin:18px 0 8px}
 .pld-block{margin:34px 0 0}
-.pld-block h3{font-family:var(--font-sans);font-weight:400;font-size:24px;margin:0 0 6px}
+.pld-block h3{font-size:var(--fs-title);margin:0 0 6px}
 .pld-intro,.pld-empty,.pld-fresh-note{font-size:13px;line-height:1.5;color:rgba(26,26,23,.68);margin:0 0 12px}
 .pld-empty{padding:12px 14px;border:1px dashed var(--color-rule);border-radius:6px}
 .pld-label{font-size:10px;text-transform:uppercase;letter-spacing:.14em;font-weight:700;color:var(--color-mark);margin:12px 0 4px}

@@ -9,7 +9,7 @@ import figures from '../../../data/sinalvo/figures.json';
 import AltairCharts from '../../components/AltairCharts.astro';
 import { sectorFigure, zoomFigure, paymentFigure } from '../../lib/charts/sinalvo.mjs';
 import { notices } from '../../lib/pictures/notices.mjs';
-import { siteCards, labCards } from '../../lib/records.mjs';
+import { siteCards, pieceOf } from '../../lib/records.mjs';
 
 // The exhibits are Altair charts (charts/), drawn at build time from data/sinalvo/figures.json by
 // src/lib/charts/sinalvo.mjs and run in the browser by AltairCharts.
@@ -17,7 +17,7 @@ import { siteCards, labCards } from '../../lib/records.mjs';
 const sectors = await sectorFigure(figures);
 const funnel = await zoomFigure(figures);
 const payment = await paymentFigure(figures);
-const card = labCards(siteCards(await getCollection('lab'))).find((c: { slug: string }) => c.slug === 'sinalvo');
+const card = pieceOf('sinalvo', siteCards(await getCollection('lab')));
 const facts = [
   { label: 'Role', value: card.role },
   { label: 'Data', value: '360,217 public notices and 3 public finance sources' },

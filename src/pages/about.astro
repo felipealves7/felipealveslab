@@ -1,8 +1,8 @@
 ---
 // About: who I am, the whole timeline from src/data/profile.ts with a link to the case that tells a part
-// in full, the skills with the work that shows each one, where I help most, and a few lines from outside
-// the CV. Behind the Scenes keeps the longer version and is linked at the end. The portrait is on this
-// page only, small, beside the name. /milestones redirects here (public/_redirects).
+// in full, the skills with the work that shows each one, where I help most, how this site is made, and a
+// few lines from outside the CV. Behind the Scenes keeps the longer version and is linked at the end. The
+// portrait is on this page only, small, beside the name. /milestones redirects here (public/_redirects).
 import Base from '../layouts/Base.astro';
 import { TIMELINE } from '../data/profile.ts';
 import { RECORDS } from '../data/records.ts';
@@ -47,10 +47,9 @@ const SKILLS: Skill[] = [
         <h1 id="about-title">Felipe Alves</h1>
         <p class="about-role">Finance Data Analytics Specialist · Emirates Group Finance · Dubai</p>
       </div>
-      <p class="about-line">I take the rules a business runs on and turn them into data people can check and act on.</p>
-      <p class="about-years">10 years: SQL and systems first, then products, now finance data.</p>
+      <p class="about-line">I started in 2016, writing the SQL behind Brazil’s power market. In 2022 I changed industry, country and job in one go. Since then it’s been suitcases at Dubai airport, and now a cash forecast at Emirates Group. The question hasn’t changed in ten years: this number looks wrong, so what happened?</p>
       <div class="actions about-actions">
-        <a class="btn btn--ink" href="/cv/felipe-alves-cv.pdf" download>CV (PDF)</a>
+        <a class="btn btn--ink" href="/cv/felipe-alves-cv.pdf" target="_blank" rel="noopener">CV (PDF)</a>
         <a class="btn" href="mailto:hello@felipealveslab.com">hello@felipealveslab.com</a>
         <a class="btn" href="https://www.linkedin.com/in/felipealves7" target="_blank" rel="noreferrer">LinkedIn<span aria-hidden="true"> ↗</span></a>
       </div>
@@ -90,6 +89,12 @@ const SKILLS: Skill[] = [
         <section aria-labelledby="help-title">
           <h2 id="help-title">Where I help most</h2>
           <p class="about-help">When a problem is messy, ownership is split and “done” means three different things to three teams. I write the rule down so everyone can check it, then build something that changes a real decision.</p>
+        </section>
+
+        <section aria-labelledby="made-title">
+          <h2 id="made-title">How this site is made</h2>
+          <p class="about-help">AI agents build it, and I decide what ships. I choose the questions, write the rules and set the bar a result must clear. Agents write the code, the tests and a first review. Nothing goes live until I merge it.</p>
+          <p class="about-more"><a href="/lab/how-its-built">The rules, and the public record behind them <span aria-hidden="true">→</span></a></p>
         </section>
 
         <section aria-labelledby="outside-title">

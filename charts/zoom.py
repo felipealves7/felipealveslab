@@ -42,8 +42,8 @@ def chart() -> alt.LayerChart:
     # bars cross no text.
     def line(step_filter: str, dy: float) -> list:
         captions = rows.transform_filter(f"datum.caption && {step_filter}")
-        text = captions.mark_text(align="left", baseline="middle", dy=dy, fontWeight=600, aria=False).encode(x=alt.datum(0), y=y, text="caption:N")
-        value = captions.transform_filter("datum.value").mark_text(align="right", baseline="middle", dy=dy, fontWeight=600, aria=False).encode(x=alt.datum(1), y=y, text="value:N")
+        text = captions.mark_text(align="left", baseline="middle", dy=dy, fontWeight=700, aria=False).encode(x=alt.datum(0), y=y, text="caption:N")
+        value = captions.transform_filter("datum.value").mark_text(align="right", baseline="middle", dy=dy, fontWeight=700, aria=False).encode(x=alt.datum(1), y=y, text="value:N")
         return [text, value]
 
     # The slice's edges, joined to the ends of the bar below.

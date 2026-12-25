@@ -50,7 +50,7 @@ body.method-page .section-shell{box-sizing:content-box;max-width:var(--page-max)
   .method-dark-band{padding:72px 0 80px}
   .method-roles{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:48px}
   .method-roles article,.method-roles article:last-child{padding:20px 24px 0 0;border-bottom:0;border-right:1px solid rgba(255,255,255,.22)}
-  .method-roles article+article{padding-left:24px}
+  .method-roles article+article,.method-roles article+article:last-child{padding-left:24px}
   .method-roles article:last-child{border-right:0}
 }
 

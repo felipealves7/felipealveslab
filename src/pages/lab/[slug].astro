@@ -47,7 +47,7 @@ import { logHtml } from '../../lib/airport/log.mjs';
 import { exam } from '../../lib/pictures/exam.mjs';
 import { runways } from '../../lib/pictures/runways.mjs';
 import { zero } from '../../lib/pictures/zero.mjs';
-import { siteCards, labCards } from '../../lib/records.mjs';
+import { siteCards, pieceOf } from '../../lib/records.mjs';
 import { dayLabel, firstSentence, pullNumber } from '../../lib/lab/facts.mjs';
 import { parseMonths, overview, fmtInt } from '../../lib/aviation/metrics.mjs';
 
@@ -105,7 +105,7 @@ const PAGE_CSS: Record<string, string> = {
 };
 const css = ['lab', ...(PAGE_CSS[entry.id] ? [PAGE_CSS[entry.id]] : [])];
 
-const card = labCards(siteCards(await getCollection('lab'))).find((c: { slug: string }) => c.slug === entry.id);
+const card = pieceOf(entry.id, siteCards(await getCollection('lab')));
 
 // The facts beside a short page's words: its own, the skills, and its code.
 const shortFacts = [

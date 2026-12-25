@@ -46,8 +46,8 @@ def chart(signed: bool = False) -> alt.LayerChart:
     spread_ends_edge = ends.mark_tick(color=theme.PAPER, thickness=4, size=BAR + 8, opacity=1, aria=False).encode(x=at("at"), y=y)
     spread_line = spread.mark_rule(color=theme.INK, strokeWidth=2, opacity=1, aria=False).encode(x=at("lo"), x2="hi:Q", y=y)
     spread_ends = ends.mark_tick(color=theme.INK, thickness=2, size=BAR + 6, opacity=1, aria=False).encode(x=at("at"), y=y)
-    label = rows.mark_text(align="left", baseline="middle", dy=lead, fontWeight=600, aria=False).encode(x=at("start"), y=y, text="label:N")
-    value = rows.mark_text(align="right", baseline="middle", dy=lead, fontWeight=600, aria=False).encode(x=at("scaleMax"), y=y, text="text:N")
+    label = rows.mark_text(align="left", baseline="middle", dy=lead, fontWeight=700, aria=False).encode(x=at("start"), y=y, text="label:N")
+    value = rows.mark_text(align="right", baseline="middle", dy=lead, fontWeight=700, aria=False).encode(x=at("scaleMax"), y=y, text="text:N")
     layers = [track, bars, spread_edge, spread_ends_edge, spread_line, spread_ends, label, value]
     if signed:
         layers.insert(1, one.mark_rule(color=theme.BASELINE, opacity=1, aria=False).encode(x=alt.XDatum(0, axis=None)))

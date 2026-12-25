@@ -1,4 +1,4 @@
-/* Behind the Scenes (/behind-the-scenes), loaded after tokens.css and base.css. The About world: Inter
+/* Behind the Scenes (/behind-the-scenes), loaded after tokens.css and base.css. The About world: B612
    only, ink and the muted grey on paper, rules between the parts, one ink band for the Brazilian
    operating principle and a grey band to close. Phones first; 720 px puts the video and the photo
    beside their text, 981 px brings the desktop type sizes and the columns. */
@@ -8,7 +8,7 @@
 .bts-page h1,.bts-page h2,.bts-page h3{margin:0;color:var(--color-ink)}
 .bts-page h2{font-size:var(--fs-section);line-height:1.15;text-wrap:balance}
 .bts-page h3{font-size:var(--fs-title);line-height:1.25;letter-spacing:-.012em}
-/* Labels: Inter capitals in the muted grey, as on About */
+/* Labels: capitals in the muted grey, as on About */
 .bts-page .eyebrow,.bts-index{display:block;font-size:var(--fs-label);font-weight:700;line-height:1.5;letter-spacing:.08em;text-transform:uppercase;color:var(--color-muted)}
 
 /* ---------- The opening ---------- */

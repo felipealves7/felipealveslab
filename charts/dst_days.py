@@ -51,13 +51,13 @@ def chart() -> alt.LayerChart:
     week = alt.Chart(one).mark_rect(color=theme.MARK, opacity=0.1, aria=False).encode(x=alt.datum(0.5), x2=alt.datum(5.5))
     week_label = (
         alt.Chart(one)
-        .mark_text(text="Work week after", baseline="bottom", dy=-4, fontWeight=600, color=theme.MUTED, aria=False)
+        .mark_text(text="Work week after", baseline="bottom", dy=-4, fontWeight=700, color=theme.MUTED, aria=False)
         .encode(x=alt.datum(3), y=alt.value(0))
     )
     change = alt.Chart(one).mark_rule(strokeDash=[3, 3], opacity=0.6, aria=False).encode(x=alt.datum(-0.5))
     change_label = (
         alt.Chart(one)
-        .mark_text(text="Clocks change", align="right", baseline="bottom", dx=-4, dy=-20, fontWeight=600, color=theme.MUTED, aria=False)
+        .mark_text(text="Clocks change", align="right", baseline="bottom", dx=-4, dy=-20, fontWeight=700, color=theme.MUTED, aria=False)
         .encode(x=alt.datum(-0.5), y=alt.value(0))
     )
     ordinary = alt.Chart(one).mark_rule(color=theme.INK, opacity=0.45, aria=False).encode(y=alt.datum(1.0))
