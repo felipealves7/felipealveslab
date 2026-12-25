@@ -202,6 +202,17 @@ test('the replay fills the log again when the weekly branch has newer runs', () 
   assert.match(page, /^### It checks again every Monday\n\n<div data-lab-chart="airport-log"><\/div>$/m);
 });
 
+test('the picture comes from its own day, and the page says which', () => {
+  const list = JSON.parse(read('data/airport-contract/runway-lengths.json'));
+  const day = new Date(`${list.listed}T00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' });
+  const sentence = /\*\*The picture\.\*\* (.+)/.exec(page)[1];
+  assert.ok(page.includes(`One line for every ${list.every} runways, to one scale. OurAirports, ${day} ${list.listed.slice(0, 4)}`));
+  assert.ok(sentence.includes(`the list of ${day}`) && sentence.includes(`${fmtInt(list.runways)} in all`));
+  assert.ok(sentence.includes(`The ${fmtInt(list.runways - list.unknown - list.zero)} with a length`) && sentence.includes(`${list.unknown} have no length`));
+  assert.equal(list.runways - real.rows.runways, 4);
+  assert.ok(sentence.includes('four runways longer than the one checked on the 21st') && real.runDate.startsWith('2026-12-21'));
+});
+
 test('the page counts its own tests', () => {
   const count = (p) => (read(p).match(/^test\(/gm) ?? []).length;
   const pipeline = readdirSync(new URL('../pipelines/airport-contract/', import.meta.url)).filter((f) => f.endsWith('.test.mjs')).reduce((n, f) => n + count(`pipelines/airport-contract/${f}`), 0);
