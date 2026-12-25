@@ -1,0 +1,18 @@
+---
+// One piece in a list: its small drawing (src/lib/home/pictures.mjs), its title, and one line that says what the work
+// was, where I did it and the skills it shows. The home page lists every piece this way, and every piece ends with two.
+interface Props {
+  piece: { href: string; title: string; how: string; skills: string; own: boolean };
+  /** The drawing, as SVG. */
+  picture: string;
+}
+
+const { piece, picture } = Astro.props;
+---
+<div class="entry">
+  <div class="entry-picture"><Fragment set:html={picture} /></div>
+  <div>
+    <h3 class="entry-title"><a href={piece.href}>{piece.title}</a></h3>
+    <p class="how">{piece.how} {piece.own ? 'On my own' : 'At work'}: <b>{piece.skills}</b>.</p>
+  </div>
+</div>

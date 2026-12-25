@@ -255,14 +255,15 @@ export function nextPiece(slug, cards) {
 /** A figure in words: its value and what it measures ("−32% trading-agent leverage"), or the value alone. */
 export const figureText = (f) => (f.label ? `${f.value} ${f.label}` : f.value);
 
-/** The line above a case's title, in two parts: where ("Emirates / dnata · Dubai International Airport") and when ("2024–25"). */
-export const caseMetaParts = (c) => ({ place: c.organisation.split(', ').join(' · '), years: c.years });
+/** Where a case was done, as a sentence says it: "Emirates and dnata, Dubai International Airport". */
+export const whereWords = (c) => c.organisation.replace(' / ', ' and ');
 
-/** The line above a case's title: "Emirates / dnata · Dubai International Airport · 2024–25". */
-export const caseMeta = (c) => {
-  const { place, years } = caseMetaParts(c);
-  return `${place} · ${years}`;
-};
+/** A case's years as a sentence says them: "since 2026", "2023 to 2026" or "in 2025". */
+export function whenWords(years) {
+  const [from, to] = years.split('–');
+  if (!to) return `in ${from}`;
+  return to === 'now' ? `since ${from}` : `${from} to ${from.slice(0, 2)}${to}`;
+}
 
 const COUNT_WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
 
