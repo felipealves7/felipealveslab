@@ -73,7 +73,7 @@ I wrote the rules down first, then ran the pipeline on the real files and on cop
 
 **The picture.** It uses the list of 25 December, four runways longer than the one checked on the 21st: 49,959 in all. The 49,587 with a length are sorted by it, with one line for every 400. The six at zero are drawn on their own, and 366 have no length at all. `pipelines/airport-contract/lengths.mjs` makes the file behind it.
 
-**Tests.** 41 tests: 22 for the pipeline, the breaks and the runway lengths, 19 for the figures and sentences on this page, pinned to the saved runs.
+**Tests.** 40 tests: 22 for the pipeline, the breaks and the runway lengths, 18 for the figures and sentences on this page, pinned to the saved runs.
 
 **How to rerun.**
 
