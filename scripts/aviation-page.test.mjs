@@ -268,7 +268,7 @@ test('the answer on November 2025, and the days the average was not blind, come 
   const [before, order] = [total('2025-10-01', '2025-11-06'), total('2025-11-07', '2025-11-16')];
   assert.deepEqual([before, order].map((t) => Number((t.scheduled / t.cancelled).toPrecision(1))), [200, 20]);
   assert.equal(Math.round(order.sum / order.landed - before.sum / before.landed), 2);
-  has('For ten days, 1 flight in 20 was cancelled instead of 1 in 200, and the average delay moved by two minutes.');
+  has('For ten days, 1 flight in 20 was cancelled instead of 1 in 200, and the average delay moved by about two minutes.');
   assert.ok(story.day.date >= '2025-11-07' && story.day.date <= '2025-11-16', 'that Tuesday was one of those days');
   const [worst, tuesday] = [total('2025-11-09', '2025-11-09'), total(story.day.date, story.day.date)];
   has(`On 9 November 2025, ${((100 * worst.cancelled) / worst.scheduled).toFixed(2)}% of flights were cancelled and the rest landed ${(worst.sum / worst.landed).toFixed(2)} minutes late on average.`);

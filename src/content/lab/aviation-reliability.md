@@ -70,7 +70,7 @@ Cancellations went from 73,590 to 103,925, and four in five of the extra ones ca
 
 I can't tell, and I'm not saying they do. I'm saying the average would hardly notice.
 
-In November 2025, with the US government shut down, airlines were ordered to cut flights at 40 busy airports. For ten days, 1 flight in 20 was cancelled instead of 1 in 200, and the average delay moved by two minutes. That Tuesday in Seattle was one of those days.
+In November 2025, with the US government shut down, airlines were ordered to cut flights at 40 busy airports. For ten days, 1 flight in 20 was cancelled instead of 1 in 200, and the average delay moved by about two minutes. That Tuesday in Seattle was one of those days.
 
 ## What should I ask instead?
 
@@ -103,7 +103,7 @@ I counted every flight the airlines reported from January 2025 to August 2026 an
 | Cancellation rate | 1.57% | 2.20% |
 
 - **The average stayed flat because both sides grew.** Minutes late went from 17.98 to 18.46 for each flight that landed. Minutes early, which count as minus, went from 8.65 to 9.14.
-- **And because the months cancelled out.** January, March and August ran later in 2026, by 2.65, 5.10 and 4.53 minutes. The other five months ran earlier, by 0.88 to 3.96.
+- **And because the months evened out.** January, March and August ran later in 2026, by 2.65, 5.10 and 4.53 minutes. The other five months ran earlier, by 0.88 to 3.96.
 - **Cancellations rose by two fifths,** and fewer of all scheduled flights arrived on time. Of the 30,335 extra cancellations, 24,366 came in January, February and March.
 
 ### Could it be a different mix of flights?
