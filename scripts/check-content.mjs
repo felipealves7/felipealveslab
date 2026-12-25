@@ -3,6 +3,8 @@
 // 2. No tracked file may contain something that looks like a secret.
 // 3. Every Lab page must contain its required sections, in order, and no other top-level section:
 //    five for a career lab, six for a page in The Human Variable series (front matter series: human-variable).
+//    A page told as a story (front matter format: story, in either series) has the story's own shape and
+//    lengths instead: the story, two to four questions, and everything technical folded (storyProblems).
 // 4. No element id on a Lab page may repeat or equal a heading's anchor.
 // 5. A page that leads with its finding states it in the front matter (finding) and opens in plain
 //    words: a short opening, short sentences, at least one number and no jargon (openingProblems).
@@ -43,16 +45,33 @@ export const HUMAN_VARIABLE_HEADINGS = [
   '## How it was built',
 ];
 
-/** The front matter's `series` value, or null. */
-export function seriesOf(markdown) {
+// A page told as a story: the story first and the checks last, with its questions between them.
+export const STORY_HEADINGS = ['## The story', '## If you want to check my work'];
+
+// What the checks fold away, in this order. Other folds may sit between them.
+export const STORY_FOLDS = ['How I know', 'What could make this wrong', 'How it was built'];
+
+export const STORY_LIMITS = Object.freeze({
+  minSteps: 5, maxSteps: 12, minQuestions: 2, maxQuestions: 4,
+  captionWords: 45, lineWords: 12, noteWords: 30, answerWords: 100, sentenceWords: 32,
+});
+
+const frontMatterWord = (markdown, key) => {
   const fm = /^---\r?\n([\s\S]*?)\r?\n---/.exec(markdown);
   if (!fm) return null;
-  const m = /^series:\s*["']?([^"'#\s]+)["']?\s*(#.*)?$/m.exec(fm[1]);
+  const m = new RegExp(`^${key}:\\s*["']?([^"'#\\s]+)["']?\\s*(#.*)?$`, 'm').exec(fm[1]);
   return m ? m[1] : null;
-}
+};
 
-/** The headings a page must use, chosen by its series. */
+/** The front matter's `series` value, or null. */
+export const seriesOf = (markdown) => frontMatterWord(markdown, 'series');
+
+/** The front matter's `format` value, or null. */
+export const formatOf = (markdown) => frontMatterWord(markdown, 'format');
+
+/** The headings a page must use, chosen by its format, then its series. */
 export function headingsFor(markdown) {
+  if (formatOf(markdown) === 'story') return STORY_HEADINGS;
   return seriesOf(markdown) === 'human-variable' ? HUMAN_VARIABLE_HEADINGS : REQUIRED_HEADINGS;
 }
 
@@ -75,6 +94,9 @@ export const OPENING_JARGON = [
 
 export const OPENING_LIMITS = Object.freeze({ minWords: 30, maxWords: 170, meanSentenceWords: 18, maxSentenceWords: 32 });
 
+/** How a line or a block starts when it is a heading, a table, HTML, a list or a quotation, not a sentence. */
+const NOT_PROSE = /^(#|\||<|[-*+] |\d+\. |>)/;
+
 const plain = (line) => line
   .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
   .replace(/`([^`]*)`/g, '$1')
@@ -90,7 +112,7 @@ export function opening(markdown, headings = headingsFor(markdown)) {
   const out = [];
   for (const line of lines.slice(at + 1)) {
     const t = line.trim();
-    if (/^(#|\||<|[-*+] |\d+\. |>)/.test(t)) break;
+    if (NOT_PROSE.test(t)) break;
     if (t) out.push(plain(t));
   }
   return out.join(' ');
@@ -119,9 +141,72 @@ export function openingProblems(text, limits = OPENING_LIMITS) {
     }
   }
   if (!/\d/.test(text)) problems.push('the opening gives no number; give the one that matters, with its comparison');
-  for (const term of OPENING_JARGON) {
-    const re = new RegExp(`(^|[^\\p{L}])${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}])`, 'iu');
-    if (re.test(text)) problems.push(`the opening uses "${term}"; explain it further down instead`);
+  for (const term of jargonIn(text)) problems.push(`the opening uses "${term}"; explain it further down instead`);
+  return problems;
+}
+
+const jargonIn = (text) => OPENING_JARGON.filter((term) => new RegExp(`(^|[^\\p{L}])${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}])`, 'iu').test(text));
+
+/** What keeps a page told as a story from its shape and its lengths, in words a writer can act on. */
+export function storyProblems(markdown, limits = STORY_LIMITS) {
+  const problems = [];
+  const sections = [];
+  for (const line of proseLines(markdown)) {
+    if (/^##\s/.test(line)) sections.push({ heading: line.trimEnd(), lines: [] });
+    else sections.at(-1)?.lines.push(line);
+  }
+  const [first, last] = STORY_HEADINGS;
+  if (sections[0]?.heading !== first) problems.push(`the page starts with "${first}"`);
+  if (sections.at(-1)?.heading !== last) problems.push(`the page ends with "${last}"`);
+  const [story, questions, checks] = [sections[0], sections.slice(1, -1), sections.at(-1)];
+  if (problems.length) return problems;
+
+  const count = (n, least, most, what) => { if (n < least || n > most) problems.push(`${what}: ${n}; keep it between ${least} and ${most}`); };
+  const long = (text, most, what) => {
+    const n = words(text).length;
+    if (n > most) problems.push(`${what} has ${n} words; keep it to ${most} or fewer`);
+    for (const x of sentences(text)) if (words(x).length > limits.sentenceWords) problems.push(`a sentence in ${what} has more than ${limits.sentenceWords} words: "${x.slice(0, 60)}…"`);
+  };
+  const paragraphs = (lines) => lines.join('\n').split(/\n\s*\n/).map((x) => x.trim()).filter(Boolean);
+  const told = [];
+  const paragraph = (lines, most, what) => {
+    const blocks = paragraphs(lines);
+    if (blocks.length !== 1 || NOT_PROSE.test(blocks[0])) { problems.push(`${what} is one paragraph of plain text`); return; }
+    told.push(plain(blocks[0].replace(/\s*\n\s*/g, ' ')));
+    long(told.at(-1), most, what);
+  };
+
+  const steps = [{ title: null, lines: [] }];
+  for (const line of story.lines) {
+    if (/^###\s/.test(line)) steps.push({ title: plain(line.replace(/^###\s+/, '')), lines: [] });
+    else steps.at(-1).lines.push(line);
+  }
+  const [caption, ...rest] = steps;
+  paragraph(caption.lines, limits.captionWords, "the picture's caption");
+  count(rest.length, limits.minSteps, limits.maxSteps, 'steps in the story');
+  for (const step of rest) {
+    told.push(step.title);
+    long(step.title, limits.lineWords, `the line "${step.title}"`);
+    paragraph(step.lines, limits.noteWords, `the text under "${step.title}"`);
+  }
+  if (!/\d/.test(told.join(' '))) problems.push('the story gives no number; give the one that matters, with its comparison');
+
+  count(questions.length, limits.minQuestions, limits.maxQuestions, 'questions after the story');
+  for (const { heading, lines } of questions) {
+    if (!heading.endsWith('?')) problems.push(`"${heading}" is not a question; between the story and the checks, each ## heading asks what a reader would ask`);
+    const blocks = paragraphs(lines);
+    if (!blocks.length || blocks.some((x) => NOT_PROSE.test(x))) problems.push(`the answer to "${heading}" is plain paragraphs; tables, lists and the rest belong in the checks`);
+    told.push(plain(blocks.join(' ').replace(/\s*\n\s*/g, ' ')));
+    long(told.at(-1), limits.answerWords, `the answer to "${heading}"`);
+  }
+  for (const term of jargonIn(told.join(' '))) problems.push(`the story or an answer uses "${term}"; explain it in the checks instead`);
+
+  const folds = [...checks.lines.join('\n').matchAll(/<summary>(.*?)<\/summary>/g)].map((m) => m[1]);
+  let from = 0;
+  for (const fold of STORY_FOLDS) {
+    const at = folds.indexOf(fold, from);
+    if (at === -1) problems.push(`the checks have no fold "${fold}", or it is out of order`);
+    else from = at + 1;
   }
   return problems;
 }
@@ -247,12 +332,16 @@ export function run(root) {
       for (const t of findDismissiveTerms(text)) problems.push(`${rel}: says "${t}"; call synthetic data synthetic, in the first person`);
     }
     if (rel.startsWith('src/content/lab/') && rel.endsWith('.md') && !rel.split('/').pop().startsWith('_')) {
-      const headings = headingsFor(text);
-      for (const h of missingHeadings(text, headings)) problems.push(`${rel}: missing or out-of-order heading "${h}"`);
-      for (const h of extraSections(text, headings)) problems.push(`${rel}: "${h}" is not one of this page's required sections; use a ### heading inside one`);
+      if (formatOf(text) === 'story') {
+        for (const s of storyProblems(text)) problems.push(`${rel}: ${s}`);
+      } else {
+        const headings = headingsFor(text);
+        for (const h of missingHeadings(text, headings)) problems.push(`${rel}: missing or out-of-order heading "${h}"`);
+        for (const h of extraSections(text, headings)) problems.push(`${rel}: "${h}" is not one of this page's required sections; use a ### heading inside one`);
+        for (const o of openingProblems(opening(text, headings))) problems.push(`${rel}: ${o}`);
+      }
       for (const c of idClashes(text)) problems.push(`${rel}: ${c}; rename the element's id`);
       if (findingOf(text) === null) problems.push(`${rel}: the front matter needs a finding: the answer in one or two plain sentences`);
-      for (const o of openingProblems(opening(text, headings))) problems.push(`${rel}: ${o}`);
     }
   }
   return problems;

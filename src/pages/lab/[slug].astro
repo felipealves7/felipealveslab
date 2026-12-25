@@ -2,7 +2,7 @@
 // A Lab page: the Lab header (the line of facts, the title, the answer's number with the finding, and
 // Lab notes), the page's own result pieces and its Markdown, then the Work cases in the same field and
 // the next piece. The card behind the header comes from src/lib/records.mjs, so the Lab, the home page
-// and the page state the same facts.
+// and the page state the same facts. A page with format: story is told on a stage instead (StoryPage.astro).
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import LabHeader from '../../components/LabHeader.astro';
@@ -17,6 +17,7 @@ import AviationDistribution from '../../components/AviationDistribution.astro';
 import AviationNotebook from '../../components/AviationNotebook.astro';
 import AviationElsewhere from '../../components/AviationElsewhere.astro';
 import AltairCharts from '../../components/AltairCharts.astro';
+import StoryPage from '../../components/StoryPage.astro';
 import pldResults from '../../../data/ccee-pld/results.json';
 import airportResults from '../../../data/airport-contract/results.json';
 import ledgerEvalResults from '../../../data/ledger-eval/results.json';
@@ -32,6 +33,8 @@ import { askPanel, startPanel } from '../../lib/lab/ask-panel.mjs';
 import askOverviews from '../../../pipelines/ask-the-lab/overviews.json';
 import askAnswers from '../../../data/ask-the-lab/panel.json';
 import { wrapTables } from '../../lib/lab/prose.mjs';
+import { readStory, inlineJson } from '../../lib/lab/story.mjs';
+import { scene } from '../../lib/stories/index.mjs';
 import { siteCards, labCards, casesFor, nextPiece } from '../../lib/records.mjs';
 import { dayLabel, firstSentence, pullNumber } from '../../lib/lab/bench.mjs';
 import { parseMonths, overview, fmtInt } from '../../lib/aviation/metrics.mjs';
@@ -61,6 +64,8 @@ const body = wrapTables(fillLabCharts(entry.rendered?.html ?? '', {
   ledger: () => ledgerHtml,
 }));
 const d = entry.data;
+// A story's words come from its Markdown, its picture from src/lib/stories/.
+const story = d.format === 'story' ? { ...scene(entry.id), story: readStory(body) } : null;
 const DEMOS: Record<string, string> = { 'ask-the-ledger': '/js/ledger-demo.js', 'brazil-power-price-contract': '/js/pld-explorer.js' };
 const demoScript = DEMOS[entry.id];
 const LIVE: Record<string, string> = { 'ask-the-ledger': '/js/ledger-live.js', 'brazil-lockdown-power-load': '/js/ask-this-lab.js' };
@@ -68,8 +73,13 @@ const extraScript = LIVE[entry.id];
 const isAirport = entry.id === 'airport-data-contract';
 const isLedger = entry.id === 'ask-the-ledger';
 const isAviation = entry.id === 'aviation-reliability';
-// Every Lab page loads lab.css; the two pages with result pieces of their own add one stylesheet.
-const PAGE_CSS: Record<string, string> = { 'airport-data-contract': 'lab-airport', 'aviation-reliability': 'lab-aviation' };
+// Every Lab page loads lab.css; the stories, and the two pages with result pieces of their own, add one stylesheet.
+const PAGE_CSS: Record<string, string> = {
+  'airport-data-contract': 'lab-airport',
+  'aviation-reliability': 'lab-aviation',
+  'brazil-power-lunch-and-dinner': 'lab-story',
+  'spring-clock-change-road-deaths': 'lab-story',
+};
 const css = ['lab', ...(PAGE_CSS[entry.id] ? [PAGE_CSS[entry.id]] : [])];
 
 // The piece's card, the Work cases in its field and the piece after it on the Lab.
@@ -112,43 +122,56 @@ const notes = [
   description={d.finding ?? d.question}
   ogType="article"
   css={css}
-  bodyClass="lab-page lab-piece"
+  bodyClass={story ? 'lab-page lab-piece story-page' : 'lab-page lab-piece'}
   world="lab"
 >
-  <main class="lab-shell lab-study">
-    <LabHeader card={card} answer={d.answer} finding={d.finding ?? d.question} notes={notes} />
-    {isAirport && <AirportHero />}
-    {isAviation && <AviationHero />}
-    {(isAirport || isLedger) && (
-      <section class="section-shell lab-evidence-detail" aria-label="Recorded evidence chart">
-        <div class="lab-evidence-intro"><span class="eyebrow">Evidence / chart</span><h2>Read the result before the explanation.</h2></div>
-        <LabEvidenceChart exhibit={isAirport ? 'airport' : 'benchmark'} />
+  {story ? (
+    <StoryPage title={d.title} script={story.script} description={story.description} still={story.still} story={story.story} cases={cases} next={next} />
+  ) : (
+    <main class="lab-shell lab-study">
+      <LabHeader card={card} answer={d.answer} finding={d.finding ?? d.question} notes={notes} />
+      {isAirport && <AirportHero />}
+      {isAviation && <AviationHero />}
+      {(isAirport || isLedger) && (
+        <section class="section-shell lab-evidence-detail" aria-label="Recorded evidence chart">
+          <div class="lab-evidence-intro"><span class="eyebrow">Evidence / chart</span><h2>Read the result before the explanation.</h2></div>
+          <LabEvidenceChart exhibit={isAirport ? 'airport' : 'benchmark'} />
+        </section>
+      )}
+      {isAirport && <div class="section-shell"><AirportNotebook /></div>}
+      {isAviation && <AviationExplorer />}
+      {isAviation && <AviationDistribution />}
+      {isAviation && <AviationElsewhere />}
+      {isAviation && <div class="section-shell"><AviationNotebook /></div>}
+      <section class="section-shell lab-body">
+        <div class="lab-prose"><Fragment set:html={body} /></div>
       </section>
-    )}
-    {isAirport && <div class="section-shell"><AirportNotebook /></div>}
-    {isAviation && <AviationExplorer />}
-    {isAviation && <AviationDistribution />}
-    {isAviation && <AviationElsewhere />}
-    {isAviation && <div class="section-shell"><AviationNotebook /></div>}
-    <section class="section-shell lab-body">
-      <div class="lab-prose"><Fragment set:html={body} /></div>
-    </section>
-    {(cases.length > 0 || next) && (
-      <div class="lab-end">
-        {cases.length > 0 && (
-          <section class="lab-related" aria-labelledby="lab-related-title">
-            <h2 id="lab-related-title">From my work in the same field</h2>
-            <ul>
-              {cases.map((c) => <li><a href={c.href}>{c.title}</a></li>)}
-            </ul>
-          </section>
-        )}
-        {next && <NextPiece card={next} />}
-      </div>
-    )}
-  </main>
+      {(cases.length > 0 || next) && (
+        <div class="lab-end">
+          {cases.length > 0 && (
+            <section class="lab-related" aria-labelledby="lab-related-title">
+              <h2 id="lab-related-title">From my work in the same field</h2>
+              <ul>
+                {cases.map((c) => <li><a href={c.href}>{c.title}</a></li>)}
+              </ul>
+            </section>
+          )}
+          {next && <NextPiece card={next} />}
+        </div>
+      )}
+    </main>
+  )}
   {isAirport && <AirportReplay />}
   <AltairCharts />
   {demoScript && <script is:inline src={demoScript}></script>}
   {extraScript && <script is:inline src={extraScript}></script>}
+  {story && (
+    <Fragment>
+      <script is:inline type="application/json" id="story-data" set:html={inlineJson(story.data)}></script>
+      <script is:inline src="/js/story.js"></script>
+      <script is:inline src={`/js/${story.script}.js`}></script>
+      {/* If the picture did not start, the page shows its still and its words. */}
+      <script is:inline>if (document.documentElement.dataset.story !== 'on') document.documentElement.classList.remove('js');</script>
+    </Fragment>
+  )}
 </Base>

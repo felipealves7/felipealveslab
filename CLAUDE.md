@@ -118,6 +118,8 @@ calls for. The work is shown where a professional would do it, not rebuilt as a 
   shows a complete static version before any script runs. It explains an idea; it is never a
   dashboard or a copy of an employer's screens. Flows and boards still live in FigJam or Miro, and
   screens in Figma. Each explainer has a test for its data and its script.
+- **On a story page the picture is the main artifact**, drawn for the page in its own JavaScript,
+  because no BI tool moves with the reader's scroll (Story pages, below).
 - Publishing to Felipe's accounts (Tableau Public, Kaggle, Figma, Miro) happens in his session or
   with him present. Agents prepare the tool-ready data, the design, the still and the steps; the
   pull request lists what waits for Felipe.
@@ -161,6 +163,28 @@ headings instead, in this order:
 5. `## The Return`: what the result changes for the people it touches
 6. `## How it was built`: the link to the pull request and the running cost (rule 8 applies)
 
+**Story pages** (front matter `format: story`, in either series). A result whose data has one shape
+that surprises at first sight can be told as a story: one picture stays on the screen, the scroll
+moves it one short sentence at a time, and the last step hands it to the reader to drag. Every other
+result keeps the sections above. A story page has these parts, in this order, and
+`scripts/check-content.mjs` enforces them and their lengths (`STORY_LIMITS`):
+
+1. `## The story`: the picture's caption, then 5 to 12 steps, each a `###` line and one short
+   paragraph. The words follow one day, one place or one person before they widen, and the last step
+   is the reader's turn
+2. Two to four questions a reader would ask next, each a `##` heading that ends in a question mark,
+   answered in everyday words: could it be something else, does it reach me, what changes
+3. `## If you want to check my work`: everything technical, folded. How I know, What could make this
+   wrong and How it was built, in this order, hold what those sections hold on other pages; other
+   folds may sit between them
+
+The picture shows the real data, with nothing on it that isn't needed: readable without a legend, each
+colour with one meaning, labels in everyday words. It is drawn in plain JavaScript with no library and
+loads nothing from the network (`src/lib/stories/`, `public/js/story.js`). Its still, drawn at build
+time, is the page's chart, so a reader without JavaScript gets the still and every word. It works by
+touch, mouse and keyboard, and holds still for readers who ask for less motion.
+`scripts/story-pages.test.mjs` keeps the picture, the words and the saved results in step.
+
 Pages speak in Felipe's first-person voice (see Style). Nothing in his voice ships without his
 approval.
 
@@ -169,8 +193,9 @@ and numbers), never as the content of entries. The schema and `scripts/check-con
 this variant with the first Human Variable lab.
 
 **Every lab page shows one chart in its HTML at build time**: an SVG drawn from cached data, with
-no JavaScript needed, readable at 375 px wide, in `## See it` or `## The Experiment`. Other
-visuals come from the main artifact. Each brief names the main artifact's tool and the reason.
+no JavaScript needed, readable at 375 px wide, in `## See it` or `## The Experiment`; on a story
+page, the picture's still. Other visuals come from the main artifact. Each brief names the main
+artifact's tool and the reason.
 
 Front matter must state `type` (`production-like demo`, `research study` or `experiment`), the data
 source, its licence, its freshness date, and whether the data is synthetic. Synthetic data is
