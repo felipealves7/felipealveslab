@@ -81,6 +81,8 @@ interface RecordBase {
 export interface WorkRecord extends RecordBase {
   world: 'work';
   kind: 'Case';
+  /** The work by its professional name, in a few words: above the title, on the way back to a hub and on its parts. */
+  subject: string;
   organisation: string;
   /** The tools line on the card. */
   tools?: string;
@@ -113,7 +115,8 @@ export const RECORDS: readonly SiteRecord[] = [
     href: '/work/finance-forecasting',
     world: 'work',
     kind: 'Case',
-    title: 'Keeping a group-wide cash forecast true to how Finance works',
+    title: 'Pay people early once, and the forecast never forgets',
+    subject: 'Group-wide cash forecast',
     summary: 'I co-own the Group’s cash-flow forecasting product with Data Science, on the Finance side. I trace gaps between forecast and actual to source data, integration and rules, and close them.',
     organisation: 'Emirates Group Finance',
     role: 'Finance Data Analytics Specialist',
@@ -149,7 +152,8 @@ export const RECORDS: readonly SiteRecord[] = [
     href: '/work/aviation-platform',
     world: 'work',
     kind: 'Case',
-    title: 'Rebuilding an airport baggage system, from discovery to first release',
+    title: 'Your suitcase needs permission to board',
+    subject: 'Airport baggage system rebuild',
     summary: 'I led the product definition for the rebuild of dnata’s baggage reconciliation system at Dubai International, from airside research to a five-year roadmap, and co-owned the core reconciliation that went live first.',
     organisation: 'Emirates / dnata, Dubai International Airport',
     role: 'Technical Product Owner',
@@ -185,7 +189,8 @@ export const RECORDS: readonly SiteRecord[] = [
     world: 'work',
     kind: 'Case',
     parent: 'aviation-platform',
-    title: 'Mapping how airport baggage really moves, before writing a requirement',
+    title: 'It took 116 people to explain what happens to one suitcase',
+    subject: 'Airside research',
     summary: 'Before the baggage rebuild had a single requirement, a designer and I spent six weeks on the airside floor. We interviewed 116 people, mapped the work into processes, personas and flows, and the first scope was written from those maps.',
     organisation: 'Emirates / dnata, Dubai International Airport',
     role: 'Technical Product Owner',
@@ -222,7 +227,8 @@ export const RECORDS: readonly SiteRecord[] = [
     world: 'work',
     kind: 'Case',
     parent: 'aviation-platform',
-    title: 'Planning a flight’s ULDs before they arrive',
+    title: 'The flight had all six, and it was still one short',
+    subject: 'ULD planning',
     summary: 'A flight’s bags travel in ULDs, the containers loaded into the aircraft, and each flight needs its own mix. I designed how that requirement sits on the flight, with a slot ready for each ULD before it arrives.',
     organisation: 'Emirates / dnata, Dubai International Airport',
     role: 'Technical Product Owner',
@@ -259,7 +265,8 @@ export const RECORDS: readonly SiteRecord[] = [
     world: 'work',
     kind: 'Case',
     parent: 'aviation-platform',
-    title: 'Showing 40 flights by where the problem is',
+    title: 'Forty flights. Which one needs you now?',
+    subject: 'Coordinators’ home screen',
     summary: 'Some coordinators watch up to 40 flights at once. I designed a home screen that groups them by handling stage and says what is late on each one. Beside it, connecting bags are flagged when they may miss their flight, with rules from an analysis of bag travel times.',
     organisation: 'Emirates / dnata, Dubai International Airport',
     role: 'Technical Product Owner',
@@ -296,7 +303,8 @@ export const RECORDS: readonly SiteRecord[] = [
     world: 'work',
     kind: 'Case',
     parent: 'aviation-platform',
-    title: 'Where is every bag that isn’t loaded yet?',
+    title: 'This suitcase went in at 14:48 and never came out',
+    subject: 'Departure flight status',
     summary: 'Before a flight leaves, someone has to account for every bag that isn’t loaded. I owned the screen that does it for one departing flight, placing each bag from the messages and scans it leaves behind.',
     organisation: 'Emirates / dnata, Dubai International Airport',
     role: 'Technical Product Owner',
@@ -334,7 +342,8 @@ export const RECORDS: readonly SiteRecord[] = [
     href: '/work/risk-analysis',
     world: 'work',
     kind: 'Case',
-    title: 'Spotting risky traders in Brazil’s power market',
+    title: 'The company to worry about can be on nobody’s list',
+    subject: 'Trader risk monitoring',
     summary: 'I led the delivery of a framework that watches each trader’s exposure, equity and leverage, from the rules to the data and the reports.',
     organisation: 'CCEE, Brazil’s power market',
     role: 'Business Analyst',
@@ -348,7 +357,7 @@ export const RECORDS: readonly SiteRecord[] = [
       part: 'Led the delivery, from the rules to the data and the reports',
     },
     artifact: {
-      label: 'Three warning lists combined into one score, for synthetic market participants.',
+      label: 'Three warning lists joined into one score, for 24 synthetic companies.',
       panel: { figure: '3 lists → 1 ranking' },
       thumb: { figure: '3 → 1', label: 'Three warning lists become one ranking · synthetic data' },
     },

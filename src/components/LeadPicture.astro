@@ -1,0 +1,18 @@
+---
+// The picture under the title of a short page: drawn at build time by its own file in src/lib/pictures/, once for a
+// phone and once for a wide screen (base.css shows the one that fits), and described in words for screen readers.
+interface Props {
+  picture: { description: string | (() => string); phone: () => string; wide: () => string };
+  /** What the data is, in a few words. Synthetic data is called synthetic here. */
+  caption: string;
+}
+const { picture, caption } = Astro.props;
+const description = typeof picture.description === 'function' ? picture.description() : picture.description;
+---
+<figure class="lead-picture">
+  <div role="img" aria-label={description}>
+    <div class="lead-picture-phone"><Fragment set:html={picture.phone()} /></div>
+    <div class="lead-picture-wide"><Fragment set:html={picture.wide()} /></div>
+  </div>
+  <figcaption>{caption}</figcaption>
+</figure>

@@ -1,6 +1,5 @@
 /* The loader-scan prototype on /work/aviation-platform, in a grey Work frame (work.css). Built on tokens.css.
    The verdict pills keep the prototype's own screen colours. */
-.loader-proto > h2{font-size:var(--fs-section);line-height:1.15;font-weight:650;letter-spacing:-.025em}
 .lp-frame{display:flex;flex-direction:column;gap:12px}
 .lp-screens{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:0}
 .lp-screens figure{margin:0}

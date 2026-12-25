@@ -64,6 +64,7 @@ export function recordCard(r) {
   if (r.world === 'work') {
     return {
       ...card,
+      subject: r.subject,
       organisation: r.organisation,
       tools: r.tools ?? null,
       context: r.context ?? null,
@@ -117,6 +118,7 @@ export function recordProblems(labEntries, records = RECORDS) {
     if (/e-?invoic/i.test(JSON.stringify(r))) problems.push(`${at} eInvoicing is not published, so it has no record`);
     if (r.world === 'work') {
       if (r.kind !== 'Case') problems.push(`${at} a Work record is a Case`);
+      if (!r.subject?.trim()) problems.push(`${at} a Work record names its subject`);
       const a = r.artifact;
       if (!a.still && !a.panel) problems.push(`${at} the Work row's frame needs a still or a panel`);
       if (a.more?.length && !a.still) problems.push(`${at} more stills follow a first still`);
@@ -180,9 +182,6 @@ export const partsOf = (slug, cards) => workCards(cards).filter((c) => c.parent 
 
 /** The hub a part belongs to, or null for a whole case. */
 export const hubOf = (card, cards) => (card.parent ? workCards(cards).find((c) => c.slug === card.parent) ?? null : null);
-
-/** The first part of a title, up to its first comma: "Rebuilding an airport baggage system". */
-export const shortTitle = (title) => title.split(', ')[0];
 
 /** The organisation a case was done for, up to its first comma: "Emirates / dnata". */
 export const employerOf = (card) => card.organisation.split(', ')[0];

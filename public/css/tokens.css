@@ -14,6 +14,7 @@
   --color-lab-orange: #E64D2E; /* the Lab's lead surface: ink text only, never a text colour */
   --color-lab-tint: #F6EBE6;   /* Lab notes and small Lab panels */
   --color-lab-on-ink: #FF7A5C; /* LAB in the footer, and the focus ring on ink */
+  --color-follow: #D64224;     /* the one thing a picture follows, as a line or in words, on paper */
 
   /* Type: Inter for all text in both worlds; IBM Plex Mono (500 and 600) only for Lab metadata,
      data and the LAB tag. Both are served from /fonts (font faces in base.css). */

@@ -12,7 +12,7 @@ import { RECORDS, FIELDS } from '../src/data/records.ts';
 import {
   KIND_BY_TYPE, LAB_KINDS, monthLabel, labCard, recordCard, recordProblems, siteCards, workCards, labCards,
   kindCounts, casesFor, relatedLabs, nextCase, figureText, caseMeta, caseMetaParts, countPhrase,
-  wholeCases, partsOf, hubOf, shortTitle, employerOf, workGroups,
+  wholeCases, partsOf, hubOf, employerOf, workGroups,
 } from '../src/lib/records.mjs';
 import { EMPLOYER_TERMS, findingOf } from './check-content.mjs';
 import { SITE_PAGES } from '../src/lib/site-pages.mjs';
@@ -82,8 +82,8 @@ function caseOf(source) {
   return RECORDS.find((r) => r.world === 'work' && r.slug === slug) ?? null;
 }
 
-/** What the shared case header (src/components/CaseHeader.astro) shows from a record: where and when, the role and the result. */
-const headerText = (r) => `${caseMeta(r)}\n${r.role}\n${figureText(r.result)}`;
+/** What a case page (src/layouts/CaseLayout.astro) shows from its record: its name, where and when, the role and the result. */
+const headerText = (r) => `${r.subject} · ${employerOf(r)} · ${r.years}\n${r.title}\n${r.role}\n${figureText(r.result)}`;
 
 /** What a visitor reads on the page at an address: a Lab page's title, finding and body, or a page's markup
  *  without its tags, with the shared header of a case page. `own: true` leaves the header out: the page's own words. */
@@ -238,10 +238,15 @@ test('eInvoicing is absent from the records and the cards', () => {
   assert.ok(recordProblems(labEntries, broken).some((p) => p.startsWith('einvoicing:') && /eInvoicing/.test(p)));
 });
 
-test('case titles name no employer, because Lab pages show them', () => {
+test('case titles name no employer, because Lab pages show them, and each case keeps a professional name beside its title', () => {
   for (const r of works) {
     for (const term of EMPLOYER_TERMS) assert.doesNotMatch(r.title, term, `${r.slug}: the title names an employer`);
+    // The title is what anyone would repeat; the subject is what the work is called, short enough for one line of a phone.
+    assert.ok(r.subject.length >= 8 && r.subject.length <= 34, `${r.slug}: "${r.subject}" is a few words`);
+    assert.notEqual(r.subject, r.title);
   }
+  assert.equal(new Set(works.map((r) => r.subject)).size, works.length, 'no two cases share a name');
+  assert.match(recordProblems(labEntries, [{ ...works[0], subject: ' ' }]).join('\n'), /names its subject/);
   for (const id of labIds) {
     for (const c of casesFor(id)) assert.deepEqual(Object.keys(c).sort(), ['href', 'title'], 'a Lab page gets the case title and address only');
   }
@@ -408,8 +413,6 @@ test('a case told in parts: each part has a whole case of the same employer as i
   assert.equal(hubOf(card('baggage-discovery'), cards).slug, 'aviation-platform');
   assert.equal(hubOf(card('aviation-platform'), cards), null);
   assert.ok(wholeCases(cards).length < workCards(cards).length && wholeCases(cards).every((c) => !c.parent));
-  assert.equal(shortTitle('Rebuilding an airport baggage system, from discovery to first release'), 'Rebuilding an airport baggage system');
-  assert.equal(shortTitle('One title'), 'One title');
   assert.equal(employerOf({ organisation: 'Emirates / dnata, Dubai International Airport' }), 'Emirates / dnata');
 
   // Work groups the cases by employer in the records' order, and refuses an employer listed in two places.

@@ -14,6 +14,7 @@ const read = (p) => readFileSync(new URL(p, root), 'utf8');
 const data = JSON.parse(read('data/aviation-platform/prototype.json'));
 const copy = () => JSON.parse(JSON.stringify(data));
 const component = read('src/components/LoaderScanPrototype.astro');
+const rules = read('src/components/LoaderScanRules.astro');
 const page = read('src/pages/work/aviation-platform.astro');
 const css = read('public/css/case-prototype.css');
 
@@ -78,7 +79,7 @@ test('the four screens exist as 720 by 1280 WebP files with captions and alt tex
     assert.deepEqual(webpSize(readFileSync(file)), { w: 720, h: 1280 }, `${s.src} is drawn at twice its 360 by 640 display size`);
     assert.ok(s.caption.length > 0 && s.alt.length >= 40, `${s.src} has a caption and alt text`);
   }
-  assert.match(component, /width="360" height="640"/, 'images reserve their space before they load');
+  assert.match(rules, /width="360" height="640"/, 'images reserve their space before they load');
 });
 
 test('the Figma links open one file at one starting screen', () => {
@@ -92,20 +93,23 @@ test('the Figma links open one file at one starting screen', () => {
 
 test('the page embeds the prototype to load as the visitor reaches it, with the stills as the fallback', () => {
   assert.match(page, /import LoaderScanPrototype from '\.\.\/\.\.\/components\/LoaderScanPrototype\.astro'/);
-  // The prototype is the case's main artifact: it follows what I owned and comes before the context.
+  // The prototype is the case's live artifact: in sight, after the words and before the folds, one of which holds its
+  // stills, its rules and its acceptance criteria.
   const at = (s) => page.indexOf(s);
-  assert.ok(at('id="ownership"') > -1 && at('id="ownership"') < at('<LoaderScanPrototype />'), 'after the ownership section');
-  assert.ok(at('<LoaderScanPrototype />') < at('id="context"'), 'before the context');
+  assert.ok(at('<Fragment slot="words">') > -1 && at('<Fragment slot="words">') < at('<LoaderScanPrototype />'), 'after the words');
+  assert.ok(at('<LoaderScanPrototype />') < at('<Fragment slot="folds">'), 'before the folds');
+  assert.match(page, /<Fold title="[^"]+" id="rules">\s*<LoaderScanRules \/>\s*<\/Fold>/);
   assert.match(page, /'case-prototype'/);
   assert.match(component, /id="mvp"/);
-  assert.match(component, /class="work-frame lp-frame"/, 'the live prototype and its stills sit in a grey Work frame');
+  for (const c of [component, rules]) assert.match(c, /class="work-frame lp-frame"/, 'the live prototype and its stills sit in grey Work frames');
   const frames = component.match(/<iframe[^>]*>/g) ?? [];
   assert.equal(frames.length, 1, 'one embed, in the HTML: no click needed');
   assert.match(frames[0], /src=\{links\.embed\}/);
   assert.match(frames[0], /loading="lazy"/, 'it loads as the visitor reaches it');
   assert.match(frames[0], /title="[^"]+"/);
   assert.doesNotMatch(component, /data-lp-load|<script/, 'no button and no script');
-  assert.ok(component.indexOf('<iframe') < component.indexOf('class="lp-screens"'), 'the live prototype comes before the stills');
+  assert.match(rules, /class="lp-screens"/, 'the stills stay on the page');
+  assert.match(component, /<a href="#rules">/, 'the line under the live prototype leads to them');
   assert.match(component, /loads from Figma as you reach it, and Figma sets its own cookies/, 'the line names the service');
   assert.match(css, /\.lp-live iframe\{display:block;width:100%;height:760px;border:0\}/);
   assert.match(css, /@media\(max-width:680px\)\{[^}]*\}\.lp-live iframe\{height:700px\}\}/, 'phones get the embed too');
@@ -113,7 +117,7 @@ test('the page embeds the prototype to load as the visitor reaches it, with the 
 
 test('the words never count the checks, and say the screens are simplified and not the live system', () => {
   const text = [
-    component.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' '),
+    `${component}\n${rules}`.replace(/<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' '),
     data.label, ...data.rules.flatMap((r) => [r.finds, r.sees]),
     ...data.criteria.flatMap((k) => [k.given, k.when, k.then]),
     ...data.screens.flatMap((s) => [s.caption, s.alt]),

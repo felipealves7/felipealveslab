@@ -1,43 +1,43 @@
 ---
 // Part of the baggage case: the coordinators' home screen, which groups flights by handling stage, says what is
-// late on each one and flags connecting bags at risk. The hub, /work/aviation-platform, lists this page among its parts, and CaseLayout links back to it.
-// The explainer is built in this page's own HTML (FlightsByStage, with public/js/flights-by-stage.js), on 40
-// synthetic flights.
+// late on each one and flags connecting bags at risk. The hub, /work/aviation-platform, lists this page among its
+// parts, and CaseLayout links back to it.
+// The picture (src/lib/pictures/forty.mjs) and the explainer (FlightsByStage, with public/js/flights-by-stage.js)
+// show the same 40 synthetic flights.
 import CaseLayout from '../../layouts/CaseLayout.astro';
+import Fold from '../../components/Fold.astro';
 import FlightsByStage from '../../components/FlightsByStage.astro';
+import { forty } from '../../lib/pictures/forty.mjs';
 import { BAGS, TRAVEL } from '../../lib/case-studies/flights-by-stage.mjs';
 ---
 <CaseLayout
   slug="bags-at-risk"
-  title={'Showing 40 flights by where the problem is — Felipe Alves'}
+  title={'Forty flights. Which one needs you now? — Felipe Alves'}
   description={'A coordinator can watch up to 40 flights at once. I designed a home screen that groups them by handling stage, says what is late on each one and flags connecting bags at risk. Approved in July 2025, demoed in September.'}
-  heading="Showing 40 flights by where the problem is."
+  ogDescription={'A list of 40 flights tells you everything except where to start. The home screen I designed starts with what’s going wrong.'}
+  picture={forty}
+  caption="40 synthetic flights, at 13:50"
   facts={[
-    ['For', 'Coordinators who watch many flights at once'],
-    ['Analysis', 'Bag travel times, in Excel, with a dnata analyst'],
+    ['For', 'Coordinators who watch up to 40 flights at once'],
   ]}
+  skills="Excel for the travel times, business rules, screen design"
   css={['case-bags']}
   script="flights-by-stage"
 >
-<p slot="lede">Some coordinators in dnata’s baggage operation watch up to 40 flights at once. A list of 40 rows tells them everything except where to start. I designed a home screen that groups the flights by handling stage and says what is late on each one. Beside it, a count shows how many connecting bags may miss their next flight. The business approved it in July 2025, and it was demoed in September.</p>
+<Fragment slot="words">
+  <p>Some coordinators in Dubai watch up to 40 flights at once. Give them a list and they get 40 rows, all the same height. In this example, 30 of those flights need nobody.</p>
+  <p>So I designed a home screen that starts with what’s going wrong. It groups the flights by how far along their handling is, and the one with 18 bags nobody has loaded comes before the one that’s fine.</p>
+  <p>Connecting bags get a count of their own: the ones that may not make their next flight. I worked the rules out in Excel with a dnata analyst. The business approved it in July 2025, and it was demoed in September.</p>
+</Fragment>
 
-<section class="case-section" id="question">
-  <p class="case-label">The question</p>
-  <h2>Where should I send people now?</h2>
-  <p>The aim was to leave fewer bags behind, and to know where people would make the most difference. One decision taken differently can connect a dozen bags that would have missed their flight. To take it, a coordinator has to see those bags among thousands that are doing fine, and know which team can still reach them.</p>
-</section>
-
-<section class="case-section" id="views">
-  <p class="case-label">Try it</p>
-  <h2>The same 40 flights, by stage and as a list.</h2>
+<Fragment slot="folds">
+<Fold title="The same 40 flights, by stage and as a list" id="views">
   <p>Both views hold the same facts, at the same moment. The list answers “how is this flight doing?” The stages answer “what is going wrong, and where?”</p>
   <FlightsByStage />
   <p>Each stage has its own checks. In planning, has the flight’s ULD requirement arrived? In execution, are its ULDs registered, and are bags waiting at the carousel? In close-out, are the ULDs closed? After departure, was a bag left behind? A check that runs late turns the flight to attention, then to critical.</p>
-</section>
+</Fold>
 
-<section class="case-section" id="choice">
-  <p class="case-label">The choice</p>
-  <h2>We showed both views, and the stages became the home screen.</h2>
+<Fold title="Why we showed them both" id="choice">
   <p>People who had used the old system for years thought in flights, so a list felt natural to them. We proposed both, and they liked the stages. The flight stayed one step away: opening one leads to <a href="/work/flight-status">its own status screen</a>.</p>
   <div class="case-table-scroll">
     <table class="decision-table">
@@ -51,12 +51,11 @@ import { BAGS, TRAVEL } from '../../lib/case-studies/flights-by-stage.mjs';
       </tbody>
     </table>
   </div>
-</section>
+  <p>The aim was to leave fewer bags behind, and to know where people would make the most difference. One decision taken differently can connect a dozen bags that would have missed their flight. To take it, a coordinator has to see those bags among thousands that are doing fine, and know which team can still reach them.</p>
+</Fold>
 
-<section class="case-section" id="rule">
-  <p class="case-label">Connecting bags</p>
-  <h2>A flag is there to change what someone does next.</h2>
-  <p>Connecting bags get a count of their own, because they arrive on one flight and have to catch another. The rule compares two times: how long the bag has between its flights, and how long a bag usually takes to get from one to the other through the baggage handling system.</p>
+<Fold title="When is a connecting bag in trouble?" id="rule">
+  <p>It arrives on one flight and has to catch another. The rule compares two times: how long the bag has between its flights, and how long a bag usually takes to get from one to the other through the baggage handling system.</p>
   <div class="case-table-scroll">
     <table class="decision-table">
       <thead>
@@ -71,21 +70,15 @@ import { BAGS, TRAVEL } from '../../lib/case-studies/flights-by-stage.mjs';
   </div>
   <p>Bag C would miss its flight through the system. Taken by the short-connection route instead, which needs {TRAVEL.short} minutes in this example, it makes it with {BAGS[2].short} minutes to spare. So the team can choose to handle that bag differently, and the flag is what tells them in time.</p>
   <p>It is a simplification: a usual time says nothing about today’s queue. A dnata analyst pulled a sample of bag journeys, and we worked through the travel times together in Excel. I turned what we found into the rules for the screen. Senior baggage leaders then went through what the rules flagged and judged whether each made sense to them. That was the check we had, and the business approved the screen on it.</p>
-</section>
+</Fold>
 
-<section class="case-section" id="outcome">
-  <p class="case-label">What came of it</p>
-  <h2>Approved, then demoed.</h2>
+<Fold title="What came of it, and what I’d count next time" id="outcome">
   <ol class="case-timeline">
     <li><span class="case-when">Jul 2025</span><strong>Approved by the business</strong><span>The home screen by stage, and the rules behind it.</span></li>
     <li><span class="case-when">Sep 2025</span><strong>Demoed</strong><span>To good feedback, above all on the view by stage.</span></li>
     <li><span class="case-when">By Mar 2026</span><strong>Core reconciliation live first</strong><span>The first part of the rebuild to reach the floor. <a href="/work/aviation-platform">The whole programme <span aria-hidden="true">→</span></a></span></li>
   </ol>
-</section>
-
-<section class="case-section" id="reflection">
-  <p class="case-label">Reflection</p>
-  <h2>A good alert is one you can check afterwards.</h2>
-  <p>Expert judgement was enough to approve a design. Once a screen like this is in use, I would keep score from the first day: of the bags it flagged, how many would have missed their flight, and how many missed it that it never flagged. The second number matters more.</p>
-</section>
+  <p>Expert judgement was enough to approve a design. Once a screen like this is in use, I’d keep score from the first day: of the bags it flagged, how many would have missed their flight, and how many missed it that it never flagged. The second number matters more.</p>
+</Fold>
+</Fragment>
 </CaseLayout>

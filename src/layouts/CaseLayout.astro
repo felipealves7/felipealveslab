@@ -1,13 +1,15 @@
 ---
-// The frame of every Work case page: the way back to Work, the shared header, the page's own sections,
-// then the Lab pages in the same field and the next case. The case's record in src/data/records.ts gives
-// the header its facts and the ending its links, so every case states them the same way. A case told in
-// parts lists its parts under the header, and each part links back to it beside the way back to Work.
+// The frame of every Work case, a short page: the way back to Work, where and when, a title anyone would repeat, one
+// picture that shows it, a few sentences beside the facts, the case's live artifact where it has one, and everything
+// else folded. Then the Lab pages in the same field and the next case. The case's record in src/data/records.ts gives
+// the title, the facts and the ending, so every case states them the same way. A case told in parts lists its parts
+// after its artifact, and each part links back to it beside the way back to Work.
 // Every case ends with the same short note on its examples: what is synthetic, and what is real.
 import { getCollection } from 'astro:content';
+import type { ComponentProps } from 'astro/types';
 import Base from './Base.astro';
-import CaseHeader from '../components/CaseHeader.astro';
-import { siteCards, workCards, relatedLabs, nextCase, partsOf, hubOf, shortTitle, figureText } from '../lib/records.mjs';
+import LeadPicture from '../components/LeadPicture.astro';
+import { siteCards, workCards, relatedLabs, nextCase, partsOf, hubOf, figureText } from '../lib/records.mjs';
 
 interface Props {
   /** The case's slug in src/data/records.ts. */
@@ -15,22 +17,26 @@ interface Props {
   title: string;
   description: string;
   ogDescription?: string;
-  /** The page's own title, where it differs from the record's. */
-  heading?: string;
-  /** The page's facts, shown between Role and Result, as [label, value]. */
+  /** The picture under the title, from src/lib/pictures/, and what its data is. */
+  picture: ComponentProps<typeof LeadPicture>['picture'];
+  caption: string;
+  /** The page's own facts, between Role and Result, as [label, value]. A value may hold a link. */
   facts?: [string, string][];
+  /** The tools and methods really used, in one line, as the last fact. It may hold links to the work itself. */
+  skills: string;
   /** More stylesheets in public/css, after work.css. */
   css?: string[];
   /** A script in public/js, without extension, for a page with an interactive explainer. */
   script?: string;
 }
 
-const { slug, title, description, ogDescription, heading, facts = [], css = [], script } = Astro.props;
+const { slug, title, description, ogDescription, picture, caption, facts = [], skills, css = [], script } = Astro.props;
 interface LabCard { href: string; kind: string; field: string; date: string; status: string; title: string; answer: { value: string; label: string } | null }
 
 const cards = siteCards(await getCollection('lab'));
 const card = workCards(cards).find((c: { slug: string }) => c.slug === slug);
 if (!card) throw new Error(`src/data/records.ts has no Work case "${slug}"`);
+const employer = card.organisation.split(', ')[0];
 const labs: LabCard[] = relatedLabs(slug, cards);
 const next = nextCase(slug, cards);
 const hub = hubOf(card, cards);
@@ -41,25 +47,38 @@ const sentence = (text: string) => (/[.!?]$/.test(text) ? text : `${text}.`);
 ---
 <Base title={title} description={description} ogDescription={ogDescription} ogType="article" css={['work', ...css]} script={script} bodyClass="case-page" world="work">
   <main class="work-shell case">
-    <p class="case-back"><a href="/work"><span aria-hidden="true">← </span>Work</a>{hub && <Fragment><span class="case-crumb" aria-hidden="true"> / </span><a href={hub.href}>{shortTitle(hub.title)}</a></Fragment>}</p>
-    <CaseHeader card={card} heading={heading} facts={facts}><slot name="lede" /></CaseHeader>
+    <p class="case-back"><a href="/work"><span aria-hidden="true">← </span>Work</a>{hub && <Fragment><span class="case-crumb" aria-hidden="true"> / </span><a href={hub.href}>{hub.subject}</a></Fragment>}</p>
+    <header class="short-head">
+      <p class="short-where"><b>{card.subject}</b>&nbsp;· {employer}&nbsp;· <span class="short-years">{card.years}</span></p>
+      <h1 class="short-title">{sentence(card.title)}</h1>
+    </header>
+    <LeadPicture picture={picture} caption={caption} />
+    <div class="short-body">
+      <div class="short-words"><slot name="words" /></div>
+      <dl class="short-facts">
+        <div><dt>Role</dt><dd>{card.role}</dd></div>
+        {facts.map(([label, value]) => <div><dt>{label}</dt><dd set:html={value} /></div>)}
+        <div><dt>Result</dt><dd>{figureText(card.result)}</dd></div>
+        <div><dt>Skills</dt><dd set:html={skills} /></div>
+      </dl>
+    </div>
+    <slot />
     {parts.length > 0 && (
       <nav class="case-parts" aria-labelledby="case-parts-title">
-        <h2 id="case-parts-title">The parts, in full</h2>
+        <h2 id="case-parts-title">The stories inside it</h2>
         <ul>
-          {parts.map((p: { href: string; years: string; title: string; result: { value: string; label?: string } }) => (
+          {parts.map((p: { href: string; subject: string; years: string; title: string; result: { value: string; label?: string } }) => (
             <li>
               <a class="case-parts-card" href={p.href}>
-                <span class="case-parts-meta">{p.years}</span>
-                <strong class="case-parts-title">{p.title}</strong>
-                <span class="case-parts-result">{figureText(p.result)}</span>
+                <span class="case-parts-meta">{p.subject} · {p.years}</span>
+                <strong class="case-parts-title">{sentence(p.title)}</strong>
               </a>
             </li>
           ))}
         </ul>
       </nav>
     )}
-    <slot />
+    <div class="folds"><slot name="folds" /></div>
     <aside class="case-note" aria-label="About the examples">
       <p><strong>About the examples.</strong> The people, screens and numbers in them are synthetic, built for this page so the work can be shown in the open. My role, the results and the public figures are real.</p>
     </aside>
