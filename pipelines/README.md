@@ -48,7 +48,7 @@ Spring clock change and fatal crashes, for `/lab/spring-clock-change-road-deaths
 
 ## aviation-reliability
 
-The flight-reliability project behind `/lab/aviation-reliability`. `fetch_package.py` downloads the public Kaggle package (Version 3) signed out and checks it without running any of it: the 34 source files against `data/aviation-reliability/source-code-checksums.json`, and the 16 copies in `data/aviation-reliability/` against the package's own files. The `flight-package` workflow runs it. See `pipelines/aviation-reliability/README.md`. Tests: `python -m unittest discover -s pipelines/aviation-reliability`.
+The flight-reliability project behind `/lab/aviation-reliability`. `fetch_package.py` downloads the public Kaggle package (Version 3) signed out and checks it without running any of it: the 34 source files against `data/aviation-reliability/source-code-checksums.json`, and the 16 copies in `data/aviation-reliability/` against the package's own files. The `flight-package` workflow runs it. `minutes.py` counts the flights of the rebuilt months by the minute they landed, for the page's picture, into `data/aviation-minutes/`. See `pipelines/aviation-reliability/README.md`. Tests: `python -m unittest discover -s pipelines/aviation-reliability`.
 
 ## power-by-hour
 

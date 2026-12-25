@@ -6,13 +6,16 @@ name: flight-rebuild
 # row, builds the dbt project with its data tests in a temporary DuckDB database, runs the analysis,
 # the Python tests and the incremental-load check. compare_rebuild.py then checks the archives, the
 # dbt results, the row counts and the outputs against the published files in data/aviation-reliability/.
+# minutes.py then counts the same flights by the minute they landed, for the picture on
+# /lab/aviation-reliability, and checks the counts against data/aviation-minutes/story.json.
 # Nothing is committed or published, and no secrets are needed: the archives are public.
 #
-# Runs on pull requests and merges that change the project, the comparison or this file, and by hand
-# from the Actions tab or the GitHub app. The comparison is summarised on the run page; the outputs,
-# the run evidence and dbt's results are kept as an artifact for 30 days.
+# Runs on pull requests and merges that change the project, the comparison, the counts or this file, and
+# by hand from the Actions tab or the GitHub app. The comparison is summarised on the run page; the
+# outputs, the run evidence and dbt's results are kept as an artifact for 30 days.
 #
 # compare_rebuild.py exit codes: 0 everything matched; 1 something differed or was missing.
+# minutes.py exit codes: 0 the counts are the saved ones; 1 they differ, and the log shows the new ones.
 
 on:
   push:
@@ -20,11 +23,15 @@ on:
     paths:
       - 'pipelines/aviation-reliability/project/**'
       - 'pipelines/aviation-reliability/compare_rebuild.py'
+      - 'pipelines/aviation-reliability/minutes.py'
+      - 'data/aviation-minutes/**'
       - '.github/workflows/flight-rebuild.yml'
   pull_request:
     paths:
       - 'pipelines/aviation-reliability/project/**'
       - 'pipelines/aviation-reliability/compare_rebuild.py'
+      - 'pipelines/aviation-reliability/minutes.py'
+      - 'data/aviation-minutes/**'
       - '.github/workflows/flight-rebuild.yml'
   workflow_dispatch:
 
@@ -72,6 +79,9 @@ jobs:
         run: >-
           python pipelines/aviation-reliability/compare_rebuild.py
           --summary "$GITHUB_STEP_SUMMARY" --report flight-rebuild.json
+
+      - name: Count the flights by the minute they landed
+        run: python pipelines/aviation-reliability/minutes.py
 
       - name: Keep the outputs and the evidence
         if: always()
