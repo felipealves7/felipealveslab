@@ -1,5 +1,5 @@
 // The Chrome or Chromium that the scripts print and photograph pages with: the one in CHROME if set, otherwise
-// Google Chrome or Chromium where they usually install.
+// Google Chrome or Chromium where they usually install, or where Playwright's containers keep it.
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 
@@ -11,6 +11,7 @@ const CHROMES = [
   '/usr/bin/google-chrome-stable',
   '/usr/bin/chromium',
   '/usr/bin/chromium-browser',
+  '/opt/pw-browsers/chromium',
   'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe',
 ];
 
