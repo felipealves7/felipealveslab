@@ -99,10 +99,9 @@ class Theme(unittest.TestCase):
             hi, lo = sorted([luminance(a), luminance(b)], reverse=True)
             return (hi + 0.05) / (lo + 0.05)
 
-        # Charts sit on paper and on the Lab tint.
-        for surface in (theme.PAPER, theme.TINT):
-            for colour in (theme.INK, theme.MUTED, theme.MARK, theme.DATA, theme.FOCUS):
-                self.assertGreaterEqual(ratio(colour, surface), 4.5, f"{colour} on {surface}")
+        # Every chart sits in a frame of paper (.altair-frame in public/css/base.css).
+        for colour in (theme.INK, theme.MUTED, theme.MARK, theme.DATA, theme.FOCUS):
+            self.assertGreaterEqual(ratio(colour, theme.PAPER), 4.5, colour)
 
 
 class Live(unittest.TestCase):

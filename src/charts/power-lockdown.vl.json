@@ -87,7 +87,7 @@
   "range": {
    "category": [
     "#191919",
-    "#a62c16",
+    "#d23e20",
     "#5a5f5c"
    ]
   },
@@ -133,7 +133,7 @@
     "mark": {
      "type": "rect",
      "aria": false,
-     "color": "#a62c16"
+     "color": "#d23e20"
     },
     "encoding": {
      "opacity": {

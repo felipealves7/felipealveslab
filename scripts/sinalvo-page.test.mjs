@@ -158,7 +158,7 @@ test('the page opens on its words, in plain sentences and with its own title', (
   assert.deepEqual(ids, ['idea', 'approach', 'evidence', 'week', 'who-pays', 'decision', 'what-changed', 'ownership', 'public-context']);
 });
 
-test('the sector chart draws every sector, longest bar first, energy in the mark colour', async () => {
+test('the sector chart draws every sector, longest bar first, energy in orange', async () => {
   const rows = sectorChartData(figures);
   const html = await sectorFigure(figures);
   assert.equal(rows.length, figures.pncp90.sectors.length);
@@ -171,8 +171,8 @@ test('the sector chart draws every sector, longest bar first, energy in the mark
   // Every bar is ink and only the energy bar is in the mark colour, in each of the two drawings.
   const bars = [...html.matchAll(/<g class="mark-rect role-mark bars_marks"[^>]*>(.*?)<\/g>/g)].map((m) => [...m[1].matchAll(/fill="(#[0-9a-f]{6})"/g)].map((f) => f[1]));
   assert.equal(bars.length, 2);
-  for (const fills of bars) assert.deepEqual(fills, rows.map((r) => (r.focus ? '#a62c16' : '#191919')));
-  assert.match(html, /Energy &amp; lighting, in red: 1,618 formal tenders, third-highest median of 9 sectors\./);
+  for (const fills of bars) assert.deepEqual(fills, rows.map((r) => (r.focus ? '#d23e20' : '#191919')));
+  assert.match(html, /Energy &amp; lighting, in orange: 1,618 formal tenders, third-highest median of 9 sectors\./);
 });
 
 test('the zoom chart shows the week, the energy slice and what it was made of', async () => {

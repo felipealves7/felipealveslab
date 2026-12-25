@@ -82,7 +82,7 @@ body.method-page .section-shell{box-sizing:content-box;max-width:var(--page-max)
 /* Phones and tablets: each control becomes a block of labelled lines; the header row stays for screen readers. */
 @media (max-width:820px){
   .method-table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
-  .method-table,.method-table tbody,.method-table tr,.method-table th,.method-table td{display:block;width:auto!important}
+  .method-table,.method-table-caption,.method-table tbody,.method-table tr,.method-table th,.method-table td{display:block;width:auto!important}
   .method-table tr{padding:14px 0;border-bottom:1px solid var(--color-rule)}
   .method-table th[scope="row"],.method-table td{padding:4px 0;border-bottom:0}
   .method-table th[scope="row"]{font-size:var(--fs-body)}
@@ -90,7 +90,7 @@ body.method-page .section-shell{box-sizing:content-box;max-width:var(--page-max)
   .method-table td:nth-child(4){white-space:normal}
 }
 
-/* ---------- 03 Three experiments, each under an ink rule as on the bench ---------- */
+/* ---------- 03 Three experiments, each under an ink rule ---------- */
 .method-evidence-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:28px}
 .method-evidence-card{display:flex;flex-direction:column;padding-top:14px;border-top:2px solid var(--color-ink)}
 .method-card-top{display:flex;justify-content:space-between;gap:10px;font-size:var(--fs-label);font-weight:400;line-height:1.5;letter-spacing:.08em;text-transform:uppercase;color:var(--color-mark)}

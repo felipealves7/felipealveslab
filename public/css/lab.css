@@ -74,7 +74,7 @@
 .lab-prose th{padding:8px 16px 8px 0;text-align:left;vertical-align:bottom;font-size:var(--fs-label);font-weight:400;color:var(--color-muted);border-bottom:2px solid var(--color-ink)}
 .lab-prose td{padding:9px 16px 9px 0;text-align:left;vertical-align:top;border-bottom:1px solid var(--color-rule)}
 .lab-prose th:last-child,.lab-prose td:last-child{padding-right:0}
-.lab-prose code{font-family:var(--font-code);font-size:.88em;font-weight:400;background:var(--color-lab-tint);padding:1px 4px}
+.lab-prose code{font-family:var(--font-code);font-size:max(12px,.88em);font-weight:400;background:var(--color-lab-tint);padding:1px 4px}
 .lab-prose pre{overflow:auto;background:var(--color-lab-tint);padding:14px 16px}
 .lab-prose pre code{padding:0;background:none}
 /* Phones: tables scroll sideways inside their own box (src/lib/lab/prose.mjs), long links wrap,
@@ -229,12 +229,12 @@
 .lab-notebook-steps details[open] .lab-notebook-cue{transform:rotate(45deg)}
 .lab-notebook-cells{padding:0 0 24px 68px;display:grid;gap:14px}
 .lab-notebook-cell{min-width:0;border:1px solid var(--color-rule);background:var(--color-paper);border-radius:6px;overflow:hidden}
-.lab-notebook-file{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--color-rule);font-size:11px}
+.lab-notebook-file{display:flex;flex-wrap:wrap;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--color-rule);font-size:12px}
 .lab-notebook-file>span{color:var(--color-muted)}
 .lab-notebook-file a{margin-left:auto;text-decoration:none;font-weight:700}
 .lab-notebook-file a:hover{text-decoration:underline}
 .lab-notebook-cell pre{margin:0;padding:18px;overflow-x:auto;white-space:pre;background:var(--color-paper);color:var(--color-ink);font:12px/1.55 ui-monospace,SFMono-Regular,Consolas,monospace}
-.lab-notebook-cell code{font-family:inherit}
+.lab-notebook-cell code{font-family:inherit;font-size:inherit}
 .lab-notebook-note{font-size:12px;color:var(--color-muted);margin:20px 0 0}
 @media (max-width:720px){
   .lab-notebook-heading{flex-direction:column;align-items:flex-start;gap:17px}
@@ -263,11 +263,11 @@
 .altair-figure .altair-hint,.altair-figure .altair-note,.altair-figure .altair-source{font-size:12px;line-height:1.45;color:rgba(26,26,23,.62);margin:8px 0 0}
 .altair-figure .altair-note{color:rgba(26,26,23,.72)}
 .altair-table{margin:10px 0 0;overflow-x:auto}
-.altair-table summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--color-mark)}
+.altair-table summary{padding:6px 0;cursor:pointer;font-size:12px;font-weight:700;color:var(--color-mark)}
 .altair-table table{width:100%;border-collapse:collapse;margin:8px 0;font-size:13px;font-variant-numeric:tabular-nums}
 .altair-table th,.altair-table td{text-align:left;padding:6px 10px 6px 0;border-bottom:1px solid var(--color-rule);vertical-align:top}
 .altair-table p{font-size:12px;margin:0;color:rgba(26,26,23,.62)}
-.altair-figure code{font-size:.92em}
+.altair-figure code{font-size:max(12px,.92em)}
 .altair-figure--section{max-width:900px;margin:0}
 .altair-terms{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px 22px;margin:14px 0 0;font-size:12px;line-height:1.45}
 .altair-terms dt{font-weight:700;color:var(--color-ink)}
@@ -285,7 +285,7 @@
 .pld-block h3{font-size:var(--fs-title);margin:0 0 6px}
 .pld-intro,.pld-empty,.pld-fresh-note{font-size:13px;line-height:1.5;color:rgba(26,26,23,.68);margin:0 0 12px}
 .pld-empty{padding:12px 14px;border:1px dashed var(--color-rule);border-radius:6px}
-.pld-label{font-size:10px;text-transform:uppercase;letter-spacing:.14em;font-weight:700;color:var(--color-mark);margin:12px 0 4px}
+.pld-label{font-size:12px;text-transform:uppercase;letter-spacing:.03em;font-weight:700;color:var(--color-mark);margin:12px 0 4px}
 .pld-fresh{display:grid;gap:6px;padding:14px 16px;border:1px solid var(--color-rule);border-radius:8px;background:var(--color-paper)}
 .pld-fresh-text{font-size:14px}
 .pld-badge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;border:1px solid currentColor;white-space:nowrap;width:max-content}

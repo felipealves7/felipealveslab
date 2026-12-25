@@ -115,6 +115,7 @@ test('each line says what the work was and names two or three skills, and every 
   let named = 0;
   for (const p of listed) {
     assert.ok(p.how.length >= 30 && p.how.length <= 90 && p.how.endsWith('.'), `${p.slug}: ${p.how}`);
+    assert.doesNotMatch(p.how, /\bthis page\b|\babove\b|\bbelow\b/, `${p.slug}: other pages end with the line too`);
     const skills = p.skills.split(', ');
     assert.ok(skills.length <= 3 && p.skills.length <= 48, `${p.slug}: ${p.skills}`);
     for (const tool of TOOLS.filter((t) => new RegExp(`\\b${t}\\b`).test(p.skills))) {
@@ -142,7 +143,7 @@ test('every number in the lines is on the piece’s page or in its saved data', 
   assert.match(line('spring-clock-change-road-deaths').how, new RegExp(`${to - from + 1} years of records`));
   const years = new Set(json('data/power-by-hour/story.json').rows.map(([date]) => date.slice(0, 4)));
   assert.equal(years.size, 6);
-  assert.match(line('brazil-power-lunch-and-dinner').how, /six years of hourly prices/);
+  assert.match(line('brazil-power-lunch-and-dinner').how, /^Six years of hourly power prices/);
 
   assert.match(line('aviation-platform').text, /^One flight, 180 bags/);
   assert.match(pageOf('aviation-platform'), /180/);

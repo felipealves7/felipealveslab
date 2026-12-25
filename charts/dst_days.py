@@ -72,7 +72,8 @@ def chart() -> alt.LayerChart:
     )
     # Under the chart, so the notes above the plot have the top to themselves.
     legend = alt.Legend(title=None, orient="bottom", direction="vertical", symbolType="stroke", symbolSize=260, labelLimit=0, offset=12)
-    colour = alt.Color("group:N", scale=alt.Scale(domain=LABELS, range=theme.SERIES), legend=legend)
+    # Orange is the springs the page is about; the two they are compared with are in ink and grey.
+    colour = alt.Color("group:N", scale=alt.Scale(domain=LABELS, range=[theme.MARK, theme.INK, theme.MUTED]), legend=legend)
     dash = alt.StrokeDash("group:N", scale=alt.Scale(domain=LABELS, range=[[1, 0], [1, 0], [5, 3]]), legend=legend)
     # Arizona and Hawaii have few crashes a day, so their line jumps about; it is drawn thinner.
     weight = alt.condition("datum.series === 'standard'", alt.value(1.5), alt.value(2))

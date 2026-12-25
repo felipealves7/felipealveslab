@@ -6,7 +6,7 @@
 export interface HomePiece {
   /** The piece's slug, as its record or its Lab page has it. */
   slug: string;
-  /** What the work was, in one professional sentence. */
+  /** What the work was, in one professional sentence. Other pages end with it too, so it makes sense on any page. */
   how: string;
   /** The skills it shows, in a few words. The page's own facts name the tools really used. */
   skills: string;
@@ -64,7 +64,7 @@ export const SUBJECTS: readonly Subject[] = [
         how: 'A risk framework for Brazil’s power traders.',
         skills: 'SQL, SAS, data modelling',
       },
-      { slug: 'brazil-power-lunch-and-dinner', how: 'The picture at the top of this page, in full: six years of hourly prices.', skills: 'JavaScript, public data' },
+      { slug: 'brazil-power-lunch-and-dinner', how: 'Six years of hourly power prices, in one picture you can drag.', skills: 'JavaScript, public data' },
       { slug: 'brazil-lockdown-power-load', how: 'What lockdown did to power use, hour by hour.', skills: 'dbt, DuckDB' },
     ],
   },

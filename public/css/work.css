@@ -84,7 +84,7 @@
 .case .work-frame > .illustration-label{margin:0;font-size:var(--fs-small);line-height:1.5;color:var(--color-frame-text)}
 .illustration-label strong{color:var(--color-ink)}
 .illustration-method{margin-top:16px;padding-top:12px;border-top:1px solid var(--frame-rule);font-size:var(--fs-small);line-height:1.5}
-.illustration-method summary{cursor:pointer;font-weight:700}
+.illustration-method summary{padding:4px 0;cursor:pointer;font-weight:700}
 .illustration-method[open] summary{margin-bottom:8px}
 .illustration-method p{margin:0 0 8px;max-width:760px}
 

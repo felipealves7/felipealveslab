@@ -109,3 +109,12 @@ test('tokens.css keeps only the tokens in use', () => {
   assert.ok(names.size >= 20);
   for (const name of names) assert.ok(everywhere.includes(`var(${name})`), `${name} is used`);
 });
+
+test('no text is set under 12 px, on any page', () => {
+  for (const f of readdirSync(new URL('../public/css/', import.meta.url)).filter((x) => x.endsWith('.css'))) {
+    const css = read(`public/css/${f}`).replace(/\/\*[^]*?\*\//g, '');
+    for (const [, size] of css.matchAll(/font(?:-size)?:\s*(?:\d{3} )?(\d+(?:\.\d+)?)px/g)) assert.ok(Number(size) >= 12, `${f}: ${size}px`);
+  }
+  // The charts are drawn at their own size, with words of 12 px too (charts/theme.py).
+  assert.match(read('charts/theme.py'), /^SIZE = 12$/m);
+});

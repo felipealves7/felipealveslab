@@ -228,7 +228,7 @@ test('every saved spec is Altair output in the site theme that compiles with no 
     const vl = loadSpec(name);
     assert.match(vl.usermeta.generator, /^charts\/[a-z_]+\.py$/, name);
     assert.equal(vl.config.background, 'transparent', name);
-    assert.deepEqual(vl.config.range.category, ['#191919', '#a62c16', '#5a5f5c'], name);
+    assert.deepEqual(vl.config.range.category, ['#191919', '#d23e20', '#5a5f5c'], name);
     const compiled = compileChart(vl);
     // Rows come from the page (usermeta.rows) or from a /data/ file; never written into the spec.
     if (vl.usermeta.rows) assert.ok(vl.usermeta.rows.every((r) => compiled.data.some((d) => d.name === r && !d.values)), name);

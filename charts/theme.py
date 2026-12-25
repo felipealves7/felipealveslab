@@ -10,10 +10,10 @@ their contrast on paper (#fbfaf7):
 - INK #191919, 16.8:1, for text, values and the data: one series, every bar, a passed check.
 - MUTED #5a5f5c, 6.2:1, for axis labels, axis lines and a series shown as context, such as the
   earlier year.
-- MARK #a62c16, 6.7:1, for what the page or the reader picks out: a bar in focus, the item pointed
-  at, a failed check. At 10% it is the band behind a stretch of days, the Lab tint on paper.
+- MARK #d23e20, 4.5:1, the site's orange (--color-follow), for what the page or the reader picks out:
+  a bar in focus, the item pointed at, a failed check. At 10% it is the band behind a stretch of days.
 - Series in this order: INK, MARK, MUTED. The dataviz validator passes them on colour-blind
-  separation (worst pair 9.7) and normal vision (worst pair 16.7), all three at 3:1 or more on
+  separation (worst pair 8.4) and normal vision (worst pair 21.8), all three at 3:1 or more on
   paper. INK and MUTED are greys by design, so its lightness and chroma checks flag them: a chart
   with more than one series names each one in its legend or a label, and has a table view.
 - Gridlines and the rest of a whole in RULE #d8d8d3; the empty part of a bar in WORK_GREY #e7e9e7.
@@ -29,7 +29,7 @@ BACKGROUND = "transparent"
 PAPER = "#fbfaf7"
 INK = "#191919"
 MUTED = "#5a5f5c"
-MARK = "#a62c16"
+MARK = "#d23e20"
 RULE = "#d8d8d3"
 WORK_GREY = "#e7e9e7"
 TINT = "#f6ebe6"

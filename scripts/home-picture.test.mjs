@@ -224,6 +224,10 @@ test('by keyboard: an hour at a time, to either end of the day, and no further',
   }
   assert.equal(p.key('Tab'), false, 'Tab still moves on');
   assert.ok(p.hero.classes.has('used'), 'the arrows beside the sun go once it has been moved');
+  // The ring around whatever has the focus is the colour of the words: at night the sun's, the moon's, is white too.
+  const front = read('public/css/front.css');
+  assert.match(front, /\.night :is\(\.hero,\.masthead\) :focus-visible\{outline-color:currentColor\}/);
+  assert.match(front, /\.sun\{[^}]*;color:inherit;/);
 });
 
 test('by finger or mouse: a sideways move takes the sun, a move down scrolls the page, and a tap sends it there', () => {
