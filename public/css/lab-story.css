@@ -5,9 +5,10 @@
    public/js/story.js sets the classes story-night, story-moved, story-yours, story-leaving and story-over on
    the body. */
 
-/* Orange marks the one thing the story follows, and yellow is only ever the sun. The same two oranges are in
-   public/js/story.js (ORANGE), and scripts/story-pages.test.mjs keeps them equal. */
-.story-page{--story-orange:#D64224}
+/* Orange marks the one thing the story follows, and yellow is only ever the sun. The day's orange is the site's, the
+   night's its own. The same two are in public/js/story.js (ORANGE), and scripts/story-pages.test.mjs keeps them
+   equal. */
+.story-page{--story-orange:var(--color-follow)}
 .story-page.story-night{--story-orange:#FF704A}
 /* The ground of each picture, by day and by night: the colours its script draws the land in. */
 .story{--story-ground:#FBFAF7}
@@ -17,10 +18,10 @@
 .story-night .story-weekend-scene{--story-ground:#1B212B}
 
 /* ---------- The words ---------- */
-.story-page h1,.story-line{margin:0;font-size:clamp(28px,7.9vw,36px);line-height:1.07;font-weight:720;letter-spacing:-.04em;text-wrap:balance}
+.story-page h1,.story-line{margin:0;font-size:clamp(26px,7.2vw,33px);line-height:1.1;font-weight:700;letter-spacing:var(--tight);word-spacing:var(--tight-words);text-wrap:balance}
 .story-page h1 span,.story-line span{display:block}
-.story-note{margin:10px 0 0;max-width:36ch;font-size:17px;line-height:1.42;text-wrap:pretty}
-.story-year{margin:0;font-size:clamp(60px,17vw,120px);line-height:.95;font-weight:750;letter-spacing:-.06em;font-variant-numeric:tabular-nums}
+.story-note{margin:10px 0 0;max-width:34ch;font-size:16px;line-height:1.48;text-wrap:pretty}
+.story-year{margin:0;font-size:clamp(60px,17vw,120px);line-height:.95;font-weight:700;letter-spacing:var(--tight)}
 .story-caption{margin:0;font-size:var(--fs-small);line-height:1.42}
 .story-still+.story-caption{margin-top:-14px}
 
@@ -47,19 +48,19 @@
   .js .story-moved .story-caption{opacity:0}
 
   /* On the picture: the number beside the line, and the words under the land */
-  .js .story-tag{display:block;position:absolute;top:0;left:0;color:var(--story-orange);font-size:clamp(32px,9vw,46px);line-height:1;font-weight:750;letter-spacing:-.05em;font-variant-numeric:tabular-nums;text-align:center;white-space:nowrap;opacity:0;transition:opacity .25s;pointer-events:none}
+  .js .story-tag{display:block;position:absolute;top:0;left:0;color:var(--story-orange);font-size:clamp(32px,9vw,46px);line-height:1;font-weight:700;letter-spacing:var(--tight);text-align:center;white-space:nowrap;opacity:0;transition:opacity .25s;pointer-events:none}
   .js .story-tag.is-on{opacity:1}
   .story-tag b,.story-tag i{display:block;font-weight:inherit}
-  .story-tag i{margin-top:3px;color:var(--color-ink);font-size:14px;line-height:1.2;font-weight:600;font-style:normal;letter-spacing:0}
+  .story-tag i{margin-top:3px;color:var(--color-ink);font-size:14px;line-height:1.2;font-weight:700;font-style:normal;letter-spacing:0}
   .story-night .story-tag i{color:var(--color-paper)}
   .js .story-clock-scene .story-tag{font-size:clamp(26px,7vw,44px)}
-  .js .story-axis{display:block;position:absolute;top:0;left:0;right:0;height:0;font-size:14px;line-height:1.25;font-weight:600;pointer-events:none}
+  .js .story-axis{display:block;position:absolute;top:0;left:0;right:0;height:0;font-size:14px;line-height:1.25;font-weight:700;pointer-events:none}
   .story-axis span{position:absolute;white-space:nowrap}
   .story-power-scene .story-axis span{transform:translateX(-50%)}
   .story-clock-scene .story-axis span:first-child{transform:translateX(-100%)}
   .story-clock-scene .story-axis span:last-child{color:var(--story-orange)}
   /* The calendar's days and months, the words beside a day's line, and the strip with every day on it */
-  .js .story-week,.js .story-months,.js .story-names,.js .story-marks{display:block;position:absolute;top:0;left:0;font-size:14px;line-height:1.25;font-weight:600;pointer-events:none}
+  .js .story-week,.js .story-months,.js .story-names,.js .story-marks{display:block;position:absolute;top:0;left:0;font-size:14px;line-height:1.25;font-weight:700;pointer-events:none}
   .story-week span,.story-months span,.story-names span,.story-marks span{position:absolute;white-space:nowrap}
   .story-week span{transform:translateX(-50%)}
   .js .story-names span,.js .story-marks span{opacity:0}
@@ -70,7 +71,7 @@
   .story-strip path:first-child{opacity:.2}
   .story-strip path:last-child{fill:var(--story-orange)}
   .story-weekend-scene .story-ticks span{position:absolute}
-  .js .story-since{display:block;position:absolute;top:0;left:0;color:var(--story-orange);font-size:14px;font-weight:600;white-space:nowrap;opacity:0;pointer-events:none}
+  .js .story-since{display:block;position:absolute;top:0;left:0;color:var(--story-orange);font-size:14px;font-weight:700;white-space:nowrap;opacity:0;pointer-events:none}
 
   /* The reader's step: a slider under the land, and the sun or the clock on the picture itself */
   .js .story-controls{display:block;opacity:0;pointer-events:none;transition:opacity .25s}
@@ -87,9 +88,9 @@
   .story-slider input::-moz-range-track{height:34px;background:none}
   .story-slider input::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:2px;border:1px solid var(--color-ink);border-radius:50%;background:var(--color-paper)}
   .story-slider input::-moz-range-thumb{box-sizing:border-box;width:30px;height:30px;border:1px solid var(--color-ink);border-radius:50%;background:var(--color-paper)}
-  .story-slider--line input::-webkit-slider-thumb{border:4px solid var(--color-lab-orange)}
-  .story-slider--line input::-moz-range-thumb{border:4px solid var(--color-lab-orange)}
-  .story-ticks{position:absolute;top:36px;left:0;right:0;display:flex;justify-content:space-between;font-size:13px;line-height:1.2;font-weight:600;font-variant-numeric:tabular-nums}
+  .story-slider--line input::-webkit-slider-thumb{border:4px solid var(--story-orange)}
+  .story-slider--line input::-moz-range-thumb{border:4px solid var(--story-orange)}
+  .story-ticks{position:absolute;top:36px;left:0;right:0;display:flex;justify-content:space-between;font-size:13px;line-height:1.2;font-weight:700}
   .story-slider--line .story-ticks span{position:absolute}
   .story-clock{position:absolute;top:0;left:0;border-radius:50%;cursor:grab;touch-action:none;-webkit-tap-highlight-color:transparent}
   .story-clock:active{cursor:grabbing}
@@ -97,16 +98,16 @@
 
   @media (min-width:620px){
     .js .story-step{top:72px}
-    .js .story-stage h1,.js .story-line{font-size:46px}
-    .js .story-note{font-size:20px}
+    .js .story-stage h1,.js .story-line{font-size:42px}
+    .js .story-note{font-size:18px}
   }
   @media (min-width:981px){
     .js .story-step{top:84px}
-    .js .story-stage h1{max-width:9.6em;font-size:clamp(44px,min(4.5vw,8.2vh),78px)}
-    .js .story-line{max-width:11em;font-size:clamp(34px,min(3.3vw,6.2vh),56px)}
-    .js .story-note{max-width:33ch;margin-top:14px;font-size:21px}
-    .js .story-caption{bottom:22px;max-width:min(42vw,58ch);font-size:16px}
-    .js .story-axis,.js .story-since{font-size:16px}
+    .js .story-stage h1{max-width:10em;font-size:clamp(40px,min(4.1vw,7.5vh),70px)}
+    .js .story-line{max-width:11.4em;font-size:clamp(31px,min(3vw,5.6vh),50px)}
+    .js .story-note{max-width:32ch;margin-top:14px;font-size:19px}
+    .js .story-caption{bottom:22px;max-width:min(42vw,58ch);font-size:15px}
+    .js .story-axis,.js .story-since{font-size:15px}
     .js .story-weekend-scene .story-caption{max-width:min(38vw,58ch)}
     .story-clock-scene .story-axis span:last-child{transform:translateX(-50%)}
     .story-slider{bottom:20px}
@@ -122,45 +123,43 @@
   .js .story-leaving .masthead:not(:focus-within){opacity:0;pointer-events:none}
   .js .story-over .masthead{position:absolute;left:0;right:0}
   .js .story-night .masthead,.js .story-night .masthead .wordmark{color:var(--color-paper)}
-  .js .story-night .masthead .wordmark-tag{color:var(--color-lab-on-ink)}
+  .js .story-night .masthead .wordmark-tag{fill:var(--color-lab-on-ink)}
   .js .story-night .masthead-nav a:hover{color:inherit;text-decoration:underline}
-  .js .story-night .masthead-nav .masthead-lab[aria-current]{box-shadow:inset 0 -2px 0 var(--color-lab-on-ink)}
   .js .story-night .masthead :focus-visible{outline-color:var(--color-paper)}
   .story-rest,.story-page .colophon{position:relative;z-index:11}
 }
 @media print{
   .story{height:auto!important}
-  .story-page{--story-orange:#D64224}
+  .story-page{--story-orange:var(--color-follow)}
 }
 
 /* ---------- The rows: a question on the left, its answer on the right ---------- */
 .story-rest{background:var(--color-paper)}
 .story-rows{box-sizing:content-box;max-width:var(--page-max);margin:0 auto;padding:4px var(--page-pad) 44px}
 .story-row{padding-top:44px}
-.story-row>h2{margin:0;font-size:var(--fs-section);line-height:1.12;font-weight:700;letter-spacing:-.035em;text-wrap:balance}
+.story-row>h2{margin:0;font-size:var(--fs-section);line-height:1.15;font-weight:700;letter-spacing:var(--tight);word-spacing:var(--tight-words);text-wrap:balance}
 .story-row .story-text{margin-top:12px}
-.story-text>p{max-width:62ch;font-size:19px;line-height:1.52;letter-spacing:-.008em}
+.story-text>p{max-width:60ch;font-size:17px;line-height:1.6}
 .story-text>p:last-child{margin-bottom:0}
 .story-text>details{margin:0;border-top:1px solid var(--color-rule)}
 .story-text>details:last-child{border-bottom:1px solid var(--color-rule)}
-.story-text>details>summary{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px;padding:16px 0;font-size:18px;line-height:1.35;font-weight:650;letter-spacing:-.015em;list-style:none}
+.story-text>details>summary{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:44px;padding:16px 0;font-size:17px;line-height:1.35;font-weight:700;list-style:none}
 .story-text>details>summary::-webkit-details-marker{display:none}
 .story-text>details>summary::after{content:"+";content:"+" / "";flex:none;color:var(--color-muted);font-size:25px;line-height:1;font-weight:400}
 .story-text>details[open]>summary::after{content:"−";content:"−" / ""}
 .story-text>details[open]{padding-bottom:14px}
-.story-text details h3{font-size:var(--fs-body);line-height:1.35;letter-spacing:-.005em}
+.story-text details h3{font-size:var(--fs-body);line-height:1.35}
 .story-text summary+h3{margin-top:8px}
 .story-skills{margin:0 0 18px;font-size:var(--fs-body);line-height:1.5}
 .story-skills dt,.story-skills dd{display:inline;margin:0}
 .story-skills dt{margin-right:8px;color:var(--color-muted)}
-.story-skills dd{font-weight:550}
-.story-rows .lab-end{margin-top:64px}
+.story-rows .onward{margin-top:64px}
 @media (min-width:981px){
   .story-rows{padding-top:20px;padding-bottom:80px}
   .story-row{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:0 36px;padding-top:56px}
-  .story-row>h2{font-size:30px}
+  .story-row>h2{font-size:27px}
   .story-row .story-text{margin-top:0}
-  .story-text>p{font-size:20px}
+  .story-text>p{font-size:18px}
   .story-text>details:first-child{border-top:0}
   .story-text>details:first-child>summary{padding-top:4px}
 }

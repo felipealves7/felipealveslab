@@ -32,9 +32,9 @@ function drawing(story, { height, horizon, base, tall, sun, words }) {
   const x = (h) => ((h + 0.5) / 24) * 400;
   return landscape({
     lines, height, tall, horizon, base, label: describe(story),
-    sky: '#FBFAF7', ground: '#FBFAF7', ink: '#191919', mark: '#D64224',
+    sky: '#FBFAF7', ground: '#FBFAF7', ink: '#191919', mark: '#D23E20',
     under: `<circle cx="${x(12)}" cy="${sun[0]}" r="${sun[1]}" fill="#F7BC2F"/>`,
-    over: words ? `<g font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="600" fill="#191919" text-anchor="middle"><text x="${x(12)}" y="${height - 10}">lunch</text><text x="${x(18)}" y="${height - 10}">dinner</text></g>` : '',
+    over: words ? `<g font-family="B612, system-ui, sans-serif" font-size="13.5" font-weight="700" fill="#191919" text-anchor="middle"><text x="${x(12)}" y="${height - 10}">lunch</text><text x="${x(18)}" y="${height - 10}">dinner</text></g>` : '',
   });
 }
 

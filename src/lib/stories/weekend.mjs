@@ -28,7 +28,7 @@ export function picture({ weekend, days, ordinary, april }) {
   };
 }
 
-const INK = '#191919', ORANGE = '#D64224', GROUND = '#FBFAF7';
+const INK = '#191919', ORANGE = '#D23E20', GROUND = '#FBFAF7';
 /** Each kind of day: its line's colour, strength and width, and the ground under it, a light wash of its colour. */
 const STYLE = { work: [INK, 0.42, 0.8, GROUND], rest: [INK, 1, 1.3, '#E9E8E5'], long: [ORANGE, 1, 1.4, '#F5DED7'] };
 
@@ -53,7 +53,7 @@ function drawing(story, { rows = story.days.length / 7, width = 400, height, lef
     if (words && begins) months += `<text x="4" y="${base(r) - 4}">${MONTHS[Number(begins[0].slice(5, 7)) - 1].slice(0, 3)}</text>`;
   }
   const letters = words ? WEEKDAYS.map((d, i) => `<text x="${Math.round(left + (i + 0.5) * cell)}" y="${height - 8}" text-anchor="middle">${d.slice(0, 3)}</text>`).join('') : '';
-  const said = words ? `<g font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600" fill="${INK}">${months}${letters}</g>` : '';
+  const said = words ? `<g font-family="B612, system-ui, sans-serif" font-size="12.5" font-weight="700" fill="${INK}">${months}${letters}</g>` : '';
   return `<svg class="story-drawing" viewBox="0 0 ${width} ${height}" role="img" aria-label="${describe(story)}" xmlns="http://www.w3.org/2000/svg"><rect width="${width}" height="${height}" fill="${GROUND}"/><g transform="scale(.1)" stroke-linejoin="round">${body}</g>${said}</svg>`;
 }
 

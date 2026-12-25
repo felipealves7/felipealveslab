@@ -10,7 +10,7 @@
   const LINES = D.rows.map((r) => { const low = Math.min(...r[1]); return smooth(r[1].map((p) => (p - low) / TOP)); });
   const lastOf = (year) => D.rows.findLastIndex((r) => r[0].startsWith(year));
   const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  const SUN = '#F7BC2F', FONT = '650 {} Inter, system-ui, sans-serif';
+  const SUN = '#F7BC2F', FONT = '700 {} B612, system-ui, sans-serif';
 
   // What a price makes a ten-minute shower cost, in words.
   const money = (price) => { const c = price * D.cents; return Math.round(c) < 100 ? `${Math.round(c)} cents` : `R$${(c / 100).toFixed(2)}`; };
@@ -218,7 +218,7 @@
   };
   const TALLEST = Math.max(...D.days.sunday.use.map((v, k) => v + D.days.sunday.lost[k]), ...D.days.tuesday.use);
   function power(s, near, tall, ground, ink) {
-    const { tuesday: A, sunday: B } = D.days, f = (tall / TALLEST) * ease(s.power), big = W > 700, font = big ? 17 : 14.5;
+    const { tuesday: A, sunday: B } = D.days, f = (tall / TALLEST) * ease(s.power), big = W > 700, font = big ? 16 : 14;
     const use = smooth(A.use.map((v, k) => mix(v, B.use[k], s.day) * f)), sun = smooth(A.sun.map((v, k) => mix(v, B.sun[k], s.day) * f * s.hill));
     const all = smooth(use.v.map((v, k) => v + B.lost[k] * f * s.lost * s.day));
     const say = (text, px, py, alpha, colour = ink, align = 'center') => {

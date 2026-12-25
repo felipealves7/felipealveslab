@@ -21,6 +21,6 @@ export function still(story) {
     tall: 460, horizon: 128, base: 258, height: 300, label: describe(story),
     sky: '#1C2637', ground: '#0B0F15', ink: '#FFFFFF', mark: '#FF704A',
     under: `<circle cx="${cx}" cy="50" r="34" fill="#F4F6FA"/>${hand(Math.PI / 2, 17, 3.4)}${hand(0, 25, 2.2)}`,
-    over: `<path d="M${cx} 88V296" stroke="#FFFFFF" stroke-opacity=".45" stroke-width=".8"/><g font-family="Inter, system-ui, sans-serif" font-size="13" font-weight="600"><text x="${cx - 6}" y="291" fill="#FFFFFF" text-anchor="end">the clocks change</text><text x="${cx + 6}" y="291" fill="#FF704A">Monday to Friday</text></g>`,
+    over: `<path d="M${cx} 88V296" stroke="#FFFFFF" stroke-opacity=".45" stroke-width=".8"/><g font-family="B612, system-ui, sans-serif" font-size="12.5" font-weight="700"><text x="${cx - 6}" y="291" fill="#FFFFFF" text-anchor="end">the clocks change</text><text x="${cx + 6}" y="291" fill="#FF704A">Monday to Friday</text></g>`,
   });
 }
