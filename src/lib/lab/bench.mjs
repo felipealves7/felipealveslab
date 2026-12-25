@@ -4,8 +4,9 @@
 // no figure typed in: every number here is read from the files the page passes in.
 import { LAB_KINDS } from '../records.mjs';
 import { MODEL_NAMES } from './charts.mjs';
-import { benchmarkScores } from './evidence.mjs';
+import { publicScore } from '../pictures/exam.mjs';
 import { card as powerCard } from '../stories/power.mjs';
+import { card as weekendCard } from '../stories/weekend.mjs';
 
 /** The piece that leads the bench, on the Lab orange with its chart. */
 export const LEAD = 'spring-clock-change-road-deaths';
@@ -165,14 +166,14 @@ export function ledgerScores(evalResults, keywordResults, suite = 'legacy47') {
  * - drawing: a story's own picture, drawn at build time
  */
 /**
- * @param {{ pld: any, airport: any, benchmark: { scored: any, rescored: any }, aviationExternal: any, power: any, records?: readonly any[] }} saved
+ * @param {{ pld: any, airport: any, benchmark: any, aviationExternal: any, power: any, weekend: any, records?: readonly any[] }} saved
  * @returns {Record<string, any>}
  */
-export function benchArtifacts({ pld, airport, benchmark, aviationExternal, power, records = [] }) {
+export function benchArtifacts({ pld, airport, benchmark, aviationExternal, power, weekend, records = [] }) {
   const checks = pldChecks(pld);
   const runs = airportRuns(airport);
-  const bench = benchmarkScores(benchmark);
-  const toolkit = (key) => bench.rows.find((r) => r.key === key);
+  // The 60 answers on public numbers, with the whole web and with the five files, as the page's picture shows them.
+  const [web, files] = [publicScore(benchmark, 'B'), publicScore(benchmark, 'D')];
   const ext = aviationExternal;
   if (!ext?.tableau?.url || !ext?.kaggle?.notebook?.url) throw new Error('The flight-reliability check record has no platform addresses');
   /** @type {Record<string, any>} */
@@ -199,14 +200,14 @@ export function benchArtifacts({ pld, airport, benchmark, aviationExternal, powe
     },
     'ask-the-ledger': {
       type: 'bars',
-      total: bench.total,
+      total: web.of,
       rows: [
-        { key: 'governed', label: toolkit('D').short, right: toolkit('D').right },
-        { key: 'web', label: toolkit('B').short, right: toolkit('B').right },
+        { key: 'web', label: 'Whole web', right: web.right },
+        { key: 'files', label: 'Five files', right: files.right },
       ],
       link: { href: '/lab/ask-the-ledger#ask-your-own-question-live-box', text: 'Try the live box' },
     },
-    'brazil-lockdown-power-load': { type: 'note', text: 'dbt docs of the semantic layer, embedded' },
+    'brazil-lockdown-power-load': { type: 'drawing', svg: weekendCard(weekend) },
     'brazil-power-lunch-and-dinner': { type: 'drawing', svg: powerCard(power) },
   };
   // A hand-built piece shows the line its record gives its artifact.

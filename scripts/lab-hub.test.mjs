@@ -18,9 +18,10 @@ test('every Lab exhibit shows its answer on /lab, with its artifact or, for the 
   const artifacts = benchArtifacts({
     pld: json('data/ccee-pld/results.json'),
     airport: json('data/airport-contract/results.json'),
-    benchmark: { scored: json('data/ask-benchmark/2026-12/run.scores.json'), rescored: json('data/ask-benchmark/2026-12/run.rescored.json') },
+    benchmark: json('data/ask-benchmark/2026-12/run.scores.json'),
     aviationExternal: json('data/aviation-reliability/external.json'),
     power: json('data/power-by-hour/story.json'),
+    weekend: json('data/power-lockdown/story.json'),
     records: RECORDS,
   });
   assert.ok(exhibits.includes(LEAD), 'the lead piece is a Lab exhibit');

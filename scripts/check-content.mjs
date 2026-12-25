@@ -5,6 +5,8 @@
 //    five for a career lab, six for a page in The Human Variable series (front matter series: human-variable).
 //    A page told as a story (front matter format: story, in either series) has the story's own shape and
 //    lengths instead: the story, two to four questions, and everything technical folded (storyProblems).
+//    A short page (front matter format: short) has its words first, then folds of its own choosing, and the three
+//    folds of the checks last (shortProblems).
 // 4. No element id on a Lab page may repeat or equal a heading's anchor.
 // 5. A page that leads with its finding states it in the front matter (finding) and opens in plain
 //    words: a short opening, short sentences, at least one number and no jargon (openingProblems).
@@ -51,6 +53,10 @@ export const STORY_HEADINGS = ['## The story', '## If you want to check my work'
 // What the checks fold away, in this order. Other folds may sit between them.
 export const STORY_FOLDS = ['How I know', 'What could make this wrong', 'How it was built'];
 
+// A short page: the words first, then folds, with the checks as the last three.
+export const SHORT_FOLDS = ['## How I know', '## What could make this wrong', '## How it was built'];
+export const SHORT_HEADINGS = ['## What I found', ...SHORT_FOLDS];
+
 export const STORY_LIMITS = Object.freeze({
   minSteps: 5, maxSteps: 12, minQuestions: 2, maxQuestions: 4,
   captionWords: 45, lineWords: 12, noteWords: 30, answerWords: 100, sentenceWords: 32,
@@ -72,6 +78,7 @@ export const formatOf = (markdown) => frontMatterWord(markdown, 'format');
 /** The headings a page must use, chosen by its format, then its series. */
 export function headingsFor(markdown) {
   if (formatOf(markdown) === 'story') return STORY_HEADINGS;
+  if (formatOf(markdown) === 'short') return SHORT_HEADINGS;
   return seriesOf(markdown) === 'human-variable' ? HUMAN_VARIABLE_HEADINGS : REQUIRED_HEADINGS;
 }
 
@@ -150,14 +157,38 @@ export function openingProblems(text, limits = OPENING_LIMITS) {
 
 const jargonIn = (text) => OPENING_JARGON.filter((term) => new RegExp(`(^|[^\\p{L}])${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}])`, 'iu').test(text));
 
-/** What keeps a page told as a story from its shape and its lengths, in words a writer can act on. */
-export function storyProblems(markdown, limits = STORY_LIMITS) {
-  const problems = [];
+/** The page's ## sections, each with its heading and the lines under it. */
+function sectionsOf(markdown) {
   const sections = [];
   for (const line of proseLines(markdown)) {
     if (/^##\s/.test(line)) sections.push({ heading: line.trimEnd(), lines: [] });
     else sections.at(-1)?.lines.push(line);
   }
+  return sections;
+}
+
+/** What keeps a short page from its shape, in words a writer can act on. */
+export function shortProblems(markdown) {
+  const problems = [];
+  const sections = sectionsOf(markdown);
+  const headings = sections.map((x) => x.heading);
+  if (headings[0] !== SHORT_HEADINGS[0]) problems.push(`the page starts with "${SHORT_HEADINGS[0]}"`);
+  if (headings.slice(-SHORT_FOLDS.length).join('\n') !== SHORT_FOLDS.join('\n')) problems.push(`the page's last three folds are ${SHORT_FOLDS.map((h) => `"${h}"`).join(', ')}, in this order`);
+  if (problems.length) return problems;
+
+  const lines = sections[0].lines.map((l) => l.trim());
+  const open = lines.findIndex((l) => /^###\s/.test(l));
+  const words = open === -1 ? lines : lines.slice(0, open);
+  if (words.some((l) => NOT_PROSE.test(l))) problems.push('the words are plain paragraphs; tables, lists and embeds go in the open piece or in a fold');
+  if (lines.filter((l) => /^###\s/.test(l)).length > 1) problems.push('one piece at most stays open under the words; the rest are folds');
+  for (const heading of headings) if (/[*`[\]]/.test(heading)) problems.push(`the title of the fold "${heading}" is plain text`);
+  return problems.concat(openingProblems(opening(markdown)));
+}
+
+/** What keeps a page told as a story from its shape and its lengths, in words a writer can act on. */
+export function storyProblems(markdown, limits = STORY_LIMITS) {
+  const problems = [];
+  const sections = sectionsOf(markdown);
   const [first, last] = STORY_HEADINGS;
   if (sections[0]?.heading !== first) problems.push(`the page starts with "${first}"`);
   if (sections.at(-1)?.heading !== last) problems.push(`the page ends with "${last}"`);
@@ -338,6 +369,8 @@ export function run(root) {
     if (rel.startsWith('src/content/lab/') && rel.endsWith('.md') && !rel.split('/').pop().startsWith('_')) {
       if (formatOf(text) === 'story') {
         for (const s of storyProblems(text)) problems.push(`${rel}: ${s}`);
+      } else if (formatOf(text) === 'short') {
+        for (const s of shortProblems(text)) problems.push(`${rel}: ${s}`);
       } else {
         const headings = headingsFor(text);
         for (const h of missingHeadings(text, headings)) problems.push(`${rel}: missing or out-of-order heading "${h}"`);

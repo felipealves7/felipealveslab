@@ -1,5 +1,5 @@
 // The charts on the airport and Ask the Ledger pages: the numbers come from the checked-in results,
-// and each page places its chart inside `## The live piece`. The charts are the site's Altair charts
+// and each page places its chart where the text explains it. The charts are the site's Altair charts
 // (src/lib/charts/lab.mjs); scripts/altair-charts.test.mjs tests the drawing itself.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -64,14 +64,21 @@ test('fillLabCharts replaces known markers once and rejects unknown or repeated 
   assert.throws(() => fillLabCharts('<div data-lab-chart="a"></div><div data-lab-chart="a"></div>', charts), /twice/);
 });
 
-test('each page places its chart marker once, inside the section that shows the live piece', async () => {
-  const { headingsFor } = await import('./check-content.mjs');
-  for (const [slug, name] of [['brazil-power-price-contract', 'pld'], ['airport-data-contract', 'airport'], ['ask-the-ledger', 'ledger']]) {
+test('each page places its chart marker once, and shows the chart on the page or in a fold that says what it is', () => {
+  for (const [slug, name, section] of [
+    ['brazil-power-price-contract', 'pld', '## The prices, day by day'],
+    ['airport-data-contract', 'airport', '## The 19 things I check'],
+    ['airport-data-contract', 'airport-log', '### It checks again every Monday'],
+    ['ask-the-ledger', 'pairs', '### Same question, two answers'],
+    ['ask-the-ledger', 'benchmark', '## How I know'],
+    ['ask-the-ledger', 'ledger', '## The first test: a list of keywords against free AI models'],
+  ]) {
     const page = read(`src/content/lab/${slug}.md`);
-    const [, live, next] = headingsFor(page);
     const marker = `<div data-lab-chart="${name}"></div>`;
-    assert.equal(page.split(marker).length, 2, slug);
-    const at = page.indexOf(marker);
-    assert.ok(at > page.indexOf(live) && at < page.indexOf(next), slug);
+    assert.equal(page.split(marker).length, 2, `${slug}: ${name}`);
+    const above = page.slice(0, page.indexOf(marker)).split('\n');
+    const headings = above.filter((l) => /^#{2,3} /.test(l));
+    assert.ok(headings.includes(section), `${slug}: ${section}`);
+    assert.ok([headings.at(-1), headings.filter((l) => l.startsWith('## ')).at(-1)].includes(section), `${slug}: ${name} is under "${section}"`);
   }
 });

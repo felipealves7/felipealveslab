@@ -1,19 +1,22 @@
-// Tests for the airport Lab page's helpers: src/lib/airport/{summary,regions,highlight}.mjs.
-// Every figure the page shows comes from a run record through summary.mjs, so these tests pin the
-// sentences and numbers to the saved runs in data/airport-contract/results.json.
+// Tests for the airport Lab page and its helpers: src/lib/airport/{summary,log,regions,highlight}.mjs.
+// Every figure the page shows comes from a run record, so these tests pin the sentences and numbers
+// to the saved runs in data/airport-contract/results.json. The picture's are in scripts/pictures.test.mjs.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 
 import {
   fmtInt, fmtDate, fmtBytes, fmtMs, fmtShare, fmtTolerance, checkState, counts, rowsChecked, groupByTable,
   latest, lastPass, freshnessBadge, causes, followers, headline, causeSentence, STALE_AFTER_DAYS,
 } from '../src/lib/airport/summary.mjs';
+import { LOG_HEAD, LOG_RUNS, logAge, logHtml, logRows } from '../src/lib/airport/log.mjs';
 import { regions, dedent } from '../src/lib/airport/regions.mjs';
 import { tokens } from '../src/lib/airport/highlight.mjs';
 import { readsById } from '../pipelines/airport-contract/contract.mjs';
 
-const saved = JSON.parse(readFileSync(new URL('../data/airport-contract/results.json', import.meta.url), 'utf8'));
+const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
+const saved = JSON.parse(read('data/airport-contract/results.json'));
+const page = read('src/content/lab/airport-data-contract.md');
 const real = latest(saved, false);
 const rehearsal = latest(saved, true);
 const reads = readsById();
@@ -133,4 +136,75 @@ test('the highlighter keeps every character and tells a regex from a division', 
 test('a rule with too many bad rows is described in plain words', () => {
   const c = { kind: 'rows', table: 'airports', says: 'latitude is -90 to 90 and longitude is -180 to 180', failed: 200, checked: 86301 };
   assert.equal(causeSentence(c), '200 of 86,301 rows in airports break the rule “latitude is -90 to 90 and longitude is -180 to 180”.');
+});
+
+// ---------- the log, and the figures in the page's own words ----------
+
+const reals = saved.runs.filter((r) => !r.deliberate);
+const zeros = (r) => r.checks.find((c) => c.id === 'runways.length_positive').failed;
+
+test('the log: the last real runs, newest first, with the runways each one found at zero feet', () => {
+  const rows = logRows(saved);
+  assert.equal(rows.length, LOG_RUNS);
+  assert.deepEqual(rows[0], [fmtDate(real.runDate), fmtInt(real.rows.runways), String(zeros(real)), 'Passed']);
+  assert.deepEqual(rows.map((r) => r[0]), reals.slice(-LOG_RUNS).reverse().map((r) => fmtDate(r.runDate)));
+  assert.equal(logRows({ runs: [...saved.runs, rehearsal] })[0][0], rows[0][0], 'a rehearsal is not in the log');
+  assert.equal(logRows({ runs: [{ ...real, status: 'fail' }] })[0][3], 'Failed');
+  const html = logHtml(saved);
+  assert.equal(html.split('<tr>').length - 1, LOG_RUNS + 1);
+  for (const cell of [...LOG_HEAD, ...rows.flat()]) assert.ok(html.includes(`>${cell}</t`), cell);
+  // How old the last pass is changes by the day, so the page leaves the line empty and the browser writes it.
+  assert.match(html, /<p class="run-log-age" hidden><\/p>/);
+  assert.throws(() => logHtml({ runs: [rehearsal] }), /no pass to show/);
+});
+
+test('the line on age counts days on the calendar and says when a check is overdue', () => {
+  const one = { runs: [{ ...real, runDate: '2026-12-21T19:03:00.000Z' }] };
+  const at = (iso) => logAge(one, Date.parse(iso));
+  assert.equal(at('2026-12-21T22:00:00Z'), 'Last passed today.');
+  assert.equal(at('2026-12-22T00:10:00Z'), 'Last passed yesterday.');
+  assert.equal(at('2026-12-25T09:00:00Z'), 'Last passed 4 days ago.');
+  assert.equal(at('2027-01-01T09:00:00Z'), 'Last passed 11 days ago. A check is overdue.');
+  assert.equal(logAge({ runs: [rehearsal] }, Date.now()), 'No run has passed yet.');
+});
+
+test('the page’s words are the saved runs’: how many, when, and six runways at zero in every one', () => {
+  assert.equal(read('public/data/airport-contract/results.json'), read('data/airport-contract/results.json'));
+  const WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten', 'Eleven', 'Twelve'];
+  assert.ok(reals.every((r) => r.status === 'pass' && zeros(r) === 6), 'every real run passed and found six');
+  const day = (r) => fmtDate(r.runDate).replace(/ \d{4}$/, '').replace('Oct', 'October').replace('Dec', 'December');
+  assert.ok(page.includes(`**${WORDS[reals.length]} real runs, ${day(reals[0])} to ${day(real)} 2026: all passed.**`));
+  assert.ok(page.includes(`Every Monday, by itself. ${WORDS[reals.length]} real runs since ${day(reals[0])}, all passed`));
+  assert.ok(page.includes(`On the first run that was 6 of ${fmtInt(reals[0].rows.runways)}, and on ${day(real)} 6 of ${fmtInt(real.rows.runways)}, both ${fmtShare(6, real.rows.runways)}`));
+  assert.equal(fmtShare(6, reals[0].rows.runways), fmtShare(6, real.rows.runways));
+  assert.ok(page.includes(`value: "6 of ${fmtInt(real.rows.runways)}"`));
+  assert.ok(page.includes(`${fmtInt(real.rows.airports)} airports and ${fmtInt(real.rows.runways)} runways in ${fmtInt(real.rows.countries)} countries`));
+  assert.ok(page.includes(`OurAirports keeps a free public list of runways, ${fmtInt(real.rows.runways)} of them at the last count, and six have a length of zero.`));
+  const mondays = reals.filter((r) => new Date(r.runDate).getUTCDay() === 1);
+  assert.ok(page.includes(`${WORDS[mondays.length]} Mondays, and two runs on the first day.`));
+  assert.equal(reals.length - mondays.length, 2);
+  // GitHub starts the job when it has room: the earliest and the latest start so far.
+  const starts = mondays.map((r) => r.runDate.slice(11, 16)).sort();
+  assert.ok(page.includes(`between ${starts[0]} and ${starts.at(-1)} UTC`));
+  // Six rules on whole files, thirteen on rows, and the tolerances as written.
+  const n = counts(real);
+  assert.deepEqual([n.rules, n.tableRules, n.rowRules], [19, 6, 13]);
+  const tolerances = real.checks.filter((c) => c.level === 'row').map((c) => c.tolerance);
+  assert.deepEqual([tolerances.filter((x) => x === 0).length, tolerances.filter((x) => x === 0.001).length], [11, 2]);
+  assert.ok(page.includes('none for eleven rules, 0.1% for two'));
+});
+
+test('the replay fills the log again when the weekly branch has newer runs', () => {
+  const replay = read('src/lib/airport/replay.mjs');
+  assert.match(replay, /\[data-airport-log\]/);
+  assert.match(replay, /logRows\(/);
+  assert.match(replay, /logAge\(/);
+  assert.match(page, /^### It checks again every Monday\n\n<div data-lab-chart="airport-log"><\/div>$/m);
+});
+
+test('the page counts its own tests', () => {
+  const count = (p) => (read(p).match(/^test\(/gm) ?? []).length;
+  const pipeline = readdirSync(new URL('../pipelines/airport-contract/', import.meta.url)).filter((f) => f.endsWith('.test.mjs')).reduce((n, f) => n + count(`pipelines/airport-contract/${f}`), 0);
+  const own = count('scripts/airport-page.test.mjs');
+  assert.ok(page.includes(`**Tests.** ${pipeline + own} tests: ${pipeline} for the pipeline, the breaks and the runway lengths, ${own} for the figures and sentences on this page, pinned to the saved runs.`), `${pipeline} and ${own}`);
 });

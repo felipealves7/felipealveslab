@@ -2,6 +2,7 @@
 // fixtures only, never published); the last tests run the contract on the real files in data/.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parsePldFile, splitLine } from './load.mjs';
@@ -9,6 +10,7 @@ import { runContract, addDays } from './contract.mjs';
 import { monthDigests, compareDigests, compareRows } from './snapshot.mjs';
 import { summarise } from './summary.mjs';
 import { readFolder, recordRun, emptyResults, renameColumn } from './run.mjs';
+import { daysOf, paddedDays } from './days.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const SUBS = ['NORDESTE', 'NORTE', 'SUDESTE', 'SUL'];
@@ -173,4 +175,19 @@ test('the real files: 205,824 rows in six files pass all 13 checks', () => {
   // 2025 writes days 1 to 9 of Aug, Sep and Oct as "01" to "09": 9 days x 24 hours x 4 submarkets x 3 months.
   assert.equal(files[4].shape.zeroPaddedDays, 2592);
   assert.equal(files[5].shape.zeroPaddedDays, 0);
+});
+
+test('the days written with a zero in front: found by day, and a day written both ways is refused', () => {
+  const rows = fixtureRows(3);
+  assert.deepEqual(paddedDays(rows), { padded: [], rows: 0 });
+  for (const r of rows) if (r.DIA === '2') r.DIA = '02';
+  assert.deepEqual(paddedDays(rows), { padded: ['2021-01-02'], rows: 96 });
+  rows.at(-1).DIA = '03';
+  assert.throws(() => paddedDays(rows), /2021-01-03 is written both ways/);
+});
+
+test('the saved days are the ones in the 2025 file', () => {
+  const saved = JSON.parse(readFileSync(join(ROOT, 'data/ccee-pld/days-2025.json'), 'utf8'));
+  assert.deepEqual(saved, daysOf(readFileSync(join(ROOT, 'data/ccee-pld-horario/pld_horario_2025.csv'), 'utf8')));
+  assert.deepEqual([saved.padded.length, saved.rows], [27, 2592]);
 });

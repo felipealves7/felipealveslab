@@ -58,6 +58,7 @@ test('every page told as a story has a picture, and every picture a page', () =>
     assert.deepEqual(storyProblems(page[slug]), [], slug);
     assert.ok(existsSync(new URL(`../public/js/${scene(slug).script}.js`, import.meta.url)), slug);
     assert.ok(route.includes(`'${slug}': 'lab-story'`), `${slug} loads the story's stylesheet`);
+    assert.ok((/^skills: "(.+)"$/m.exec(page[slug])?.[1].split(', ').length ?? 0) >= 3, `${slug}: the tools and methods used, beside the checks`);
   }
   assert.throws(() => scene('ask-the-ledger'), /give it a picture in src\/lib\/stories/);
 });

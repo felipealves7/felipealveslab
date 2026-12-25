@@ -4,7 +4,8 @@
 // page's Markdown (src/lib/lab/story.mjs), the picture's still, data and description from src/lib/stories/, and
 // the moving picture from public/js/story.js and the story's own script. With no JavaScript the same page is
 // the title, the still and the steps as text.
-import NextPiece from './NextPiece.astro';
+import type { ComponentProps } from 'astro/types';
+import LabEnd from './LabEnd.astro';
 import StoryPower from './StoryPower.astro';
 import StoryClock from './StoryClock.astro';
 import StoryWeekend from './StoryWeekend.astro';
@@ -21,8 +22,8 @@ interface Props {
   story: { caption: string; steps: { line: string; note: string }[]; rows: { id: string; title: string; html: string }[] };
   /** The tools and methods used, beside the checks. */
   skills?: string;
-  cases: { title: string; href: string }[];
-  next: { href: string; kind: string; field: string; title: string; answer: { value: string } | null } | null;
+  cases: ComponentProps<typeof LabEnd>['cases'];
+  next: ComponentProps<typeof LabEnd>['next'];
 }
 
 const { title, script, description, still, story, skills, cases, next } = Astro.props;
@@ -63,19 +64,7 @@ const steps = story.steps.map(({ line, note }, i) => ({
           </div>
         </section>
       ))}
-      {(cases.length > 0 || next) && (
-        <div class="lab-end">
-          {cases.length > 0 && (
-            <section class="lab-related" aria-labelledby="lab-related-title">
-              <h2 id="lab-related-title">From my work in the same field</h2>
-              <ul>
-                {cases.map((c) => <li><a href={c.href}>{c.title}</a></li>)}
-              </ul>
-            </section>
-          )}
-          {next && <NextPiece card={next} />}
-        </div>
-      )}
+      <LabEnd cases={cases} next={next} />
     </div>
   </div>
 </main>

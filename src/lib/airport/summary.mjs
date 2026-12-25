@@ -95,7 +95,7 @@ export function followers(run, reads = {}) {
   return map;
 }
 
-// One sentence on the outcome of a run, for the hero card and the route.
+// One sentence on the outcome of a run, for the replay.
 export function headline(run, reads = {}) {
   if (run.status === 'pass') {
     const tolerated = run.checks.filter((c) => checkState(c) === 'tolerated');

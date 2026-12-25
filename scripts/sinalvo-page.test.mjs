@@ -10,8 +10,10 @@ import {
   sectorChartData, funnelChartData, paymentChartData,
 } from '../src/lib/case-studies/sinalvo.mjs';
 import { sectorFigure, zoomFigure, zoomRows, paymentFigure } from '../src/lib/charts/sinalvo.mjs';
+import { notices, week } from '../src/lib/pictures/notices.mjs';
 import { SITE_PAGES } from '../src/lib/site-pages.mjs';
 import { RECORDS } from '../src/data/records.ts';
+import { openingProblems } from './check-content.mjs';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const figures = JSON.parse(read('data/sinalvo/figures.json'));
@@ -119,12 +121,13 @@ test('eight checks ran and one did not, as the heading and the Lab card say', ()
   assert.deepEqual(numbers, [1, 2, 3, 4, 5, 6, 7, 8, 9]);
 });
 
-test('the decision section counts its own findings', () => {
-  const start = source.indexOf('<section class="case-section" id="decision">');
-  const section = source.slice(start, source.indexOf('</section>', start));
-  const cards = (section.match(/class="decision-card"/g) ?? []).length;
-  const word = `${WORDS[cards][0].toUpperCase()}${WORDS[cards].slice(1)}`;
-  assert.match(section, new RegExp(`<h2>${word} findings in one day`));
+test('the day it died counts its own findings', () => {
+  const start = source.indexOf('<Fold title="The day it died" id="decision">');
+  assert.ok(start > 0);
+  const fold = source.slice(start, source.indexOf('</Fold>', start));
+  const found = (fold.match(/class="decision-card"/g) ?? []).length;
+  const word = `${WORDS[found][0].toUpperCase()}${WORDS[found].slice(1)}`;
+  assert.ok(fold.includes(`<p>${word} findings in one day, then an investor’s question.</p>`));
   assert.match(source, new RegExp(`<span>${word} findings, an investor-style review, build paused</span>`));
 });
 
@@ -134,10 +137,25 @@ test('date spans read naturally within and across months', () => {
   assert.equal(span('2026-08-05', '2026-11-02'), '5 Aug to 2 Nov');
 });
 
-test('the Lab card quotes the probe as recorded', () => {
-  const f = funnelChartData(figures);
-  assert.equal(card.result.value, int(f.notices), 'the card’s number is the probe’s count of tender notices');
-  assert.match(page, new RegExp(int(f.notices)));
+test('the Lab card, the picture and the words give the same two numbers, as the probe recorded them', () => {
+  const { all, open } = week(figures);
+  assert.deepEqual([all, open], [figures.probe.notices, openTenders(figures)]);
+  assert.equal(card.result.value, `${open} of ${int(all)}`);
+  const words = source.slice(source.indexOf('<Fragment slot="words">'), source.indexOf('</Fragment>')).replace(/<[^>]+>/g, ' ');
+  assert.ok(words.includes(`One week of that website is ${int(all)} notices. Of those, ${open} were energy tenders a supplier could bid on.`));
+  assert.ok(notices(figures).description.startsWith(`${int(all)} small dots`));
+  // "Most of the energy notices were for street lights and LED bulbs, and the part of the market I know best had none."
+  assert.ok(derived(figures).lightingShare.replace('%', '') > 50);
+  assert.equal(derived(figures).freeMarket, 0);
+});
+
+test('the page opens on its words, in plain sentences and with its own title', () => {
+  const words = source.slice(source.indexOf('<Fragment slot="words">'), source.indexOf('</Fragment>')).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+  assert.deepEqual(openingProblems(words), []);
+  assert.ok(source.includes(`title={'${card.title} — Felipe Alves Lab'}`), 'the tab shows the card’s title');
+  assert.match(source, /<ShortPage\s+title=\{card\.title\}\s+subject="Product test"/);
+  const ids = [...source.matchAll(/<Fold title="[^"]+" id="([^"]+)">/g)].map((m) => m[1]);
+  assert.deepEqual(ids, ['idea', 'approach', 'evidence', 'week', 'who-pays', 'decision', 'what-changed', 'ownership', 'public-context']);
 });
 
 test('the sector chart draws every sector, longest bar first, energy in the mark colour', async () => {
