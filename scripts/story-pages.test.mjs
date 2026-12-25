@@ -2,7 +2,8 @@
 // in src/lib/stories/ and public/js/, so these tests hold the two together: a step in the picture for every step
 // in the words, the same numbers in both, one orange, and a still that says it all with no JavaScript. The
 // scripts run here against a stand-in for the page, with no browser. The figures on the power page are pinned to
-// data/power-by-hour/; the clock page's are in scripts/dst-page.test.mjs.
+// data/power-by-hour/ and the lockdown story's to data/power-lockdown/story.json; the clock page's are in
+// scripts/dst-page.test.mjs, and the lockdown page's other figures in scripts/power-page.test.mjs.
 // Run: node --test scripts/story-pages.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -15,7 +16,7 @@ import { inlineJson, readStory, sentenceLines } from '../src/lib/lab/story.mjs';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const json = (p) => JSON.parse(read(p));
-const POWER = 'brazil-power-lunch-and-dinner', CLOCK = 'spring-clock-change-road-deaths';
+const POWER = 'brazil-power-lunch-and-dinner', CLOCK = 'spring-clock-change-road-deaths', WEEKEND = 'brazil-lockdown-power-load';
 const page = Object.fromEntries(STORY_PAGES.map((s) => [s, read(`src/content/lab/${s}.md`)]));
 /** The steps of a page: what each one says, in order. */
 const steps = (slug) => [...page[slug].slice(0, page[slug].indexOf('\n## ', page[slug].indexOf('## The story') + 5)).matchAll(/^### (.+)\n\n(.+)$/gm)].map(([, line, note]) => ({ line, note }));
@@ -30,13 +31,16 @@ const element = () => ({
   replaceChildren(...c) { this.children = c; },
   getContext: () => ({}),
 });
+/** The words the page puts on the pictures, as many elements as each group holds. */
+const GROUPS = { 'story-axis': 3, 'story-week': 7, 'story-months': 5, 'story-names': 2, 'story-marks': 3 };
+const groups = (at) => { for (const [id, n] of Object.entries(GROUPS)) (at[id] ??= element()).children = Array.from({ length: n }, element); };
 /** Runs a story's script and returns what it handed to the stage, the page's elements and its view. */
 function play(slug, { W = 390, H = 760, wide = false } = {}) {
   const { script, data } = scene(slug), at = {}, found = (id) => (at[id] ??= element());
   const world = vm.createContext({ window: {}, document: { getElementById: found, createElement: element }, matchMedia: () => ({ matches: false }), console });
   vm.runInContext(read('public/js/story.js'), world);
   found('story-data').textContent = JSON.stringify(data);
-  found('story-axis').children = [element(), element()];
+  groups(at);
   const view = { W, H, wide, hair: 1, intro: 1, x: {}, cv: element(), night() {}, bottom: () => 150 };
   let stage = null, drawn = 0;
   world.window.Story = { ...world.window.Story, stage(s) { stage = s; view.steps = s.beats.map(element); s.size(view); return { view, reader: { on: true }, wake() { drawn += 1; } }; } };
@@ -69,6 +73,19 @@ test('the picture has a step for every step in the words, and the reader’s tur
     // Every key says the same things about the picture, so that it can move from one to the next.
     for (const k of keys) assert.deepEqual(Object.keys(k).sort(), Object.keys(keys[0]).sort());
   }
+});
+
+test('while the days go by, the words keep up, from the first Tuesday of the lockdown to the day on the page', () => {
+  const p = plays[WEEKEND], k = steps(WEEKEND).findIndex((s) => /^Day \d+$/.test(s.line)) + 1, seen = new Map();
+  const { weekend, days } = json('data/power-lockdown/story.json');
+  assert.equal(p.at('year').textContent, `Day ${weekend.days}`, 'before the page moves, the day in the words');
+  for (let q = p.beats[k]; q <= p.beats[k + 1]; q += 0.002) { p.words(k, q); seen.set(p.at('year').textContent, p.at('year-note').textContent); }
+  assert.deepEqual([...seen.keys()], Array.from({ length: weekend.days - 3 }, (_, i) => `Day ${i + 4}`), 'every day once, in order');
+  assert.equal(seen.get(`Day ${weekend.days}`).replace('\n', ' '), note(WEEKEND, `Day ${weekend.days}`));
+  assert.equal(seen.get('Day 4'), 'Tuesday, 24 March.\nIt looked like a Saturday.');
+  const first = days.findIndex(([d]) => d === weekend.from);
+  for (const [name, text] of seen) assert.ok(text.endsWith(`a ${days[first + Number(name.slice(4)) - 1][1].replace(/^s/, 'S')}.`), `${name}: ${text}`);
+  for (const other of p.beats.keys()) if (other !== k) { p.at('year').textContent = 'x'; p.words(other, p.beats[k] + 1); assert.equal(p.at('year').textContent, 'x', 'only that step changes the day'); }
 });
 
 test('while the years go by, the words keep up, and the first one is the year on the page', () => {
@@ -137,6 +154,20 @@ test('the reader’s turn: turning the clock back gives the hour back, and fewer
   assert.equal(play(CLOCK, { W: 1440, H: 820, wide: true }).at('tag').textContent, '8% more');
 });
 
+test('the reader’s turn: every day of the strip says what it looked like, and what the calendar knows about it', () => {
+  const p = play(WEEKEND), { days } = json('data/power-lockdown/story.json');
+  const drag = (date) => { p.at('days').value = String(days.findIndex(([d]) => d === date)); p.at('days').on.input(); return [p.at('answer').textContent, p.at('answer-note').textContent]; };
+  assert.equal(p.at('days').max, days.length - 1);
+  assert.equal(days[p.at('days').value][0], '2020-04-14', 'it starts in the middle of it');
+  assert.deepEqual(drag('2020-03-17'), ['It looked like a workday.', 'Tuesday, 17 March.']);
+  assert.deepEqual(drag('2020-03-21'), ['It looked like a Saturday.', 'Saturday, 21 March. Day 1 of 74.']);
+  assert.deepEqual(drag('2020-05-01'), ['It looked like a Sunday.', 'Friday, 1 May. Labour Day.']);
+  assert.deepEqual(drag('2020-06-02'), ['It looked like a Saturday.', 'Tuesday, 2 June. Day 74 of 74.']);
+  assert.equal(p.at('days').attributes['aria-valuetext'], 'Tuesday, 2 June. Day 74 of 74. It looked like a Saturday.');
+  assert.deepEqual(drag('2020-06-03'), ['It looked like a workday.', 'Wednesday, 3 June.']);
+  assert.equal(p.drawn(), 5, 'each one draws the picture again');
+});
+
 /** Runs a story on the real stage, its drawing left out: scroll to a step, and read the picture once it has come to rest. */
 function onStage(slug, { W = 390, H = 760 } = {}) {
   const { script, data } = scene(slug), at = {}, found = (id) => (at[id] ??= element()), frames = [];
@@ -148,7 +179,7 @@ function onStage(slug, { W = 390, H = 760 } = {}) {
   });
   vm.runInContext(read('public/js/story.js'), world);
   found('story-data').textContent = JSON.stringify(data);
-  found('story-axis').children = [element(), element()];
+  groups(at);
   Object.assign(found('story-stage'), { clientWidth: W, clientHeight: H, querySelectorAll: () => Array.from({ length: steps(slug).length + 1 }, element) });
   found('story-canvas').getContext = () => ({ setTransform() {} });
   let place = 0, picture = null, told = null, beats = null, time = 0;
@@ -179,6 +210,12 @@ test('the reader’s turn: the picture answers a handle from the moment the hand
   power.at('days').value = '0'; power.at('days').on.input();
   const evening = power.rest();
   assert.deepEqual([evening.h, evening.F, evening.sel, evening.hand], [18, 0, 0, 1], 'the sun and the Tuesday are the reader’s');
+
+  // The one day that is orange is a day of the long weekend, and the lights are down only while it lasts.
+  const weekend = onStage(WEEKEND);
+  weekend.scroll(weekend.beats.at(-1));
+  const on = (i) => { weekend.at('days').value = String(i); weekend.at('days').on.input(); const s = weekend.rest(); return [s.day, s.long, s.dark]; };
+  assert.deepEqual([on(15), on(18), on(19), on(92), on(93)], [[15, 0, 0], [18, 0, 0], [19, 1, 1], [92, 1, 1], [93, 0, 0]]);
 });
 
 test('the picture’s pile and the slider count the same springs', () => {
@@ -226,6 +263,7 @@ test('orange is one colour on a page: the same two values in the script, the sty
   assert.ok(css.includes(`.story-page.story-night{--story-orange:${hex(night)}}`));
   assert.ok(scene(POWER).still.includes(`stroke="${hex(day)}"`), 'the power story is told by day');
   assert.ok(scene(CLOCK).still.includes(`stroke="${hex(night)}"`), 'the clock story by night');
+  assert.equal(scene(WEEKEND).still.split(`stroke="${hex(day)}"`).length - 1, 12, 'the long weekend runs over twelve weeks of the calendar, and nothing else is orange');
   assert.equal(scene(POWER).still.split(`stroke="${hex(day)}"`).length, 2, 'one day is followed');
   // Where the screen is taller than the stage, the stylesheet carries the picture's own ground on under it.
   const ground = (selector) => new RegExp(`^${selector}\\{--story-ground:(#[0-9A-F]{6})\\}$`, 'm').exec(css)[1];
@@ -233,12 +271,14 @@ test('orange is one colour on a page: the same two values in the script, the sty
     const light = /const LIGHT = ramp\(\[([^]*?)\]\);/.exec(read(`public/js/${script}.js`))[1];
     for (const s of selectors) assert.match(light, new RegExp(`'${ground(s)}'\\]`), `${script}: ${ground(s)} is a ground it draws`);
   }
+  const colour = (name) => hex(JSON.parse(new RegExp(`\\b${name} = (\\[[\\d, ]+\\])`).exec(read('public/js/story-weekend.js'))[1]));
+  assert.deepEqual([colour('PAPER'), colour('DUSK')], [ground('\\.story'), ground('\\.story-night \\.story-weekend-scene')]);
 });
 
 test('with no JavaScript a page still has its picture, in one drawing with its words, and every step', () => {
   for (const slug of STORY_PAGES) {
     const { still, description } = scene(slug);
-    assert.match(still, /^<svg class="story-drawing" viewBox="0 0 400 300" role="img" aria-label="[^"]{80,}"/, slug);
+    assert.match(still, /^<svg class="story-drawing" viewBox="0 0 400 (300|450)" role="img" aria-label="[^"]{80,}"/, slug);
     assert.ok(still.includes(`aria-label="${description}"`));
     assert.doesNotMatch(still, /<script|NaN|undefined|href=/);
     for (const [, size] of still.matchAll(/font-size="(\d+)"/g)) assert.ok(Number(size) >= 13, `${slug}: readable on a phone`);
@@ -246,6 +286,7 @@ test('with no JavaScript a page still has its picture, in one drawing with its w
   }
   assert.match(scene(POWER).still, />lunch<.*>dinner</);
   assert.match(scene(CLOCK).still, />the clocks change<.*>Monday to Friday</);
+  assert.match(scene(WEEKEND).still, />Mar<.*>Jul<.*>Mon<.*>Sun</);
   assert.equal(scene(POWER).description.match(/\d+/)[0], String(json('data/power-by-hour/results.json').tuesdays));
   // The stage exists only where the script runs: everything that hides the words is under .js.
   const css = read('public/css/lab-story.css').replace(/\/\*[^]*?\*\//g, '');
@@ -342,5 +383,5 @@ test('the checks quote the saved figures: the years, the sunny days and what eac
 });
 
 test('the words on the picture and on the page are typed the same way', () => {
-  assert.doesNotMatch(read('public/js/story-power.js') + read('public/js/story-clock.js'), /textContent = [`'][^`']*[a-z]'[a-z]/, 'curly apostrophes, as the page’s Markdown gives them');
+  assert.doesNotMatch(STORY_PAGES.map((s) => read(`public/js/${scene(s).script}.js`)).join(''), /textContent = [`'][^`']*[a-z]'[a-z]/, 'curly apostrophes, as the page’s Markdown gives them');
 });

@@ -1,0 +1,26 @@
+---
+// On the picture of /lab/brazil-lockdown-power-load: the days and the months around the calendar, the hours under
+// a day, the few words beside its line, and the reader's handle, a strip with every day of the calendar to drag
+// along. public/js/story-weekend.js moves them.
+import data from '../../data/power-lockdown/story.json';
+import { WEEKDAYS, MONTHS, drawnAs } from '../lib/stories/weekend.mjs';
+
+const { days, weekend, april } = data as unknown as { days: [string, string, number[]][]; weekend: { from: string; to: string }; april: { fallPct: number } };
+const last = days.length - 1;
+const months = [...new Set(days.map(([d]) => d.slice(5, 7)))].map((m) => ({ name: MONTHS[Number(m) - 1].slice(0, 3), from: days.findIndex(([d]) => d.slice(5, 7) === m) }));
+/** The days drawn one way, as bars on the strip. */
+const bars = (as: string) => days.map((d, i) => (drawnAs(d, weekend) === as ? `M${i - 0.5} 0h1v1h-1z` : '')).join('');
+---
+<div class="story-week" id="story-week" aria-hidden="true">{WEEKDAYS.map((d: string) => <span>{d.slice(0, 3)}</span>)}</div>
+<div class="story-months" id="story-months" aria-hidden="true">{months.map((m) => <span>{m.name}</span>)}</div>
+<div class="story-axis" id="story-axis" aria-hidden="true"><span>4 am</span><span>noon</span><span>6 pm</span></div>
+<div class="story-marks" id="story-marks" aria-hidden="true"><span>asleep</span><span>lunch</span><span>lights on</span></div>
+<div class="story-names" id="story-names" aria-hidden="true"><span>workdays</span><span>weekends</span></div>
+<div class="story-tag" id="story-tag" aria-hidden="true"><b>{Math.round(100 + april.fallPct)}%</b><i>of a normal day</i></div>
+<div class="story-controls" id="story-controls">
+  <div class="story-slider">
+    <svg class="story-strip" viewBox={`0 0 ${last} 1`} preserveAspectRatio="none" aria-hidden="true"><path d={bars('work')} /><path d={bars('rest')} /><path d={bars('long')} /></svg>
+    <input type="range" id="story-days" min="0" max={last} step="1" aria-label="Which day of 2020" />
+    <div class="story-ticks" aria-hidden="true">{months.map((m) => <span style={`left:${((m.from / last) * 100).toFixed(1)}%`}>{m.name}</span>)}</div>
+  </div>
+</div>

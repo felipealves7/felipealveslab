@@ -7,28 +7,31 @@
 import NextPiece from './NextPiece.astro';
 import StoryPower from './StoryPower.astro';
 import StoryClock from './StoryClock.astro';
+import StoryWeekend from './StoryWeekend.astro';
 import { sentenceLines } from '../lib/lab/story.mjs';
 
 interface Props {
   title: string;
   /** Which picture: the name of the story's script in public/js. */
-  script: 'story-power' | 'story-clock';
+  script: 'story-power' | 'story-clock' | 'story-weekend';
   /** The picture in words, and its still. */
   description: string;
   still: string;
   /** From readStory(): the caption, the steps and the rows under the stage, as HTML. */
   story: { caption: string; steps: { line: string; note: string }[]; rows: { id: string; title: string; html: string }[] };
+  /** The tools and methods used, beside the checks. */
+  skills?: string;
   cases: { title: string; href: string }[];
   next: { href: string; kind: string; field: string; title: string; answer: { value: string } | null } | null;
 }
 
-const { title, script, description, still, story, cases, next } = Astro.props;
+const { title, script, description, still, story, skills, cases, next } = Astro.props;
 const last = story.steps.length - 1;
-// Two steps change as the page moves: the year, while the years go by, and the reader's own, at the end.
+// Two steps change as the page moves: the year or the day, while they go by, and the reader's own, at the end.
 const steps = story.steps.map(({ line, note }, i) => ({
   lines: sentenceLines(line),
   note,
-  id: /^\d{4}$/.test(line) ? 'story-year' : i === last ? 'story-answer' : undefined,
+  id: /^(\d{4}|Day \d+)$/.test(line) ? 'story-year' : i === last ? 'story-answer' : undefined,
 }));
 ---
 <main class="story-main">
@@ -44,15 +47,20 @@ const steps = story.steps.map(({ line, note }, i) => ({
           <p class="story-note" id={s.id && `${s.id}-note`}><Fragment set:html={s.note} /></p>
         </div>
       ))}
-      {script === 'story-power' ? <StoryPower /> : <StoryClock />}
+      {script === 'story-power' && <StoryPower />}
+      {script === 'story-clock' && <StoryClock />}
+      {script === 'story-weekend' && <StoryWeekend />}
     </div>
   </section>
   <div class="story-rest">
     <div class="story-rows">
-      {story.rows.map((r) => (
+      {story.rows.map((r, i) => (
         <section class="story-row" aria-labelledby={r.id}>
           <h2 id={r.id}><Fragment set:html={r.title} /></h2>
-          <div class="story-text lab-prose"><Fragment set:html={r.html} /></div>
+          <div class="story-text lab-prose">
+            {skills && i === story.rows.length - 1 && <dl class="story-skills"><div><dt>Skills</dt><dd>{skills}</dd></div></dl>}
+            <Fragment set:html={r.html} />
+          </div>
         </section>
       ))}
       {(cases.length > 0 || next) && (

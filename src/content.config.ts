@@ -31,6 +31,8 @@ const lab = defineCollection({
     dataFreshness: z.coerce.date(),
     synthetic: z.boolean(),
     limits: z.string().min(40),
+    // The tools and methods really used, for a reader who hires. Beside the checks on a story, in the notes elsewhere.
+    skills: z.string().min(20).max(200).optional(),
     runningCost: z.string().min(2),
     builtBy: z.url(),
     published: z.coerce.date().optional(),

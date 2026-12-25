@@ -77,6 +77,7 @@ const isAviation = entry.id === 'aviation-reliability';
 const PAGE_CSS: Record<string, string> = {
   'airport-data-contract': 'lab-airport',
   'aviation-reliability': 'lab-aviation',
+  'brazil-lockdown-power-load': 'lab-story',
   'brazil-power-lunch-and-dinner': 'lab-story',
   'spring-clock-change-road-deaths': 'lab-story',
 };
@@ -113,6 +114,7 @@ const facts = OWN_FACTS[entry.id] ?? [
 ];
 const notes = [
   ...facts.map(([label, value]) => ({ label, value })),
+  ...(d.skills ? [{ label: 'Skills', value: d.skills }] : []),
   { label: 'Cost', value: firstSentence(d.runningCost) },
   { label: 'Built in', value: `Pull request #${pullNumber(d.builtBy)}`, href: d.builtBy },
 ];
@@ -126,7 +128,7 @@ const notes = [
   world="lab"
 >
   {story ? (
-    <StoryPage title={d.title} script={story.script} description={story.description} still={story.still} story={story.story} cases={cases} next={next} />
+    <StoryPage title={d.title} script={story.script} description={story.description} still={story.still} story={story.story} skills={d.skills} cases={cases} next={next} />
   ) : (
     <main class="lab-shell lab-study">
       <LabHeader card={card} answer={d.answer} finding={d.finding ?? d.question} notes={notes} />

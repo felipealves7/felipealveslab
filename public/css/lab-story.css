@@ -14,6 +14,7 @@
 .story-clock-scene{--story-ground:#EEF1F3}
 .story-night .story{--story-ground:#0E1115}
 .story-night .story-clock-scene{--story-ground:#0B0F15}
+.story-night .story-weekend-scene{--story-ground:#1B212B}
 
 /* ---------- The words ---------- */
 .story-page h1,.story-line{margin:0;font-size:clamp(28px,7.9vw,36px);line-height:1.07;font-weight:720;letter-spacing:-.04em;text-wrap:balance}
@@ -25,7 +26,7 @@
 
 /* ---------- With no JavaScript ---------- */
 .story-stage{display:grid;gap:28px;max-width:680px;margin:0 auto;padding:28px var(--page-pad) 8px}
-.story-canvas,.story-tag,.story-since,.story-axis,.story-controls,.story-step--yours{display:none}
+.story-canvas,.story-tag,.story-since,.story-axis,.story-week,.story-months,.story-names,.story-marks,.story-controls,.story-step--yours{display:none}
 .story-drawing{display:block;width:100%;height:auto}
 
 /* ---------- The stage ---------- */
@@ -57,6 +58,18 @@
   .story-power-scene .story-axis span{transform:translateX(-50%)}
   .story-clock-scene .story-axis span:first-child{transform:translateX(-100%)}
   .story-clock-scene .story-axis span:last-child{color:var(--story-orange)}
+  /* The calendar's days and months, the words beside a day's line, and the strip with every day on it */
+  .js .story-week,.js .story-months,.js .story-names,.js .story-marks{display:block;position:absolute;top:0;left:0;font-size:14px;line-height:1.25;font-weight:600;pointer-events:none}
+  .story-week span,.story-months span,.story-names span,.story-marks span{position:absolute;white-space:nowrap}
+  .story-week span{transform:translateX(-50%)}
+  .js .story-names span,.js .story-marks span{opacity:0}
+  .story-weekend-scene .story-axis span{transform:translateX(-50%)}
+  .story-weekend-scene #story-year-note{white-space:pre-line} /* the date, and under it what it looked like */
+  .story-weekend-scene .story-slider::before{display:none}
+  .story-strip{position:absolute;top:6px;left:0;width:100%;height:23px;overflow:visible;fill:currentColor}
+  .story-strip path:first-child{opacity:.2}
+  .story-strip path:last-child{fill:var(--story-orange)}
+  .story-weekend-scene .story-ticks span{position:absolute}
   .js .story-since{display:block;position:absolute;top:0;left:0;color:var(--story-orange);font-size:14px;font-weight:600;white-space:nowrap;opacity:0;pointer-events:none}
 
   /* The reader's step: a slider under the land, and the sun or the clock on the picture itself */
@@ -94,6 +107,7 @@
     .js .story-note{max-width:33ch;margin-top:14px;font-size:21px}
     .js .story-caption{bottom:22px;max-width:min(42vw,58ch);font-size:16px}
     .js .story-axis,.js .story-since{font-size:16px}
+    .js .story-weekend-scene .story-caption{max-width:min(38vw,58ch)}
     .story-clock-scene .story-axis span:last-child{transform:translateX(-50%)}
     .story-slider{bottom:20px}
   }
@@ -136,6 +150,10 @@
 .story-text>details[open]{padding-bottom:14px}
 .story-text details h3{font-size:var(--fs-body);line-height:1.35;letter-spacing:-.005em}
 .story-text summary+h3{margin-top:8px}
+.story-skills{margin:0 0 18px;font-size:var(--fs-body);line-height:1.5}
+.story-skills dt,.story-skills dd{display:inline;margin:0}
+.story-skills dt{margin-right:8px;color:var(--color-muted)}
+.story-skills dd{font-weight:550}
 .story-rows .lab-end{margin-top:64px}
 @media (min-width:981px){
   .story-rows{padding-top:20px;padding-bottom:80px}

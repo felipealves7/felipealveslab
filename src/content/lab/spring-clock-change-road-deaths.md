@@ -16,6 +16,7 @@ dataLicence: "FARS: US federal government work (17 U.S.C. 105); its Data.gov rec
 dataFreshness: 2026-11-17
 synthetic: false
 limits: "Counts of deaths and fatal crashes by day, not of how much people drove. A single spring is too noisy to read, so the years are pooled. The two states that never change their clocks are small. Early April also runs high, with or without a clock change. What the lighter evenings do over the summer is not measured here."
+skills: "Cause and effect tested with placebo dates and bootstrap intervals, time zones and sun positions, JavaScript for the pipeline and the picture, Python with Altair"
 runningCost: "US$0 a month. A fixed snapshot: the page reads saved files. No scheduled job and no live service."
 builtBy: "https://github.com/felipealves7/felipealveslab/pull/57"
 published: 2026-11-17

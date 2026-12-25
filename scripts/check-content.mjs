@@ -97,6 +97,9 @@ export const OPENING_LIMITS = Object.freeze({ minWords: 30, maxWords: 170, meanS
 /** How a line or a block starts when it is a heading, a table, HTML, a list or a quotation, not a sentence. */
 const NOT_PROSE = /^(#|\||<|[-*+] |\d+\. |>)/;
 
+/** A panel the page fills in when it is built, such as the questions of Ask this lab. */
+const PANEL = /^<div data-lab-chart="[\w-]+"><\/div>$/;
+
 const plain = (line) => line
   .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')
   .replace(/`([^`]*)`/g, '$1')
@@ -195,7 +198,8 @@ export function storyProblems(markdown, limits = STORY_LIMITS) {
   for (const { heading, lines } of questions) {
     if (!heading.endsWith('?')) problems.push(`"${heading}" is not a question; between the story and the checks, each ## heading asks what a reader would ask`);
     const blocks = paragraphs(lines);
-    if (!blocks.length || blocks.some((x) => NOT_PROSE.test(x))) problems.push(`the answer to "${heading}" is plain paragraphs; tables, lists and the rest belong in the checks`);
+    if (blocks.length > 1 && PANEL.test(blocks.at(-1))) blocks.pop();
+    if (!blocks.length || blocks.some((x) => NOT_PROSE.test(x))) problems.push(`the answer to "${heading}" is plain paragraphs, with one of the page's panels under them at most; tables, lists and the rest belong in the checks`);
     told.push(plain(blocks.join(' ').replace(/\s*\n\s*/g, ' ')));
     long(told.at(-1), limits.answerWords, `the answer to "${heading}"`);
   }
