@@ -97,12 +97,35 @@ test('the land: a line for a Tuesday, the oldest at the horizon, 1 September 202
   assert.throws(() => days({ ...story, days: { tuesday: { date: '1999-01-05' } } }), /has no row for its own day/);
 });
 
-test('a line in small steps lands where the same line in full would', () => {
-  const ys = [100, 100.44, 97.06, 130, 0.3], path = outline(ys, 10);
-  let y = 100;
-  const back = [y, ...[...path.slice(path.indexOf('l') + 1).matchAll(/10 ?(-?\d*\.?\d+)/g)].map((m) => (y += Number(m[1])))];
-  back.forEach((v, i) => assert.ok(Math.abs(v - ys[i]) < 0.06, `${v} against ${ys[i]}`));
-  assert.match(path, /^M-9 100h9l/);
+/** The heights a line goes through, read back from its small steps. */
+function heights(path) {
+  const [, first, steps] = /^M-?[\d.]+ (-?[\d.]+)(?:h9)?l([^hVZ]+)/.exec(path);
+  const numbers = [...steps.matchAll(/-?\d*\.?\d+/g)].map((m) => Number(m[0]));
+  let y = Number(first);
+  return [y, ...numbers.filter((_, i) => i % 2).map((step) => (y += step))];
+}
+
+test('a line in small steps lands where the same line in full would, whatever the size of a step', () => {
+  for (const ys of [[100, 100.44, 97.06, 130, 0.3], [0, 10.4, 30.7, 20.2, 130.5, 30, 40.05, 0.6, 0, 10.9], Array.from({ length: 200 }, (_, i) => 150 + 140 * Math.sin(i * i))]) {
+    const path = outline(ys, 10);
+    assert.match(path, /^M-9 \d+h9l/);
+    const back = heights(path);
+    assert.equal(back.length, ys.length);
+    back.forEach((v, i) => assert.ok(Math.abs(v - ys[i]) < 0.06, `${v} against ${ys[i]}`));
+  }
+});
+
+test('the orange line stands at each hour’s price, where the dot walks, and every other line stays on the picture', () => {
+  const orange = heights(/class="mine" d="([^"]+)"/.exec(picture.svg)[1]);
+  assert.equal(orange.length, 289, 'a point every five minutes');
+  picture.data.line.forEach((y, i) => assert.ok(Math.abs(orange[i * 2] - y * 320) < 0.1, `${((i / 144) * 24).toFixed(1)} h: ${orange[i * 2]} against ${y * 320}`));
+  // Two hours that cost the same stand at the same height, however far apart: the start of the day and the end of it here.
+  const [start, end] = [prices[0], prices[23]], tallest = Math.max(...orange) - Math.min(...orange);
+  assert.ok(Math.abs((orange[0] - orange.at(-1)) - ((end - start) / (Math.max(...prices) - Math.min(...prices))) * tallest) < 1);
+  for (const [, path] of picture.svg.matchAll(/class="hill" stroke-opacity="[^"]+" d="([^"]+)"/g)) {
+    const ys = heights(path);
+    assert.ok(ys.every((y) => y > 0 && y < 320), 'every line stays on the picture');
+  }
 });
 
 test('a price in the words of a shower: ten minutes at 5,500 watts', () => {

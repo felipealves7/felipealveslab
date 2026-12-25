@@ -31,7 +31,7 @@ export function outline(ys, dx, x = -9) {
     y = next;
     return `${dx}${d < 0 ? '' : ' '}${d}`;
   });
-  return `M${x} ${Math.round(ys[0] * 10) / 10}${x === -9 ? 'h9' : ''}l${steps.join(' ').replace(/0\./g, '.')}`;
+  return `M${x} ${Math.round(ys[0] * 10) / 10}${x === -9 ? 'h9' : ''}l${steps.join(' ').replace(/\b0\./g, '.')}`;
 }
 
 /** The rows up to the day in front, that day, and the tallest climb among them, which sets the scale. */
