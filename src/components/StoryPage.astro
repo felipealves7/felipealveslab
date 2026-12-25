@@ -8,13 +8,14 @@ import WaysOn from './WaysOn.astro';
 import StoryPower from './StoryPower.astro';
 import StoryClock from './StoryClock.astro';
 import StoryWeekend from './StoryWeekend.astro';
+import StoryBalance from './StoryBalance.astro';
 import { sentenceLines } from '../lib/lab/story.mjs';
 
 interface Props {
   slug: string;
   title: string;
   /** Which picture: the name of the story's script in public/js. */
-  script: 'story-power' | 'story-clock' | 'story-weekend';
+  script: 'story-power' | 'story-clock' | 'story-weekend' | 'story-balance';
   /** The picture in words, and its still. */
   description: string;
   still: string;
@@ -49,6 +50,7 @@ const steps = story.steps.map(({ line, note }, i) => ({
       {script === 'story-power' && <StoryPower />}
       {script === 'story-clock' && <StoryClock />}
       {script === 'story-weekend' && <StoryWeekend />}
+      {script === 'story-balance' && <StoryBalance />}
     </div>
   </section>
   <div class="story-rest">

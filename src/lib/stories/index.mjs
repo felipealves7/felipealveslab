@@ -2,15 +2,18 @@
 import * as power from './power.mjs';
 import * as clock from './clock.mjs';
 import * as weekend from './weekend.mjs';
+import * as balance from './balance.mjs';
 import powerStory from '../../../data/power-by-hour/story.json' with { type: 'json' };
 import powerResults from '../../../data/power-by-hour/results.json' with { type: 'json' };
 import clockStory from '../../../data/dst-crashes/story.json' with { type: 'json' };
 import weekendStory from '../../../data/power-lockdown/story.json' with { type: 'json' };
+import balanceStory from '../../../data/aviation-minutes/story.json' with { type: 'json' };
 
 const SCENES = {
   'brazil-power-lunch-and-dinner': () => ({ script: power.script, description: power.describe(powerStory), still: power.still(powerStory), data: power.picture(powerStory, powerResults) }),
   'spring-clock-change-road-deaths': () => ({ script: clock.script, description: clock.describe(clockStory), still: clock.still(clockStory), data: clock.picture(clockStory) }),
   'brazil-lockdown-power-load': () => ({ script: weekend.script, description: weekend.describe(weekendStory), still: weekend.still(weekendStory), data: weekend.picture(weekendStory) }),
+  'aviation-reliability': () => ({ script: balance.script, description: balance.describe(balanceStory), still: balance.still(balanceStory), data: balance.picture(balanceStory) }),
 };
 
 /** The pages that have a picture. */

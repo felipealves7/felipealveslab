@@ -29,7 +29,7 @@ export function homeProblems(cards, { subjects = SUBJECTS, linkedFrom = LINKED_F
 const entry = (piece, card) => ({
   slug: card.slug,
   href: card.href,
-  title: headline(piece?.title ?? card.title),
+  title: headline(card.title),
   own: card.world === 'lab',
   parent: card.parent ?? null,
   how: piece?.how ?? null,

@@ -5,6 +5,7 @@ Run from the repository root: python -m unittest discover -s pipelines/aviation-
 
 import csv
 import importlib.util
+import json
 import sys
 import tempfile
 import unittest
@@ -54,6 +55,18 @@ class CountingRules(unittest.TestCase):
     def test_a_count_that_does_not_match_the_monthly_table_is_named(self):
         totals = {2025: {"scheduled": 29, "cancelled": 7}}
         self.assertEqual(mt.differences({2025: mt.by_minute(ROWS)}, totals), ["2025 cancelled: counted 6, the monthly table has 7"])
+
+
+class SavedCounts(unittest.TestCase):
+    def test_the_saved_counts_add_up_to_the_monthly_table(self):
+        saved = json.loads(mt.SAVED.read_text(encoding="utf-8"))
+        self.assertEqual(mt.differences({int(y): v for y, v in saved["years"].items()}, mt.monthly()), [])
+        for y in saved["years"].values():
+            self.assertEqual(sum(y["perMinute"]) + y["before"]["flights"] + y["after"]["flights"], y["landed"])
+
+    def test_the_saved_file_is_written_the_way_the_script_writes_it(self):
+        text = mt.SAVED.read_text(encoding="utf-8")
+        self.assertEqual(mt.as_text(json.loads(text)), text)
 
 
 @unittest.skipUnless(importlib.util.find_spec("duckdb") and importlib.util.find_spec("pyarrow"), "needs the project's requirements")

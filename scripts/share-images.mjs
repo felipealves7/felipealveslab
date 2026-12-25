@@ -21,6 +21,7 @@ import { VIEW_BOX, NAME, TAG } from '../src/lib/wordmark.mjs';
 import { zero } from '../src/lib/pictures/zero.mjs';
 import * as clock from '../src/lib/stories/clock.mjs';
 import * as weekend from '../src/lib/stories/weekend.mjs';
+import * as balance from '../src/lib/stories/balance.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const read = (path) => readFileSync(join(root, path), 'utf8');
@@ -80,6 +81,7 @@ export function sharePages() {
   const pages = Object.fromEntries(cards.map(({ slug }) => [slug, page(titles[slug], `<div class="entry">${drawings[slug]}</div>`)]));
   const across = (slug, picture, cls = '') => { pages[slug] = page(titles[slug], picture, `<main class="across${cls}">`); };
   across('brazil-lockdown-power-load', weekend.share(json('data/power-lockdown/story.json')));
+  across('aviation-reliability', balance.share(json('data/aviation-minutes/story.json')));
   across('spring-clock-change-road-deaths', clock.share(json('data/dst-crashes/story.json')), ' night');
   pages['brazil-power-lunch-and-dinner'] = lit(titles['brazil-power-lunch-and-dinner'], ['#FBFAF7', '#FBFAF7', '#FBFAF7'], [625, 306]);
   const [, h1] = /<h1>([^<]+)<\/h1>/.exec(read('src/pages/index.astro'));

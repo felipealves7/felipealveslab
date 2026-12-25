@@ -27,7 +27,7 @@
 
 /* ---------- With no JavaScript ---------- */
 .story-stage{display:grid;gap:28px;max-width:680px;margin:0 auto;padding:28px var(--page-pad) 8px}
-.story-canvas,.story-tag,.story-since,.story-axis,.story-week,.story-months,.story-names,.story-marks,.story-controls,.story-step--yours{display:none}
+.story-canvas,.story-tag,.story-since,.story-axis,.story-week,.story-months,.story-names,.story-marks,.story-when,.story-average,.story-cancelled,.story-controls,.story-step--yours{display:none}
 .story-drawing{display:block;width:100%;height:auto}
 
 /* ---------- The stage ---------- */
@@ -73,6 +73,22 @@
   .story-weekend-scene .story-ticks span{position:absolute}
   .js .story-since{display:block;position:absolute;top:0;left:0;color:var(--story-orange);font-size:14px;font-weight:700;white-space:nowrap;opacity:0;pointer-events:none}
 
+  /* The ruler: the flight that has just landed or the months in the pile, the average and the cancelled flights */
+  .js .story-when,.js .story-average,.js .story-cancelled{display:block;position:absolute;top:0;left:0;pointer-events:none;white-space:nowrap}
+  .js .story-when{left:auto;right:var(--page-pad);text-align:right}
+  .story-when b,.story-when i,.story-average b,.story-average i{display:block;font-style:normal;font-weight:700}
+  .story-when b,.story-average b{font-size:21px;line-height:1.1;letter-spacing:var(--tight)}
+  .story-when i,.story-average i{font-size:14px;line-height:1.25}
+  .story-when i{margin-top:2px}
+  .story-average{width:0}
+  .story-average b,.story-average i{width:max-content;transform:translateX(-50%)}
+  .js .story-cancelled{margin-top:-20px;color:var(--story-orange);font-size:17px;line-height:20px;font-weight:700}
+  .story-balance-scene .story-slider{bottom:auto;right:auto;height:34px}
+  .story-balance-scene .story-slider::before{display:none}
+  .story-balance-scene .story-slider input{--grip:var(--color-ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30' fill='none' stroke='%23FFF' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 10.5 7.5 15l4.5 4.5M18 10.5l4.5 4.5-4.5 4.5'/%3E%3C/svg%3E") center/100%}
+  .story-balance-scene .story-slider input::-webkit-slider-thumb{background:var(--grip);box-shadow:0 0 0 3px var(--story-ground)}
+  .story-balance-scene .story-slider input::-moz-range-thumb{background:var(--grip);box-shadow:0 0 0 3px var(--story-ground)}
+
   /* The reader's step: a slider under the land, and the sun or the clock on the picture itself */
   .js .story-controls{display:block;opacity:0;pointer-events:none;transition:opacity .25s}
   .js .story-yours .story-controls{opacity:1;pointer-events:auto}
@@ -108,7 +124,10 @@
     .js .story-note{max-width:32ch;margin-top:14px;font-size:19px}
     .js .story-caption{bottom:22px;max-width:min(42vw,58ch);font-size:15px}
     .js .story-axis,.js .story-since{font-size:15px}
-    .js .story-weekend-scene .story-caption{max-width:min(38vw,58ch)}
+    .js .story-weekend-scene .story-caption,.js .story-balance-scene .story-caption{max-width:min(38vw,58ch)}
+    .story-when b,.story-average b{font-size:28px}
+    .story-when i,.story-average i{font-size:15px}
+    .js .story-cancelled{margin-top:-26px;font-size:22px;line-height:26px}
     .story-clock-scene .story-axis span:last-child{transform:translateX(-50%)}
     .story-slider{bottom:20px}
   }
@@ -162,4 +181,6 @@
   .story-text>p{font-size:18px}
   .story-text>details:first-child{border-top:0}
   .story-text>details:first-child>summary{padding-top:4px}
+  /* A dashboard needs the whole width of the row: its own column, the gap and the question's. */
+  .story-text .flight-dashboard{margin-left:calc(-50% - 36px)}
 }

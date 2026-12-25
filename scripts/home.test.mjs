@@ -12,7 +12,7 @@ import { RECORDS } from '../src/data/records.ts';
 import { SUBJECTS, SHORTCUTS, LINKED_FROM, MOST_PIECES } from '../src/data/home.ts';
 import { siteCards, pieceOf, headline } from '../src/lib/records.mjs';
 import { homeProblems, homeSubjects, shortcuts, waysOn } from '../src/lib/home/subjects.mjs';
-import { drawings, homePictures, reliability, runways, exam, ideas, weekend, lunch } from '../src/lib/home/pictures.mjs';
+import { drawings, homePictures, balance, runways, exam, ideas, weekend, lunch } from '../src/lib/home/pictures.mjs';
 import { homeData } from '../src/lib/home/data.mjs';
 import { land } from '../src/lib/home/land.mjs';
 import { frontMatter } from './front-matter.mjs';
@@ -30,11 +30,10 @@ const ids = readdirSync(new URL('src/content/lab/', root)).filter((f) => f.endsW
 const cards = siteCards(ids.map((id) => ({ id, data: frontMatter(read(`src/content/lab/${id}.md`)).data })));
 const subjects = homeSubjects(cards);
 const listed = subjects.flatMap((s) => s.pieces);
-/** A piece's own page as it is written; the flight page's code cells, which name their files, belong to it. */
+/** A piece's own page as it is written. */
 const pageOf = (slug) => {
   const record = RECORDS.find((r) => r.slug === slug);
-  const source = record ? read(`src/pages${record.href}.astro`) : read(`src/content/lab/${slug}.md`);
-  return (slug === 'aviation-reliability' ? source + read('src/components/AviationNotebook.astro') : source).replaceAll('&amp;', '&');
+  return read(record ? `src/pages${record.href}.astro` : `src/content/lab/${slug}.md`).replaceAll('&amp;', '&');
 };
 const line = (slug) => SUBJECTS.flatMap((s) => s.pieces).find((p) => p.slug === slug) ?? assert.fail(`${slug} is not on the home page`);
 
@@ -70,9 +69,8 @@ test('every title and address on the page comes from the piece’s own record, a
   for (const p of listed) {
     const card = pieceOf(p.slug, cards);
     assert.equal(p.href, card.href);
-    if (p.slug !== 'aviation-reliability') assert.equal(p.title, headline(card.title), `${p.slug}: the title its page opens on`);
+    assert.equal(p.title, headline(card.title), `${p.slug}: the title its page opens on`);
   }
-  assert.deepEqual(SUBJECTS.flatMap((s) => s.pieces).filter((p) => p.title).map((p) => p.slug), ['aviation-reliability'], 'one page is named after the work, so the list says what I found');
   assert.match(home, /cost \{lunch\}\. At six in the evening it cost \{dinner\}\./);
 });
 
@@ -127,10 +125,6 @@ test('each line says what the work was and names two or three skills, and every 
 });
 
 test('every number in the lines is on the piece’s page or in its saved data', () => {
-  const flights = json('data/aviation-reliability/analysis-results.json');
-  const more = flights.jan_aug_2026.cancelled - flights.jan_aug_2025.cancelled;
-  assert.equal(line('aviation-reliability').title, `The average delay didn’t move. ${more.toLocaleString('en-US')} more flights were cancelled.`);
-  assert.ok(Math.abs(flights.jan_aug_2026.mean_signed_delay - flights.jan_aug_2025.mean_signed_delay) < 0.01, 'the average is the same to a hundredth of a minute');
   const [head, ...rows] = read('data/aviation-reliability/mart_month.csv').trim().split('\n').map((r) => r.split(','));
   const scheduled = rows.reduce((n, r) => n + Number(r[head.findIndex((h) => /scheduled/.test(h))]), 0);
   assert.match(line('aviation-reliability').how, new RegExp(`${(scheduled / 1e6).toFixed(1).replace('.', '\\.')} million US flights`));
@@ -205,14 +199,14 @@ test('every piece has its drawing and every subject a large one: ink for everyth
 
 test('the small drawings show the saved results', () => {
   const { flights, lengths, scores, figures, lockdown, power } = homeData();
-  // Flights: two lines from one point. The average stays level, the cancellations climb by their own 41%.
-  const two = reliability(flights);
-  assert.equal(count(two, 'class="d-one d-mid"'), 1);
-  const [flat, up] = [...two.matchAll(/L112 ([\d.]+)"/g)].map((m) => Number(m[1]));
-  assert.ok(Math.abs(flat - 66) < 0.2);
-  assert.ok(Math.abs((66 - up) / 126 - (flights.cancelled[1] / flights.cancelled[0] - 1)) < 0.001);
-  assert.throws(() => reliability({ delay: [9, 12], cancelled: flights.cancelled }), /no longer says/);
-  assert.throws(() => reliability({ delay: flights.delay, cancelled: [100, 101] }), /no longer says/);
+  // Flights: a dot for every 40,000 that landed, standing on the ruler, and for every 40,000 cancelled, lying under it.
+  const pile = balance(flights), last = flights.years[2026], dots = (cls) => [...pile.matchAll(new RegExp(`<circle class="${cls}" cx="([\\d.]+)" cy="([\\d.]+)"`, 'g'))].map(([, cx, cy]) => [Number(cx), Number(cy)]);
+  const [landed, cancelled] = [dots('d-dot'), dots('d-one-dot')], ruler = Number(/M3 (\d+)H117/.exec(pile)[1]);
+  assert.deepEqual([landed.length, cancelled.length], [last.landed, last.cancelled].map((n) => Math.round(n / 40000)));
+  assert.ok(landed.every(([, y]) => y > 3 && y < ruler) && cancelled.every(([, y]) => y > ruler + 10));
+  // The point it rests on stands at the average, on the same ruler as the dots.
+  const point = Number(/class="d-dot" d="M([\d.]+) /.exec(pile)[1]);
+  assert.ok(Math.abs((point - 4) / (112 / 252) - 60 - last.delaySum / last.landed) < 0.2);
   // Runways: a dot for each one listed as zero feet long, and lengths to one scale.
   assert.equal(count(runways(lengths), 'class="d-one-dot"'), lengths.zero);
   // The exam: 60 answers, six of them right.
@@ -224,10 +218,10 @@ test('the small drawings show the saved results', () => {
   assert.equal(count(ideas(figures), '<circle'), figures.scored);
   assert.equal(count(ideas(figures), 'd-one'), 1);
   // The long weekend: its 74 days in orange, one after another.
-  const dots = [...weekend(lockdown).matchAll(/class="(d-[a-z-]+)"/g)].map((m) => m[1]);
-  assert.equal(dots.filter((c) => c === 'd-one-dot').length, lockdown.weekend.days);
-  assert.equal(dots.lastIndexOf('d-one-dot') - dots.indexOf('d-one-dot') + 1, lockdown.weekend.days);
-  assert.equal(dots.length % 7, 0, 'whole weeks');
+  const days = [...weekend(lockdown).matchAll(/class="(d-[a-z-]+)"/g)].map((m) => m[1]);
+  assert.equal(days.filter((c) => c === 'd-one-dot').length, lockdown.weekend.days);
+  assert.equal(days.lastIndexOf('d-one-dot') - days.indexOf('d-one-dot') + 1, lockdown.weekend.days);
+  assert.equal(days.length % 7, 0, 'whole weeks');
   // The land again: the day of the opening picture in front.
   assert.equal(count(lunch(power), 'class="d-one d-mid"'), 1);
   assert.equal(count(lunch(power), 'class="d-sun"'), 1);

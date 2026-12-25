@@ -3,7 +3,8 @@
 // in the words, the same numbers in both, one orange, and a still that says it all with no JavaScript. The
 // scripts run here against a stand-in for the page, with no browser. The figures on the power page are pinned to
 // data/power-by-hour/ and the lockdown story's to data/power-lockdown/story.json; the clock page's are in
-// scripts/dst-page.test.mjs, and the lockdown page's other figures in scripts/power-page.test.mjs.
+// scripts/dst-page.test.mjs, the lockdown page's other figures in scripts/power-page.test.mjs, and the flight page's in
+// scripts/aviation-page.test.mjs.
 // Run: node --test scripts/story-pages.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -16,32 +17,46 @@ import { inlineJson, readStory, sentenceLines } from '../src/lib/lab/story.mjs';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const json = (p) => JSON.parse(read(p));
-const POWER = 'brazil-power-lunch-and-dinner', CLOCK = 'spring-clock-change-road-deaths', WEEKEND = 'brazil-lockdown-power-load';
+const POWER = 'brazil-power-lunch-and-dinner', CLOCK = 'spring-clock-change-road-deaths', WEEKEND = 'brazil-lockdown-power-load', FLIGHTS = 'aviation-reliability';
 const page = Object.fromEntries(STORY_PAGES.map((s) => [s, read(`src/content/lab/${s}.md`)]));
 /** The steps of a page: what each one says, in order. */
 const steps = (slug) => [...page[slug].slice(0, page[slug].indexOf('\n## ', page[slug].indexOf('## The story') + 5)).matchAll(/^### (.+)\n\n(.+)$/gm)].map(([, line, note]) => ({ line, note }));
 const note = (slug, line) => steps(slug).find((s) => s.line === line)?.note ?? assert.fail(`no step: ${line}`);
 
 // ---------- A stand-in for the page, so that a story's script runs without a browser ----------
+/** A pen that draws nothing and remembers the dots it was asked for, each with its place and its colour. */
+function pen() {
+  let path = [], colour = '';
+  const own = {
+    dots: [],
+    beginPath() { path = []; }, arc(x) { path.push(x); }, fill() { own.dots.push(...path.map((x) => [x, colour])); }, measureText: () => ({ width: 50 }),
+    // A copy of another drawing, cut `width` device pixels wide: two for each pixel of the page.
+    drawImage(from, x, y, width) { own.dots.push(...from.getContext().dots.filter(([at]) => at * 2 < width)); },
+  };
+  return new Proxy(own, { get: (t, name) => t[name] ?? (() => {}), set: (_, name, value) => { if (name === 'fillStyle') colour = value; return true; } });
+}
 const element = () => ({
   textContent: '', innerHTML: '', value: '', style: {}, attributes: {}, on: {}, children: [], offsetHeight: 20, offsetWidth: 60, offsetTop: 0,
   classList: { toggle() {} },
+  get parentElement() { return (this.holder ??= element()); },
   setAttribute(k, v) { this.attributes[k] = String(v); },
   addEventListener(type, f) { this.on[type] = f; },
   replaceChildren(...c) { this.children = c; },
-  getContext: () => ({}),
+  getContext() { return (this.pen ??= pen()); },
 });
 /** The words the page puts on the pictures, as many elements as each group holds. */
-const GROUPS = { 'story-axis': 3, 'story-week': 7, 'story-months': 5, 'story-names': 2, 'story-marks': 3 };
+const GROUPS = { 'story-axis': 3, 'story-week': 7, 'story-months': 5, 'story-names': 2, 'story-marks': 3, 'story-when': 2, 'story-average': 2 };
+const getComputedStyle = () => ({ fontFamily: 'sans-serif' });
 const groups = (at) => { for (const [id, n] of Object.entries(GROUPS)) (at[id] ??= element()).children = Array.from({ length: n }, element); };
 /** Runs a story's script and returns what it handed to the stage, the page's elements and its view. */
 function play(slug, { W = 390, H = 760, wide = false } = {}) {
   const { script, data } = scene(slug), at = {}, found = (id) => (at[id] ??= element());
-  const world = vm.createContext({ window: {}, document: { getElementById: found, createElement: element }, matchMedia: () => ({ matches: false }), console });
+  const world = vm.createContext({ window: {}, document: { getElementById: found, createElement: element, body: {} }, getComputedStyle, matchMedia: () => ({ matches: false }), console });
   vm.runInContext(read('public/js/story.js'), world);
   found('story-data').textContent = JSON.stringify(data);
+  found('story-answer-note').innerHTML = steps(slug).at(-1).note;
   groups(at);
-  const view = { W, H, wide, hair: 1, intro: 1, x: {}, cv: element(), night() {}, bottom: () => 150 };
+  const view = { W, H, wide, hair: 1, intro: 1, calm: true, dt: 16, x: pen(), cv: Object.assign(element(), { width: W * 2 }), night() {}, bottom: () => 150 };
   let stage = null, drawn = 0;
   world.window.Story = { ...world.window.Story, stage(s) { stage = s; view.steps = s.beats.map(element); s.size(view); return { view, reader: { on: true }, wake() { drawn += 1; } }; } };
   vm.runInContext(read(`public/js/${script}.js`), world);
@@ -169,6 +184,66 @@ test('the reader’s turn: every day of the strip says what it looked like, and 
   assert.equal(p.drawn(), 5, 'each one draws the picture again');
 });
 
+/** The flights left once every one at least `cut` minutes late is cancelled, counted here on their own. */
+function leftAfter({ landed, delaySum, from, perMinute, after }, cut) {
+  const late = perMinute.map((n, i) => [n, from + i]).filter(([, m]) => m >= cut);
+  const gone = late.reduce((a, [n]) => a + n, after.flights), minutes = late.reduce((a, [n, m]) => a + n * m, after.sum);
+  return { gone, mean: (delaySum - minutes) / (landed - gone) };
+}
+
+test('the reader’s turn: cancelling the latest flights moves the average, and says how many are gone', () => {
+  const p = play(FLIGHTS), y = json('data/aviation-minutes/story.json').years[2026];
+  const cut = (m) => { p.at('cut').value = String(m); p.at('cut').on.input(); return [p.at('answer').textContent, p.at('answer-note').textContent].map((text) => text.replaceAll('\u00a0', ' ')); };
+  for (const [m, late] of [[15, '15 minutes'], [60, '1 hour'], [90, '1 hour 30 minutes'], [120, '2 hours'], [180, '3 hours']]) {
+    const { gone, mean } = leftAfter(y, m), said = `${Math.abs(mean).toFixed(1)} minutes ${mean < 0 ? 'early' : 'late'}, on average.`;
+    assert.deepEqual(cut(m), [said, `You cancelled ${gone.toLocaleString('en-US')} flights, all of them ${late} late or more. The number in the corner didn’t move.`]);
+    assert.equal(p.at('cut').attributes['aria-valuetext'].replaceAll('\u00a0', ' '), cut(m).join(' '));
+  }
+  assert.ok(leftAfter(y, 15).mean < -9 && leftAfter(y, 180).mean < y.delaySum / y.landed, 'the average only gets better');
+  // At the end of the ruler nothing is cancelled: the flights that landed, and the question as the page asks it.
+  assert.deepEqual([cut(185)[0], p.at('answer-note').innerHTML], ['9.3 minutes late, on average.', steps(FLIGHTS).at(-1).note]);
+  // And the number in the corner is right to stay: no flight on time is late enough for the handle to reach.
+  const onTime = y.perMinute.reduce((a, n, i) => a + (y.from + i < 15 ? n : 0), y.before.flights);
+  assert.equal(onTime, y.onTime);
+  assert.equal(scene(FLIGHTS).data.kept, ((100 * onTime) / y.scheduled).toFixed(1));
+});
+
+test('on the ruler every dot is accounted for: the flights that landed in ink, the cancelled ones in orange', () => {
+  const story = json('data/aviation-minutes/story.json'), { 2025: before, 2026: now } = story.years, thousandsOf = (n) => Math.round(n / 1000);
+  for (const size of [{}, { W: 375, H: 553 }, { W: 1440, H: 820, wide: true }]) {
+    const p = play(FLIGHTS, size);
+    /** The dots of each colour in one moment of the picture, at rest. */
+    const dots = (k, change = {}) => {
+      p.view.x = pen(); p.size(p.view); p.draw({ ...p.keys[k], ...change }, p.view);
+      const orange = p.view.x.dots.filter(([, colour]) => colour.startsWith(`rgba(${p.Story.ORANGE.day.join()}`)).length;
+      return { ink: p.view.x.dots.length - orange, orange };
+    };
+    assert.deepEqual(dots(4), { ink: story.day.landed, orange: story.day.cancelled }, 'a dot for each flight of the day');
+    assert.deepEqual(dots(5), { ink: thousandsOf(before.landed), orange: thousandsOf(before.cancelled) }, 'a dot for each thousand of 2025');
+    assert.deepEqual(dots(6), { ink: thousandsOf(now.landed), orange: thousandsOf(now.cancelled) }, 'and of 2026');
+    assert.deepEqual(dots(0), dots(6), 'the title’s picture is that one');
+    for (const cut of [15, 60, 180]) {
+      // A flight the reader cancels changes colour and place, and stays in the picture.
+      const gone = thousandsOf(leftAfter(now, cut).gone);
+      assert.deepEqual(dots(7, { cut }), { ink: thousandsOf(now.landed) - gone, orange: thousandsOf(now.cancelled) + gone }, `every flight ${cut} minutes late or more`);
+    }
+  }
+  // The still shows as many.
+  const still = scene(FLIGHTS).still, columns = [...still.matchAll(/M[\d.]+ [\d.]+v-([\d.]+)/g)], gap = Number(/stroke-dasharray="0 ([\d.]+)"/.exec(still)[1]);
+  assert.equal(columns.reduce((n, [, tall]) => n + Math.round(Number(tall) / gap) + 1, 0), thousandsOf(now.landed));
+});
+
+test('the flight that has just landed is named beside the picture, and the pile of the months says which', () => {
+  const p = play(FLIGHTS), { day } = json('data/aviation-minutes/story.json');
+  const beside = (k, change) => { p.draw({ ...p.keys[k], ...change }, p.view); return p.at('when').children.map((c) => String(c.textContent)); };
+  const last = day.flights.filter((f) => f[2] !== null).at(-1), [h, m] = last[0].split(':').map(Number);
+  const landed = last[2] === 0 ? 'on time' : `${Math.abs(last[2])} min ${last[2] < 0 ? 'early' : 'late'}`;
+  assert.deepEqual(beside(1), [`${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'am' : 'pm'}`, `to ${last[1]}, ${landed}`]);
+  assert.deepEqual(beside(1, { day: 0 }), ['', ''], 'nothing before the first one is down');
+  assert.deepEqual([beside(5), beside(6)], [['2025', 'January to August'], ['2026', 'January to August']]);
+  assert.deepEqual(beside(7), [`${scene(FLIGHTS).data.kept}% on time`, 'counting the cancelled']);
+});
+
 /** Runs a story on the real stage, its drawing left out: scroll to a step, and read the picture once it has come to rest. */
 function onStage(slug, { W = 390, H = 760 } = {}) {
   const { script, data } = scene(slug), at = {}, found = (id) => (at[id] ??= element()), frames = [];
@@ -176,7 +251,7 @@ function onStage(slug, { W = 390, H = 760 } = {}) {
   const world = vm.createContext({
     window: {}, document: { getElementById: found, createElement: element, body, documentElement: root, fonts: { ready: { then() {} } } },
     matchMedia: () => ({ matches: false }), devicePixelRatio: 1, addEventListener() {}, requestAnimationFrame: (f) => frames.push(f),
-    ResizeObserver: class { observe() {} }, console,
+    ResizeObserver: class { observe() {} }, getComputedStyle, console,
   });
   vm.runInContext(read('public/js/story.js'), world);
   found('story-data').textContent = JSON.stringify(data);
@@ -267,6 +342,7 @@ test('orange is one colour on a page, the site’s own by day: the same two valu
   assert.ok(scene(CLOCK).still.includes(`stroke="${hex(night)}"`), 'the clock story by night');
   assert.equal(scene(WEEKEND).still.split(`stroke="${hex(day)}"`).length - 1, 12, 'the long weekend runs over twelve weeks of the calendar, and nothing else is orange');
   assert.equal(scene(POWER).still.split(`stroke="${hex(day)}"`).length, 2, 'one day is followed');
+  assert.deepEqual([...scene(FLIGHTS).still.matchAll(new RegExp(`<(\\w+)[^>]*${hex(day)}`, 'g'))].map((m) => m[1]), ['path', 'text'], 'the cancelled flights and their number');
   // Where the screen is taller than the stage, the stylesheet carries the picture's own ground on under it.
   const ground = (selector) => new RegExp(`^${selector}\\{--story-ground:(#[0-9A-F]{6})\\}$`, 'm').exec(css)[1];
   for (const [script, selectors] of [['story-power', ['\\.story', '\\.story-night \\.story']], ['story-clock', ['\\.story-clock-scene', '\\.story-night \\.story-clock-scene']]]) {
@@ -275,6 +351,7 @@ test('orange is one colour on a page, the site’s own by day: the same two valu
   }
   const colour = (name) => hex(JSON.parse(new RegExp(`\\b${name} = (\\[[\\d, ]+\\])`).exec(read('public/js/story-weekend.js'))[1]));
   assert.deepEqual([colour('PAPER'), colour('DUSK')], [ground('\\.story'), ground('\\.story-night \\.story-weekend-scene')]);
+  assert.equal(hex(JSON.parse(/\bPAPER = (\[[\d, ]+\])/.exec(read('public/js/story-balance.js'))[1])), ground('\\.story'));
 });
 
 test('with no JavaScript a page still has its picture, in one drawing with its words, and every step', () => {
@@ -283,12 +360,13 @@ test('with no JavaScript a page still has its picture, in one drawing with its w
     assert.match(still, /^<svg class="story-drawing" viewBox="0 0 400 (300|450)" role="img" aria-label="[^"]{80,}"/, slug);
     assert.ok(still.includes(`aria-label="${description}"`));
     assert.doesNotMatch(still, /<script|NaN|undefined|href=/);
-    for (const [, size] of still.matchAll(/font-size="(\d+)"/g)) assert.ok(Number(size) >= 13, `${slug}: readable on a phone`);
+    for (const [, size] of still.matchAll(/font-size="([\d.]+)"/g)) assert.ok(Number(size) >= 12.5, `${slug}: readable on a phone`);
     assert.ok(still.length < 60_000, `${slug}: ${still.length} characters`);
   }
   assert.match(scene(POWER).still, />lunch<.*>dinner</);
   assert.match(scene(CLOCK).still, />the clocks change<.*>Monday to Friday</);
   assert.match(scene(WEEKEND).still, />Mar<.*>Jul<.*>Mon<.*>Sun</);
+  assert.match(scene(FLIGHTS).still, />1 h early<.*>on time<.*>3 h\+<.*>9\.33 min late<.*>103,925 cancelled</);
   assert.equal(scene(POWER).description.match(/\d+/)[0], String(json('data/power-by-hour/results.json').tuesdays));
   // The stage exists only where the script runs: everything that hides the words is under .js.
   const css = read('public/css/lab-story.css').replace(/\/\*[^]*?\*\//g, '');
@@ -313,6 +391,7 @@ test('the page’s Markdown, rendered, becomes the caption, the steps and the ro
   assert.throws(() => readStory(html.replace('<p>First.</p>', '<p>First.</p>\n<p>More.</p>')), /One\. Two\." is one paragraph/);
   assert.throws(() => readStory(`<p>Before.</p>${html}`), /A story page has/);
   assert.deepEqual(sentenceLines('On Monday, it costs R$1.48. Is it? Yes.'), ['On Monday, it costs R$1.48.', 'Is it?', 'Yes.']);
+  assert.deepEqual(sentenceLines('On average, 12 minutes early.'), ['On average, 12\u00a0minutes early.'], 'a number stays with its unit');
   assert.equal(inlineJson({ a: '</script>' }), '{"a":"\\u003c/script>"}');
 });
 

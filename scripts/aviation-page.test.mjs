@@ -1,16 +1,21 @@
-// Tests for the figures, charts and code cells on /lab/aviation-reliability, pinned to the saved files
-// in data/aviation-reliability/. Run: node --test scripts/aviation-page.test.mjs
+// Tests for the figures, charts and code cells on /lab/aviation-reliability, pinned to the saved files in
+// data/aviation-reliability/, data/aviation-minutes/ and data/aviation-shutdown/. The picture itself is tested in
+// scripts/story-pages.test.mjs, the November 2025 fold in scripts/aviation-shutdown-page.test.mjs.
+// Run: node --test scripts/aviation-page.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import {
-  parseMonths, sum, value, overview, matched, checkAgainstSaved, reconcile, headline, changeBars,
-  parseHistogram, binLabel, fmtChange, fmtRelative, fmtValue, METRIC_ORDER,
+  parseMonths, sum, value, overview, matched, checkAgainstSaved, reconcile, changeBars,
+  parseHistogram, binLabel, fmtRelative, fmtValue, METRIC_ORDER,
 } from '../src/lib/aviation/metrics.mjs';
 import { STAGES, excerpt, sourceSummary } from '../src/lib/aviation/notebook.mjs';
+import { flightPanels } from '../src/lib/aviation/panels.mjs';
+import { fillLabCharts } from '../src/lib/lab/charts.mjs';
 import { monthRows, delayRows } from '../src/lib/charts/aviation.mjs';
+import { readDaily } from '../pipelines/aviation-shutdown/analyse.mjs';
 
 const dir = fileURLToPath(new URL('../data/aviation-reliability/', import.meta.url));
 const read = (f) => readFileSync(dir + f, 'utf8');
@@ -40,18 +45,6 @@ test('a single changed count stops the build', () => {
   assert.throws(() => checkAgainstSaved(matched(rows), saved), /cancelled, 2026/);
 });
 
-test('the headline numbers', () => {
-  const h = headline(matched(rows));
-  assert.equal(h.span, 'Jan–Aug');
-  assert.equal(h.delayBefore, '9.33 min');
-  assert.equal(h.delayAfter, '9.33 min');
-  assert.equal(h.delayChange, '−0.01 min');
-  assert.equal(h.cancBefore, '1.57%');
-  assert.equal(h.cancAfter, '2.20%');
-  assert.equal(h.cancRelative, '+40%');
-  assert.equal(h.succChange, '−1.13 pts');
-});
-
 test('rates are sums divided by sums, and an empty denominator gives null', () => {
   const t = sum(rows.filter((r) => r.year === 2026));
   assert.equal(value(t, 'cancellation_rate'), t.cancelled / t.scheduled);
@@ -79,12 +72,10 @@ test('malformed monthly totals are refused', () => {
   assert.throws(() => parseMonths([...lines, lines[1]].join('\n')), /appears twice/);
 });
 
-test('change formatting uses points for rates and minutes for averages', () => {
-  assert.equal(fmtChange('cancellation_rate', 0.01572, 0.02198), '+0.63 pts');
-  assert.equal(fmtChange('mean_positive_delay', 17.98, 18.46), '+0.48 min');
-  assert.equal(fmtChange('mean_signed_delay', 9.3319, 9.3261, 2), '−0.01 min');
-  assert.equal(fmtChange('mean_signed_delay', 9.331, 9.329, 2), 'no change at 2 decimals');
+test('a change is written with its sign, and nothing when it rounds to nothing', () => {
   assert.equal(fmtRelative(2, 3), '+50.0%');
+  assert.equal(fmtRelative(9.3319, 9.3261), '−0.1%');
+  assert.equal(fmtRelative(9.331, 9.329), '0%');
 });
 
 test('the change bars show each measure against the year before, scaled to the largest', () => {
@@ -197,26 +188,124 @@ test('the mix, uncertainty and pipeline sentences match the saved analysis', () 
   assert.ok(md.includes(`In total ${overview(rows).flights.toLocaleString('en-GB')} scheduled flights`));
 });
 
-test('the finding and the opening quote the recomputed figures', () => {
-  const m = matched(rows);
-  const get = (k) => m.metrics.find((x) => x.key === k);
-  const finding = /^finding: "(.*)"$/m.exec(md)[1];
-  const opening = md.slice(md.indexOf('## What I found'), md.indexOf('### What this changes'));
-  const delay = fmtValue('mean_signed_delay', get('mean_signed_delay').after).replace(' min', ' minutes');
-  const canc = (v) => fmtValue('cancellation_rate', v);
-  for (const text of [finding, opening]) {
-    assert.ok(text.includes(delay), `says the average delay was ${delay}`);
-    assert.ok(text.includes(`from ${canc(get('cancellation_rate').before)} to ${canc(get('cancellation_rate').after)}`), 'quotes the cancellation rates');
-  }
+// ---------- The story, its answers and the picture's counts ----------
+const story = json('../aviation-minutes/story.json');
+const has = (text) => assert.ok(md.includes(text), `the page should say: ${text}`);
+const whole = (n) => n.toLocaleString('en-US');
+const per100 = (y) => ((100 * y.onTime) / y.scheduled).toFixed(1);
+const [y25, y26] = [story.years[2025], story.years[2026]];
+const NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August'];
+const each = NAMES.map((name, i) => {
+  const [a, b] = [2025, 2026].map((year) => rows.find((r) => r.year === year && r.month === i + 1));
+  return { name, more: b.cancelled - a.cancelled, later: value(b, 'mean_signed_delay') - value(a, 'mean_signed_delay') };
 });
 
-test('the page keeps its claims about the average', () => {
+test('the flights counted by the minute are the flights of the monthly table', () => {
   const m = matched(rows);
-  const get = (k) => m.metrics.find((x) => x.key === k);
-  assert.equal(fmtValue('mean_signed_delay', get('mean_signed_delay').before), fmtValue('mean_signed_delay', get('mean_signed_delay').after));
-  assert.ok(get('mean_positive_delay').after > get('mean_positive_delay').before, 'the page says minutes late went up');
-  const rise = get('cancellation_rate').after / get('cancellation_rate').before - 1;
-  assert.ok(Math.abs(rise - 0.4) < 0.01, 'the page says cancellations rose by two fifths');
+  for (const [mine, theirs] of [[y25, m.before], [y26, m.after]]) {
+    assert.deepEqual(
+      [mine.scheduled, mine.cancelled, mine.diverted, mine.unclassified, mine.landed, mine.onTime, mine.delaySum],
+      [theirs.scheduled, theirs.cancelled, theirs.diverted, theirs.unclassified, theirs.observed_arrivals, theirs.on_time, theirs.arrival_delay_sum],
+    );
+    assert.equal(mine.perMinute.length, 240);
+    const minutes = mine.perMinute.reduce((t, n, i) => t + n * (mine.from + i), mine.before.sum + mine.after.sum);
+    assert.equal(minutes, mine.delaySum, 'and so are their minutes');
+    assert.equal(mine.perMinute.slice(0, 60).reduce((a, b) => a + b, mine.before.flights), mine.early);
+  }
+  assert.equal(story.standin, undefined, 'counted from the records');
+});
+
+test('the title, the finding and the story quote the recomputed figures', () => {
+  const m = matched(rows), get = (k) => m.metrics.find((x) => x.key === k);
+  const [delay, was] = [fmtValue('mean_signed_delay', get('mean_signed_delay').after), fmtValue('mean_signed_delay', get('mean_signed_delay').before)];
+  const finding = /^finding: "(.*)"$/m.exec(md)[1], canc = (v) => fmtValue('cancellation_rate', v);
+  assert.equal(delay, was, 'the same average both years');
+  assert.ok(finding.includes(delay.replace(' min', ' minutes')));
+  assert.ok(finding.includes(`from ${canc(get('cancellation_rate').before)} to ${canc(get('cancellation_rate').after)}`));
+  has(`that the ruler balances at ${delay.replace(' min', ' minutes')} late.`);
+  has(`### A year later, the same ${parseFloat(delay)}.`);
+  has(`${whole(y26.cancelled - y25.cancelled)} more flights were cancelled`);
+  assert.ok(y25.early / y25.landed > 0.5, 'most still land early');
+});
+
+test('the day in Seattle is the one the records of November hold', () => {
+  const { day } = story, [head, ...lines] = readFileSync(fileURLToPath(new URL('../data/aviation-shutdown/daily-airport.csv', import.meta.url)), 'utf8').trim().split('\n').map((l) => l.split(','));
+  const saved = Object.fromEntries(lines.find((l) => l[0] === day.date && l[1] === day.airport).map((v, i) => [head[i], Number(v)]));
+  assert.deepEqual([day.scheduled, day.cancelled, day.diverted, day.landed, day.onTime, day.delaySum],
+    [saved.scheduled, saved.cancelled, saved.diverted, saved.observed_arrivals, saved.on_time, saved.arrival_delay_sum]);
+  assert.equal(day.flights.length, day.scheduled);
+  assert.equal(day.flights.filter((f) => f[2] !== null).reduce((a, f) => a + f[2], 0), day.delaySum);
+  assert.equal(new Date(`${day.date}T00:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' }), 'Tuesday');
+  has(`11 November 2025, ${day.scheduled} flights on the board.`);
+  has(`${day.early} of the ${day.landed} that landed beat the timetable.`);
+  has(`### On average, ${Math.abs(Math.round(day.delaySum / day.landed))} minutes early.`);
+  has(`### ${day.cancelled} flights aren't on the ruler.`);
+  has(`Of the ${day.cancelled} cancelled, ${saved.cancelled_nas} were cancelled for the air traffic system.`);
+  has(`for the ${day.scheduled} flights scheduled to leave Seattle-Tacoma.`);
+});
+
+test('the answers quote the recomputed figures: the months that met in the middle, and what got worse', () => {
+  const [later, earlier] = [each.filter((x) => x.later > 0), each.filter((x) => x.later < 0)];
+  assert.deepEqual([later.map((x) => x.name), earlier.length], [['January', 'March', 'August'], 5]);
+  has('January, March and August of 2026 ran later than the year before, the other five months ran earlier');
+  has(`January, March and August ran later in 2026, by ${later.map((x) => x.later.toFixed(2)).join(', ').replace(/, (\S+)$/, ' and $1')} minutes.`);
+  const sizes = earlier.map((x) => -x.later);
+  has(`The other five months ran earlier, by ${Math.min(...sizes).toFixed(2)} to ${Math.max(...sizes).toFixed(2)}.`);
+  has(`${per100(y25)} landed on time in 2025 and ${per100(y26)} in 2026`);
+  has(`Cancellations went from ${whole(y25.cancelled)} to ${whole(y26.cancelled)}, and four in five of the extra ones came in January, February and March.`);
+  const extra = y26.cancelled - y25.cancelled, winter = each.slice(0, 3).reduce((a, x) => a + x.more, 0);
+  assert.equal((winter / extra).toFixed(1), '0.8');
+  has(`Of the ${whole(extra)} extra cancellations, ${whole(winter)} came in January, February and March.`);
+  has(`Cancel every late flight in the country and it stays at ${per100(y26)}%.`);
+  const t = matched(rows), late = (x) => x.positive_delay_sum / x.observed_arrivals, early = (x) => (x.positive_delay_sum - x.arrival_delay_sum) / x.observed_arrivals;
+  has(`Minutes late went from ${late(t.before).toFixed(2)} to ${late(t.after).toFixed(2)} for each flight that landed. Minutes early, which count as minus, went from ${early(t.before).toFixed(2)} to ${early(t.after).toFixed(2)}.`);
+  assert.ok(Math.abs(t.after.cancelled / t.after.scheduled / (t.before.cancelled / t.before.scheduled) - 1.4) < 0.01, 'up by two fifths');
+});
+
+test('the answer on November 2025, and the days the average was not blind, come from the daily file', () => {
+  const daily = readDaily(readFileSync(fileURLToPath(new URL('../data/aviation-shutdown/daily-exposure.csv', import.meta.url)), 'utf8'));
+  const total = (from, to) => daily.filter((d) => d.date >= from && d.date <= to).reduce((t, d) => ({ scheduled: t.scheduled + d.scheduled, cancelled: t.cancelled + d.cancelled, landed: t.landed + d.observed_arrivals, sum: t.sum + d.arrival_delay_sum }), { scheduled: 0, cancelled: 0, landed: 0, sum: 0 });
+  const [before, order] = [total('2025-10-01', '2025-11-06'), total('2025-11-07', '2025-11-16')];
+  assert.deepEqual([before, order].map((t) => Number((t.scheduled / t.cancelled).toPrecision(1))), [200, 20]);
+  assert.equal(Math.round(order.sum / order.landed - before.sum / before.landed), 2);
+  has('For ten days, 1 flight in 20 was cancelled instead of 1 in 200, and the average delay moved by two minutes.');
+  assert.ok(story.day.date >= '2025-11-07' && story.day.date <= '2025-11-16', 'that Tuesday was one of those days');
+  const [worst, tuesday] = [total('2025-11-09', '2025-11-09'), total(story.day.date, story.day.date)];
+  has(`On 9 November 2025, ${((100 * worst.cancelled) / worst.scheduled).toFixed(2)}% of flights were cancelled and the rest landed ${(worst.sum / worst.landed).toFixed(2)} minutes late on average.`);
+  has(`Across the country that Tuesday, ${whole(tuesday.cancelled)} of ${whole(tuesday.scheduled)} flights were cancelled and the average was ${(tuesday.sum / tuesday.landed).toFixed(2)} minutes late.`);
+});
+
+test('the fold on the picture and the one on the months quote the saved counts', () => {
+  has(`together they are ${whole(Math.round(y25.landed / 1000))} dots for 2025 and ${whole(Math.round(y26.landed / 1000))} for 2026`);
+  has(`**Diverted flights aren't drawn:** ${whole(y25.diverted)} in 2025 and ${whole(y26.diverted)} in 2026, about 3 in every 1,000.`);
+  for (const y of [y25, y26]) assert.equal(Math.round((1000 * y.diverted) / y.scheduled), 3);
+  const d = json('analysis-results.json').delay_distribution, bands = parseHistogram(read('delay_histogram.csv'));
+  has(`up to ${whole(Math.max(y25.latest, y26.latest))} minutes late.`);
+  const total = bands.reduce((n, b) => n + b.flights, 0), early = bands.filter((b) => b.start < 0).reduce((n, b) => n + b.flights, 0);
+  has(`### Where ${whole(total)} flights landed`);
+  has(`${Math.round((100 * early) / total)}% of arrivals were early. The middle one was ${-d.median} minutes early. One in ten was ${d.p90} minutes late or more, and one in a hundred ${d.p99} minutes or more.`);
+});
+
+const panelFiles = () => ({
+  months: read('mart_month.csv'), delays: read('delay_histogram.csv'),
+  code: Object.fromEntries(readdirSync(dir + 'code').map((f) => [`../../data/aviation-reliability/code/${f}`, read(`code/${f}`)])),
+  manifest: json('source-manifest.json'), independent: json('independent-raw-totals.json'), validation: json('validation-summary.json'), platforms: json('external.json'),
+});
+
+test('every fold with a panel is filled from the saved files, and a wrong file stops the build', async () => {
+  const panels = await flightPanels(panelFiles()), markers = [...md.matchAll(/<div data-lab-chart="([^"]+)"><\/div>/g)].map((m) => m[1]);
+  assert.deepEqual(markers.sort(), Object.keys(panels).sort());
+  const html = fillLabCharts('<div data-lab-chart="flight-pipeline"></div>', panels);
+  assert.equal(html.split('<li>').length - 1, STAGES.length);
+  assert.match(html, /<p>20 monthly archives, 2025-01 to 2026-08, about 599 MB, become one tested monthly table in five steps\./);
+  assert.match(html, /92 data tests passed on 9 dbt models, and 8 Python tests, in the project's own build\. 180 of 180 monthly totals match/);
+  assert.doesNotMatch(html, /<details open|undefined|NaN/);
+  assert.ok(html.includes('arrival_delay_minutes&lt;15'), 'code is escaped, not read as tags');
+  await assert.rejects(flightPanels({ ...panelFiles(), delays: read('delay_histogram.csv').replace(/^(180\.0,)(\d+)/m, (_, a, n) => a + (Number(n) + 1)) }), /do not add up/);
+  const wrong = panelFiles(); wrong.independent[0].cancelled += 1;
+  await assert.rejects(flightPanels(wrong), /disagree with the independent counts/);
+  const missing = panelFiles(); delete missing.code['../../data/aviation-reliability/code/ingest.py'];
+  await assert.rejects(flightPanels(missing), /No copy of ingest\.py/);
 });
 
 // External platforms: data/aviation-reliability/external.json is a dated record of a signed-out check.
@@ -271,7 +360,17 @@ test('the shutdown view recorded in the check shows the rates this repository co
   }
 });
 
-test('the page text links the checked platforms and drops the stale draft and private wording', () => {
+test('the page links the checked platforms, and the dashboard loads from the recorded address', async () => {
   for (const url of [ext.tableau.url, ext.tableau.shutdownView.url, ext.kaggle.notebook.url, ext.kaggle.dataset.url]) assert.ok(md.includes(url), url);
-  assert.ok(!/runs end to end but is private|Dashboard draft|published on 30 October 2026 as a draft/.test(md));
+  const place = (await flightPanels(panelFiles()))['flight-dashboard']();
+  assert.ok(place.includes(`data-name="${ext.tableau.view}"`) && place.includes(`data-script="${ext.tableau.embed.script}"`));
+  // The script reads every value the place carries, and asks for nothing on a phone or before the fold is open.
+  const script = readFileSync(fileURLToPath(new URL('../public/js/flight-dashboard.js', import.meta.url)), 'utf8');
+  const names = [...place.matchAll(/data-([a-z-]+)=/g)].map((m) => m[1].replace(/-(.)/g, (_, c) => c.toUpperCase()));
+  for (const name of names) assert.match(script, new RegExp(`\\bd\\.${name}\\b`), name);
+  assert.match(script, /\(min-width: 1000px\)/);
+  assert.match(script, /new IntersectionObserver/);
+  assert.doesNotMatch(script, /https?:/, 'its address is in the record, not in the script');
+  const route = readFileSync(fileURLToPath(new URL('../src/pages/lab/[slug].astro', import.meta.url)), 'utf8');
+  assert.ok(route.includes("'aviation-reliability': ['flight-dashboard']"));
 });

@@ -2,18 +2,13 @@
 // A Lab page, in one of three layouts. With format: story it is told on a stage (StoryPage.astro). With
 // format: short it is one short page laid out like a Work case (ShortPage.astro), with its picture from
 // src/lib/pictures/. Any other page has the Lab header (the line of facts, the title, the answer's number with the
-// finding, and Lab notes), its own result pieces and its Markdown. Every page ends with two ways on (WaysOn.astro). The
-// card behind the header comes from src/lib/records.mjs, so the home page and the page state the same facts.
+// finding, and Lab notes) and its Markdown. Every page ends with two ways on (WaysOn.astro). The card behind the header
+// comes from src/lib/records.mjs, so the home page and the page state the same facts.
 import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import LabHeader from '../../components/LabHeader.astro';
 import WaysOn from '../../components/WaysOn.astro';
 import AirportReplay from '../../components/AirportReplay.astro';
-import AviationHero from '../../components/AviationHero.astro';
-import AviationExplorer from '../../components/AviationExplorer.astro';
-import AviationDistribution from '../../components/AviationDistribution.astro';
-import AviationNotebook from '../../components/AviationNotebook.astro';
-import AviationElsewhere from '../../components/AviationElsewhere.astro';
 import AltairCharts from '../../components/AltairCharts.astro';
 import StoryPage from '../../components/StoryPage.astro';
 import ShortPage from '../../components/ShortPage.astro';
@@ -26,7 +21,12 @@ import ledgerEvalResults from '../../../data/ledger-eval/results.json';
 import benchmarkScored from '../../../data/ask-benchmark/2026-12/run.scores.json';
 import benchmarkRescored from '../../../data/ask-benchmark/2026-12/run.rescored.json';
 import benchmarkPairs from '../../../data/ask-benchmark/2026-12/pairs.json';
-import aviationMonths from '../../../data/aviation-reliability/mart_month.csv?raw';
+import flightMonths from '../../../data/aviation-reliability/mart_month.csv?raw';
+import flightDelays from '../../../data/aviation-reliability/delay_histogram.csv?raw';
+import flightManifest from '../../../data/aviation-reliability/source-manifest.json';
+import flightIndependent from '../../../data/aviation-reliability/independent-raw-totals.json';
+import flightValidation from '../../../data/aviation-reliability/validation-summary.json';
+import flightPlatforms from '../../../data/aviation-reliability/external.json';
 import { fillLabCharts } from '../../lib/lab/charts.mjs';
 import { ledgerFigure, airportFigure } from '../../lib/charts/lab.mjs';
 import { pldFigure } from '../../lib/charts/pld.mjs';
@@ -49,7 +49,7 @@ import { runways } from '../../lib/pictures/runways.mjs';
 import { zero } from '../../lib/pictures/zero.mjs';
 import { siteCards, pieceOf } from '../../lib/records.mjs';
 import { dayLabel, firstSentence, pullNumber } from '../../lib/lab/facts.mjs';
-import { parseMonths, overview, fmtInt } from '../../lib/aviation/metrics.mjs';
+import { flightPanels } from '../../lib/aviation/panels.mjs';
 import { versioned } from '../../lib/versioned.mjs';
 
 export async function getStaticPaths() {
@@ -65,6 +65,11 @@ const pldHtml = entry.id === 'brazil-power-price-contract' ? await pldFigure(pld
 const dstHtml = entry.id === 'spring-clock-change-road-deaths' ? await dstFigure(dstResults) : '';
 const powerHtml = entry.id === 'brazil-lockdown-power-load' ? await powerFigure(powerResults) : '';
 const airportHtml = entry.id === 'airport-data-contract' ? await airportFigure(airportResults) : '';
+const FLIGHT_CODE = import.meta.glob('../../../data/aviation-reliability/code/*', { query: '?raw', import: 'default', eager: true });
+const flights = entry.id === 'aviation-reliability' ? await flightPanels({
+  months: flightMonths, delays: flightDelays, code: FLIGHT_CODE,
+  manifest: flightManifest, independent: flightIndependent, validation: flightValidation, platforms: flightPlatforms,
+}) : {};
 const ledgerHtml = entry.id === 'ask-the-ledger' ? await ledgerFigure(ledgerEvalResults) : '';
 const benchmark = entry.id === 'ask-the-ledger' ? await evidenceChart('benchmark', { scored: benchmarkScored, rescored: benchmarkRescored }) : null;
 const ASK_API = 'https://ledger-api.felipe-s-alves7.workers.dev/ask-the-lab';
@@ -79,6 +84,7 @@ const body = wrapTables(fillLabCharts(entry.rendered?.html ?? '', {
   ledger: () => ledgerHtml,
   benchmark: () => (benchmark ? `<div class="altair-caption"><strong>${benchmark.evidence.title}</strong><span>${benchmark.evidence.subtitle}</span></div>${benchmark.html}` : ''),
   pairs: () => pairsHtml(benchmarkPairs),
+  ...flights,
 }));
 const d = entry.data;
 // A story's words come from its Markdown, its picture from src/lib/stories/.
@@ -90,19 +96,19 @@ const PICTURES: Record<string, () => { description: string; phone: () => string;
   'brazil-power-price-contract': () => zero(daysOf2025),
 };
 const short = d.format === 'short' ? { ...readShort(body), picture: PICTURES[entry.id]() } : null;
-// The scripts of the pages with something to use: the live box, the replay, the explorer.
+// The scripts of the pages with something to use: the live box, the replay, the explorer, the dashboard.
 const PAGE_SCRIPTS: Record<string, string[]> = {
   'ask-the-ledger': ['ledger-demo', 'ledger-live', 'ledger-pairs'],
+  'aviation-reliability': ['flight-dashboard'],
   'brazil-lockdown-power-load': ['ask-this-lab'],
   'brazil-power-price-contract': ['pld-explorer'],
 };
 const scripts = PAGE_SCRIPTS[entry.id] ?? [];
 const isAirport = entry.id === 'airport-data-contract';
-const isAviation = entry.id === 'aviation-reliability';
-// Every Lab page loads lab.css; the stories, and the two pages with result pieces of their own, add one stylesheet.
+// Every Lab page loads lab.css; the stories, and the page with a piece of its own, add one stylesheet.
 const PAGE_CSS: Record<string, string> = {
   'airport-data-contract': 'lab-airport',
-  'aviation-reliability': 'lab-aviation',
+  'aviation-reliability': 'lab-story',
   'brazil-lockdown-power-load': 'lab-story',
   'brazil-power-lunch-and-dinner': 'lab-story',
   'spring-clock-change-road-deaths': 'lab-story',
@@ -118,19 +124,9 @@ const shortFacts = [
   { label: 'Code', value: (d.code ?? '').replace(/^.*\/tree\/main\//, ''), href: d.code },
 ];
 
-// Lab notes, on the pages with a Lab header. The flight page keeps the facts its result pieces listed; every other
-// page gives its type, its data and its licence. Then the running cost's first sentence (the whole of it is in "How
-// it was built") and the pull request that built the page.
-const flights = isAviation ? overview(parseMonths(aviationMonths)) : null;
-const OWN_FACTS: Record<string, [string, string][]> = {
-  'aviation-reliability': [
-    ['Type', d.type],
-    ['Data', 'Real: US Bureau of Transportation Statistics, reported on-time records'],
-    ['Flights', flights ? `${fmtInt(flights.flights)} scheduled, ${flights.from} to ${flights.to}` : ''],
-    ['Limit', 'It shows what changed, not why. No airport or airline is blamed'],
-  ],
-};
-const facts = OWN_FACTS[entry.id] ?? [
+// Lab notes, on the pages with a Lab header: the type, the data and its licence, then the running cost's first
+// sentence (the whole of it is in "How it was built") and the pull request that built the page.
+const facts: [string, string][] = [
   ['Type', d.type],
   ['Data', `${d.synthetic ? 'Synthetic' : 'Public'}, as recorded ${dayLabel(d.dataFreshness)}`],
   ['Licence', d.dataLicence],
@@ -169,11 +165,6 @@ const notes = [
   ) : (
     <main class="lab-shell lab-study">
       <LabHeader card={card} answer={d.answer} finding={d.finding ?? d.question} notes={notes} />
-      {isAviation && <AviationHero />}
-      {isAviation && <AviationExplorer />}
-      {isAviation && <AviationDistribution />}
-      {isAviation && <AviationElsewhere />}
-      {isAviation && <div class="section-shell"><AviationNotebook /></div>}
       <section class="section-shell lab-body">
         <div class="lab-prose"><Fragment set:html={body} /></div>
       </section>
