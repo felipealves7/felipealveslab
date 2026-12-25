@@ -1,32 +1,31 @@
 ---
-// A Lab piece on one short page, laid out like a Work case (src/layouts/CaseLayout.astro): the way back to the Lab, what
-// the work is called and when, a title anyone could repeat, one picture that shows it, a few sentences beside the
-// facts, the piece the reader can use where there is one, and everything else folded. Then the Work cases in the same
-// field and the next piece. The Markdown pages fill it from src/lib/lab/short.mjs, sinalvo from its own page.
+// A Lab piece on one short page, laid out like a Work case (src/layouts/CaseLayout.astro): what the work is and when, in
+// one plain sentence, a title anyone could repeat, one picture that shows it, a few sentences beside the facts, the
+// piece the reader can use where there is one, and everything else folded. Then two ways on. The Markdown pages fill it
+// from src/lib/lab/short.mjs, sinalvo from its own page.
 import type { ComponentProps } from 'astro/types';
 import LeadPicture from './LeadPicture.astro';
-import LabEnd from './LabEnd.astro';
+import WaysOn from './WaysOn.astro';
+import { headline, monthWords } from '../lib/records.mjs';
 
 interface Props {
+  slug: string;
   title: string;
   /** The work by its professional name, above the title, and the month its result is from. */
   subject: string;
-  date: string;
+  date: Date;
   picture: ComponentProps<typeof LeadPicture>['picture'];
   caption: string;
   /** The facts beside the words. */
   facts: { label: string; value: string; href?: string }[];
-  cases: ComponentProps<typeof LabEnd>['cases'];
-  next: ComponentProps<typeof LabEnd>['next'];
 }
 
-const { title, subject, date, picture, caption, facts, cases, next } = Astro.props;
+const { slug, title, subject, date, picture, caption, facts } = Astro.props;
 ---
 <main class="lab-shell short">
-  <p class="lab-back"><a href="/lab"><span aria-hidden="true">← </span>Lab</a></p>
   <header class="short-head">
-    <p class="short-where"><b>{subject}</b>&nbsp;· Lab&nbsp;· <span class="short-years">{date}</span></p>
-    <h1 class="short-title">{title}</h1>
+    <p class="short-where">{subject}. On my own, {monthWords(date)}.</p>
+    <h1 class="short-title">{headline(title)}</h1>
   </header>
   <LeadPicture picture={picture} caption={caption} />
   <div class="short-body">
@@ -37,5 +36,5 @@ const { title, subject, date, picture, caption, facts, cases, next } = Astro.pro
   </div>
   <slot />
   <div class="folds"><slot name="folds" /></div>
-  <LabEnd cases={cases} next={next} />
+  <WaysOn slug={slug} />
 </main>

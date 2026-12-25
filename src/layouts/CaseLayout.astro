@@ -1,15 +1,19 @@
 ---
-// The frame of every Work case, a short page: the way back to Work, where and when, a title anyone would repeat, one
-// picture that shows it, a few sentences beside the facts, the case's live artifact where it has one, and everything
-// else folded. Then the Lab pages in the same field and the next case. The case's record in src/data/records.ts gives
-// the title, the facts and the ending, so every case states them the same way. A case told in parts lists its parts
-// after its artifact, and each part links back to it beside the way back to Work.
+// The frame of every Work case, a short page: what the work was, where and when, in one plain sentence, a title anyone
+// would repeat, one picture that shows it, a few sentences beside the facts, the case's live artifact where it has one,
+// and everything else folded. Then two ways on. The case's record in src/data/records.ts gives the title and the facts,
+// so every case states them the same way. A case told in parts lists its parts after its artifact, and each part links
+// back to it in the first sentence.
 // Every case ends with the same short note on its examples: what is synthetic, and what is real.
 import { getCollection } from 'astro:content';
 import type { ComponentProps } from 'astro/types';
 import Base from './Base.astro';
+import Entry from '../components/Entry.astro';
 import LeadPicture from '../components/LeadPicture.astro';
-import { siteCards, workCards, relatedLabs, nextCase, partsOf, hubOf, figureText } from '../lib/records.mjs';
+import WaysOn from '../components/WaysOn.astro';
+import { siteCards, pieceOf, hubOf, figureText, whenWords } from '../lib/records.mjs';
+import { homeSubjects } from '../lib/home/subjects.mjs';
+import { homePictures } from '../lib/home/pictures.mjs';
 
 interface Props {
   /** The case's slug in src/data/records.ts. */
@@ -31,26 +35,19 @@ interface Props {
 }
 
 const { slug, title, description, ogDescription, picture, caption, facts = [], skills, css = [], script } = Astro.props;
-interface LabCard { href: string; kind: string; field: string; date: string; status: string; title: string; answer: { value: string; label: string } | null }
 
 const cards = siteCards(await getCollection('lab'));
-const card = workCards(cards).find((c: { slug: string }) => c.slug === slug);
-if (!card) throw new Error(`src/data/records.ts has no Work case "${slug}"`);
-const employer = card.organisation.split(', ')[0];
-const labs: LabCard[] = relatedLabs(slug, cards);
-const next = nextCase(slug, cards);
+const card = pieceOf(slug, cards);
 const hub = hubOf(card, cards);
-const parts = partsOf(slug, cards);
-const meta = (lab: LabCard) =>
-  [lab.kind, lab.field, lab.date, lab.status === 'Live' ? null : lab.status].filter(Boolean).join(' · ');
-const sentence = (text: string) => (/[.!?]$/.test(text) ? text : `${text}.`);
+type Piece = ComponentProps<typeof Entry>['piece'] & { slug: string; parent: string | null };
+const parts: Piece[] = homeSubjects(cards).flatMap((s: { pieces: Piece[] }) => s.pieces).filter((p: Piece) => p.parent === slug);
+const { small } = homePictures();
 ---
-<Base title={title} description={description} ogDescription={ogDescription} ogType="article" css={['work', ...css]} script={script} bodyClass="case-page" world="work">
+<Base title={title} description={description} ogDescription={ogDescription} ogType="article" css={['work', ...css]} script={script} bodyClass="case-page" world="work" share={slug}>
   <main class="work-shell case">
-    <p class="case-back"><a href="/work"><span aria-hidden="true">← </span>Work</a>{hub && <Fragment><span class="case-crumb" aria-hidden="true"> / </span><a href={hub.href}>{hub.subject}</a></Fragment>}</p>
     <header class="short-head">
-      <p class="short-where"><b>{card.subject}</b>&nbsp;· {employer}&nbsp;· <span class="short-years">{card.years}</span></p>
-      <h1 class="short-title">{sentence(card.title)}</h1>
+      <p class="short-where">{card.subject}{hub && <Fragment>, part of the <a href={hub.href}>{hub.subject.toLowerCase()}</a></Fragment>}. At {card.organisation}, {whenWords(card.years)}.</p>
+      <h1 class="short-title">{card.title}</h1>
     </header>
     <LeadPicture picture={picture} caption={caption} />
     <div class="short-body">
@@ -66,40 +63,13 @@ const sentence = (text: string) => (/[.!?]$/.test(text) ? text : `${text}.`);
     {parts.length > 0 && (
       <nav class="case-parts" aria-labelledby="case-parts-title">
         <h2 id="case-parts-title">The stories inside it</h2>
-        <ul>
-          {parts.map((p: { href: string; subject: string; years: string; title: string; result: { value: string; label?: string } }) => (
-            <li>
-              <a class="case-parts-card" href={p.href}>
-                <span class="case-parts-meta">{p.subject} · {p.years}</span>
-                <strong class="case-parts-title">{sentence(p.title)}</strong>
-              </a>
-            </li>
-          ))}
-        </ul>
+        <ul class="entries">{parts.map((p) => <li><Entry piece={p} picture={small[p.slug]} /></li>)}</ul>
       </nav>
     )}
     <div class="folds"><slot name="folds" /></div>
     <aside class="case-note" aria-label="About the examples">
       <p><strong>About the examples.</strong> The people, screens and numbers in them are synthetic, built for this page so the work can be shown in the open. My role, the results and the public figures are real.</p>
     </aside>
-    <div class="case-end">
-      {labs.length > 0 && (
-        <section class="case-labs" aria-labelledby="case-labs-title">
-          <h2 id="case-labs-title">From the Lab, also on {card.field.toLowerCase()}</h2>
-          <ul>
-            {labs.map((lab) => (
-              <li>
-                <a class="case-lab" href={lab.href}>
-                  <span class="case-lab-meta">{meta(lab)}</span>
-                  <strong class="case-lab-title">{lab.title}</strong>
-                  {lab.answer && <span class="case-lab-answer"><b>{lab.answer.value}</b> {sentence(lab.answer.label)}</span>}
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-      {next && <p class="case-next"><a href={next.href}>Next case: {next.title} <span aria-hidden="true">→</span></a></p>}
-    </div>
+    <WaysOn slug={slug} />
   </main>
 </Base>

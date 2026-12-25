@@ -1,6 +1,6 @@
-// The evidence chart of each Lab exhibit, on the Lab hub's cards and at the top of the airport and
-// Ask the Ledger pages, drawn with the site's Altair charts from the summaries in
-// src/lib/lab/evidence.mjs. Compact charts are drawn at card sizes and do not run live.
+// The evidence chart of a Lab exhibit, such as the benchmark on the Ask the Ledger page, drawn with the
+// site's Altair charts from the summaries in src/lib/lab/evidence.mjs. Compact charts are drawn small
+// and do not run live.
 import { barsFigure } from './bars.mjs';
 import { airportFigure } from './lab.mjs';
 import { ledgerEvidence, benchmarkEvidence, airportEvidence, aviationEvidence, pldEvidence, dstEvidence, powerEvidence } from '../lab/evidence.mjs';

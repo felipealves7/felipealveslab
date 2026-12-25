@@ -20,11 +20,12 @@
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
+# Every page asks for these two with a mark of their content (src/lib/versioned.mjs), so a changed file has a new address.
 /css/*
-  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+  Cache-Control: public, max-age=604800
 
 /js/*
-  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+  Cache-Control: public, max-age=604800
 
 /assets/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800

@@ -10,7 +10,7 @@ window.Story = (() => {
   const ease = (t) => { const u = clamp(t); return u * u * (3 - 2 * u); };
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   // Orange always marks the one thing the story follows. The same two values are in public/css/lab-story.css.
-  const ORANGE = { day: [214, 66, 36], night: [255, 112, 74] };
+  const ORANGE = { day: [210, 62, 32], night: [255, 112, 74] };
 
   // A smooth line through evenly spaced values that never overshoots them (a monotone cubic).
   function smooth(v) {

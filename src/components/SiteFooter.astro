@@ -1,21 +1,19 @@
 ---
-// The footer on every page, on ink: the wordmark, the contact links and the CV, then the site's two
-// lines. Behind the Scenes is linked from About.
+// The footer on every page, on ink: the wordmark, the CV and the ways to reach me, the way to About, and the day the
+// site was last built, which is the day of its last change.
 import Wordmark from './Wordmark.astro';
+
+const updated = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Dubai' }).format(new Date());
 ---
 <footer class="colophon">
   <div class="colophon-inner">
     <Wordmark variant="ink" size="footer" />
-    <div class="colophon-text">
-      <p>
-        <a href="mailto:hello@felipealveslab.com">Email</a>
-        <a href="https://www.linkedin.com/in/felipealves7" target="_blank" rel="noreferrer">LinkedIn<span aria-hidden="true"> ↗</span></a>
-        <a href="/cv/felipe-alves-cv.pdf" download>CV (PDF)</a>
-      </p>
-      <p>
-        <span>Felipe Alves · Dubai</span>
-        <a href="/lab/how-its-built">Directed by Felipe. Built with AI agents.</a>
-      </p>
-    </div>
+    <p class="colophon-links">
+      <a href="/cv/felipe-alves-cv.pdf" target="_blank" rel="noopener">CV<span class="visually-hidden"> (PDF)</span></a>
+      <a href="mailto:hello@felipealveslab.com">Email</a>
+      <a href="https://www.linkedin.com/in/felipealves7" target="_blank" rel="noreferrer">LinkedIn</a>
+      <a href="/about">About me, and how this site is made</a>
+    </p>
+    <p class="colophon-line">Updated {updated}. Set in B612, drawn for Airbus cockpits, where misreading a number is a bad idea.</p>
   </div>
 </footer>

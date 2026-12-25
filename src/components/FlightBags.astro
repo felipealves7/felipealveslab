@@ -41,7 +41,7 @@ const filters = [{ id: 'all', name: 'All bags' }, ...WAITING, { id: 'loaded', na
       ))}
     </tbody>
   </table>
-  <h4 class="fb-title">The bags behind the numbers, at <span data-fb-now>{MOMENTS[START]}</span></h4>
+  <h3 class="fb-title">The bags behind the numbers, at <span data-fb-now>{MOMENTS[START]}</span></h3>
   <div class="fb-buttons" role="group" aria-label="Choose the bags to show" data-fb-buttons hidden>
     {filters.map((f) => (
       <button type="button" data-fb-filter={f.id} aria-pressed={f.id === 'all' ? 'true' : 'false'}>{f.name}</button>

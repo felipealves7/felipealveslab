@@ -1,16 +1,17 @@
-// Career figures read the same everywhere they appear: the case studies, the records behind the cards on
-// the home page and /work (src/data/records.ts), and the timeline that Work and About show
-// (src/data/profile.ts). They read the sources; they do not build the site.
+// Career figures read the same everywhere they appear: the case studies, their records (src/data/records.ts), the home
+// page's list (src/data/home.ts) and the timeline on About (src/data/profile.ts). They read the sources; they do not
+// build the site.
 // Run: node --test scripts/career-figures.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { RECORDS } from '../src/data/records.ts';
 import { TIMELINE } from '../src/data/profile.ts';
+import { SUBJECTS } from '../src/data/home.ts';
 
 const text = (p) => readFileSync(new URL(`../src/pages/${p}`, import.meta.url), 'utf8')
   .replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
-const home = text('index.astro');
+const home = `${text('index.astro')} ${JSON.stringify(SUBJECTS)}`;
 const about = text('about.astro');
 const aviation = text('work/aviation-platform.astro');
 const discovery = text('work/baggage-discovery.astro');
@@ -18,14 +19,14 @@ const risk = text('work/risk-analysis.astro');
 // Hidden for now (the underscore keeps Astro from building it); its figures must still agree.
 const einvoicing = text('case-studies/_einvoicing.astro');
 const record = (slug) => RECORDS.find((r) => r.slug === slug);
-// Every word a record puts on a card.
+// Every word of a record.
 const words = (r) => JSON.stringify(r);
 const milestone = (years) => TIMELINE.find((m) => m.years === years);
 
 test('BRS: a five-year roadmap and two Scrum teams wherever they appear, and the case counts no features', () => {
   const card = words(record('aviation-platform'));
   const said = `${milestone('2023–26').title} ${milestone('2023–26').detail}`;
-  for (const [name, source] of [['aviation case study', aviation], ['its record', card], ['the 2023–26 milestone', said]]) {
+  for (const [name, source] of [['aviation case study', aviation], ['the 2023–26 milestone', said]]) {
     assert.match(source, /5-year roadmap|five-year roadmap/, `${name}: five-year roadmap`);
   }
   assert.match(aviation, /2 Scrum teams|two Scrum teams/i, 'the case study counts two Scrum teams');
@@ -38,15 +39,14 @@ test('BRS: a five-year roadmap and two Scrum teams wherever they appear, and the
   }
   // The scale is the airport's own count for the year the first release went live, not an older one.
   assert.match(aviation, /86\.75M bags through DXB in 2025/);
-  assert.match(card, /DXB: 86\.75M bags in 2025/);
-  for (const source of [aviation, card]) assert.doesNotMatch(source, /82M\+|in 2022/);
+  assert.doesNotMatch(aviation, /82M\+|in 2022/);
 });
 
-test('eInvoicing: 40+ applications in the hidden case, and no page or card that is built shows it', () => {
+test('eInvoicing: 40+ applications in the hidden case, and no page that is built shows it', () => {
   assert.match(einvoicing, /40\+ (applications|apps)\b/);
   assert.doesNotMatch(einvoicing, /\b(30|35|45|50)\+ applications/, 'one figure only');
   for (const [name, source] of [['home', home], ['about', about], ['the timeline', words(TIMELINE)], ['the records', words(RECORDS)]]) {
-    assert.doesNotMatch(source, /eInvoicing|e-invoicing|\/case-studies\/einvoicing/i, `${name}: no eInvoicing card, metric or milestone`);
+    assert.doesNotMatch(source, /eInvoicing|e-invoicing|\/case-studies\/einvoicing/i, `${name}: no eInvoicing piece, metric or milestone`);
   }
 });
 

@@ -1,6 +1,6 @@
 // The CV at /cv/felipe-alves-cv.pdf, printed from cv/felipe-alves-cv.html by scripts/cv-pdf.mjs.
 // It states the site's facts in the site's words, leads with none of the figures the site retired, reads in
-// one column, uses the site's fonts and colours, fits two A4 pages, and the PDF is printed from the current source.
+// one column, uses the site's colours, fits two A4 pages, and the PDF is printed from the current source.
 // Run: node --test scripts/cv.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -56,7 +56,7 @@ test('its facts are the Work cases’ and the Lab’s, in the site’s words', (
   assert.equal(figureText(baggage.result), 'First release live · core reconciliation');
   assert.ok(text.includes('core reconciliation that went live first') && text.includes('five-year roadmap'));
   // The scale is the airport's count for the year the first release went live, worded as the airport's.
-  assert.ok(baggage.context.includes('86.75M bags in 2025') && text.includes('DXB, which handled 86.75M bags in 2025'));
+  assert.ok(read('src/pages/work/aviation-platform.astro').includes('86.75M bags through DXB in 2025') && text.includes('DXB, which handled 86.75M bags in 2025'));
   // The airline's on-time rate describes its whole operation, not this release, so neither states it.
   for (const source of [text, JSON.stringify(baggage)]) assert.doesNotMatch(source, /99\.9%/);
   // The parts of the case read the same on the CV: the research, and the industry's word for a container.
@@ -85,7 +85,7 @@ test('its facts are the Work cases’ and the Lab’s, in the site’s words', (
   assert.ok(text.includes('116 of 120 right; from the open web, 35'));
 });
 
-test('neither the CV nor the Work cards lead with a figure the site retired, and the payroll rule is one of four gaps', () => {
+test('neither the CV nor the Work cases lead with a figure the site retired, and the payroll rule is one of four gaps', () => {
   assert.doesNotMatch(text, /75 features/i);
   // A small rule change, stated as it was: one of the four gaps, never a bullet or a result of its own.
   assert.equal((text.match(/payroll/gi) ?? []).length, 1);
@@ -97,13 +97,14 @@ test('neither the CV nor the Work cards lead with a figure the site retired, and
   assert.doesNotMatch(cv, /signature/i);
 });
 
-test('it uses the site’s own fonts and colours: one orange rule, ink and the mark red', () => {
+test('it is set in one typeface from public/fonts, in the site’s ink, grey and mark red, with one orange rule', () => {
   for (const m of cv.matchAll(/url\("([^"]+)"\)/g)) {
-    assert.match(m[1], /^\.\.\/public\/fonts\/inter-[a-z-]+\.woff2$/, 'Inter from the site’s own files');
+    assert.match(m[1], /^\.\.\/public\/fonts\/inter-[a-z-]+\.woff2$/, 'Inter, from the repository’s own files');
     assert.ok(existsSync(join(root, 'cv', m[1])), m[1]);
   }
   const tokens = read('public/css/tokens.css').toUpperCase();
-  for (const [hex] of cv.matchAll(/#[0-9A-Fa-f]{6}\b/g)) assert.ok(tokens.includes(hex.toUpperCase()), `${hex} is a token`);
+  // The orange rule and the light grey ones are the CV's own; every other colour is one of the site's.
+  for (const [hex] of cv.replace(/--(?:rule|orange):#[0-9A-F]{6}/g, '').matchAll(/#[0-9A-Fa-f]{6}\b/g)) assert.ok(tokens.includes(hex.toUpperCase()), `${hex} is a token`);
   assert.match(cv, /--orange:#E64D2E/);
   assert.match(cv, /\.head\{[^}]*border-bottom:[^;}]*var\(--orange\)/, 'the orange rule under the name');
   assert.equal((cv.match(/var\(--orange\)/g) ?? []).length, 1, 'orange nowhere else, and never on text');

@@ -8,7 +8,7 @@
 .lp-live{margin:0;border:1px solid var(--frame-rule);overflow:hidden;background:var(--frame-rule)}
 .lp-live iframe{display:block;width:100%;height:760px;border:0}
 .lp-note{margin:0;font-size:var(--fs-small);line-height:1.5;color:var(--color-frame-text)}
-.lp-note a{color:var(--color-ink);font-weight:600}
+.lp-note a{color:var(--color-ink);font-weight:700}
 .lp-pill{display:inline-block;margin-right:6px;padding:2px 8px;font-size:var(--fs-label);font-weight:700;letter-spacing:.04em;line-height:1.5;color:var(--color-paper);white-space:nowrap}
 .lp-go{background:#00662c}
 .lp-stop{background:#b0101a}

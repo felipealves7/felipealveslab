@@ -1,110 +1,123 @@
-/* The home page, loaded after tokens.css and base.css. Who I am first; then Work and the Lab side by side
-   at 7 to 5, stacked on phones and tablets with Work first; then the grey band on what I do now. Work keeps
-   to Inter and grey frames; the Lab column sets its labels in the mono, and its lead piece is the page's one
-   orange surface, with ink only on it. Phones first; 720 px puts each case's frame to the right of its text,
-   981 px brings the desktop type sizes and the two columns. */
+/* The home page (src/pages/index.astro): one picture lit by the reader's own hour, then every piece by subject.
+   The small rows of the list and the look of the drawings are in base.css, because every piece ends with two of them. */
 
-.home-page{--frame-rule:#C9CCCA} /* rules inside grey frames: decorative */
+/* The light of the hour, set by src/lib/home/hero.js. At noon, and without the script, the sky is the paper. Named as
+   colours so that one can fade into the other when the sun rises or sets. */
+@property --air{syntax:"<color>";inherits:true;initial-value:#FBFAF7}
+@property --low{syntax:"<color>";inherits:true;initial-value:#FBFAF7}
+@property --ground{syntax:"<color>";inherits:true;initial-value:#FBFAF7}
 
-/* ---------- Page ---------- */
-.home-shell{box-sizing:content-box;max-width:var(--page-max);margin:0 auto;padding:0 var(--page-pad) 44px}
-.home-shell h1,.home-shell h2,.home-shell h3{color:var(--color-ink)}
-@media (min-width:981px){.home-shell{padding-bottom:80px}}
+.home-page{overflow-x:clip}
+.home-in{box-sizing:content-box;max-width:var(--page-max);margin-inline:auto;padding-inline:var(--page-pad)}
+.home-page :is(h1,h2,h3,p){margin:0}
 
-/* The part of a fact after its first comma, left out on phones: "DXB: 99.9% of bags on time, 82M+ bags in 2022". */
-@media (max-width:719px){.home-tail{display:none}}
+/* ---------- The first screen: who I am, and one picture. The sky runs up behind the header. ---------- */
+.hero{--lit:25 25 25;--one:var(--color-follow);position:relative;margin-top:calc(-1*var(--header-height));padding-top:var(--header-height);overflow:clip;color:rgb(var(--lit));
+  background:linear-gradient(var(--air) 0,var(--air) calc(var(--sea,60%)*.35),var(--low) var(--sea,60%),var(--ground) var(--sea,60%))}
+.night .hero{--lit:255 255 255;--one:var(--color-lab-on-ink)}
+.night .masthead{color:var(--color-paper)}
+.night .masthead .wordmark{color:inherit}
+.night .masthead .wordmark-tag{fill:var(--color-lab-on-ink)}
+.night :is(.hero,.masthead) :focus-visible{outline-color:currentColor}
+.hero-who{position:relative;z-index:3;pointer-events:none}
+.hero-who a{pointer-events:auto}
+.hero-who h1{margin:6px 0 10px;font-size:min(26px,6.66vw);line-height:1.16;text-wrap:wrap}
+.hero-who p{max-width:35em}
+.hero-go{display:flex;gap:22px}
+.home-page .hero-go{margin-top:4px}
+.hero-go a{padding:9px 0;font-weight:700}
 
-/* ---------- Who I am: title, the one line, what came before, then the CV and contacts ---------- */
-.home-hero{display:flex;flex-direction:column;gap:16px;padding:28px 0 40px}
-.home-intro{display:flex;flex-direction:column;gap:14px}
-.home-role{margin:0;font-size:var(--fs-small);line-height:1.45;color:var(--color-muted)}
-.home-hero h1{margin:0;max-width:860px;font-size:var(--fs-number);line-height:1.12;font-weight:650;letter-spacing:-.03em}
-.home-before{margin:0;max-width:760px;font-size:var(--fs-small);line-height:1.5;color:var(--color-muted)}
-@media (min-width:981px){
-  .home-hero{flex-direction:row;flex-wrap:wrap;align-items:flex-end;gap:32px 48px;padding:72px 0 64px}
-  .home-intro{flex:999 1 560px;min-width:0;gap:18px}
-  .home-hero h1{font-size:var(--fs-display);line-height:1.04;letter-spacing:-.035em}
-  .home-before{font-size:var(--fs-body);line-height:1.55}
-  .home-actions{flex:1 1 240px}
+.scene{--land:320px;position:relative;height:356px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.land{position:absolute;inset:auto 0 0;display:block;width:100%;height:var(--land);z-index:2;overflow:hidden;pointer-events:none}
+.land path{vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.land .hill{fill:var(--ground);stroke:rgb(var(--lit));stroke-width:.9}
+.land .sea{fill:none;stroke:rgb(var(--lit));stroke-width:.7}
+.land .mine{fill:none;stroke:var(--one);stroke-width:3;stroke-linecap:round}
+.sun{position:absolute;left:0;top:0;z-index:1;width:48px;height:48px;margin:-24px 0 0 -24px;padding:0;border:0;border-radius:50%;background:var(--color-sun);color:inherit;cursor:grab;will-change:transform}
+.sun::before{content:"";position:absolute;inset:-86px;border-radius:50%;background:radial-gradient(closest-side,rgb(250 190 60/.42) 16%,rgb(250 190 60/0));pointer-events:none}
+.sun::after{content:"";position:absolute;inset:-12px;border-radius:50%}
+.night .sun{z-index:3;background:radial-gradient(circle at 74% 34%,transparent 0 17.5px,#EDEFF2 18.4px)}
+.night .sun::before{background:radial-gradient(closest-side,rgb(220 230 255/.14) 16%,transparent)}
+/* two small arrows beside the sun, until the reader has moved it */
+.sun i{position:absolute;top:50%;left:-15px;width:9px;height:9px;margin-top:-5px;border:solid rgb(var(--lit)/.7);border-width:2px 0 0 2px;rotate:-45deg}
+.sun i+i{left:auto;right:-15px;rotate:135deg}
+.used .sun i{display:none}
+.stem,.dot,.tag{position:absolute;left:0;top:0;pointer-events:none}
+.stem{z-index:2;width:1px;height:1px;background:rgb(var(--lit)/.5);transform-origin:0 0}
+.dot{z-index:3;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;background:var(--one);box-shadow:0 0 0 4px var(--ground)}
+.tag{z-index:3;translate:-50% 0;text-align:center;line-height:1.12;white-space:nowrap}
+.tag b{display:block;color:var(--one);font-size:26px;letter-spacing:-.02em}
+.tag span{font-size:14px;font-weight:700}
+.axis{position:relative;z-index:3;height:22px;padding-top:4px;border-top:1px solid rgb(var(--lit)/.22);font-size:14px}
+.axis span{position:absolute;translate:-50% 0}
+.tale{position:relative;z-index:3;padding-block:14px 40px}
+.tale h2{max-width:20em;font-size:23px;line-height:1.18}
+.tale-says{max-width:38em}
+.home-page .tale p{margin-top:10px}
+.night .hero .how{color:rgb(255 255 255/.72)}
+
+@media (prefers-reduced-motion:no-preference){
+  .hero.ready{transition:--air .4s,--low .4s,--ground .4s,color .2s}
+  .home-page .masthead,.home-page .wordmark-tag{transition:color .2s,fill .2s}
 }
+/* Before the script, or without it: the same picture at noon. */
+.hero:not(.ready) :is(.sun,.dot,.tag){left:52.1%;top:auto}
+.hero:not(.ready) .sun{bottom:calc(var(--land)*.76)}
+.hero:not(.ready) .dot{bottom:calc(var(--land)*var(--noon) - 6.5px);margin-top:0}
+.hero:not(.ready) .tag{bottom:calc(var(--land)*var(--noon) - 9px);translate:-50% 100%}
+.hero:not(.ready) :is(.stem,.sun i){display:none}
 
-/* ---------- The two worlds, and the head of each ---------- */
-.home-worlds{display:grid;grid-template-columns:minmax(0,1fr);gap:44px}
-.home-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px;padding-bottom:10px;border-bottom:2px solid var(--color-ink)}
-.home-head h2{margin:0;font-size:var(--fs-section);line-height:1.15;font-weight:650;letter-spacing:-.03em}
-.home-head-note{font-size:var(--fs-small);font-weight:400;letter-spacing:0;color:var(--color-muted)}
-.home-head a{display:inline-block;padding:2px 0;font-size:var(--fs-small);font-weight:600;line-height:1.4}
-.home-lab-tag{font-family:var(--font-mono);font-weight:600;letter-spacing:.12em;color:var(--color-mark)}
-.home-more{margin:14px 0 0;font-size:var(--fs-small);line-height:1.5;color:var(--color-muted)}
-.home-more a{color:var(--color-ink)}
-@media (min-width:981px){
-  .home-worlds{grid-template-columns:minmax(0,7fr) minmax(0,5fr);align-items:start;gap:48px}
-  .home-head{padding-bottom:14px}
-  .home-more{margin-top:16px}
+/* ---------- The way in for a reader in a hurry ---------- */
+.shortcut{padding-block:34px 30px}
+.shortcut p{max-width:33em;font-size:21px;line-height:1.62}
+.shortcut a{padding-block:4px;font-weight:700}
+.home-page .shortcut .how{margin-top:10px;font-size:15px;line-height:1.45}
+
+/* ---------- The list: one part of the world at a time, its first piece large ---------- */
+.subject{border-top:2px solid var(--color-ink);padding-block:16px 46px}
+.subject-head h2{font-size:30px;line-height:1.1}
+.home-page .subject-head p{max-width:36em;margin-top:6px;color:var(--color-muted);font-size:15px;text-wrap:balance}
+.subject-head strong{color:var(--color-ink)}
+.first{position:relative;margin-top:22px}
+.first h3{margin-top:16px;font-size:23px;line-height:1.18}
+.first h3 a::after{content:"";position:absolute;inset:0}
+.first p{max-width:36em}
+.home-page .first p{margin-top:8px}
+.first .how{font-size:15px}
+.tale h2 a,.first h3 a{text-decoration-color:color-mix(in srgb,currentColor 28%,transparent)}
+.tale h2 a:hover,.first h3 a:hover{text-decoration-color:currentColor}
+.first--night .first-picture{margin-inline:calc(-1*var(--page-pad))}
+.subject .entries{margin-top:30px}
+
+@media (min-width:640px) and (max-width:980px){
+  .hero-who h1{max-width:15em;font-size:34px}
+  .scene{--land:340px;height:400px}
+  .subject .entries{grid-template-columns:1fr 1fr;gap:30px 28px}
+  .first{display:grid;grid-template-columns:1.1fr 1fr;gap:26px;align-items:center}
+  .home-page .first h3{margin-top:0}
+  .first--night .first-picture{margin-inline:0}
 }
-
-/* ---------- Work: one row per case, with the case's artifact in a small grey frame ---------- */
-.home-case{display:grid;grid-template-columns:136px minmax(0,1fr);grid-template-areas:"meta meta" "title title" "summary summary" "frame result";align-items:center;gap:6px 12px;padding:18px 0;border-bottom:1px solid var(--color-rule)}
-.home-case-meta{grid-area:meta;margin:0;font-size:var(--fs-small);line-height:1.45;color:var(--color-muted)}
-.home-nowrap{white-space:nowrap}
-.home-case h3{grid-area:title;margin:0;font-size:var(--fs-title);line-height:1.25;font-weight:600;letter-spacing:-.01em}
-.home-case h3 a{text-decoration:none}
-.home-case h3 a:hover{text-decoration:underline;text-decoration-thickness:2px}
-.home-case-summary{grid-area:summary;margin:0;font-size:var(--fs-small);line-height:1.5}
-.home-case-result{grid-area:result;margin:0;font-size:var(--fs-small);font-weight:600;line-height:1.4}
-.home-frame{grid-area:frame;display:flex;flex-direction:column;gap:6px;margin:4px 0 0;padding:8px 10px;background:var(--color-work-grey);color:var(--color-ink);font-size:var(--fs-label);line-height:1.35}
-.home-frame figcaption{color:var(--color-frame-text)}
-.home-frame-rows{margin:0}
-.home-frame-rows div{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:3px 0}
-.home-frame-rows div+div{border-top:1px solid var(--frame-rule)}
-.home-frame-rows dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
-.home-frame-figure{margin:0;font-size:var(--fs-title);line-height:1;font-weight:700;letter-spacing:-.02em}
-.home-frame--still{flex-direction:row;align-items:center;gap:8px}
-.home-frame img{display:block;flex:none;width:30px;height:auto;border:2px solid var(--color-ink);border-radius:5px;background:var(--color-ink)}
-@media (min-width:720px){
-  .home-case{grid-template-columns:minmax(0,1fr) 140px;grid-template-rows:auto auto auto auto 1fr;grid-template-areas:"meta frame" "title frame" "summary frame" "result frame" ". frame";align-items:start;gap:8px 20px;padding:22px 0}
-  .home-frame{align-self:stretch;gap:8px;margin:0;padding:12px}
-  .home-frame figcaption{margin-top:auto}
-  .home-frame--still{gap:10px}
-  .home-frame--still figcaption{margin-top:0}
-  .home-frame img{width:52px;border-width:3px;border-radius:8px}
-}
-
-/* ---------- The Lab: the lead on the orange, then the pieces under it ---------- */
-.home-meta{margin:0;font-family:var(--font-mono);font-size:var(--fs-label);font-weight:500;line-height:1.5;letter-spacing:.08em;text-transform:uppercase;color:var(--color-muted)}
-.home-meta>span+span::before{content:"· ";content:"· " / ""}
-@media (max-width:719px){.home-meta-wide{display:none}}
-.home-lead{container-type:inline-size;display:flex;flex-direction:column;gap:10px;margin-top:16px;padding:20px;background:var(--color-lab-orange);color:var(--color-ink)}
-.home-lead .home-meta{color:var(--color-ink)}
-.home-lead h3{margin:0;font-size:var(--fs-title);line-height:1.25;font-weight:650;letter-spacing:-.015em}
-.home-lead-answer{display:flex;flex-direction:column;gap:6px;margin:0}
-.home-lead-value{font-size:var(--fs-display);line-height:1;font-weight:750;letter-spacing:-.04em}
-.home-lead-label{font-size:var(--fs-small);line-height:1.45}
-@container (min-width:360px){.home-lead-answer{flex-direction:row;align-items:baseline;gap:14px}}
-.home-lead-chart{margin:0}
-.home-lead-chart .altair-figure{margin:0;max-width:none}
-.home-lead-chart .altair-frame{border:0;border-radius:0;background:transparent}
-.home-lead-chart figcaption{margin-top:6px;font-family:var(--font-mono);font-size:var(--fs-label);font-weight:500;line-height:1.5}
-.home-lead-link{margin:0;font-size:var(--fs-small);font-weight:600;line-height:1.4}
-.home-lead-link a{display:inline-block;padding:2px 0}
-.home-lead :focus-visible{outline-color:var(--color-ink)}
-.home-piece{display:flex;flex-direction:column;gap:4px;padding:16px 0;border-bottom:1px solid var(--color-rule)}
-.home-piece h3{margin:0;font-size:var(--fs-body);line-height:1.5;font-weight:600}
-.home-piece h3 a{display:inline-block;text-decoration:none}
-.home-piece h3 a:hover{text-decoration:underline;text-decoration-thickness:2px}
-.home-piece-answer{margin:0;font-size:var(--fs-small);line-height:1.45}
 @media (min-width:981px){
-  .home-lead{gap:12px;margin-top:20px;padding:24px}
-  .home-piece{gap:6px;padding:18px 0}
-}
-
-/* ---------- What I do now: the grey band ---------- */
-.home-now{display:flex;flex-direction:column;gap:16px;margin-top:44px;padding:24px 20px;background:var(--color-work-grey)}
-.home-now-text{display:flex;flex-direction:column;gap:10px}
-.home-now h2{margin:0;font-size:var(--fs-section);line-height:1.18;font-weight:650;letter-spacing:-.025em}
-.home-now p{margin:0;font-size:var(--fs-body);line-height:1.55}
-@media (min-width:981px){
-  .home-now{flex-direction:row;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:24px 48px;margin-top:80px;padding:48px}
-  .home-now-text{flex:999 1 520px}
-  .home-now-actions{flex:1 1 220px}
+  .hero-who h1{max-width:14.2em;margin:14px 0;font-size:44px;line-height:1.08}
+  .hero-who p{max-width:32em}
+  .scene{--land:max(360px,50vh);height:max(440px,60vh);margin-top:-110px}
+  .sun{width:72px;height:72px;margin:-36px 0 0 -36px}
+  .sun::before{inset:-130px}
+  .night .sun{background:radial-gradient(circle at 74% 34%,transparent 0 26px,#EDEFF2 27px)}
+  .tag b{font-size:32px}
+  .tag span,.axis{font-size:15px}
+  .tale{display:grid;grid-template-columns:1fr 1fr;gap:8px 48px;align-items:start;padding-block:22px 56px}
+  .tale h2{font-size:34px;line-height:1.12}
+  .home-page .tale-says{margin-top:4px}
+  .shortcut{padding-block:52px 48px}
+  .shortcut p{max-width:36em;font-size:26px}
+  .home-page .shortcut .how{margin-top:14px;font-size:16px}
+  .subject{display:grid;grid-template-columns:232px minmax(0,1fr);gap:0 48px;padding-block:22px 72px}
+  .subject-head h2{font-size:38px}
+  .home-page .subject-head p{margin-top:10px;font-size:16px}
+  .first{display:grid;grid-template-columns:1.32fr 1fr;gap:36px;align-items:center;margin-top:6px}
+  .first h3{margin-top:0;font-size:31px;line-height:1.12}
+  .home-page .first p{margin-top:12px}
+  .first--night .first-picture{margin-inline:0}
+  .subject .entries{grid-template-columns:1fr 1fr;gap:34px 36px;margin-top:44px}
 }

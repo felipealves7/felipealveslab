@@ -1,80 +1,92 @@
 ---
-// The home page. Who I am first: my title, the one line, what came before, and the CV, email and
-// LinkedIn. Then the two worlds side by side at 7 to 5, stacked on phones and tablets with Work first:
-// the newest Work cases as rows, and the Lab's lead on the orange, the page's one orange surface, with
-// three more pieces under it. A grey band on what I do now closes the page. The cases and pieces come
-// from src/lib/records.mjs, the Lab's choice from src/lib/lab/bench.mjs and the lead's chart from its
-// saved results, so a new case or lab needs no change here. The Work section keeps id="work", so old
-// links to /#work still land on it.
+// The home page, which is also the site's order. It opens on one picture from my own work, lit by the reader's own
+// hour: Brazil's power price on every Tuesday since 2021 (src/lib/home/land.mjs and hero.js). Under it, a way in for
+// a reader in a hurry, then every piece by subject, in the order of my career. The list, its order and its words are
+// in src/data/home.ts; titles and addresses come from each piece's own record; the drawings from
+// src/lib/home/pictures.mjs. The list keeps id="work", where the header's Work and the old /work and /lab lead.
 import { getCollection } from 'astro:content';
-import type { ComponentProps } from 'astro/types';
 import Base from '../layouts/Base.astro';
-import HomeCase from '../components/HomeCase.astro';
-import HomePiece from '../components/HomePiece.astro';
-import { siteCards, labCards, homeCases, kindCounts, labCountLine } from '../lib/records.mjs';
-import { homePieces } from '../lib/lab/bench.mjs';
-import { dstLeadFigure } from '../lib/charts/dst.mjs';
-// The lead piece's results, for its chart (LEAD in bench.mjs), as on /lab.
-import dst from '../../data/dst-crashes/results.json';
+import Entry from '../components/Entry.astro';
+import { siteCards, pieceOf } from '../lib/records.mjs';
+import { homeSubjects, shortcuts } from '../lib/home/subjects.mjs';
+import { homePictures } from '../lib/home/pictures.mjs';
+import { land, money } from '../lib/home/land.mjs';
+import hero from '../lib/home/hero.js?raw';
+import power from '../../data/power-by-hour/story.json';
 
 const cards = siteCards(await getCollection('lab'));
-const cases: ComponentProps<typeof HomeCase>['card'][] = homeCases(cards);
-const [lead, ...pieces]: ComponentProps<typeof HomePiece>['card'][] = homePieces(labCards(cards));
-const chart = await dstLeadFigure(dst);
-const count = labCountLine(kindCounts(cards));
+const subjects = homeSubjects(cards);
+const { large, small } = homePictures();
+const picture = land(power);
+const [lunch, dinner] = [12, 18].map((h) => money(picture.data.prices[h]));
+const story = pieceOf('brazil-power-lunch-and-dinner', cards);
+const ways = shortcuts(cards);
+const joint = (i: number) => (i === ways.length - 1 ? '' : i === ways.length - 2 ? ' or ' : ', ');
 ---
 <Base
-  title={'Felipe Alves — Finance Data Analytics Specialist · Emirates Group Finance'}
-  description={'Felipe Alves turns the rules a business runs on into data people can check and act on: Emirates Group Finance now, and before that airport baggage and Brazil’s power market.'}
-  ogDescription={'I take the rules a business runs on and turn them into data people can check and act on.'}
+  title="Felipe Alves — Finance Data Analytics Specialist · Emirates Group Finance"
+  description="Suitcases, power prices, paydays. When the numbers go wrong, Felipe Alves finds out why: finance analytics at Emirates Group in Dubai, and before that airport baggage and Brazil’s power market."
+  ogDescription="Suitcases, power prices, paydays. When the numbers go wrong, I find out why."
   ogType="website"
   css={['front']}
   bodyClass="home-page"
 >
-  <main class="home-shell">
-    <section class="home-hero" aria-labelledby="home-title">
-      <div class="home-intro">
-        <p class="home-role">Finance Data Analytics Specialist · Emirates Group Finance · Dubai</p>
-        <h1 id="home-title">I take the rules a business runs on and turn them into data people can check and act on.</h1>
-        <p class="home-before">Before: Technical Product Owner at Emirates / dnata from 2022, and data, analytics and risk at CCEE in Brazil’s power market, 2016–22.</p>
-      </div>
-      <div class="actions home-actions">
-        <a class="btn btn--ink" href="/cv/felipe-alves-cv.pdf" download>CV (PDF)</a>
-        <a class="btn" href="mailto:hello@felipealveslab.com">Email</a>
-        <a class="btn" href="https://www.linkedin.com/in/felipealves7" target="_blank" rel="noreferrer">LinkedIn<span aria-hidden="true"> ↗</span></a>
-      </div>
-    </section>
-
-    <div class="home-worlds">
-      <section class="home-work" id="work" aria-labelledby="work-title">
-        <div class="home-head">
-          <h2 id="work-title">Work <span class="home-head-note">inside organisations</span></h2>
-          <a href="/work">All work <span aria-hidden="true">→</span></a>
+  <main>
+    <div class="hero">
+      <div class="home-in">
+        <div class="hero-who">
+          <h1>Suitcases, power prices, paydays. When the numbers go wrong, I find out why.</h1>
+          <p>I’m in finance analytics at Emirates Group, in Dubai. Before that, I was product owner of dnata’s baggage system at the airport, and a business analyst in Brazil’s power market.</p>
+          <p class="hero-go">
+            <a href="/cv/felipe-alves-cv.pdf" target="_blank" rel="noopener">CV<span class="visually-hidden"> (PDF)</span></a>
+            <a href="mailto:hello@felipealveslab.com">Email</a>
+            <a href="https://www.linkedin.com/in/felipealves7" target="_blank" rel="noreferrer">LinkedIn</a>
+          </p>
         </div>
-        {cases.map((c) => <HomeCase card={c} />)}
-        <p class="home-more">Earlier: SQL, systems and market rules at CCEE, 2016–20. <a href="/about">The full timeline is on About</a>.</p>
-      </section>
-
-      <section class="home-lab" aria-labelledby="lab-title">
-        <div class="home-head">
-          <h2 id="lab-title"><span class="home-lab-tag" aria-hidden="true">LAB</span><span class="visually-hidden">Lab</span> <span class="home-head-note">questions I chose</span></h2>
-          <a href="/lab">All labs <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="scene" style={`--noon:${picture.noon.toFixed(3)}`}>
+        <button class="sun" type="button" role="slider" aria-label="Hour of the day" aria-valuemin="0" aria-valuemax="23" aria-valuenow="12" aria-valuetext={`12:00, ${lunch}`} disabled><i></i><i></i></button>
+        <Fragment set:html={picture.svg} />
+        <span class="stem"></span>
+        <span class="dot"></span>
+        <span class="tag"><b>{lunch}</b><span>12:00</span></span>
+      </div>
+      <div class="axis" aria-hidden="true"><span style={`left:${(12.5 / 24) * 100}%`}>lunch</span><span style={`left:${(18.5 / 24) * 100}%`}>dinner</span></div>
+      <div class="home-in tale">
+        <h2><a href={story.href}>{story.title}</a></h2>
+        <div>
+          <p class="tale-says">On 1 September 2026, at noon, the power for a ten-minute hot shower in Brazil cost {lunch}. At six in the evening it cost {dinner}.</p>
+          <p class="how">Every line is a Tuesday since 2021. Orange is always what I found, on this page and on the whole site.</p>
         </div>
-        <HomePiece card={lead} lead chart={chart} legend="Line: an ordinary day · White: the work week after the change" />
-        {pieces.map((c) => <HomePiece card={c} />)}
-        <p class="home-more">{count}. <a href="/lab/how-its-built">How the Lab is built</a>.</p>
-      </section>
+      </div>
+      <script type="application/json" id="day" is:inline set:html={JSON.stringify(picture.data)} />
+      <script is:inline set:html={hero} />
     </div>
 
-    <section class="home-now" aria-labelledby="now-title">
-      <div class="home-now-text">
-        <h2 id="now-title">At Emirates Group Finance, and open to the next hard problem.</h2>
-        <p>Data products, analytics leadership or technical product work, where the business is complex and the technical detail matters.</p>
+    <div class="home-in" id="work">
+      <div class="shortcut">
+        <p>Short on time? Start with the one closest to your work: {ways.map((w, i) => <Fragment><a href={w.href}>{w.word}</a>{joint(i)}</Fragment>)}.</p>
+        <p class="how">At work, the pictures use synthetic data. On my own, they use the real thing.</p>
       </div>
-      <div class="actions home-now-actions">
-        <a class="btn btn--ink" href="mailto:hello@felipealveslab.com">Email</a>
-        <a class="btn" href="https://www.linkedin.com/in/felipealves7" target="_blank" rel="noreferrer">LinkedIn<span aria-hidden="true"> ↗</span></a>
-      </div>
-    </section>
+      {subjects.map(({ id, name, where, text, pieces: [first, ...rest] }) => (
+        <section class="subject" id={id} aria-labelledby={`${id}-title`}>
+          <header class="subject-head">
+            <h2 id={`${id}-title`}>{name}</h2>
+            <p><strong>{where}</strong><br />{text}</p>
+          </header>
+          <div class="subject-pieces">
+            <article class:list={['first', { 'first--night': id === 'people' }]}>
+              <div class="first-picture"><Fragment set:html={large[first.slug]} /></div>
+              <div>
+                <h3><a href={first.href}>{first.title}</a></h3>
+                <p>{first.text}</p>
+                <p class="how">{first.how} {first.own ? 'On my own' : 'At work'}: <b>{first.skills}</b>.</p>
+              </div>
+            </article>
+            {rest.length > 0 && <ul class="entries">{rest.map((p) => <li><Entry piece={p} picture={small[p.slug]} /></li>)}</ul>}
+          </div>
+        </section>
+      ))}
+    </div>
   </main>
 </Base>

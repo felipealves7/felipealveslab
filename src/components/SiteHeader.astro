@@ -1,27 +1,24 @@
 ---
-// The header on every page: the wordmark, linking home, then Work · Lab · About · CV. The link to
-// the page's world is underlined: ink for Work and About, the mark colour for the Lab.
+// The header on every page: the wordmark, linking home, then Work · About · CV. Work is the list of pieces on the
+// home page, so its link is the current one on every piece's own page.
 import Wordmark from './Wordmark.astro';
 
 interface Props {
-  /** The world the page belongs to. */
+  /** The part of the site the page belongs to. The pieces, done at work or on my own, are all Work. */
   world?: 'work' | 'lab' | 'about';
-  /** The page's own path, such as "/lab". */
+  /** The page's own path, such as "/about". */
   path: string;
 }
 
 const { world, path } = Astro.props;
-// "page" on the link to this page itself; "true" on the link to the world it belongs to.
-const current = (linkWorld: 'work' | 'lab' | 'about', href: string) => (href === path ? 'page' : linkWorld === world ? 'true' : undefined);
 ---
 <header class="masthead">
   <div class="masthead-inner">
     <Wordmark link />
     <nav class="masthead-nav" aria-label="Main">
-      <a href="/work" aria-current={current('work', '/work')}>Work</a>
-      <a class="masthead-lab" href="/lab" aria-current={current('lab', '/lab')}>Lab</a>
-      <a href="/about" aria-current={current('about', '/about')}>About</a>
-      <a class="masthead-cv" href="/cv/felipe-alves-cv.pdf" download>CV<span class="visually-hidden"> (PDF)</span><span class="masthead-cv-arrow" aria-hidden="true"> ↓</span></a>
+      <a href="/#work" aria-current={world === 'work' || world === 'lab' ? 'true' : undefined}>Work</a>
+      <a href="/about" aria-current={path === '/about' ? 'page' : world === 'about' ? 'true' : undefined}>About</a>
+      <a href="/cv/felipe-alves-cv.pdf" target="_blank" rel="noopener">CV<span class="visually-hidden"> (PDF)</span></a>
     </nav>
   </div>
 </header>

@@ -35,7 +35,7 @@ def chart(first_measure: str = "mean_signed_delay") -> alt.LayerChart:
         "month:Q",
         title=None,
         scale=alt.Scale(domain=[1, 12], nice=False),
-        axis=alt.Axis(values=list(range(1, 13)), labelExpr="['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][datum.value - 1]", grid=False, labelFlush=False),
+        axis=alt.Axis(values=list(range(1, 13)), labelExpr="['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][datum.value - 1]", grid=False, labelFlush=False, labelOverlap="parity", labelSeparation=5),
     )
     y = alt.Y("value:Q", title=None, scale=alt.Scale(zero=False, nice=True), axis=alt.Axis(tickCount=4))
 
@@ -49,7 +49,7 @@ def chart(first_measure: str = "mean_signed_delay") -> alt.LayerChart:
     ends = (
         with_year.transform_joinaggregate(last="max(month)", groupby=["series"])
         .transform_filter("datum.month === datum.last")
-        .mark_text(align="left", dx=8, fontWeight=600, aria=False)
+        .mark_text(align="left", dx=8, fontWeight=700, aria=False)
         .encode(x=x, y=y, text="year:N")
     )
     on_month = with_year.transform_filter("datum.month === month")

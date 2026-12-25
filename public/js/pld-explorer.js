@@ -26,6 +26,10 @@
   }
   function table(head, rows, cls) {
     var wrap = el('div', null, 'pld-table-wrap');
+    // Wider than a phone, so it scrolls sideways, by keyboard too.
+    wrap.tabIndex = 0;
+    wrap.setAttribute('role', 'region');
+    wrap.setAttribute('aria-label', 'Table of ' + head.join(', ') + '; scrolls sideways');
     var t = el('table', null, cls || '');
     var tr = el('tr');
     head.forEach(function (h) { tr.appendChild(el('th', h)); });

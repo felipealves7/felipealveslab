@@ -57,7 +57,7 @@ def chart() -> alt.LayerChart:
     boundary = rows.transform_filter("datum.start === 15").mark_rule(color=theme.INK, opacity=1, xOffset=gap, aria=False).encode(x=at_15)
     boundary_label = (
         rows.transform_filter("datum.start === 15")
-        .mark_text(text="Late from 15 minutes", align="left", baseline="top", dx=6, dy=2, fontWeight=600, aria=False)
+        .mark_text(text="Late from 15 minutes", align="left", baseline="top", dx=6, dy=2, fontWeight=700, aria=False)
         .encode(x=at_15, y=alt.value(0))
     )
 

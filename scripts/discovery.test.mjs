@@ -136,13 +136,10 @@ test('grouped by job title they make 2 personas with three needs each; by the wo
   assert.deepEqual([work.personas, work.needsEach], [3, 1]);
   assert.equal(title.line, 'By job title: 2 personas, and each needs three different things first.');
   assert.equal(work.line, 'By the work they do: 3 personas, and each has one thing to see first.');
-  // The page and the Work row state the same counts in their own words.
+  // The page states the same counts in its own words.
   const text = words(page);
   assert.match(text, new RegExp(`these six people make ${title.personas} personas`));
   assert.match(text, new RegExp(`they make ${work.personas}, and each needs one`));
-  const record = RECORDS.find((r) => r.slug === 'baggage-discovery');
-  assert.deepEqual(record.artifact.panel.rows.map((r) => r.value), [`${title.personas} personas`, `${work.personas} personas`]);
-  assert.match(record.artifact.label, /\bsynthetic\b/);
 });
 
 // ---------- the explainer's markup ----------

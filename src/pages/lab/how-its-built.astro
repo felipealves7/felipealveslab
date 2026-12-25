@@ -1,5 +1,4 @@
 ---
-import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import airport from '../../../data/airport-contract/results.json';
 import benchmark from '../../../data/ledger-eval/results.json';
@@ -17,10 +16,6 @@ const contractRules = airport.runs[airport.runs.length - 1].checks.length;
 const pageRuns = benchmark.runs.filter((r) => r.suite === 'legacy47');
 const bestRight = Math.max(...pageRuns.map((r) => r.rightOnAllFour));
 const bestTotal = pageRuns[0].questions;
-// Section 03 shows three exhibits; the count of all of them comes from the Lab's content collection.
-const exhibitCount = (await getCollection('lab')).length;
-const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
-const inWords = (n: number) => WORDS[n] ?? String(n);
 ---
 <Base
   title="How the Lab is built — Felipe Alves Lab"
@@ -28,10 +23,10 @@ const inWords = (n: number) => WORDS[n] ?? String(n);
   ogType="article"
   css={['lab', 'lab-methodology']}
   bodyClass="lab-page method-page"
-  world="lab"
+  world="about"
 >
   <main id="method">
-    <nav class="section-shell lab-breadcrumb" aria-label="Breadcrumb"><a href="/">Felipe Alves</a><span aria-hidden="true">/</span><a href="/lab">Lab</a><span aria-hidden="true">/</span><span aria-current="page">How it's built</span></nav>
+    <nav class="section-shell lab-breadcrumb" aria-label="Breadcrumb"><a href="/about">About</a><span aria-hidden="true">/</span><span aria-current="page">How it’s built</span></nav>
 
     <section class="section-shell method-hero" aria-labelledby="method-title">
       <span class="eyebrow">Behind the Lab / Operating model</span>
@@ -125,31 +120,31 @@ const inWords = (n: number) => WORDS[n] ?? String(n);
     </section>
 
     <section class="section-shell method-section" aria-labelledby="exhibits-heading">
-      <div class="method-section-top"><span class="eyebrow">03 / Three of {inWords(exhibitCount)} exhibits</span><h2 id="exhibits-heading">Three experiments, each with its evidence.</h2></div>
+      <div class="method-section-top"><span class="eyebrow">03 / Three exhibits</span><h2 id="exhibits-heading">Three experiments, each with its evidence.</h2></div>
       <div class="method-evidence-grid">
         <article class="method-evidence-card">
           <div class="method-card-top"><span>Data engineering</span><span>Scheduled runs</span></div>
           <h3>Airport data with a written contract</h3>
           <p>A pipeline checks public airport, runway and country files against <strong>{contractRules} written rules</strong> every Monday. It passed on schedule on 2 and 9 November 2026. Each run is saved on the <code>airport-runs</code> branch, including a failure staged on purpose to prove the gate turns red.</p>
           <p class="method-card-limit"><strong>Shows:</strong> data contracts, scheduled validation and a gate that stops bad data.</p>
-          <div class="method-card-links"><a href="/lab/airport-data-contract" aria-label="Open the airport data contract exhibit">Open exhibit</a><a href={`${REPO}/actions/runs/42611777794`} target="_blank" rel="noreferrer">Scheduled run ↗</a><a href={`${REPO}/tree/airport-runs`} target="_blank" rel="noreferrer">Saved results ↗</a></div>
+          <div class="method-card-links"><a href="/lab/airport-data-contract" aria-label="Open exhibit: airport data contract">Open exhibit</a><a href={`${REPO}/actions/runs/42611777794`} target="_blank" rel="noreferrer">Scheduled run ↗</a><a href={`${REPO}/tree/airport-runs`} target="_blank" rel="noreferrer">Saved results ↗</a></div>
         </article>
         <article class="method-evidence-card">
           <div class="method-card-top"><span>Analytics handover</span><span>Merged</span></div>
           <h3>Flight reliability</h3>
           <p>The analysis was built as a standalone project and handed over as a package. <a href={pr(27)} target="_blank" rel="noreferrer">PR #27 ↗</a> ported its saved outputs and code on 1 November 2026. The site recomputes every figure, and the build stops if one disagrees. <a href={pr(28)} target="_blank" rel="noreferrer">PR #28 ↗</a> then linked the Tableau Public dashboard and the Kaggle notebook after a signed-out check.</p>
           <p class="method-card-limit"><strong>Shows:</strong> analytics handover, reproducible figures and a build that checks them.</p>
-          <div class="method-card-links"><a href="/lab/aviation-reliability" aria-label="Open the flight reliability exhibit">Open exhibit</a><a href={pr(27)} target="_blank" rel="noreferrer">Integration PR ↗</a><a href={`${REPO}/blob/main/data/aviation-reliability/external.json`} target="_blank" rel="noreferrer">Dated check ↗</a></div>
+          <div class="method-card-links"><a href="/lab/aviation-reliability" aria-label="Open exhibit: flight reliability">Open exhibit</a><a href={pr(27)} target="_blank" rel="noreferrer">Integration PR ↗</a><a href={`${REPO}/blob/main/data/aviation-reliability/external.json`} target="_blank" rel="noreferrer">Dated check ↗</a></div>
         </article>
         <article class="method-evidence-card">
           <div class="method-card-top"><span>Conversational BI</span><span>Benchmark run</span></div>
           <h3>Ask the Ledger</h3>
           <p>The best of {pageRuns.length} model runs on the {bestTotal} page questions answered <strong>{bestRight} of {bestTotal}</strong> right on all four synthetic ledgers. Adversarial testing found two queries that got past the live box's SQL check, one returning every row and one that never stops; <a href={pr(30)} target="_blank" rel="noreferrer">PR #30 ↗</a> closed both. <a href={pr(31)} target="_blank" rel="noreferrer">PR #31 ↗</a> made the benchmark a repeatable run.</p>
           <p class="method-card-limit"><strong>Shows:</strong> conversational BI, model evaluation and SQL guardrails.</p>
-          <div class="method-card-links"><a href="/lab/ask-the-ledger" aria-label="Open the Ask the Ledger exhibit">Open exhibit</a><a href={pr(30)} target="_blank" rel="noreferrer">Validator fix ↗</a><a href={pr(31)} target="_blank" rel="noreferrer">Benchmark run ↗</a></div>
+          <div class="method-card-links"><a href="/lab/ask-the-ledger" aria-label="Open exhibit: Ask the Ledger">Open exhibit</a><a href={pr(30)} target="_blank" rel="noreferrer">Validator fix ↗</a><a href={pr(31)} target="_blank" rel="noreferrer">Benchmark run ↗</a></div>
         </article>
       </div>
-      <p class="method-all-exhibits"><a class="text-link" href="/lab">All {inWords(exhibitCount)} exhibits in the Lab →</a></p>
+      <p class="method-all-exhibits"><a class="text-link" href="/#work">All the work, by subject →</a></p>
     </section>
 
     <section class="method-lessons" aria-labelledby="limits-heading">
@@ -191,7 +186,7 @@ const inWords = (n: number) => WORDS[n] ?? String(n);
         <h3>What this demonstrates.</h3>
         <p>How I run AI-assisted delivery: frame the problem, set the guardrails, read the evidence and decide what ships.</p>
       </div>
-      <div class="method-next"><div><span class="eyebrow">Back to the work</span><h3>See what the system has shipped.</h3></div><a class="button primary" href="/lab">Explore the Lab</a></div>
+      <div class="method-next"><div><span class="eyebrow">Back to the work</span><h3>See what the system has shipped.</h3></div><a class="button primary" href="/#work">See the work</a></div>
     </section>
   </main>
 </Base>

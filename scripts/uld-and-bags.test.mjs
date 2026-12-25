@@ -162,7 +162,6 @@ test('the ULD page: the counts it states, its credits and its outcome', () => {
   assert.ok(text.includes(`needs ${economy.needed} economy ULDs and ${mixed.needed} mixed`));
   assert.ok(text.includes(`it has ${economy.registered} economy and ${mixed.registered} mixed`));
   assert.ok(text.includes(`economy ${gapText(economy)} and mixed ${gapText(mixed)}`));
-  assert.deepEqual(record('uld-planning').artifact.panel.rows.map((r) => r.value), [String(economy.registered), String(mixed.registered)]);
   assert.match(text, /ULDs \(unit load devices, the containers loaded into the aircraft\)/);
   assert.match(text, /The pool and the slots filled in ahead of time were my ideas\. Dragging a ULD onto its slot was the business’s\./);
   // The plan is a count by class. Which ULD fills a slot is the team leader's call, on the floor.
@@ -240,7 +239,6 @@ test('the script shows one view at a time, starting with the stages', () => {
 test('the bags-at-risk page: its counts, who did the analysis, and how far the screen got', () => {
   const text = words(bags.page);
   assert.ok(text.includes(`${flights.length} rows to read`) && text.includes(`${STAGES.length} stages to compare`));
-  assert.deepEqual(record('bags-at-risk').artifact.panel.rows.map((r) => r.value), [`${flights.length} rows`, `${STAGES.length} stages`]);
   assert.match(text, /It is a simplification: a usual time says nothing about today’s queue\./);
   assert.match(text, /A dnata analyst pulled a sample of bag journeys, and we worked through the travel times together in Excel/);
   assert.match(text, /The business approved it in July 2025, and it was demoed in September\./);
@@ -316,7 +314,6 @@ test('the flight status page: its counts, my part and how far the screen got', (
   const text = words(flight.page);
   const shown = countAt(FLIGHT_BAGS, MOMENTS[FIRST_SHOWN]);
   assert.equal(shown.notLoaded, 6);
-  assert.deepEqual(record('flight-status').artifact.panel.rows.map((r) => r.value), [String(shown.ground), String(shown.system), String(shown.carousel)]);
   assert.equal(shown.air, 0);
   assert.equal(countAt(FLIGHT_BAGS, '15:05').system, 1);
   assert.match(text, /By 15:05 one bag is still in the baggage system, 20 minutes before departure/);

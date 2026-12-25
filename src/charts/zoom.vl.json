@@ -7,19 +7,19 @@
    "top": 10,
    "bottom": 6
   },
-  "font": "Inter, \"Helvetica Neue\", Arial, sans-serif",
+  "font": "B612, \"Helvetica Neue\", Arial, sans-serif",
   "view": {
    "stroke": null
   },
   "axis": {
-   "labelFont": "\"IBM Plex Mono\", Menlo, Consolas, monospace",
+   "labelFont": "B612, \"Helvetica Neue\", Arial, sans-serif",
    "labelFontSize": 12,
    "labelColor": "#5a5f5c",
-   "titleFont": "Inter, \"Helvetica Neue\", Arial, sans-serif",
+   "titleFont": "B612, \"Helvetica Neue\", Arial, sans-serif",
    "titleFontSize": 12,
    "titleFontWeight": 400,
    "titleColor": "#5a5f5c",
-   "gridColor": "#d5d8d6",
+   "gridColor": "#d8d8d3",
    "gridWidth": 1,
    "domainColor": "#5a5f5c",
    "tickColor": "#5a5f5c",
@@ -41,9 +41,9 @@
    "labelPadding": 6
   },
   "header": {
-   "labelFont": "Inter, \"Helvetica Neue\", Arial, sans-serif",
+   "labelFont": "B612, \"Helvetica Neue\", Arial, sans-serif",
    "labelFontSize": 12,
-   "labelFontWeight": 600,
+   "labelFontWeight": 700,
    "labelColor": "#191919",
    "labelAnchor": "start",
    "labelAngle": 0,
@@ -64,7 +64,7 @@
    "color": "#191919",
    "filled": true,
    "size": 64,
-   "stroke": "#ffffff",
+   "stroke": "#fbfaf7",
    "strokeWidth": 2,
    "opacity": 1
   },
@@ -80,22 +80,22 @@
    "color": "#191919"
   },
   "text": {
-   "font": "Inter, \"Helvetica Neue\", Arial, sans-serif",
+   "font": "B612, \"Helvetica Neue\", Arial, sans-serif",
    "fontSize": 12,
    "color": "#191919"
   },
   "range": {
    "category": [
     "#191919",
-    "#a62c16",
+    "#d23e20",
     "#5a5f5c"
    ]
   },
   "legend": {
-   "labelFont": "Inter, \"Helvetica Neue\", Arial, sans-serif",
+   "labelFont": "B612, \"Helvetica Neue\", Arial, sans-serif",
    "labelFontSize": 12,
    "labelColor": "#191919",
-   "titleFont": "Inter, \"Helvetica Neue\", Arial, sans-serif",
+   "titleFont": "B612, \"Helvetica Neue\", Arial, sans-serif",
    "titleFontSize": 12,
    "titleColor": "#5a5f5c",
    "titleFontWeight": 400,
@@ -103,9 +103,9 @@
    "symbolStrokeWidth": 2
   },
   "title": {
-   "font": "Inter, \"Helvetica Neue\", Arial, sans-serif",
+   "font": "B612, \"Helvetica Neue\", Arial, sans-serif",
    "fontSize": 15,
-   "fontWeight": 600,
+   "fontWeight": 700,
    "color": "#191919",
    "anchor": "start"
   }
@@ -193,9 +193,9 @@
        "muted"
       ],
       "range": [
-       "#d5d8d6",
+       "#d8d8d3",
        "#191919",
-       "#d5d8d6"
+       "#d8d8d3"
       ]
      },
      "type": "nominal"
@@ -203,9 +203,9 @@
     "stroke": {
      "condition": {
       "test": "datum.key === active",
-      "value": "#a62c16"
+      "value": "#d23e20"
      },
-     "value": "#ffffff"
+     "value": "#fbfaf7"
     },
     "strokeWidth": {
      "condition": {
@@ -249,7 +249,7 @@
     "aria": false,
     "baseline": "middle",
     "dy": -23.0,
-    "fontWeight": 600
+    "fontWeight": 700
    },
    "encoding": {
     "text": {
@@ -282,7 +282,7 @@
     "aria": false,
     "baseline": "middle",
     "dy": -23.0,
-    "fontWeight": 600
+    "fontWeight": 700
    },
    "encoding": {
     "text": {
@@ -318,7 +318,7 @@
     "aria": false,
     "baseline": "middle",
     "dy": 23.0,
-    "fontWeight": 600
+    "fontWeight": 700
    },
    "encoding": {
     "text": {
@@ -351,7 +351,7 @@
     "aria": false,
     "baseline": "middle",
     "dy": 23.0,
-    "fontWeight": 600
+    "fontWeight": 700
    },
    "encoding": {
     "text": {
