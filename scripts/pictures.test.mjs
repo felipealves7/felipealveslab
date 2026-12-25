@@ -269,7 +269,11 @@ test('runways: six dots at zero, and one line for every 400 runways, to one scal
   const [year, month, day] = lengths.listed.split('-').map(Number);
   const listed = `${day} ${['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'][month - 1]}`;
   assert.ok(md.includes(`caption: "One line for every ${lengths.every} runways, to one scale. OurAirports, ${listed} ${year}"`));
-  assert.ok(md.includes(`Every runway with a length on the list of ${listed}, ${(lengths.runways - lengths.unknown - lengths.zero).toLocaleString('en-GB')} of them, sorted by length, with one line for every ${lengths.every}. The six at zero are drawn on their own, and ${lengths.unknown} have no length at all.`));
+  // The list grows between the last check and the day the lengths were saved, and the page says by how many.
+  const n = (v) => v.toLocaleString('en-GB');
+  assert.equal(lengths.runways - run.rows.runways, 4);
+  assert.ok(run.runDate.startsWith('2026-12-21'));
+  assert.ok(md.includes(`It uses the list of ${listed}, four runways longer than the one checked on the 21st: ${n(lengths.runways)} in all. The ${n(lengths.runways - lengths.unknown - lengths.zero)} with a length are sorted by it, with one line for every ${lengths.every}. The six at zero are drawn on their own, and ${lengths.unknown} have no length at all.`));
 });
 
 test('notices: a dot for each notice of the week, and an orange one for each tender a customer could bid on', () => {

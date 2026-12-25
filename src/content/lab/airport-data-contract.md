@@ -61,7 +61,7 @@ Replay a saved run step by step: where the data comes from, how it is fetched an
 
 I wrote the rules down first, then ran the pipeline on the real files and on copies I broke on purpose. Each break has to fail exactly the rules it should.
 
-**Data.** Three files from [OurAirports](https://ourairports.com/data/): airports, runways and countries. They are downloaded from `davidmegginson.github.io/ourairports-data`, the published copy of the [ourairports-data repository](https://github.com/davidmegginson/ourairports-data). The data page says the files are updated every night and released to the Public Domain, with no guarantee of accuracy.
+**Data.** Three files from [OurAirports](https://ourairports.com/data/): airports, runways and countries. They are downloaded from `davidmegginson.github.io/ourairports-data`, the copy OurAirports publishes on GitHub. The data page says the files are updated every night and released to the Public Domain, with no guarantee of accuracy.
 
 **Results.**
 
@@ -71,7 +71,7 @@ I wrote the rules down first, then ran the pipeline on the real files and on cop
 
 **The weekly job.** It is set on GitHub Actions for Mondays at 03:17 UTC, and runs after each change to the pipeline. GitHub starts it when it has room: so far, between 10:51 and 19:37 UTC. It saves every run, passed or failed, on the `airport-runs` branch. This page reads that branch, and falls back to the copy saved with the page. The log above says how long ago the last pass was, worked out in your browser, and that a check is overdue once it is more than 8 days old.
 
-**The picture.** Every runway with a length on the list of 25 December, 49,587 of them, sorted by length, with one line for every 400. The six at zero are drawn on their own, and 366 have no length at all. `pipelines/airport-contract/lengths.mjs` makes the file behind it.
+**The picture.** It uses the list of 25 December, four runways longer than the one checked on the 21st: 49,959 in all. The 49,587 with a length are sorted by it, with one line for every 400. The six at zero are drawn on their own, and 366 have no length at all. `pipelines/airport-contract/lengths.mjs` makes the file behind it.
 
 **Tests.** 40 tests: 22 for the pipeline, the breaks and the runway lengths, 18 for the figures and sentences on this page, pinned to the saved runs.
 
