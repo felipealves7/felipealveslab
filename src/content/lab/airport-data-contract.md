@@ -96,6 +96,7 @@ I wrote the rules down first, then ran the pipeline on the real files and on cop
 - First version: pull request https://github.com/felipealves7/felipealveslab/pull/11
 - The replay and the weekly job: pull request https://github.com/felipealves7/felipealveslab/pull/24
 - The check chart in Altair (`charts/checks.py`): pull request https://github.com/felipealves7/felipealveslab/pull/79
+- The picture and the log: pull request https://github.com/felipealves7/felipealveslab/pull/133
 - Plain Node with no dependencies. Three files this size don't need dlt, DuckDB and dbt.
 - Code: `pipelines/airport-contract/` and `src/lib/airport/`. Saved runs: `data/airport-contract/`, and the `airport-runs` branch for the weekly runs. Tests: `pipelines/airport-contract/*.test.mjs` and `scripts/airport-page.test.mjs`.
 - Running cost: US$0 a month. The weekly job runs on GitHub's standard runners, which are [free for public repositories](https://docs.github.com/en/billing/concepts/product-billing/github-actions). The page reads saved files from GitHub and from this site.

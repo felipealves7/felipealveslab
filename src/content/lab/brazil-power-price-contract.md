@@ -120,7 +120,7 @@ Six yearly CSV files from CCEE's [PLD_HORARIO dataset](https://dadosabertos.ccee
 
 ## How it was built
 
-- Pull request: https://github.com/felipealves7/felipealveslab/pull/49. The daily price chart in Altair: https://github.com/felipealves7/felipealveslab/pull/78
+- Pull request: https://github.com/felipealves7/felipealveslab/pull/49. The daily price chart in Altair: https://github.com/felipealves7/felipealveslab/pull/78. The picture of the days: https://github.com/felipealves7/felipealveslab/pull/133
 - Plain Node with no dependencies, as in the [airport pipeline](/lab/airport-data-contract). Six files this size don't need dlt, DuckDB and dbt.
 - Code: `pipelines/ccee-pld/` and `public/js/pld-explorer.js`. Chart: `charts/pld_daily.py` in Altair, with the site's chart theme in `charts/theme.py`, drawn by `src/lib/charts/`. Saved runs and figures: `data/ccee-pld/`. Raw files: `data/ccee-pld-horario/`. Tests: `pipelines/ccee-pld/pld.test.mjs` and `scripts/pld-page.test.mjs`.
 - Running cost: US$0 a month. No scheduled job and no live service.

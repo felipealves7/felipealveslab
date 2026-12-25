@@ -286,7 +286,7 @@ I tuned its instructions on these same questions, so read 69 as its score on fam
 
 - **The picture** is drawn in plain JavaScript on a canvas (`public/js/story.js` and `public/js/story-weekend.js`), with no library and nothing fetched. Without JavaScript, the page shows a still of it and the same words.
 - **The numbers:** `pipelines/power-lockdown/` in plain Node, and `pipelines/semantic-layer/models/power_lockdown/` in dbt with MetricFlow on DuckDB. The chart of the four regions is `charts/power_lockdown.py` in Altair, drawn by `src/lib/charts/power.mjs`. Data and results are in `data/power-lockdown/`.
-- **Pull requests:** the data, the model and the first page, https://github.com/felipealves7/felipealveslab/pull/88 (brief: https://github.com/felipealves7/felipealveslab/issues/86). Ask this lab, https://github.com/felipealves7/felipealveslab/pull/127 and https://github.com/felipealves7/felipealveslab/pull/130.
+- **Pull requests:** the data, the model and the first page, https://github.com/felipealves7/felipealveslab/pull/88 (brief: https://github.com/felipealves7/felipealveslab/issues/86). Ask this lab, https://github.com/felipealves7/felipealveslab/pull/127 and https://github.com/felipealves7/felipealveslab/pull/130. The story and its picture, https://github.com/felipealves7/felipealveslab/pull/133.
 - **Ask this lab:** `pipelines/ask-the-lab/`, Qwen 3.8 27B on Cloudflare Workers AI for reading the question, and Cloudflare D1 for the figures.
 - **Running cost:** US$0 a month. The page, the dbt docs and the recorded answers are files served with the site. The live box runs on free tiers and stops at 50 questions a day.
 

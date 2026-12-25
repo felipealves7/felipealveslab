@@ -232,6 +232,7 @@ I asked the same 40 questions of the same model with four sets of tools, three t
 
 - Pull request: https://github.com/felipealves7/felipealveslab/pull/6
 - December benchmark, pull requests: https://github.com/felipealves7/felipealveslab/pull/83 (the semantic layer and the four setups), https://github.com/felipealves7/felipealveslab/pull/99 (setup D's official series), https://github.com/felipealves7/felipealveslab/pull/101 (the public questions, their keys and the sealed set), https://github.com/felipealves7/felipealveslab/pull/112 (setup B's direct web calls), https://github.com/felipealves7/felipealveslab/pull/113 (Brazil named in three questions), https://github.com/felipealves7/felipealveslab/pull/114 (the D07 and D09 word lists) and the results, https://github.com/felipealves7/felipealveslab/pull/115.
+- The picture and the pairs of answers, pull request: https://github.com/felipealves7/felipealveslab/pull/133
 - December run: GitHub Actions, workflow `ask-benchmark`, runs 5 to 8, 10 and 11, on 4 December 2026. Code: `pipelines/ask-benchmark/` and `pipelines/semantic-layer/`. Saved answers and scores: `data/ask-benchmark/2026-12/`. Tests: `pipelines/ask-benchmark/test_*.py`.
 - December running cost: US$2.94 at list price for the 480 answers, and US$5.44 for the day with two one-question tests and setup B's first run, which the rerun replaced. The cap was US$20.
 - Live box (issue #12), pull request: https://github.com/felipealves7/felipealveslab/pull/13
