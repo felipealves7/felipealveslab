@@ -55,6 +55,7 @@ test('its facts are the Work cases’ and the Lab’s, in the site’s words', (
   const risk = record('risk-analysis');
   assert.equal(figureText(baggage.result), 'First release live · core reconciliation');
   assert.ok(text.includes('core reconciliation that went live first') && text.includes('five-year roadmap'));
+  assert.ok(text.includes('that went live first and now covers every bag at DXB'), 'what the first release covers today');
   // The scale is the airport's count for the year the first release went live, worded as the airport's.
   assert.ok(read('src/pages/work/aviation-platform.astro').includes('86.75M bags through DXB in 2025') && text.includes('DXB, which handled 86.75M bags in 2025'));
   // The airline's on-time rate describes its whole operation, not this release, so neither states it.
@@ -68,6 +69,9 @@ test('its facts are the Work cases’ and the Lab’s, in the site’s words', (
   const comparison = 'against the previous 12-month average';
   assert.ok(risk.result.label.endsWith(comparison) && text.includes(comparison));
   const sentences = text.split(/(?<=[.;])\s+/);
+  // The market's size when the framework went live (Abraceel, September 2022) is the market's, never the count monitored.
+  assert.ok(sentences.some((s) => /in a market of more than 480 power traders\.$/.test(s)), 'the market at launch');
+  for (const s of sentences.filter((s) => /480 power traders/.test(s))) assert.doesNotMatch(s, /32%|monitored/, s);
   // Measured once, in the framework's first month of operation, and the CV says so.
   assert.ok(sentences.some((s) => /^In its first month of operation, leverage across the monitored traders fell 32%/.test(s)), 'the fall and its month');
   for (const s of sentences.filter((s) => /32%/.test(s))) assert.doesNotMatch(s, /\bLed\b|reduc/i, s);
