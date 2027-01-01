@@ -58,7 +58,7 @@ Nothing reaches the live site unless Felipe merges it.
 
 | Agent | Starts when | Output | Never |
 | --- | --- | --- | --- |
-| Scout | Monthly: the first Monday on or after the 15th | One brief for next month's lab with the ways to build it, a status comment on this month's, and a stack review each quarter | Writes code |
+| Scout | The first Monday on or after the 15th, each month | One brief for next month's lab, when the calendar has one, with the ways to build it, a status comment on this month's, and a stack review every four months | Writes code |
 | Builder | Felipe labels a proposal or a `maintenance` issue `go` | One pull request on a `claude/` branch | Merges |
 | Critic | A pull request opens from a `claude/` branch | One review comment; label `blocked` only for a problem a person must fix (see `critic.md`) | Edits code |
 | Keeper | Weekly, Thursday | Small fix pull requests, or one `maintenance` issue | Changes published conclusions |
@@ -78,7 +78,7 @@ Everything an agent opens carries the label `agent-built`.
 - `scripts/`: repository checks run by CI.
 - `interests.yml`: what Felipe cares about; steers the Scout.
 - `stack-radar.yml`: the tools and approaches the Lab adopts, trials, assesses and holds; the
-  Builder adds what each lab used and the Scout reviews it each quarter.
+  Builder adds what each lab used and the Scout reviews it every four months.
 
 ## House style for labs
 
@@ -306,8 +306,8 @@ British or American spelling is fine; be consistent within a page.
 ## Budget and cadence
 
 Free tiers first. Anything paid states its monthly cost and has a hard cap.
-One new lab a month on alternating tracks: The Human Variable in even months, a career lab in odd
-months (`tracks` and `calendar` in `interests.yml`). A lab ships by the last day of its month; when
-it runs late, cut scope and keep the date. The next lab starts after the current one ships.
+One new lab every two months, in even months, on the track its entry names (`calendar` in
+`interests.yml`). A lab ships by the last day of its month; when it runs late, cut scope and keep the
+date. The next lab starts after the current one ships.
 Felipe's `go` starts each lab, and `maintenance` issues are built when approved.
 Prefer established, well-documented tools unless a newer one is the point of the experiment.

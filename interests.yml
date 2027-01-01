@@ -6,9 +6,9 @@ purpose: >
   worlds around one idea, tests it against a shock, and, where it earns one, ends in a panel that
   answers questions about the joined data. Credibility over volume.
 
-tracks:              # one new lab a month, alternating
-  human_variable: even months (December, February, April, June, August, October)
-  career: odd months (January, March, May, July, September, November)
+tracks:              # one new lab every two months, in even months; each calendar entry names its track
+  human_variable: questions about people
+  career: questions from the industries Felipe works in
 
 lanes:               # target mix of accepted career labs over time
   data_engineering: 50
@@ -16,13 +16,13 @@ lanes:               # target mix of accepted career labs over time
   wildcard: 25
 
 cadence:
-  new_labs_per_month: 1
-  brief: first Monday on or after the 15th, for next month's lab
+  new_labs: one every two months, in even months
+  brief: first Monday on or after the 15th of the month before
   ship_by: last day of the month; cut scope, keep the date
   next_lab_starts: after the current lab ships
-  stack_review: in the briefs written in February, May, August and November (stack-radar.yml)
+  stack_review: in the briefs written in March, July and November (stack-radar.yml)
 
-human_variable:          # the psychology series, in even months
+human_variable:          # the psychology series
   name: The Human Variable
   about: questions about human behaviour, tested on public data about many people, with stated limits
   voice: Felipe's first person, in every section
@@ -40,7 +40,7 @@ human_variable:          # the psychology series, in even months
     - Stoicism (Epictetus), Aristotle and Martin Buber
     - beginner's mind
 
-calendar:                # one entry per month; the Scout briefs each entry as written
+calendar:                # one entry per lab; the Scout briefs each entry as written, and months without one have no lab
   # References and figures in the notes are pointers, not verified claims. The Scout and the
   # Builder open each one before any figure reaches a page (CLAUDE.md rule 3).
   - month: 2026-12
@@ -72,13 +72,17 @@ calendar:                # one entry per month; the Scout briefs each entry as w
       answer changes between hours, days and quarters.
   - month: 2027-02
     track: human_variable
-    question: "Did an app revive a language? Esperanto and the Duolingo courses"
+    question: "Is GTA VI the greatest entertainment launch in history?"
     notes: >
-      Wikipedia pageviews and edits (the Esperanto edition, and Esperanto articles in other
-      editions), search interest, and the launch dates of Duolingo's Esperanto courses for each
-      source language as staggered shocks. Human question: does gamified learning create lasting
-      interest or a spike that fades? Check each source's licence and the launch dates.
-  - month: 2027-03
+      One launch, four rulers, against the launches it has to beat (Avengers: Endgame and Doomsday,
+      Star Wars: The Force Awakens, the last Harry Potter book, Squid Game, GTA V). Money: publisher
+      and studio figures, with who estimated each one. People: copies, tickets and players. Hours:
+      Sony's play time for the first four days, Netflix's hours viewed. Curiosity: Wikipedia's daily
+      page views by article and by country (CC0), the one ruler that measures every launch the same
+      way. The shock is 19 November 2026. Daily life is one more data point: England's pupil
+      attendance, daily and by council (Open Government Licence v3.0), with primary pupils as the
+      group the launch should have missed. Shows how the winner changes with the ruler.
+  - month: 2027-04
     track: career
     lane: data_engineering
     question: "What moves Dubai property: planes, oil or rules?"
@@ -86,24 +90,18 @@ calendar:                # one entry per month; the Scout briefs each entry as w
       Dubai Land Department transactions by area and day (licence and access to check), airport
       passenger numbers, the Brent oil price, and the dates of visa and residency rule changes as
       shocks. Candidate for an Ask this lab panel.
-  - month: 2027-04
-    track: human_variable
-    question: "Do markets have moods? Sunshine and stock returns"
-    notes: >
-      Daily weather at stock-exchange cities (NOAA) against daily index returns (licence to
-      check). Replicates Hirshleifer and Shumway (Journal of Finance 2003; not verified) and tests
-      whether the effect faded after it was published.
-  - month: 2027-05
+  - month: 2027-06
     track: career
-    lane: conversational_bi_and_evaluation
-    question: "The heat penalty: do hot days delay flights?"
+    lane: data_engineering
+    question: "The halftime kettle: does Brazil's grid feel World Cup matches?"
     notes: >
-      US BTS on-time data (extends /lab/aviation-reliability) joined to hourly airport weather
-      (NOAA), with heat waves as shocks. Ends in an Ask this lab panel on the joined flights and
-      weather data, with benchmark questions whose answer changes between hours and months.
+      Brazil's hourly power load (ONS open data, CC BY; finer series to check) joined to the dates,
+      kickoffs and half-times of Brazil's matches from 2010 to 2026. Each match is a shock with a
+      timetable, and the same weekday and hour in the weeks around it is the comparison. Shows how
+      the answer changes between minutes, hours and days.
 
 ideas:                   # backlog for months after the calendar, and for second candidates
-  - "The halftime kettle: does Brazil's grid feel World Cup matches? (ONS load at its finest grain, match timelines)"
+  - "The heat penalty: do hot days delay flights? (US BTS on-time data, NOAA hourly airport weather)"
   - "Helmet laws: what happens when a state repeals one? (FARS, law change dates)"
   - "Who gets adopted, and when? Shelter dogs and the 2020 adoption boom (Austin Animal Center open data)"
   - "What did New York's congestion charge change? (TLC trip records, MTA ridership, traffic speeds)"

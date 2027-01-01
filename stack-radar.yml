@@ -1,7 +1,7 @@
 # stack-radar.yml: the tools and approaches the Lab uses, trials and avoids.
 # adopt: the default. trial: use in the next lab it fits. assess: watch, test small. hold: avoid for now.
 # The Builder adds what each lab used, with its pull request as evidence. The Scout proposes ring
-# moves each quarter (interests.yml cadence.stack_review); Felipe approves them with the brief's go.
+# moves every four months (interests.yml cadence.stack_review); Felipe approves them with the brief's go.
 reviewed: 2026-11-28
 
 adopt:
