@@ -9,13 +9,16 @@ import StoryPower from './StoryPower.astro';
 import StoryClock from './StoryClock.astro';
 import StoryWeekend from './StoryWeekend.astro';
 import StoryBalance from './StoryBalance.astro';
+import StoryGsf from './StoryGsf.astro';
 import { sentenceLines } from '../lib/lab/story.mjs';
 
 interface Props {
   slug: string;
   title: string;
+  /** What the story is about in the field's own words, on a small line above the title. */
+  subject?: string;
   /** Which picture: the name of the story's script in public/js. */
-  script: 'story-power' | 'story-clock' | 'story-weekend' | 'story-balance';
+  script: 'story-power' | 'story-clock' | 'story-weekend' | 'story-balance' | 'story-gsf';
   /** The picture in words, and its still. */
   description: string;
   still: string;
@@ -25,7 +28,7 @@ interface Props {
   skills?: string;
 }
 
-const { slug, title, script, description, still, story, skills } = Astro.props;
+const { slug, title, subject, script, description, still, story, skills } = Astro.props;
 const last = story.steps.length - 1;
 // Two steps change as the page moves: the year or the day, while they go by, and the reader's own, at the end.
 const steps = story.steps.map(({ line, note }, i) => ({
@@ -38,7 +41,7 @@ const steps = story.steps.map(({ line, note }, i) => ({
   <section class:list={['story', `${script}-scene`]} id="story" aria-label="The story">
     <div class="story-stage" id="story-stage">
       <canvas class="story-canvas" id="story-canvas" role="img" aria-label={description}></canvas>
-      <div class="story-step is-on"><h1>{sentenceLines(title).map((s, i) => <Fragment>{i > 0 && ' '}<span>{s}</span></Fragment>)}</h1></div>
+      <div class="story-step is-on">{subject && <p class="story-subject">{subject}</p>}<h1>{sentenceLines(title).map((s, i) => <Fragment>{i > 0 && ' '}<span>{s}</span></Fragment>)}</h1></div>
       <div class="story-still"><Fragment set:html={still} /></div>
       <p class="story-caption" id="story-caption"><Fragment set:html={story.caption} /></p>
       {steps.map((s) => (
@@ -51,6 +54,7 @@ const steps = story.steps.map(({ line, note }, i) => ({
       {script === 'story-clock' && <StoryClock />}
       {script === 'story-weekend' && <StoryWeekend />}
       {script === 'story-balance' && <StoryBalance />}
+      {script === 'story-gsf' && <StoryGsf />}
     </div>
   </section>
   <div class="story-rest">

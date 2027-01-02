@@ -19,7 +19,7 @@ const lab = defineCollection({
     series: z.enum(['human-variable']).optional(),
     format: z.enum(['story', 'short']).optional(),
     // On a short page: the work's professional name, above the title, what its picture's data is, up to four facts
-    // beside the words, and where its code is.
+    // beside the words, and where its code is. A story may have the line above its title too.
     subject: z.string().min(5).max(60).optional(),
     caption: z.string().min(10).max(140).optional(),
     facts: z.array(z.tuple([z.string().min(2).max(14), z.string().min(3).max(140)])).max(4).optional(),

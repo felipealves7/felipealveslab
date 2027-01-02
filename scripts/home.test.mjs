@@ -129,7 +129,6 @@ test('every number in the lines is on the piece’s page or in its saved data', 
   const scheduled = rows.reduce((n, r) => n + Number(r[head.findIndex((h) => /scheduled/.test(h))]), 0);
   assert.match(line('aviation-reliability').how, new RegExp(`${(scheduled / 1e6).toFixed(1).replace('.', '\\.')} million US flights`));
 
-  assert.match(line('airport-data-contract').how, new RegExp(`^${json('data/airport-contract/results.json').runs.at(-1).checks.length} rules`));
   assert.match(line('sinalvo').how, /^A week of tests on 360,217 public notices/);
   assert.equal(json('data/sinalvo/figures.json').pncp90.total ?? 360217, 360217);
   assert.match(pageOf('sinalvo'), /360,217/);
@@ -171,7 +170,7 @@ test('two ways on from every piece: the next in its subject and the first of ano
   const on = (slug) => waysOn(slug, cards).flatMap((g) => g.pieces.map((p) => p.slug));
   assert.deepEqual(on('aviation-platform'), ['aviation-reliability', 'risk-analysis'], 'the hub lists its parts itself');
   assert.deepEqual(on('baggage-discovery'), ['uld-planning', 'risk-analysis']);
-  assert.deepEqual(on('airport-data-contract'), ['aviation-platform', 'risk-analysis'], 'after the last comes the first');
+  assert.deepEqual(on('airport-data-contract'), ['aviation-reliability', 'risk-analysis'], 'back to the page that links it');
   assert.deepEqual(on('brazil-power-price-contract'), ['brazil-power-lunch-and-dinner', 'finance-forecasting'], 'back to the page that links it');
   assert.deepEqual(on('spring-clock-change-road-deaths'), ['aviation-platform', 'risk-analysis'], 'a subject with one piece opens two others');
   assert.throws(() => waysOn('no-such-piece', cards), /src\/data\/home\.ts has no piece "no-such-piece"/);
@@ -198,7 +197,7 @@ test('every piece has its drawing and every subject a large one: ink for everyth
 });
 
 test('the small drawings show the saved results', () => {
-  const { flights, lengths, scores, figures, lockdown, power } = homeData();
+  const { flights, scores, figures, lockdown, power } = homeData();
   // Flights: a dot for every 40,000 that landed, standing on the ruler, and for every 40,000 cancelled, lying under it.
   const pile = balance(flights), last = flights.years[2026], dots = (cls) => [...pile.matchAll(new RegExp(`<circle class="${cls}" cx="([\\d.]+)" cy="([\\d.]+)"`, 'g'))].map(([, cx, cy]) => [Number(cx), Number(cy)]);
   const [landed, cancelled] = [dots('d-dot'), dots('d-one-dot')], ruler = Number(/M3 (\d+)H117/.exec(pile)[1]);
@@ -207,7 +206,8 @@ test('the small drawings show the saved results', () => {
   // The point it rests on stands at the average, on the same ruler as the dots.
   const point = Number(/class="d-dot" d="M([\d.]+) /.exec(pile)[1]);
   assert.ok(Math.abs((point - 4) / (112 / 252) - 60 - last.delaySum / last.landed) < 0.2);
-  // Runways: a dot for each one listed as zero feet long, and lengths to one scale.
+  // Runways, on the share picture of its page: a dot for each one listed as zero feet long, and lengths to one scale.
+  const lengths = json('data/airport-contract/runway-lengths.json');
   assert.equal(count(runways(lengths), 'class="d-one-dot"'), lengths.zero);
   // The exam: 60 answers, six of them right.
   const answers = exam({ right: 6, of: 60 });

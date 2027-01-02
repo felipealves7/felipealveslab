@@ -1,0 +1,28 @@
+---
+// On the picture of /lab/brazil-gsf: the line's name, a percentage for each glass and its year, the water that never became
+// power, the MW the reader's dam has to buy, the first and the last dam on the river and the one that holds its water, what
+// eight dams made and the share they all get, the hours under the day and what its outline is, the years under the money, and
+// the reader's handle, how many MW to sell ahead. public/js/story-gsf.js moves them.
+import data from '../../data/brazil-gsf/story.json';
+
+const { years, dam, pool, river } = data;
+const drought = years.find((y) => y.year === 2021)!;
+---
+<div class="story-line-name" id="story-line-name" aria-hidden="true"><span>100%: all they may sell</span><span>you sold 100 MW</span><span>average year: R${Math.round(dam.average)}M</span></div>
+<div class="story-numbers" id="story-numbers" aria-hidden="true">{years.map((y) => <span>{Math.round(y.delivered)}%</span>)}</div>
+<div class="story-came" id="story-came" aria-hidden="true">{years.map((y) => <span>{Math.round(y.orange)}%</span>)}</div>
+<div class="story-gap" id="story-gap" aria-hidden="true"><span>{100 - Math.round(drought.delivered)} MW to buy</span></div>
+<div class="story-was" id="story-was" aria-hidden="true"><span>black line:<br />until 2019</span></div>
+<div class="story-river" id="story-river" aria-hidden="true"><span>Camargos, {Math.round(river[0].level)} m above the sea</span><span>Itaipu, {Math.round(river.at(-1)!.level)} m</span><span>holds its water back</span><span>yours</span></div>
+<div class="story-pot" id="story-pot" aria-hidden="true"><span>what {pool.dams.length} dams made in 2021</span><span>what every owner gets</span><span>GSF: {Math.round(pool.credited)}%</span></div>
+<div class="story-months" id="story-months" aria-hidden="true">{years.map((y) => <span>{y.year}</span>)}</div>
+<div class="story-axis" id="story-axis" aria-hidden="true"><span>4 am</span><span>noon</span><span>8 pm</span></div>
+<div class="story-names" id="story-names" aria-hidden="true">{dam.years.map((y) => <span>’{String(y).slice(2)}</span>)}</div>
+<div class="story-tag" id="story-tag" aria-hidden="true"><b></b><i></i></div>
+<div class="story-marks" id="story-marks" aria-hidden="true"><span></span><span></span></div>
+<div class="story-controls" id="story-controls">
+  <div class="story-slider story-slider--line">
+    <input type="range" id="story-sold" min="0" max="100" step="1" value="100" aria-label="How many of your 100 MW you sell ahead" />
+    <div class="story-ticks" aria-hidden="true"><span style="left:0">sell 0 MW</span><span style="left:50%;transform:translateX(-50%)">50 MW</span><span style="right:0">100 MW</span></div>
+  </div>
+</div>

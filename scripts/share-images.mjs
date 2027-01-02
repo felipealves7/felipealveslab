@@ -14,7 +14,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chrome } from './chrome.mjs';
 import { frontMatter } from './front-matter.mjs';
 import { headline, siteCards } from '../src/lib/records.mjs';
-import { homePictures } from '../src/lib/home/pictures.mjs';
+import { homePictures, runways } from '../src/lib/home/pictures.mjs';
 import { homeSubjects } from '../src/lib/home/subjects.mjs';
 import { land } from '../src/lib/home/land.mjs';
 import { VIEW_BOX, NAME, TAG } from '../src/lib/wordmark.mjs';
@@ -77,7 +77,7 @@ export function sharePages() {
   const entries = readdirSync(join(root, 'src/content/lab')).filter((f) => /^[^_].*\.md$/.test(f)).map((f) => ({ id: f.slice(0, -3), data: frontMatter(read(`src/content/lab/${f}`)).data }));
   const cards = siteCards(entries);
   const titles = { ...Object.fromEntries(cards.map((c) => [c.slug, headline(c.title)])), ...Object.fromEntries(homeSubjects(cards).flatMap((s) => s.pieces.map((p) => [p.slug, p.title]))) };
-  const drawings = { ...homePictures().small, 'brazil-power-price-contract': zero(json('data/ccee-pld/days-2025.json')).phone() };
+  const drawings = { ...homePictures().small, 'brazil-power-price-contract': zero(json('data/ccee-pld/days-2025.json')).phone(), 'airport-data-contract': runways(json('data/airport-contract/runway-lengths.json')) };
   const pages = Object.fromEntries(cards.map(({ slug }) => [slug, page(titles[slug], `<div class="entry">${drawings[slug]}</div>`)]));
   const across = (slug, picture, cls = '') => { pages[slug] = page(titles[slug], picture, `<main class="across${cls}">`); };
   across('brazil-lockdown-power-load', weekend.share(json('data/power-lockdown/story.json')));

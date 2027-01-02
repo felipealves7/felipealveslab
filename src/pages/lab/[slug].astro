@@ -43,6 +43,8 @@ import { readStory, inlineJson } from '../../lib/lab/story.mjs';
 import { scene } from '../../lib/stories/index.mjs';
 import { readShort } from '../../lib/lab/short.mjs';
 import { pairsHtml } from '../../lib/lab/pairs.mjs';
+import { monthHtml } from '../../lib/lab/gsf-month.mjs';
+import gsfResults from '../../../data/brazil-gsf/results.json';
 import { logHtml } from '../../lib/airport/log.mjs';
 import { exam } from '../../lib/pictures/exam.mjs';
 import { runways } from '../../lib/pictures/runways.mjs';
@@ -84,6 +86,7 @@ const body = wrapTables(fillLabCharts(entry.rendered?.html ?? '', {
   ledger: () => ledgerHtml,
   benchmark: () => (benchmark ? `<div class="altair-caption"><strong>${benchmark.evidence.title}</strong><span>${benchmark.evidence.subtitle}</span></div>${benchmark.html}` : ''),
   pairs: () => pairsHtml(benchmarkPairs),
+  'gsf-month': () => monthHtml(gsfResults.month),
   ...flights,
 }));
 const d = entry.data;
@@ -109,6 +112,7 @@ const isAirport = entry.id === 'airport-data-contract';
 const PAGE_CSS: Record<string, string> = {
   'airport-data-contract': 'lab-airport',
   'aviation-reliability': 'lab-story',
+  'brazil-gsf': 'lab-story',
   'brazil-lockdown-power-load': 'lab-story',
   'brazil-power-lunch-and-dinner': 'lab-story',
   'spring-clock-change-road-deaths': 'lab-story',
@@ -148,7 +152,7 @@ const notes = [
   share={entry.id}
 >
   {story ? (
-    <StoryPage slug={entry.id} title={d.title} script={story.script} description={story.description} still={story.still} story={story.story} skills={d.skills} />
+    <StoryPage slug={entry.id} title={d.title} subject={d.subject} script={story.script} description={story.description} still={story.still} story={story.story} skills={d.skills} />
   ) : short ? (
     <ShortPage slug={entry.id} title={d.title} subject={d.subject ?? ''} date={d.dataFreshness} picture={short.picture} caption={d.caption ?? ''} facts={shortFacts}>
       <Fragment slot="words" set:html={short.words} />

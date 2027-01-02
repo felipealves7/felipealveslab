@@ -1,0 +1,4 @@
+brazil_gsf:
+  target: local
+  outputs:
+    local: {type: duckdb, path: "{{ env_var('GSF_DB', '/tmp/brazil_gsf.duckdb') }}", threads: 4}

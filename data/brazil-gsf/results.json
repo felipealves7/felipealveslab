@@ -1,0 +1,269 @@
+{
+ "years": {
+  "2019": {
+   "months": 12,
+   "delivered": 80.9,
+   "missing": 19.1,
+   "let_go": 3.29,
+   "kept": -3.24,
+   "brought": 80.96,
+   "came_and_missed": 0.06,
+   "guarantee_mw": 55348.65,
+   "delivered_mw": 44777.73,
+   "let_go_mw": 1823.08,
+   "kept_mw": -1791.12,
+   "wind_solar_mw": 6575.31,
+   "load_mw": 64581.1
+  },
+  "2020": {
+   "months": 12,
+   "delivered": 80.08,
+   "missing": 19.92,
+   "let_go": 4.45,
+   "kept": 0.43,
+   "brought": 84.96,
+   "came_and_missed": 4.88,
+   "guarantee_mw": 55502.76,
+   "delivered_mw": 44444.48,
+   "let_go_mw": 2472.23,
+   "kept_mw": 238.38,
+   "wind_solar_mw": 6770.13,
+   "load_mw": 63408.48
+  },
+  "2021": {
+   "months": 12,
+   "delivered": 72.91,
+   "missing": 27.09,
+   "let_go": 2.27,
+   "kept": 3.12,
+   "brought": 78.29,
+   "came_and_missed": 5.38,
+   "guarantee_mw": 55425.22,
+   "delivered_mw": 40408.52,
+   "let_go_mw": 1256.6,
+   "kept_mw": 1727.08,
+   "wind_solar_mw": 9081.7,
+   "load_mw": 68525.43
+  },
+  "2022": {
+   "months": 12,
+   "delivered": 85.42,
+   "missing": 14.58,
+   "let_go": 4.44,
+   "kept": 10.51,
+   "brought": 100.37,
+   "came_and_missed": 14.58,
+   "guarantee_mw": 55462.19,
+   "delivered_mw": 47376.82,
+   "let_go_mw": 2459.89,
+   "kept_mw": 5831.15,
+   "wind_solar_mw": 10629.68,
+   "load_mw": 68797.2
+  },
+  "2023": {
+   "months": 12,
+   "delivered": 89.68,
+   "missing": 10.32,
+   "let_go": 10.3,
+   "kept": 0.91,
+   "brought": 100.89,
+   "came_and_missed": 10.32,
+   "guarantee_mw": 53439.82,
+   "delivered_mw": 47926.91,
+   "let_go_mw": 5502.19,
+   "kept_mw": 484.76,
+   "wind_solar_mw": 15771.98,
+   "load_mw": 73705.0
+  },
+  "2024": {
+   "months": 12,
+   "delivered": 86.94,
+   "missing": 13.06,
+   "let_go": 1.35,
+   "kept": -3.23,
+   "brought": 85.06,
+   "came_and_missed": 0.0,
+   "guarantee_mw": 53250.25,
+   "delivered_mw": 46296.39,
+   "let_go_mw": 720.68,
+   "kept_mw": -1722.34,
+   "wind_solar_mw": 20578.58,
+   "load_mw": 78943.25
+  },
+  "2025": {
+   "months": 12,
+   "delivered": 82.62,
+   "missing": 17.38,
+   "let_go": 4.29,
+   "kept": -3.19,
+   "brought": 83.72,
+   "came_and_missed": 1.1,
+   "guarantee_mw": 53018.63,
+   "delivered_mw": 43804.6,
+   "let_go_mw": 2272.06,
+   "kept_mw": -1690.06,
+   "wind_solar_mw": 23642.33,
+   "load_mw": 79608.91
+  },
+  "2026": {
+   "months": 11,
+   "delivered": 86.4,
+   "missing": 13.6,
+   "let_go": 6.34,
+   "kept": 6.28,
+   "brought": 99.01,
+   "came_and_missed": 12.62,
+   "guarantee_mw": 52552.25,
+   "delivered_mw": 45403.99,
+   "let_go_mw": 3329.33,
+   "kept_mw": 3300.19,
+   "wind_solar_mw": 24322.3,
+   "load_mw": 81413.84
+  }
+ },
+ "gsf_since_2014": {
+  "2014": 91.0,
+  "2015": 85.0,
+  "2016": 87.0,
+  "2017": 79.4,
+  "2018": 81.4,
+  "2019": 80.9,
+  "2020": 80.1,
+  "2021": 72.9,
+  "2022": 85.4,
+  "2023": 89.7,
+  "2024": 86.9,
+  "2025": 82.6,
+  "2026": 86.4
+ },
+ "guarantee_share_of_use": {
+  "2019": 85.7,
+  "2020": 87.5,
+  "2021": 80.9,
+  "2022": 80.6,
+  "2023": 72.5,
+  "2024": 67.5,
+  "2025": 66.6,
+  "2026": 64.5
+ },
+ "dams_2021": {
+  "count": 32,
+  "most": [
+   "Tucuruí",
+   92.5
+  ],
+  "least": [
+   "Theodomiro Carneiro Santiago (Emborcação)",
+   31.0
+  ],
+  "credited": 72.9,
+  "example": {
+   "Tucuruí": {
+    "guarantee_mw": 4019.1,
+    "generated_mw": 3715.8,
+    "own_pct": 92.5
+   },
+   "Nova Ponte": {
+    "guarantee_mw": 270.1,
+    "generated_mw": 84.9,
+    "own_pct": 31.4
+   }
+  }
+ },
+ "month": {
+  "month": "2021-08",
+  "hours": 744,
+  "guarantee_mw": 64090,
+  "delivered_mw": 30979,
+  "gsf_pct": 48.3,
+  "sold_mw": 100,
+  "credited_mw": 48.3,
+  "bought_mw": 51.7,
+  "fixed_price_brl": 192.93,
+  "price_brl": 583.88,
+  "sold_million": 14.35,
+  "bought_million": 22.44,
+  "net_million": -8.09
+ },
+ "day": {
+  "before": {
+   "top_mw": 2249.0,
+   "guarantee_mw": 55349,
+   "share": 4.1
+  },
+  "after": {
+   "top_mw": 5071.0,
+   "guarantee_mw": 53076,
+   "share": 9.6
+  },
+  "homes_2024_mw": 20096,
+  "noon_share_of_homes": 25.2
+ },
+ "price": {
+  "when_short_brl": 218.8,
+  "average_brl": 168.5,
+  "extra_pct": 29.9
+ },
+ "sell": {
+  "steadiest": 72.7,
+  "interval_95": [
+   63.7,
+   82.1
+  ],
+  "without_each_year": {
+   "2015": 70.1,
+   "2016": 72.4,
+   "2017": 73.6,
+   "2018": 73.2,
+   "2019": 72.5,
+   "2020": 72.7,
+   "2021": 76.3,
+   "2022": 71.6,
+   "2023": 72.6,
+   "2024": 72.4,
+   "2025": 72.6,
+   "2026": 72.8
+  },
+  "fixed_price_brl": 192.93,
+  "average_year_brl": 153.03,
+  "average_year_million": 134.06,
+  "million": {
+   "100": {
+    "worst": 86.6,
+    "worst_year": 2021,
+    "best": 162.5,
+    "best_year": 2023
+   },
+   "73": {
+    "worst": 107.3,
+    "worst_year": 2021,
+    "best": 153.8,
+    "best_year": 2015
+   },
+   "0": {
+    "worst": 44.0,
+    "worst_year": 2022,
+    "best": 209.3,
+    "best_year": 2015
+   }
+  },
+  "held_out": {
+   "chosen_on": "2015-2020",
+   "chosen": 75.4,
+   "judged_on": "2021-2026",
+   "fixed_price_brl": 158.8,
+   "million": {
+    "chosen": {
+     "worst": 82.9,
+     "best": 128.9,
+     "spread": 14.9
+    },
+    "all": {
+     "worst": 56.7,
+     "best": 132.6,
+     "spread": 28.7
+    }
+   }
+  }
+ }
+}

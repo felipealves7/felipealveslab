@@ -4,7 +4,7 @@
 // scripts run here against a stand-in for the page, with no browser. The figures on the power page are pinned to
 // data/power-by-hour/ and the lockdown story's to data/power-lockdown/story.json; the clock page's are in
 // scripts/dst-page.test.mjs, the lockdown page's other figures in scripts/power-page.test.mjs, and the flight page's in
-// scripts/aviation-page.test.mjs.
+// scripts/aviation-page.test.mjs. The dams' figures are in scripts/gsf-page.test.mjs.
 // Run: node --test scripts/story-pages.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -17,7 +17,7 @@ import { inlineJson, readStory, sentenceLines } from '../src/lib/lab/story.mjs';
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const json = (p) => JSON.parse(read(p));
-const POWER = 'brazil-power-lunch-and-dinner', CLOCK = 'spring-clock-change-road-deaths', WEEKEND = 'brazil-lockdown-power-load', FLIGHTS = 'aviation-reliability';
+const POWER = 'brazil-power-lunch-and-dinner', CLOCK = 'spring-clock-change-road-deaths', WEEKEND = 'brazil-lockdown-power-load', FLIGHTS = 'aviation-reliability', DAMS = 'brazil-gsf';
 const page = Object.fromEntries(STORY_PAGES.map((s) => [s, read(`src/content/lab/${s}.md`)]));
 /** The steps of a page: what each one says, in order. */
 const steps = (slug) => [...page[slug].slice(0, page[slug].indexOf('\n## ', page[slug].indexOf('## The story') + 5)).matchAll(/^### (.+)\n\n(.+)$/gm)].map(([, line, note]) => ({ line, note }));
@@ -46,8 +46,9 @@ const element = () => ({
 });
 /** The words the page puts on the pictures, as many elements as each group holds. */
 const GROUPS = { 'story-axis': 3, 'story-week': 7, 'story-months': 5, 'story-names': 2, 'story-marks': 3, 'story-when': 2, 'story-average': 2 };
+const DAM_GROUPS = { 'story-axis': 3, 'story-months': 8, 'story-names': 12, 'story-marks': 2, 'story-line-name': 3, 'story-numbers': 8, 'story-came': 8, 'story-gap': 1, 'story-was': 1, 'story-river': 4, 'story-pot': 3, 'story-tag': 2 };
 const getComputedStyle = () => ({ fontFamily: 'sans-serif' });
-const groups = (at) => { for (const [id, n] of Object.entries(GROUPS)) (at[id] ??= element()).children = Array.from({ length: n }, element); };
+const groups = (at, slug) => { for (const [id, n] of Object.entries(slug === DAMS ? DAM_GROUPS : GROUPS)) (at[id] ??= element()).children = Array.from({ length: n }, element); };
 /** Runs a story's script and returns what it handed to the stage, the page's elements and its view. */
 function play(slug, { W = 390, H = 760, wide = false } = {}) {
   const { script, data } = scene(slug), at = {}, found = (id) => (at[id] ??= element());
@@ -55,7 +56,7 @@ function play(slug, { W = 390, H = 760, wide = false } = {}) {
   vm.runInContext(read('public/js/story.js'), world);
   found('story-data').textContent = JSON.stringify(data);
   found('story-answer-note').innerHTML = steps(slug).at(-1).note;
-  groups(at);
+  groups(at, slug);
   const view = { W, H, wide, hair: 1, intro: 1, calm: true, dt: 16, x: pen(), cv: Object.assign(element(), { width: W * 2 }), night() {}, bottom: () => 150 };
   let stage = null, drawn = 0;
   world.window.Story = { ...world.window.Story, stage(s) { stage = s; view.steps = s.beats.map(element); s.size(view); return { view, reader: { on: true }, wake() { drawn += 1; } }; } };

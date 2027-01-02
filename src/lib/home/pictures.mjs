@@ -54,7 +54,8 @@ export function balance(story, each = 40000) {
   return small(`${landed.join('')}<path class="d-line d-mid" d="M3 ${rule}H117"/><path class="d-dot" d="M${at} ${rule + 1}l6 9h-12z"/>${cancelled.join('')}`);
 }
 
-/** Runways: fifteen lengths drawn to one scale, the longest first, and a dot for each one listed as zero feet long. */
+/** Runways: fifteen lengths drawn to one scale, the longest first, and a dot for each one listed as zero feet long. Its page
+    left the list, and its share picture still wears it (scripts/share-images.mjs). */
 export function runways({ lengths, zero }) {
   const n = 15;
   const shown = range(n).map((i) => lengths[Math.floor(((i + 0.5) / n) * lengths.length)]);
@@ -75,6 +76,21 @@ export function lunch(story) {
     const edge = `${outline(spread(prices.map((p) => (p - low) / top), 48).map((h) => y - h * tall), 2.5)}h9`;
     return i === shown.length - 1 ? `<path class="d-ground" d="${edge}V99H-9Z"/><path class="d-one d-mid" d="${edge}"/>` : `<path class="d-hill" d="${edge}V99H-9Z"/>`;
   }).join('')}`);
+}
+
+/** The GSF: a glass for each year, full to the share of their guarantee the dams delivered, and in orange the water that came
+ *  and never became power. The line across is 100% of the guarantee. */
+export function glasses({ years }) {
+  const [base, line] = [84, 12];
+  const pitch = 112 / years.length;
+  const wide = pitch - 3.4;
+  const tall = (base - line) / 100;
+  return small(`${years.map((y, i) => {
+    const x = f1(4 + i * pitch + 1.7);
+    const top = base - y.delivered * tall;
+    const box = (from, high, cls) => `<path class="${cls}" d="M${x} ${f1(from)}h${f1(wide)}v${f1(high)}h${f1(-wide)}z"/>`;
+    return `${y.orange >= 0.5 ? box(top - y.orange * tall, y.orange * tall, 'd-one-dot') : ''}${box(top, base - top, 'd-dot')}`;
+  }).join('')}<path class="d-line d-mid" d="M2 ${line}H118"/>`);
 }
 
 /** The long weekend: a dot for each day, a week to a column with Monday at the top. Open dots are days that looked like
@@ -128,7 +144,7 @@ export function clock(story, { small = false } = {}) {
 }
 
 /** The large drawing of a subject's first piece, and the small one every piece has, by slug. */
-export function drawings({ power, crashes, lockdown, lengths, flights, scores, figures }) {
+export function drawings({ power, crashes, lockdown, dams, flights, scores, figures }) {
   return {
     large: {
       'aviation-platform': crop(permission, 'wide', '0 14 1000 466'),
@@ -146,7 +162,7 @@ export function drawings({ power, crashes, lockdown, lengths, flights, scores, f
       'finance-forecasting': crop(payday, 'phone', '0 50 390 200', ' d-few'),
       'spring-clock-change-road-deaths': clock(crashes, { small: true }),
       'aviation-reliability': balance(flights),
-      'airport-data-contract': runways(lengths),
+      'brazil-gsf': glasses(dams),
       'brazil-power-lunch-and-dinner': lunch(power),
       'brazil-lockdown-power-load': weekend(lockdown),
       'ask-the-ledger': exam(publicScore(scores, 'B')),

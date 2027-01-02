@@ -162,3 +162,8 @@ pipelines/semantic-layer/.user.yml
 # Four-setup benchmark runs (kept as workflow artifacts, not committed)
 bench-runs/
 lab-runs/
+
+# dbt's local files (pipelines/brazil-gsf)
+pipelines/brazil-gsf/dbt/target/
+pipelines/brazil-gsf/dbt/logs/
+pipelines/brazil-gsf/dbt/.user.yml
