@@ -28,7 +28,7 @@ export function readStory(html) {
     caption: one(caption, 'The caption'),
     steps: steps.map((step) => {
       const m = /^<h3 id="[^"]*">([^]*?)<\/h3>([^]*)$/.exec(step);
-      return { line: m[1], note: one(m[2], `The step "${m[1]}"`) };
+      return { line: m[1], note: one(m[2], `The step "${m[1]}"`).replace(/(?<=\d) (?=MW\b)| (?=%)/g, '\u00a0') };
     }),
     rows,
   };

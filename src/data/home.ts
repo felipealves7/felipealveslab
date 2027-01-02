@@ -42,7 +42,6 @@ export const SUBJECTS: readonly Subject[] = [
       { slug: 'bags-at-risk', how: 'A home screen for people who watch 40 flights at once.', skills: 'product design, Excel analysis' },
       { slug: 'flight-status', how: 'The screen that finds every bag not loaded yet.', skills: 'specification, user stories' },
       { slug: 'aviation-reliability', how: 'A pipeline and a dashboard on 11.7 million US flights.', skills: 'SQL, dbt, Tableau' },
-      { slug: 'airport-data-contract', how: '19 rules that check a public list of the world’s runways every week.', skills: 'data contract, GitHub Actions' },
     ],
   },
   {
@@ -57,6 +56,7 @@ export const SUBJECTS: readonly Subject[] = [
         how: 'A risk framework for Brazil’s power traders.',
         skills: 'SQL, SAS, data modelling',
       },
+      { slug: 'brazil-gsf', how: 'GSF: what Brazil’s dams may sell, what they deliver, and how much one should sell.', skills: 'dbt, energy balance, hedging' },
       { slug: 'brazil-power-lunch-and-dinner', how: 'Six years of hourly power prices, in one picture you can drag.', skills: 'JavaScript, public data' },
       { slug: 'brazil-lockdown-power-load', how: 'What lockdown did to power use, hour by hour.', skills: 'dbt, DuckDB' },
     ],
@@ -107,5 +107,6 @@ export const SHORTCUTS: readonly { word: string; slug: string }[] = [
 
 /** Pieces the home page leaves out, each with the piece whose page links to it. */
 export const LINKED_FROM: Readonly<Record<string, string>> = {
+  'airport-data-contract': 'aviation-reliability',
   'brazil-power-price-contract': 'brazil-power-lunch-and-dinner',
 };

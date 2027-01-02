@@ -1,0 +1,50 @@
+version: 2
+models:
+  - name: stg_pool
+    description: Guarantee and delivered power of Brazil's pooled dams by month, in average MW, with the publisher of each month. Delivered over guarantee is the GSF.
+    columns:
+      - {name: month, tests: [unique, not_null]}
+      - {name: guarantee_mw, tests: [not_null]}
+      - {name: delivered_from, tests: [{accepted_values: {arguments: {values: [ministry, clearing house, estimated]}}}]}
+  - name: stg_grid
+    description: Generation by source, load and stored energy by month, from the grid operator.
+    columns:
+      - {name: month, tests: [unique, not_null]}
+  - name: stg_spill_hour
+    description: Water let go that could have made power, by month and hour of the day.
+  - name: stg_price
+    description: The market price in the Southeast by month. Rebuilt from the weekly cost before 2021, published after.
+    columns:
+      - {name: month, tests: [unique, not_null]}
+      - {name: price_brl, tests: [not_null]}
+  - name: stg_dam_2021
+    description: What each large dam generated in 2021, and its own guarantee that year.
+    columns:
+      - {name: dam, tests: [unique, not_null]}
+  - name: mart_month
+    description: One row a month from January 2019.
+    columns:
+      - {name: month, tests: [unique, not_null]}
+      - {name: guarantee_mw, tests: [not_null]}
+      - {name: delivered_mw, tests: [not_null]}
+      - {name: let_go_mw, tests: [not_null]}
+      - {name: price_brl, tests: [not_null]}
+  - name: mart_year
+    description: The year's account, in % of the guarantee. The picture on the page draws this table.
+    columns:
+      - {name: year, tests: [unique, not_null]}
+  - name: mart_dam_2021
+    description: The share of its own guarantee each large dam generated in 2021, beside the share the pool credited to all of them.
+    columns:
+      - {name: dam, tests: [unique, not_null]}
+  - name: mart_spill_day
+    description: The average day of the water let go, before and after the solar panels.
+  - name: mart_dam_month
+    description: A dam with a guarantee of 100 MW a year, by month since January 2015.
+    columns:
+      - {name: month, tests: [unique, not_null]}
+      - {name: price_brl, tests: [not_null]}
+  - name: mart_dam_year
+    description: What a year brings in for a dam with a guarantee of 100 MW, by how much was sold ahead.
+    columns:
+      - {name: year, tests: [unique, not_null]}

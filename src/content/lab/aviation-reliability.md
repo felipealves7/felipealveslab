@@ -76,7 +76,7 @@ In November 2025, with the US government shut down, airlines were ordered to cut
 
 Two things: how many of the flights on the timetable got there on time, and how many were cancelled. I'd print both next to the average in any report that has one. The first is the number in the corner of that last picture. Cancel every late flight in the country and it stays at 74.5%.
 
-It isn't only airports. A call centre that counts only the calls it answered looks faster when people hang up. When an average improves, I ask what left it.
+It isn't only airports. A call centre that counts only the calls it answered looks faster when people hang up. When an average improves, I ask what left it. Lists have the same trouble: [some of the world’s runways are zero feet long](/lab/airport-data-contract).
 
 ## If you want to check my work
 

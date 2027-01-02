@@ -1,0 +1,14 @@
+name: brazil_gsf
+version: "1.0.0"
+profile: brazil_gsf
+model-paths: [models]
+test-paths: [tests]
+macro-paths: [macros]
+vars:
+  data: "../../../data"
+models:
+  brazil_gsf:
+    staging: {+materialized: view}
+    marts: {+materialized: table}
+flags:
+  send_anonymous_usage_stats: false
