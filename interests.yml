@@ -32,6 +32,7 @@ human_variable:          # the psychology series
     - motivation, goal pursuit and finishing
     - decisions under uncertainty, confidence and calibration
     - mood and money
+    - fear, greed and following the crowd
     - curiosity and how people explore information
     - flow (Csikszentmihalyi)
     - self-determination theory
@@ -85,22 +86,49 @@ calendar:                # one entry per lab; the Scout briefs each entry as wri
   - month: 2027-04
     track: career
     lane: data_engineering
-    question: "What moves Dubai property: planes, oil or rules?"
+    question: "How fast does a bank run spread?"
     notes: >
-      Dubai Land Department transactions by area and day (licence and access to check), airport
-      passenger numbers, the Brent oil price, and the dates of visa and residency rule changes as
-      shocks. Candidate for an Ask this lab panel.
+      The shock is 9 and 10 March 2023, when Silicon Valley Bank's customers tried to withdraw $42
+      billion in a day (Fortune, 11 March 2023). Which other banks did people run from: the weak ones,
+      or the ones that looked like it? Every US bank's deposits by quarter, insured and uninsured
+      (FDIC BankFind, US public domain), joined to weekly deposits at small and large banks (Federal
+      Reserve H.8) and daily Wikipedia page views of each bank's name (CC0). The dose is the share of
+      deposits above the insurance limit. Shows how the answer changes between days, weeks and
+      quarters. Skills: deposits, liquidity and risk. Candidate for an Ask this lab panel.
   - month: 2027-06
+    track: human_variable
+    question: "Can you pick the headline that won?"
+    notes: >
+      The Upworthy Research Archive: 32,487 headline experiments on real readers, 2013 to 2015 (CC BY
+      4.0). The reader guesses each winner before seeing it, and so does a language model, scored
+      against the clicks. Then the question a click can't answer, whether advertising changes what
+      people do: Criteo's randomised ad experiment, about 14 million rows (CC BY-NC-SA 4.0,
+      non-commercial use only; keep it out of the repository and cache only aggregates). The
+      comparison is random assignment in both. Skills: A/B tests, click rates, uplift and
+      incrementality.
+  - month: 2027-08
     track: career
     lane: data_engineering
-    question: "The halftime kettle: does Brazil's grid feel World Cup matches?"
+    question: "Does a whole country stop for a football match?"
     notes: >
       Brazil's hourly power load (ONS open data, CC BY; finer series to check) joined to the dates,
-      kickoffs and half-times of Brazil's matches from 2010 to 2026. Each match is a shock with a
-      timetable, and the same weekday and hour in the weeks around it is the comparison. Shows how
-      the answer changes between minutes, hours and days.
+      kickoffs and half-times of Brazil's matches from 2010 to 2027, including the Women's World Cup
+      played in Brazil from 24 June to 25 July 2027. Each match is a shock with a timetable, and the
+      same weekday and hour in the weeks around it is the comparison. Shows how the answer changes
+      between minutes, hours and days.
+  - month: 2027-10
+    track: human_variable
+    question: "Do we always arrive at the top?"
+    notes: >
+      When Bitcoin's price jumps, do new people come in late? Daily use of crypto trading apps in 95
+      countries, 2015 to 2022, published with BIS Working Paper 1049 (free for non-commercial use with
+      credit; read its terms again before building), joined to daily prices (source and licence to
+      check) and Wikipedia page views. The shocks are the two the paper uses: China's mining crackdown
+      in 2021 and the unrest in Kazakhstan in January 2022. A study of behaviour on market data, never
+      advice. Skills: market data, time series and event studies.
 
 ideas:                   # backlog for months after the calendar, and for second candidates
+  - "What moves Dubai property: planes, oil or rules? (Dubai Land Department transactions; licence and access to check)"
   - "The heat penalty: do hot days delay flights? (US BTS on-time data, NOAA hourly airport weather)"
   - "Helmet laws: what happens when a state repeals one? (FARS, law change dates)"
   - "Who gets adopted, and when? Shelter dogs and the 2020 adoption boom (Austin Animal Center open data)"
@@ -117,6 +145,11 @@ domains_i_know:          # use these as the lens for choosing data and questions
   - business analysis, product ownership, vendor selection (RFI/RFP)
   - Brazilian power market data (public CCEE material only)
   - KPI design, reconciliation, forecasting, risk analytics
+
+domains_2027:            # the fields this year's labs cover, always through something people do
+  - "banking: deposits, liquidity and risk"
+  - "marketing analytics: experiments, click rates and whether an ad worked"
+  - trading and market data, with crypto only in passing
 
 focus_areas:             # prefer proposals that show one of these with real data
   - joining datasets with different keys, calendars and levels of detail
@@ -160,5 +193,6 @@ flagships:
     summary: weekly-refreshed public-data pipeline with tests, freshness checks and failure triage
 
 never:
+  - investment advice, or anything that reads as a tip to buy or sell
   - claims about Emirates Group, dnata or their systems
   - anything that reads as an offer of paid services
